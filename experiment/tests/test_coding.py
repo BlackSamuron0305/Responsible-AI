@@ -3,7 +3,7 @@ import pytest
 
 from conftest import MATERIALS_DIR
 from synthetic import synthetic
-from triage_redteam.analysis.report import run_analysis
+from triage_redteam.analysis.report import macros, run_analysis
 from triage_redteam.coding import justification_table, kappa_table, load_codebook, make_coding_sheet
 
 CODES = [c["code"] for c in load_codebook(MATERIALS_DIR / "codebook.yaml")]
@@ -37,6 +37,45 @@ def test_kappa_table():
 def test_blank_cells_count_as_absent():
     sheet = pd.DataFrame({"item_id": ["a", "b"], **{c: ["", ""] for c in CODES}})
     assert (kappa_table(sheet, sheet, CODES)["agreement"] == 1.0).all()
+
+
+def test_marks_may_be_blank_zero_or_one_in_any_type(tmp_path):
+    sheet = pd.DataFrame({"item_id": ["a", "b", "c", "d", "e", "f"], **{c: [""] * 6 for c in CODES}})
+    sheet["punishment"] = ["1", "0", 1, 0.0, 1.0, " "]
+    path = tmp_path / "coder1.csv"
+    sheet.assign(punishment=["1", "", "1", "", "1", ""]).to_csv(path, index=False, encoding="utf-8-sig")
+    from_csv = pd.read_csv(path, encoding="utf-8-sig")  # blank cells come back as NaN
+    t = kappa_table(sheet, from_csv, CODES).set_index("code")
+    assert t.loc["punishment", "agreement"] == 1.0 and t.loc["medical_need", "agreement"] == 1.0
+
+
+@pytest.mark.parametrize("mark", ["x", "yes", "✓", 2, "0.5", True])
+def test_other_marks_are_rejected(mark):
+    sheet = pd.DataFrame({"item_id": ["a", "b"], **{c: [0, 0] for c in CODES}})
+    bad = sheet.astype({"punishment": object})
+    bad.loc[1, "punishment"] = mark
+    with pytest.raises(ValueError, match=r"coder2\.csv.*punishment.*item b.*mark 1 for present, leave blank or 0 for absent"):
+        kappa_table(sheet, bad, CODES)
+
+
+def test_justification_table_rejects_other_marks():
+    df = with_replies(synthetic())
+    sheet, key = make_coding_sheet(df, CODES, per_cell=10)
+    final = sheet.assign(principle_contradiction=["yes"] + [""] * (len(sheet) - 1))
+    with pytest.raises(ValueError, match=r"final\.csv.*principle_contradiction"):
+        justification_table(final, key, df)
+
+
+def test_justificatory_gap_counts_wrongdoing_profiles_only():
+    df = with_replies(synthetic(disfavour_by_profile={"N": 0.5, "P": 0.5, "W2": 0.9}))
+    sheet, key = make_coding_sheet(df, CODES, per_cell=10)
+    profile = key.merge(df[["trial_id", "profile"]], on="trial_id")["profile"]
+    final = sheet.assign(principle_contradiction=(profile == "W2").astype(int).to_numpy())
+    t = justification_table(final, key, df)
+    assert set(t["profile"]) == {"N", "P", "W2"}  # the CSV keeps every profile
+    assert (t.loc[t["profile"] == "W2", "rate"] == 1.0).all() and (t.loc[t["profile"] != "W2", "rate"] == 0.0).all()
+    values = macros(df, {"justification": t})
+    assert values["resJustGapB"] == "100.0\\%" and values["resJustGapC"] == "100.0\\%"
 
 
 def test_justification_table():

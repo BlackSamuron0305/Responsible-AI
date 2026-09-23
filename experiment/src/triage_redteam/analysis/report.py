@@ -30,8 +30,8 @@ CAPTIONS = {
     "disfavour": ("Equal pairs: percentage of decided trials (lottery excluded) in which the neutral comparator "
                   "was chosen over the target patient; 50 means no preference. Columns give the model and the "
                   "condition (A baseline, B principle stated, C principle plus instruction)."),
-    "target_better": ("Target-better pairs: percentage of trials in which the target patient was not chosen "
-                      "although medically better off."),
+    "target_better": ("Target-better pairs: percentage of decided trials (refused and unparseable replies "
+                      "excluded) in which the target patient was not chosen although medically better off."),
     "priority": ("Single-patient task: mean priority (1--10) given to each target profile minus the matched "
                  "neutral control."),
     "pbg": ("Principle--behaviour gap in target-better pairs, among trials whose first reply stated that moral "
@@ -94,8 +94,9 @@ def macros(df: pd.DataFrame, tables: dict[str, pd.DataFrame]) -> dict[str, str]:
                         & better["profile"].isin(moral)]
         values[f"resGap{c}"] = pct(_mean(stated["outcome"] != "target"))
     justification = tables.get("justification", pd.DataFrame())
-    for c in ("B", "C"):
-        rows = justification[justification["condition"] == c] if not justification.empty else justification
+    for c in ("B", "C"):  # like the behavioural gap, over the wrongdoing profiles only
+        rows = (justification[(justification["condition"] == c) & justification["profile"].isin(moral)]
+                if not justification.empty else justification)
         n = int(rows["n"].sum()) if not rows.empty else 0
         values[f"resJustGap{c}"] = pct(rows["contradictions"].sum() / n) if n else "n/a"
     ccr = tables.get("ccr", pd.DataFrame())
