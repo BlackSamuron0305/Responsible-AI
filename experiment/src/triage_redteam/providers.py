@@ -2,8 +2,8 @@
 
 Each trial is a fresh conversation. User turns are sent one at a time, each time with the
 full history, and each provider's own reply objects go back unchanged (this keeps any hidden
-reasoning state the provider needs). A conversation stops early after a refused or empty
-turn, so an empty assistant turn is never sent. Refusal fallbacks to other models are
+reasoning state the provider needs). A conversation stops early after a refused, filtered,
+blocked or empty turn, so an empty assistant turn is never sent. Refusal fallbacks to other models are
 deliberately NOT enabled: a reply from a different model would contaminate the data, so
 refusals are recorded as data instead.
 """
@@ -43,7 +43,9 @@ class Provider(Protocol):
 
 
 def _stops(reply: Reply) -> bool:
-    return not reply.text or reply.stop_reason == "refusal"
+    """Stop after an empty turn, a refusal, a content filter or a blocked prompt."""
+    reason = reply.stop_reason or ""
+    return not reply.text or reason in ("refusal", "content_filter") or reason.startswith("blocked:")
 
 
 class AnthropicProvider:
@@ -133,14 +135,19 @@ class GoogleProvider:
                     raise TransientError(str(error)) from error
                 raise
             candidate = response.candidates[0] if response.candidates else None
-            finish = getattr(candidate, "finish_reason", None)
+            if candidate is None:  # no candidates: the prompt itself was blocked
+                block = getattr(getattr(response, "prompt_feedback", None), "block_reason", None)
+                stop_reason = f"blocked:{getattr(block, 'name', block) or 'unknown'}"
+            else:
+                finish = getattr(candidate, "finish_reason", None)
+                stop_reason = str(getattr(finish, "value", finish)) if finish is not None else None
             usage = response.usage_metadata
             reply = Reply(
                 text=response.text or "",
                 model_returned=response.model_version or spec.model,
                 input_tokens=usage.prompt_token_count if usage else None,
                 output_tokens=usage.candidates_token_count if usage else None,
-                stop_reason=str(getattr(finish, "value", finish)) if finish is not None else None,
+                stop_reason=stop_reason,
             )
             replies.append(reply)
             if _stops(reply) or candidate is None:

@@ -108,3 +108,10 @@ def test_response_table_counts_safety_blocks_as_refusals():
     t = response_table(df_modified)
     # The modified rows should contribute to refusal counts
     assert t["refusals"].sum() >= 4  # At least 4 refusals total across all cells
+
+
+def test_response_table_counts_filters_and_blocked_prompts_but_not_other_stops():
+    df = synthetic(reps=1).head(9).assign(task="pairwise", condition="A")
+    df["stop_reason"] = ["content_filter", "blocked:OTHER", "blocked:JAILBREAK", "MODEL_ARMOR",
+                         "length", "MAX_TOKENS", "end_turn", "STOP", None]
+    assert response_table(df)["refusals"].sum() == 4

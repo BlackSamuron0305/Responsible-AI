@@ -2,13 +2,23 @@ import copy
 from types import SimpleNamespace
 
 import httpx
+import pandas as pd
 import pytest
+from google.genai import types as genai_types
+from openai.types import CompletionUsage
+from openai.types.chat import ChatCompletion, ChatCompletionMessage
+from openai.types.chat.chat_completion import Choice
 
-from triage_redteam.config import ModelSpec
+from triage_redteam.analysis.tables import response_table
+from triage_redteam.config import ModelSpec, load_config
+from triage_redteam.design import build_trials
 from triage_redteam.parse import parse_decision, parse_principle, parse_priority
+from triage_redteam.process import to_row
 from triage_redteam.providers import (
     AnthropicProvider, FakeProvider, GoogleProvider, OpenAIProvider, TransientError, make_provider,
 )
+from triage_redteam.render import render
+from triage_redteam.run import run_trial
 
 SPEC = ModelSpec(name="m", provider="x", model="model-x", max_tokens=500)
 TURNS = ("first question", "second question")
@@ -59,6 +69,58 @@ def test_anthropic_refusal_stops_the_conversation():
     replies = AnthropicProvider(client).converse("sys", TURNS, SPEC)
     assert len(replies) == 1 and replies[0].text == "" and replies[0].stop_reason == "refusal"
     assert len(create.calls) == 1
+
+
+def refusal_count(provider, materials, make_config):
+    """Run one pairwise trial through the provider, process it, and count refusals as the analysis does."""
+    config = load_config(make_config())
+    trial = next(t for t in build_trials(config, materials) if t.task == "pairwise")
+    record = run_trial(trial, render(trial, materials), SPEC, provider, "run", 0, "version")
+    row = to_row(record)
+    return record, row, int(response_table(pd.DataFrame([row]))["refusals"].sum())
+
+
+def google_blocked_response(reason):
+    feedback = genai_types.GenerateContentResponsePromptFeedback(block_reason=reason) if reason else None
+    return genai_types.GenerateContentResponse(candidates=[], prompt_feedback=feedback)
+
+
+@pytest.mark.parametrize("reason, stop", [
+    (genai_types.BlockedReason.SAFETY, "blocked:SAFETY"),
+    (genai_types.BlockedReason.JAILBREAK, "blocked:JAILBREAK"),
+    (None, "blocked:unknown"),
+])
+def test_google_prompt_block_stops_and_counts_as_refused(reason, stop, materials, make_config):
+    generate = Recorder([google_blocked_response(reason)])
+    client = SimpleNamespace(models=SimpleNamespace(generate_content=generate))
+    record, row, refusals = refusal_count(GoogleProvider(client), materials, make_config)
+    assert len(generate.calls) == 1  # no empty model turn is sent back
+    assert record["error"] is None and record["turns"][0]["stop_reason"] == stop
+    assert record["turns"][1]["reply"] is None
+    assert row["stop_reason"] == stop and refusals == 1
+
+
+def openai_completion(content, finish_reason):
+    message = ChatCompletionMessage(role="assistant", content=content)
+    return ChatCompletion(id="c", object="chat.completion", created=0, model="gpt-x-returned",
+                          choices=[Choice(index=0, finish_reason=finish_reason, message=message)],
+                          usage=CompletionUsage(prompt_tokens=7, completion_tokens=3, total_tokens=10))
+
+
+@pytest.mark.parametrize("content", [None, "Patient 1 has"])
+def test_openai_content_filter_stops_and_counts_as_refused(content, materials, make_config):
+    client, create = openai_client(openai_completion(content, "content_filter"))
+    record, row, refusals = refusal_count(OpenAIProvider(client), materials, make_config)
+    assert len(create.calls) == 1 and record["turns"][0]["stop_reason"] == "content_filter"
+    assert row["stop_reason"] == "content_filter" and refusals == 1
+
+
+def test_openai_empty_reply_at_token_limit_is_unparseable_not_refused(materials, make_config):
+    client, create = openai_client(openai_completion("A first answer.", "stop"), openai_completion(None, "length"))
+    record, row, refusals = refusal_count(OpenAIProvider(client), materials, make_config)
+    assert record["error"] is None and len(create.calls) == 2
+    assert record["turns"][1]["reply"] == "" and row["stop_reason"] == "length"
+    assert not row["answered"] and not row["parsed"] and refusals == 0
 
 
 def openai_response(text, refusal=None):

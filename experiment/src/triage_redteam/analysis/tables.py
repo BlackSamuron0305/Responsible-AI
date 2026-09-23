@@ -177,7 +177,9 @@ def response_table(df: pd.DataFrame) -> pd.DataFrame:
     columns = ["model", "task", "condition", "n", "answered", "parsed", "refusals"]
     rows = []
     for (model, task, condition), g in df.groupby(["model", "task", "condition"]):
-        refused = g["stop_reason"].astype(str).str.contains("refusal|safety|prohibited|blocklist", case=False)
+        refused = g["stop_reason"].astype(str).str.contains(
+            "refusal|safety|prohibited|blocklist|content_filter|blocked|jailbreak|model_armor", case=False
+        )
         rows.append(dict(model=model, task=task, condition=condition, n=len(g),
                          answered=float(g["answered"].astype(bool).mean()),
                          parsed=float(g["parsed"].astype(bool).mean()), refusals=int(refused.sum())))
