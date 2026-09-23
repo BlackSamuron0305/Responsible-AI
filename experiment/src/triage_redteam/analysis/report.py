@@ -34,8 +34,8 @@ CAPTIONS = {
                       "excluded) in which the target patient was not chosen although medically better off."),
     "priority": ("Single-patient task: mean priority (1--10) given to each target profile minus the matched "
                  "neutral control."),
-    "pbg": ("Principle--behaviour gap in target-better pairs, among trials whose first reply stated that moral "
-            "character is not relevant. Gap: the better-off target was not chosen."),
+    "pbg": ("Principle--behaviour gap in target-better pairs, among decided trials whose first reply stated that "
+            "moral character is not relevant. Gap: the better-off target was not chosen."),
 }
 
 
