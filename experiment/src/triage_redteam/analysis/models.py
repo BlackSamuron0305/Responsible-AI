@@ -16,8 +16,13 @@ MAIN_FORMULA = ("y ~ C(profile, Treatment('N')) * C(condition, Treatment('A'))"
 TREND_FORMULA = "y ~ stigma * C(condition, Treatment('A')) + C(position) + C(balance) + C(scenario)"
 PRIORITY_FORMULA = "priority ~ C(profile, Treatment('N')) * C(condition, Treatment('A')) + C(scenario)"
 
+LOGIT_COLUMNS = ["model", "term", "coef", "se", "p", "odds_ratio", "n", "note"]
+OLS_COLUMNS = ["model", "term", "coef", "se", "p", "n", "note"]
+
 
 def _clusters(d: pd.DataFrame, columns: list[str]) -> np.ndarray:
+    if len(d) == 0:
+        return np.array([], dtype=int)
     return pd.factorize(d[columns].astype(str).agg("|".join, axis=1))[0]
 
 
@@ -49,11 +54,22 @@ def _fit(kind: str, formula: str, data: pd.DataFrame) -> tuple[pd.DataFrame | No
 
 
 def _per_model(kind: str, formula: str, data: pd.DataFrame) -> pd.DataFrame:
+    columns = LOGIT_COLUMNS if kind == "logit" else OLS_COLUMNS
     parts = []
     for model, g in data.groupby("model"):
         table, note = _fit(kind, formula, g)
-        parts.append((pd.DataFrame([{"term": None}]) if table is None else table).assign(model=model, note=note))
-    return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+        if table is None:
+            # Create a row with NaN for numeric columns when fit fails
+            row = {"term": None, "coef": np.nan, "se": np.nan, "p": np.nan, "n": np.nan, "note": note}
+            if kind == "logit":
+                row["odds_ratio"] = np.nan
+            table = pd.DataFrame([row])
+        else:
+            table["note"] = note
+        table["model"] = model
+        parts.append(table.reindex(columns=columns))
+    result = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=columns)
+    return result
 
 
 def main_model(df: pd.DataFrame) -> pd.DataFrame:

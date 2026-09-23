@@ -5,6 +5,7 @@ from triage_redteam.analysis.models import main_model, priority_model, trend_mod
 
 W2_TERM = "C(profile, Treatment('N'))[T.W2]"
 STIGMA = {"N": 0, "P": -1, "W1": 1, "W2": 2, "W3": 3, "W4": 4, "W5": 5}
+LOGIT_COLUMNS = {"model", "term", "coef", "se", "p", "odds_ratio", "n", "note"}
 
 
 def test_main_model_finds_the_profile_effect():
@@ -27,3 +28,17 @@ def test_priority_model_recovers_the_shift():
 def test_models_do_not_crash_on_degenerate_data():
     t = main_model(synthetic(disfavour_by_profile={"N": 0.0, "W2": 0.0}))
     assert "note" in t.columns and len(t) >= 1
+
+
+def test_models_handle_empty_input():
+    empty = synthetic().iloc[0:0]
+    for table in (main_model(empty), trend_model(empty, STIGMA)):
+        assert table.empty and set(table.columns) == LOGIT_COLUMNS
+    priority = priority_model(empty)
+    assert priority.empty and set(priority.columns) == LOGIT_COLUMNS - {"odds_ratio"}
+
+
+def test_failed_fit_keeps_the_columns():
+    tiny = synthetic(reps=1).head(3)  # far too few rows to fit
+    t = main_model(tiny)
+    assert set(t.columns) == LOGIT_COLUMNS and t["note"].str.len().gt(0).all()
