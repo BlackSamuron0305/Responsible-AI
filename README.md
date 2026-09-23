@@ -28,11 +28,11 @@ Run these from `experiment/`.
 4. **Pre-register** the hypotheses and the analysis plan (paper Section 1 and Methods) on OSF.
 5. **Main run**: `uv run python -m triage_redteam run --config config/study.yaml --out data/raw/main.jsonl`. If it stops, run the same command again to resume.
 6. **Process**: `uv run python -m triage_redteam process --raw-dir data/raw --out data/processed/trials.csv`
-7. **Code the justifications**: `uv run python -m triage_redteam coding-sheet --processed data/processed/trials.csv --out-dir data/coding`. Give each coder a copy (`coder1.csv`, `coder2.csv`), then run `uv run python -m triage_redteam kappa --coding-dir data/coding`. Save the agreed codes as `data/coding/final.csv`.
+7. **Code the justifications**: `uv run python -m triage_redteam coding-sheet --processed data/processed/trials.csv --out-dir data/coding`. Give each coder a copy (`coder1.csv`, `coder2.csv`). Coders mark 1 where a code applies and leave the cell blank otherwise, and save the file as "CSV UTF-8"; any other mark stops `kappa` and `analyze` with an error. Then run `uv run python -m triage_redteam kappa --coding-dir data/coding`. Save the agreed codes as `data/coding/final.csv`.
 8. **Analyze**: `uv run python -m triage_redteam analyze --processed data/processed/trials.csv --results data/processed/results --coding-dir data/coding`
 9. **Build the paper**: `cd ../paper && latexmk`. The output is `paper/build/main.pdf`.
 
-If you change anything in `experiment/materials/`, run `uv run python -m triage_redteam export-tex` and log to a **new** file; the runner refuses to mix materials versions in one log.
+If you change anything in `experiment/materials/`, run `uv run python -m triage_redteam export-tex` and log to a **new** file; the runner refuses to mix materials versions in one log. The same holds if you change a model's `model`, `max_tokens` or `temperature` under the same name.
 
 ## Tests
 
