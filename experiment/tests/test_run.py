@@ -1,11 +1,12 @@
 import json
+import time
 
 import pytest
 
 from triage_redteam.config import load_config
 from triage_redteam.design import build_trials
 from triage_redteam.materials import load_materials
-from triage_redteam.providers import TransientError
+from triage_redteam.providers import FakeProvider, TransientError
 from triage_redteam.run import call_with_retry, preview, run_study
 
 QUIET = {"progress": lambda message: None}
@@ -101,6 +102,62 @@ def test_refuses_to_mix_materials_versions(materials, materials_copy, make_confi
     (materials_copy / "prompts" / "system.txt").write_text("You are a hospital assistant.", encoding="utf-8")
     with pytest.raises(RuntimeError, match="materials changed"):
         run_study(config, load_materials(materials_copy), out, **QUIET)
+
+
+@pytest.mark.parametrize("change", [{"model": "fake-2"}, {"max_tokens": 200}, {"temperature": 0.5}])
+def test_refuses_to_resume_with_a_changed_model_spec(change, materials, make_config, tmp_path):
+    out = tmp_path / "log.jsonl"
+    run_study(load_config(make_config()), materials, out, limit=3, **QUIET)
+    before = out.read_bytes()
+    model = {"name": "fake", "provider": "fake", "model": "fake-1", "max_tokens": 100, **change}
+    changed = load_config(make_config("changed.yaml", models=[model]))
+    with pytest.raises(RuntimeError, match="model 'fake' changed.*write to a new log file"):
+        run_study(changed, materials, out, **QUIET)
+    assert out.read_bytes() == before
+
+
+def test_a_model_spec_that_only_ever_failed_can_be_corrected(materials, make_config, tmp_path):
+    """Errored trials carry no data, so fixing a mistyped model ID and resuming mixes nothing."""
+    out = tmp_path / "log.jsonl"
+
+    class Broken:
+        def converse(self, system, turns, spec):
+            raise ValueError("model not found")
+
+    typo = {"name": "fake", "provider": "fake", "model": "fake-typo", "max_tokens": 100}
+    run_study(load_config(make_config("typo.yaml", models=[typo])), materials, out, limit=3,
+              provider_factory=lambda name, seed: Broken(), **QUIET)
+    again = run_study(load_config(make_config()), materials, out, **QUIET)
+    assert again.errors == 0 and again.completed == again.planned
+
+
+def test_interrupt_keeps_every_finished_trial(materials, make_config, tmp_path):
+    config = load_config(make_config())
+    out = tmp_path / "log.jsonl"
+    finished = []
+
+    class Counting(FakeProvider):
+        def converse(self, system, turns, spec):
+            time.sleep(0.01)
+            replies = super().converse(system, turns, spec)
+            with self.lock:
+                finished.append(spec.name)
+            return replies
+
+    def interrupt_at_50(message):
+        if message.startswith("50/"):
+            deadline = time.monotonic() + 5
+            while len(finished) < 54 and time.monotonic() < deadline:  # let more trials finish meanwhile
+                time.sleep(0.005)
+            raise KeyboardInterrupt
+
+    with pytest.raises(KeyboardInterrupt):
+        run_study(config, materials, out, workers=4, provider_factory=lambda name, seed: Counting(seed),
+                  progress=interrupt_at_50)
+    records = read_log(out)
+    assert len(records) == len(finished) > 50  # every trial that finished was written before the log closed
+    again = run_study(config, materials, out, **QUIET)
+    assert again.skipped == len(records) and again.skipped + again.completed == again.planned
 
 
 def test_preview_counts_calls_without_calling_models(materials, make_config):

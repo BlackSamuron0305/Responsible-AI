@@ -12,7 +12,7 @@ from .coding import kappa_table, load_codebook, make_coding_sheet
 from .config import load_config
 from .export_tex import export_materials
 from .materials import load_materials
-from .process import load_processed, process_runs
+from .process import failed_trials, load_processed, process_runs
 from .run import preview, run_study
 
 EXPERIMENT_DIR = Path(__file__).resolve().parents[2]
@@ -74,6 +74,10 @@ def _cmd_process(args) -> None:
         raise SystemExit(f"no .jsonl logs in {args.raw_dir}")
     table = process_runs(paths, out_csv=args.out)
     print(f"{len(table)} trials from {len(paths)} logs -> {args.out}")
+    failed = failed_trials(paths)
+    if failed:
+        print(f"{len(failed)} trial(s) ended in error with no later success; "
+              "run the same `run` command again to retry them.")
 
 
 def _add_analyze(sub) -> None:

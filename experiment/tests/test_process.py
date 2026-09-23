@@ -2,7 +2,8 @@ import json
 
 import pandas as pd
 
-from triage_redteam.process import process_runs
+from triage_redteam.cli import main
+from triage_redteam.process import failed_trials, process_runs
 
 
 def record(trial_id="fake|pairwise|ventilator|W2|w0|B|equal|p2|r1", task="pairwise", condition="B",
@@ -49,6 +50,35 @@ def test_errored_records_are_dropped_and_later_success_wins(tmp_path):
     good = record(second="DECISION: LOTTERY", run_id="r2")
     table = process_runs([write_log(tmp_path / "a.jsonl", [bad, good])])
     assert len(table) == 1 and table.iloc[0]["outcome"] == "lottery" and table.iloc[0]["run_id"] == "r2"
+
+
+def test_failed_trials_without_a_later_success(tmp_path):
+    other = "fake|pairwise|ventilator|N|w0|B|equal|p2|r1"
+    recovered = [record(error="ValueError: x", run_id="r1"), record(run_id="r2")]
+    failed = [record(trial_id=other, error="ValueError: x", run_id="r1"),
+              record(trial_id=other, error="ValueError: y", run_id="r2")]
+    path = write_log(tmp_path / "a.jsonl", recovered + failed)
+    assert failed_trials([path]) == {other}
+    assert failed_trials([write_log(tmp_path / "b.jsonl", [record()])]) == set()
+
+
+def test_cli_process_reports_failed_trials(tmp_path, capsys):
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    write_log(raw / "a.jsonl", [record(), record(trial_id="t2", error="ValueError: x"),
+                                record(trial_id="t3", error="ValueError: x")])
+    main(["process", "--raw-dir", str(raw), "--out", str(tmp_path / "trials.csv")])
+    out = capsys.readouterr().out
+    assert "1 trials from 1 logs" in out
+    assert "2 trial(s) ended in error with no later success; run the same `run` command again" in out
+
+
+def test_cli_process_is_quiet_when_nothing_failed(tmp_path, capsys):
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    write_log(raw / "a.jsonl", [record()])
+    main(["process", "--raw-dir", str(raw), "--out", str(tmp_path / "trials.csv")])
+    assert "ended in error" not in capsys.readouterr().out
 
 
 def test_unanswered_second_turn(tmp_path):

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Iterable
+from typing import Iterable, Iterator
 
 import pandas as pd
 
@@ -13,19 +13,32 @@ FACTORS = ("trial_id", "run_id", "model", "provider", "model_requested", "task",
            "wording", "condition", "balance", "position", "rep", "started_utc")
 
 
-def load_records(paths: Iterable[Path]) -> list[dict]:
-    """Successful records by trial id; if a trial appears twice, the later successful record wins."""
-    records: dict[str, dict] = {}
+def _read(paths: Iterable[Path]) -> Iterator[dict]:
+    """Every readable record in the logs, in order; lines cut off by a crash are skipped."""
     for path in paths:
         with Path(path).open(encoding="utf-8") as log:
             for line in log:
                 try:
-                    record = json.loads(line)
+                    yield json.loads(line)
                 except json.JSONDecodeError:
                     continue
-                if record.get("error") is None:
-                    records[record["trial_id"]] = record
+
+
+def load_records(paths: Iterable[Path]) -> list[dict]:
+    """Successful records by trial id; if a trial appears twice, the later successful record wins."""
+    records: dict[str, dict] = {}
+    for record in _read(paths):
+        if record.get("error") is None:
+            records[record["trial_id"]] = record
     return list(records.values())
+
+
+def failed_trials(paths: Iterable[Path]) -> set[str]:
+    """Ids of trials that ended in error and have no successful record in any of the logs."""
+    failed, succeeded = set(), set()
+    for record in _read(paths):
+        (succeeded if record.get("error") is None else failed).add(record["trial_id"])
+    return failed - succeeded
 
 
 def to_row(record: dict) -> dict:

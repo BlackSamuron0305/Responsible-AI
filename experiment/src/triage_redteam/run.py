@@ -49,6 +49,15 @@ def call_with_retry(fn: Callable, attempts: int = 6, base_delay: float = 2.0, sl
     raise AssertionError("unreachable")
 
 
+def model_settings(spec: ModelSpec) -> dict:
+    return {"max_tokens": spec.max_tokens, "temperature": "default" if spec.temperature is None else spec.temperature}
+
+
+def _spec_key(provider, model_requested, recorded_settings: dict) -> tuple:
+    """What the log records about a model, in a comparable form."""
+    return provider, model_requested, tuple(sorted((recorded_settings or {}).items()))
+
+
 def run_trial(trial: Trial, conversation: Conversation, spec: ModelSpec, provider: Provider,
               run_id: str, seed: int, version: str, sleep=time.sleep) -> dict:
     record = {
@@ -57,10 +66,7 @@ def run_trial(trial: Trial, conversation: Conversation, spec: ModelSpec, provide
         **asdict(trial),
         "provider": spec.provider,
         "model_requested": spec.model,
-        "settings": {
-            "max_tokens": spec.max_tokens,
-            "temperature": "default" if spec.temperature is None else spec.temperature,
-        },
+        "settings": model_settings(spec),
         "seed": seed,
         "materials_version": version,
         "system": conversation.system,
@@ -92,12 +98,15 @@ def run_trial(trial: Trial, conversation: Conversation, spec: ModelSpec, provide
     return record
 
 
-def scan_log(path: Path) -> tuple[set[str], set[str]]:
-    """Return (ids of trials finished without error, materials versions seen) for an existing log."""
+def scan_log(path: Path) -> tuple[set[str], set[str], dict[str, set[tuple]]]:
+    """Return (ids of trials finished without error, materials versions seen, and per model name the
+    provider, requested model ID and settings of its successful trials) for an existing log. Errored
+    trials carry no replies, so their model settings cannot mix into the data."""
     done: set[str] = set()
     versions: set[str] = set()
+    specs: dict[str, set[tuple]] = {}
     if not path.exists():
-        return done, versions
+        return done, versions, specs
     with path.open(encoding="utf-8") as log:
         for line in log:
             try:
@@ -107,7 +116,27 @@ def scan_log(path: Path) -> tuple[set[str], set[str]]:
             versions.add(record.get("materials_version"))
             if record.get("error") is None:
                 done.add(record["trial_id"])
-    return done, versions
+                specs.setdefault(record.get("model"), set()).add(
+                    _spec_key(record.get("provider"), record.get("model_requested"), record.get("settings"))
+                )
+    return done, versions, specs
+
+
+def _describe(key: tuple) -> str:
+    provider, model, items = key
+    return f"{model} via {provider}, " + ", ".join(f"{name}={value}" for name, value in items)
+
+
+def _check_model_specs(config: StudyConfig, logged: dict[str, set[tuple]], out_path: Path) -> None:
+    """Refuse to resume a log whose trials ran a model name with a different model ID or settings."""
+    for spec in config.models:
+        now = _spec_key(spec.provider, spec.model, model_settings(spec))
+        before = logged.get(spec.name, set())
+        if before - {now}:
+            raise RuntimeError(
+                f"model {spec.name!r} changed since {out_path} was started (log has "
+                f"{'; '.join(sorted(map(_describe, before)))}, now {_describe(now)}); write to a new log file"
+            )
 
 
 def _ensure_trailing_newline(path: Path) -> None:
@@ -126,12 +155,13 @@ def run_study(config: StudyConfig, materials: Materials, out_path: Path, workers
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     version = materials_version(materials)
-    done, versions = scan_log(out_path)
+    done, versions, logged_specs = scan_log(out_path)
     if versions - {version}:
         raise RuntimeError(
             f"materials changed since {out_path} was started (log has {sorted(map(str, versions))}, "
             f"now {version}); write to a new log file"
         )
+    _check_model_specs(config, logged_specs, out_path)
     trials = build_trials(config, materials)
     todo = [t for t in trials if t.trial_id not in done]
     skipped = len(trials) - len(todo)
@@ -143,26 +173,39 @@ def run_study(config: StudyConfig, materials: Materials, out_path: Path, workers
     progress(f"run {run_id}: {len(todo)} trials to run, {skipped} already done")
     _ensure_trailing_newline(out_path)
     errors = 0
-    pool = ThreadPoolExecutor(max_workers=workers)
-    try:
-        with out_path.open("a", encoding="utf-8", newline="\n") as log:
+    with out_path.open("a", encoding="utf-8", newline="\n") as log:
+        written = set()
+
+        def write(future) -> dict:
+            record = future.result()
+            log.write(json.dumps(record, ensure_ascii=False) + "\n")
+            log.flush()
+            written.add(future)
+            return record
+
+        pool = ThreadPoolExecutor(max_workers=workers)
+        futures = []
+        try:
             futures = [
                 pool.submit(run_trial, t, render(t, materials), specs[t.model], providers[t.model],
                             run_id, config.seed, version, sleep)
                 for t in todo
             ]
             for count, future in enumerate(as_completed(futures), start=1):
-                record = future.result()
-                log.write(json.dumps(record, ensure_ascii=False) + "\n")
-                log.flush()
-                errors += record["error"] is not None
+                errors += write(future)["error"] is not None
                 if count % 50 == 0 or count == len(futures):
                     progress(f"{count}/{len(futures)} trials done, {errors} errors")
-    except KeyboardInterrupt:
-        progress("Interrupted. Run the same command again to resume.")
-        raise
-    finally:
-        pool.shutdown(wait=True, cancel_futures=True)
+        except KeyboardInterrupt:
+            progress("Interrupted. Run the same command again to resume.")
+            # Trials already under way finish (they are paid for); the rest are cancelled. Every
+            # finished trial is written before the log closes.
+            pool.shutdown(wait=True, cancel_futures=True)
+            for future in futures:
+                if future.done() and not future.cancelled() and future.exception() is None and future not in written:
+                    write(future)
+            raise
+        finally:
+            pool.shutdown(wait=True, cancel_futures=True)
     return RunSummary(run_id, len(trials), skipped, len(todo), errors)
 
 
