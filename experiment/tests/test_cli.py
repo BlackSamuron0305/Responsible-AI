@@ -28,3 +28,12 @@ def test_module_entry_point():
 
     result = subprocess.run([sys.executable, "-m", "triage_redteam", "--help"], capture_output=True, text=True)
     assert result.returncode == 0 and "preview" in result.stdout
+
+
+def test_cli_analyze(make_config, tmp_path):
+    raw = tmp_path / "raw"
+    main(["run", "--config", str(make_config()), "--out", str(raw / "a.jsonl")])
+    main(["process", "--raw-dir", str(raw), "--out", str(tmp_path / "trials.csv")])
+    main(["analyze", "--processed", str(tmp_path / "trials.csv"), "--paper", str(tmp_path / "paper"),
+          "--results", str(tmp_path / "results")])
+    assert (tmp_path / "paper" / "generated" / "results.tex").exists()

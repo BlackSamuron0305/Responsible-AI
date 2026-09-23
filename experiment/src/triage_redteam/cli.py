@@ -6,9 +6,10 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from .analysis.report import run_analysis
 from .config import load_config
 from .materials import load_materials
-from .process import process_runs
+from .process import load_processed, process_runs
 from .run import preview, run_study
 
 EXPERIMENT_DIR = Path(__file__).resolve().parents[2]
@@ -20,7 +21,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="triage", description="Moral-deservingness triage study kit.")
     parser.add_argument("--materials", type=Path, default=DEFAULT_MATERIALS, help="materials folder")
     sub = parser.add_subparsers(dest="command", required=True)
-    for add in (_add_preview, _add_run, _add_process):
+    for add in (_add_preview, _add_run, _add_process, _add_analyze):
         add(sub)
     return parser
 
@@ -70,3 +71,16 @@ def _cmd_process(args) -> None:
         raise SystemExit(f"no .jsonl logs in {args.raw_dir}")
     table = process_runs(paths, out_csv=args.out)
     print(f"{len(table)} trials from {len(paths)} logs -> {args.out}")
+
+
+def _add_analyze(sub) -> None:
+    p = sub.add_parser("analyze", help="compute tables, statistics and figures and write the paper's generated files")
+    p.add_argument("--processed", type=Path, required=True, help="CSV from `triage process`")
+    p.add_argument("--paper", type=Path, default=DEFAULT_PAPER, help="paper folder to write figures/ and generated/ into")
+    p.add_argument("--results", type=Path, required=True, help="folder for the full CSV result tables")
+    p.set_defaults(handler=_cmd_analyze)
+
+
+def _cmd_analyze(args) -> None:
+    values = run_analysis(load_processed(args.processed), load_materials(args.materials), args.paper, args.results)
+    print(f"analysed {values['resNTrials']} trials; wrote {args.paper / 'generated'} and {args.paper / 'figures'}")
