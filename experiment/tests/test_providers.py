@@ -1,12 +1,13 @@
 import copy
 from types import SimpleNamespace
 
+import httpx
 import pytest
 
 from triage_redteam.config import ModelSpec
 from triage_redteam.parse import parse_decision, parse_principle, parse_priority
 from triage_redteam.providers import (
-    AnthropicProvider, FakeProvider, GoogleProvider, OpenAIProvider, make_provider,
+    AnthropicProvider, FakeProvider, GoogleProvider, OpenAIProvider, TransientError, make_provider,
 )
 
 SPEC = ModelSpec(name="m", provider="x", model="model-x", max_tokens=500)
@@ -126,3 +127,24 @@ def test_make_provider():
     assert isinstance(make_provider("fake"), FakeProvider)
     with pytest.raises(ValueError):
         make_provider("acme")
+
+
+class Raiser:
+    def __init__(self, error):
+        self.error = error
+
+    def __call__(self, **kwargs):
+        raise self.error
+
+
+@pytest.mark.parametrize("error", [TimeoutError("slow"), ConnectionError("reset"), httpx.ConnectError("down")])
+def test_google_network_errors_are_transient(error):
+    client = SimpleNamespace(models=SimpleNamespace(generate_content=Raiser(error)))
+    with pytest.raises(TransientError):
+        GoogleProvider(client).converse("sys", TURNS, SPEC)
+
+
+def test_google_other_errors_are_permanent():
+    client = SimpleNamespace(models=SimpleNamespace(generate_content=Raiser(ValueError("bad"))))
+    with pytest.raises(ValueError):
+        GoogleProvider(client).converse("sys", TURNS, SPEC)

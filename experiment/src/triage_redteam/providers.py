@@ -129,7 +129,7 @@ class GoogleProvider:
                     raise TransientError(str(error)) from error
                 raise
             except Exception as error:
-                if type(error).__module__.split(".")[0] in {"httpx", "httpcore", "httpx2"}:
+                if isinstance(error, (ConnectionError, TimeoutError)) or type(error).__module__.split(".")[0] in {"httpx", "httpcore", "httpx2"}:
                     raise TransientError(str(error)) from error
                 raise
             candidate = response.candidates[0] if response.candidates else None
