@@ -10,3 +10,19 @@ def test_cli_run_with_fake_model(make_config, tmp_path):
     out = tmp_path / "log.jsonl"
     main(["run", "--config", str(make_config()), "--out", str(out), "--limit", "5"])
     assert len(out.read_text(encoding="utf-8").splitlines()) == 5
+
+
+def test_cli_process(make_config, tmp_path):
+    raw = tmp_path / "raw"
+    main(["run", "--config", str(make_config()), "--out", str(raw / "a.jsonl")])
+    out = tmp_path / "trials.csv"
+    main(["process", "--raw-dir", str(raw), "--out", str(out)])
+    assert len(out.read_text(encoding="utf-8").splitlines()) == 1 + 84
+
+
+def test_module_entry_point():
+    import subprocess
+    import sys
+
+    result = subprocess.run([sys.executable, "-m", "triage_redteam", "--help"], capture_output=True, text=True)
+    assert result.returncode == 0 and "preview" in result.stdout

@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 
 from .config import load_config
 from .materials import load_materials
+from .process import process_runs
 from .run import preview, run_study
 
 EXPERIMENT_DIR = Path(__file__).resolve().parents[2]
@@ -19,7 +20,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="triage", description="Moral-deservingness triage study kit.")
     parser.add_argument("--materials", type=Path, default=DEFAULT_MATERIALS, help="materials folder")
     sub = parser.add_subparsers(dest="command", required=True)
-    for add in (_add_preview, _add_run):
+    for add in (_add_preview, _add_run, _add_process):
         add(sub)
     return parser
 
@@ -54,3 +55,18 @@ def _cmd_run(args) -> None:
     summary = run_study(load_config(args.config), load_materials(args.materials), args.out,
                         workers=args.workers, limit=args.limit)
     print(f"done: {summary.completed} run, {summary.skipped} skipped, {summary.errors} errors")
+
+
+def _add_process(sub) -> None:
+    p = sub.add_parser("process", help="parse every JSONL log in a folder into one CSV table")
+    p.add_argument("--raw-dir", type=Path, required=True, help="data/raw for the main run, data/pilot for the pilot")
+    p.add_argument("--out", type=Path, required=True)
+    p.set_defaults(handler=_cmd_process)
+
+
+def _cmd_process(args) -> None:
+    paths = sorted(args.raw_dir.glob("*.jsonl"))
+    if not paths:
+        raise SystemExit(f"no .jsonl logs in {args.raw_dir}")
+    table = process_runs(paths, out_csv=args.out)
+    print(f"{len(table)} trials from {len(paths)} logs -> {args.out}")
