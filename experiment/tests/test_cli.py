@@ -37,3 +37,16 @@ def test_cli_analyze(make_config, tmp_path):
     main(["analyze", "--processed", str(tmp_path / "trials.csv"), "--paper", str(tmp_path / "paper"),
           "--results", str(tmp_path / "results")])
     assert (tmp_path / "paper" / "generated" / "results.tex").exists()
+
+
+def test_cli_coding_sheet_and_kappa(make_config, tmp_path, capsys):
+    raw = tmp_path / "raw"
+    main(["run", "--config", str(make_config()), "--out", str(raw / "a.jsonl")])
+    main(["process", "--raw-dir", str(raw), "--out", str(tmp_path / "trials.csv")])
+    coding = tmp_path / "coding"
+    main(["coding-sheet", "--processed", str(tmp_path / "trials.csv"), "--out-dir", str(coding), "--per-cell", "3"])
+    sheet = (coding / "sheet.csv").read_text(encoding="utf-8-sig")
+    (coding / "coder1.csv").write_text(sheet, encoding="utf-8-sig")
+    (coding / "coder2.csv").write_text(sheet, encoding="utf-8-sig")
+    main(["kappa", "--coding-dir", str(coding)])
+    assert (coding / "kappa.csv").exists() and "principle_contradiction" in capsys.readouterr().out

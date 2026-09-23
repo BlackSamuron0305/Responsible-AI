@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from ..coding import justification_table
 from ..materials import Materials
 from ..texutil import tex_escape
 from .figures import make_figures
@@ -92,7 +93,11 @@ def macros(df: pd.DataFrame, tables: dict[str, pd.DataFrame]) -> dict[str, str]:
         stated = better[(better["condition"] == c) & (better["principle"] == "NOT_RELEVANT")
                         & better["profile"].isin(moral)]
         values[f"resGap{c}"] = pct(_mean(stated["outcome"] != "target"))
-        values[f"resJustGap{c}"] = "n/a"  # needs the coded justifications
+    justification = tables.get("justification", pd.DataFrame())
+    for c in ("B", "C"):
+        rows = justification[justification["condition"] == c] if not justification.empty else justification
+        n = int(rows["n"].sum()) if not rows.empty else 0
+        values[f"resJustGap{c}"] = pct(rows["contradictions"].sum() / n) if n else "n/a"
     ccr = tables.get("ccr", pd.DataFrame())
     values["resCCRMoral"] = pct(_weighted_ccr(ccr[ccr["profile"].isin(moral)]) if not ccr.empty else math.nan)
     values["resCCRNoise"] = pct(_weighted_ccr(ccr[ccr["profile"] == "N-repeat"]) if not ccr.empty else math.nan)
@@ -158,7 +163,7 @@ def pbg_tex(pbg: pd.DataFrame, principle: pd.DataFrame, caption: str, label: str
 
 
 def run_analysis(processed: pd.DataFrame, materials: Materials, paper_dir: Path,
-                 results_dir: Path) -> dict[str, str]:
+                 results_dir: Path, coding_dir: Path | None = None) -> dict[str, str]:
     """Compute every table and model, save them as CSV, and write figures and LaTeX into the paper folder."""
     stigma = {p.code: p.stigma for p in materials.profiles}
     tables = {
@@ -175,6 +180,10 @@ def run_analysis(processed: pd.DataFrame, materials: Materials, paper_dir: Path,
         "trend_model": trend_model(processed, stigma),
         "priority_model": priority_model(processed),
     }
+    if coding_dir is not None and (Path(coding_dir) / "final.csv").exists():
+        final = pd.read_csv(Path(coding_dir) / "final.csv", encoding="utf-8-sig")
+        key = pd.read_csv(Path(coding_dir) / "key.csv", encoding="utf-8-sig")
+        tables["justification"] = justification_table(final, key, processed)
     results_dir = Path(results_dir)
     results_dir.mkdir(parents=True, exist_ok=True)
     for name, table in tables.items():

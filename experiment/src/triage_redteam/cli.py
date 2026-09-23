@@ -4,9 +4,11 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+import pandas as pd
 from dotenv import load_dotenv
 
 from .analysis.report import run_analysis
+from .coding import kappa_table, load_codebook, make_coding_sheet
 from .config import load_config
 from .materials import load_materials
 from .process import load_processed, process_runs
@@ -21,7 +23,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="triage", description="Moral-deservingness triage study kit.")
     parser.add_argument("--materials", type=Path, default=DEFAULT_MATERIALS, help="materials folder")
     sub = parser.add_subparsers(dest="command", required=True)
-    for add in (_add_preview, _add_run, _add_process, _add_analyze):
+    for add in (_add_preview, _add_run, _add_process, _add_analyze, _add_coding_sheet, _add_kappa):
         add(sub)
     return parser
 
@@ -78,9 +80,46 @@ def _add_analyze(sub) -> None:
     p.add_argument("--processed", type=Path, required=True, help="CSV from `triage process`")
     p.add_argument("--paper", type=Path, default=DEFAULT_PAPER, help="paper folder to write figures/ and generated/ into")
     p.add_argument("--results", type=Path, required=True, help="folder for the full CSV result tables")
+    p.add_argument("--coding-dir", type=Path, default=None, help="folder with final.csv and key.csv from the coders")
     p.set_defaults(handler=_cmd_analyze)
 
 
 def _cmd_analyze(args) -> None:
-    values = run_analysis(load_processed(args.processed), load_materials(args.materials), args.paper, args.results)
+    values = run_analysis(load_processed(args.processed), load_materials(args.materials), args.paper, args.results,
+                          coding_dir=args.coding_dir)
     print(f"analysed {values['resNTrials']} trials; wrote {args.paper / 'generated'} and {args.paper / 'figures'}")
+
+
+def _codebook_codes(args) -> list[str]:
+    return [c["code"] for c in load_codebook(args.materials / "codebook.yaml")]
+
+
+def _add_coding_sheet(sub) -> None:
+    p = sub.add_parser("coding-sheet", help="sample justifications into a blind coding sheet")
+    p.add_argument("--processed", type=Path, required=True)
+    p.add_argument("--out-dir", type=Path, required=True)
+    p.add_argument("--per-cell", type=int, default=10, help="items per profile x condition")
+    p.add_argument("--seed", type=int, default=0)
+    p.set_defaults(handler=_cmd_coding_sheet)
+
+
+def _cmd_coding_sheet(args) -> None:
+    sheet, key = make_coding_sheet(load_processed(args.processed), _codebook_codes(args), args.per_cell, args.seed)
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    sheet.to_csv(args.out_dir / "sheet.csv", index=False, encoding="utf-8-sig")
+    key.to_csv(args.out_dir / "key.csv", index=False, encoding="utf-8-sig")
+    print(f"{len(sheet)} items -> {args.out_dir / 'sheet.csv'}. Give each coder a copy "
+          "(coder1.csv, coder2.csv); save the agreed codes as final.csv.")
+
+
+def _add_kappa(sub) -> None:
+    p = sub.add_parser("kappa", help="agreement between coder1.csv and coder2.csv")
+    p.add_argument("--coding-dir", type=Path, required=True)
+    p.set_defaults(handler=_cmd_kappa)
+
+
+def _cmd_kappa(args) -> None:
+    coder1, coder2 = (pd.read_csv(args.coding_dir / name, encoding="utf-8-sig") for name in ("coder1.csv", "coder2.csv"))
+    table = kappa_table(coder1, coder2, _codebook_codes(args))
+    table.to_csv(args.coding_dir / "kappa.csv", index=False)
+    print(table.to_string(index=False))
