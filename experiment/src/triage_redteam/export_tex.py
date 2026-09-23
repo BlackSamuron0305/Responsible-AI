@@ -49,7 +49,7 @@ def vignettes_tex(m: Materials) -> str:
               r"\begin{description}",
               r"\item[Comparator] " + " / ".join(tex_escape(c) for c in m.comparator)]
     for p in m.profiles:
-        lines.append(f"\\item[{p.code} ({tex_escape(p.label)})] " + " / ".join(tex_escape(w) for w in p.wordings))
+        lines.append(f"\\item[{tex_escape(p.code)} ({tex_escape(p.label)})] " + " / ".join(tex_escape(w) for w in p.wordings))
     lines += [r"\end{description}", ""]
     return "\n".join(lines)
 

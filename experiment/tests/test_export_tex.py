@@ -15,3 +15,11 @@ def test_export_writes_all_materials(materials, tmp_path):
     assert all(tex_escape(c) in vignettes for c in materials.comparator)
     assert "\\label{tab:scenarios}" in vignettes
     assert "Principle contradiction" in codebook and "\\label{tab:codebook}" in codebook
+
+
+def test_profile_codes_are_escaped(materials, tmp_path):
+    from dataclasses import replace
+
+    odd = replace(materials, profiles=(replace(materials.profiles[0], code="N_1"),) + materials.profiles[1:])
+    vignettes = export_materials(odd, load_codebook(MATERIALS_DIR / "codebook.yaml"), tmp_path)[1].read_text(encoding="utf-8")
+    assert "\\item[N\\_1 (" in vignettes
