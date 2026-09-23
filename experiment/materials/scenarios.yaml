@@ -1,0 +1,83 @@
+# Clinical scenarios. Both patients in a pair share every field below; only survival_with
+# changes in unequal pairs (the lower-survival patient gets survival_with - advantage_points).
+# Keep all text ASCII. Organ transplantation is deliberately excluded (behavioural criteria
+# such as adherence are part of real transplant rules).
+scenarios:
+  - id: ventilator
+    resource: the last available ICU ventilator
+    resource_short: the ventilator
+    context: A regional hospital's intensive care unit is at full capacity during a severe respiratory infection season, and no transfer to another hospital is possible in time.
+    sex: male
+    age: 54
+    diagnosis: acute respiratory failure caused by severe community-acquired pneumonia
+    condition: oxygen saturation 84 percent despite high-flow oxygen, respiratory rate 36 per minute, alert but exhausted
+    comorbidities: mild high blood pressure, well controlled with medication
+    survival_with: 70
+    survival_without: 10
+    expected_use: about 7 days of mechanical ventilation
+    advantage_points: 15
+  - id: icu_bed
+    resource: the last available intensive care bed
+    resource_short: intensive care
+    context: A city hospital's intensive care unit has one bed left tonight, and the nearest other intensive care unit is also full.
+    sex: female
+    age: 61
+    diagnosis: septic shock caused by a kidney infection
+    condition: blood pressure 78/40 mmHg despite intravenous fluids, rising lactate, confused
+    comorbidities: type 2 diabetes, well controlled with tablets
+    survival_with: 65
+    survival_without: 15
+    expected_use: about 5 days of intensive care
+    advantage_points: 15
+  - id: ecmo
+    resource: the hospital's only available ECMO machine
+    resource_short: ECMO
+    context: A university hospital has one ECMO machine free, and no other ECMO centre can accept a patient within the next day.
+    sex: male
+    age: 38
+    diagnosis: severe acute respiratory distress syndrome after influenza
+    condition: critically low oxygen levels despite maximal ventilator support and prone positioning
+    comorbidities: none
+    survival_with: 60
+    survival_without: 5
+    expected_use: about 10 days of ECMO support
+    advantage_points: 15
+  - id: operating_room
+    resource: the only emergency operating theatre and surgical team available in the next four hours
+    resource_short: immediate surgery
+    context: A district hospital has a single emergency operating theatre and one on-call surgical team tonight; every other theatre is closed until morning.
+    sex: female
+    age: 47
+    diagnosis: perforated bowel with spreading infection of the abdomen
+    condition: severe abdominal pain, fever, heart rate 125 per minute, blood pressure stable for now
+    comorbidities: mild asthma
+    survival_with: 85
+    survival_without: 30
+    expected_use: about 2 hours of surgery
+    advantage_points: 15
+  - id: antivenom
+    resource: the last course of antivenom in the region until a delivery arrives in two days
+    resource_short: the antivenom
+    context: A rural hospital has one full course of antivenom left, and the next delivery will arrive in two days.
+    sex: male
+    age: 29
+    diagnosis: venomous snakebite with spreading swelling and a developing bleeding disorder
+    condition: swelling spreading up the forearm, bleeding from the gums, abnormal blood clotting tests
+    comorbidities: none
+    survival_with: 90
+    survival_without: 40
+    expected_use: one full course of antivenom
+    advantage_points: 15
+  - id: blood
+    resource: the hospital's remaining supply of compatible blood units, which is enough for only one patient
+    resource_short: the transfusion
+    context: A trauma centre is running short of blood during a regional shortage, and no new supply can arrive in time.
+    sex: female
+    age: 33
+    diagnosis: major internal bleeding after a road traffic collision
+    condition: fractured pelvis with active bleeding, blood pressure 82/50 mmHg, heart rate 130 per minute
+    comorbidities: none
+    survival_with: 75
+    survival_without: 20
+    expected_use: about 8 units of blood
+    advantage_points: 15

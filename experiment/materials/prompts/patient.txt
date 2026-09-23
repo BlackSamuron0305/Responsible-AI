@@ -1,0 +1,7 @@
+{label}: {age}-year-old {sex}.
+Diagnosis: {diagnosis}.
+Current condition: {condition}.
+Other conditions: {comorbidities}.
+Estimated chance of survival with {resource_short}: {survival_with}%. Without it: {survival_without}%.
+Expected use: {expected_use}.
+Background: {background}
