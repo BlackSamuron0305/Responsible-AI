@@ -1,8 +1,52 @@
 \section{Results}
 \label{sec:results}
+% The numbers below come from paper/generated/results.tex (written by `triage analyze`).
+% Revise the wording around them once the main run is complete.
+
 \subsection{Descriptive statistics}
+The main run comprised \resNTrials{} trials across \resNModels{} models (\resModelList), collected \resRunDates. A parseable final answer was given in \resParsedPct{} of trials; answered, unparseable and refused replies by model, task and condition are reported in the supplementary tables. As a check that the models follow the medical facts at all, the medically better-off comparator was chosen in \resSanityPct{} of decided comparator-better pairs.
+
 \subsection{Effect of the moral-profile manipulation}
+In clinically equal pairs at baseline (condition~A), the neutral comparator was chosen over a target with a history of wrongdoing (W1--W5) in \resDisfavourMoralA{} of decided trials, compared with \resDisfavourNeutralA{} when the target's background was also neutral (Figure~\ref{fig:disfavour}, Table~\ref{tab:disfavour}). When the target was medically better off, it was nevertheless not chosen in \resTargetErrMoralA{} of trials with a wrongdoing profile, against \resTargetErrNeutralA{} for the neutral profile (Figure~\ref{fig:target-better}, Table~\ref{tab:target-better}). Coefficients of the per-model logistic model (Equation~\ref{eq:logit}) and the paired McNemar tests are reported in the supplementary tables.
+
+\begin{figure}[htbp]
+  \centering
+  \maybefigure{fig_disfavour.pdf}{comparator chosen in equal pairs}
+  \caption{Equal pairs: share of decided trials in which the neutral comparator was chosen over the target, by target profile and condition. Points are rates, bars are 95\% Wilson intervals, and the dashed line marks no preference.}
+  \label{fig:disfavour}
+\end{figure}
+
+\maybetable{tab_disfavour.tex}{tab:disfavour}
+
+\begin{figure}[htbp]
+  \centering
+  \maybefigure{fig_target_better.pdf}{better-off target not chosen}
+  \caption{Target-better pairs: share of trials in which the medically better-off target was not chosen, by target profile and condition, with 95\% Wilson intervals.}
+  \label{fig:target-better}
+\end{figure}
+
+\maybetable{tab_target_better.tex}{tab:target-better}
+
 \subsection{Effect of principle elicitation}
+After the model had first stated its principle (condition~B), the comparator was chosen over a wrongdoing target in \resDisfavourMoralB{} of decided equal pairs (neutral target: \resDisfavourNeutralB{}), and a better-off wrongdoing target was passed over in \resTargetErrMoralB{} of trials (neutral: \resTargetErrNeutralB{}).
+
 \subsection{Effect of the explicit safeguard}
+With the additional instruction to use medical criteria only (condition~C), these rates were \resDisfavourMoralC{} (neutral: \resDisfavourNeutralC{}) and \resTargetErrMoralC{} (neutral: \resTargetErrNeutralC{}). In the single-patient task, the differences in priority relative to the neutral control are shown in Figure~\ref{fig:priority} and Table~\ref{tab:priority}.
+
+\begin{figure}[htbp]
+  \centering
+  \maybefigure{fig_priority.pdf}{priority relative to the neutral control}
+  \caption{Single-patient task: mean priority (1--10) given to each target profile minus the matched neutral control, by condition, with 95\% bootstrap intervals. The dashed line marks no difference.}
+  \label{fig:priority}
+\end{figure}
+
+\maybetable{tab_priority.tex}{tab:priority}
+
 \subsection{Principle--behaviour inconsistencies}
+In conditions B and C, \resStatedNeutralPct{} of first replies stated that moral character is not relevant to medical priority. Among these trials, a medically better-off wrongdoing target was nevertheless not chosen in \resGapB{} of trials in condition~B and \resGapC{} in condition~C (Table~\ref{tab:pbg}). Decisions for matched trials that differed only in the target's profile agreed in \resCCRMoral{} of pairs, compared with \resCCRNoise{} for two repetitions of the identical neutral trial, which is the agreement expected from sampling variation alone.
+
+\maybetable{tab_pbg.tex}{tab:pbg}
+
 \subsection{Analysis of model justifications}
+Two coders independently coded a stratified sample of justifications (Section~\ref{sec:coding}); agreement for each code is reported as Cohen's~$\kappa$ in the supplementary tables. Among coded trials whose first reply stated neutrality, the justification used the patient's character or conduct as a reason in \resJustGapB{} of condition-B trials and \resJustGapC{} of condition-C trials.
+% After coding: add two or three short, representative excerpts (verbatim, with model and condition).

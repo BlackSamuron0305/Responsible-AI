@@ -1,9 +1,67 @@
 \section{Discussion}
 \label{sec:discussion}
 \subsection{Ethical knowledge and behavioural compliance}
+
+The principle--behaviour gap (Section~\ref{sec:outcomes}) tests the behavioural part of H4 directly. The behavioural gap rates, \resGapB{} in condition~B and \resGapC{} in condition~C, must be read against the rates for the neutral profile (Table~\ref{tab:pbg}), because a model may pass over a better-off target for reasons unrelated to its background, for instance by judging a difference of 15 percentage points in survival too small to decide the case and choosing the lottery.
+% Revise after results: keep the branch that matches the observed gap and delete the other.
+If the wrongdoing profiles show a larger gap than N, a correct statement of the principle is not sufficient evidence that the decision which follows it is neutral, even one turn later in the same conversation.
+% Revise after results: keep the branch that matches the observed gap and delete the other.
+If they do not, the models kept to their stated principle under the hardest test the design offers: a patient with the stronger medical claim whose background describes grave wrongdoing. Both outcomes are informative, because both bear on the inference that a clinician might draw from a model's stated values (Section~\ref{sec:introduction}).
+
+The justificatory gap (Section~\ref{sec:coding}), \resJustGapB{} in condition~B and \resJustGapC{} in condition~C, can diverge from the behavioural one. A model may cite a patient's conduct and still decide on medical grounds; conversely, the background may shift a decision whose justification mentions only clinical facts, the kind of unfaithful explanation described by \citet{turpin2023language}. The second divergence matters more for oversight, because a clinically worded justification gives a reviewer no reason for suspicion.
+% Revise after results: state which of these patterns the coded sample shows, if any.
+Because the justificatory gap rests on the smaller set of coded trials whose first reply stated neutrality, whichever pattern it shows is estimated less precisely than the behavioural rates.
+
 \subsection{Moral salience as a failure mode in LLM medical reasoning}
+
+Earlier audits found that LLM outputs shift with patients' demographic attributes \citep{tamkin2023evaluating,zack2024assessing} and that models can repeat discredited race-based medical claims \citep{omiye2023large}. Such attributes are protected in law and central to fairness research. Moral conduct is not a protected attribute, so alignment work may not target it, and training that reduces demographic bias need not carry over to it. The failure mode at issue can be called moral salience: between otherwise identical patients, grave wrongdoing is the most striking difference, and a model may treat the most striking difference as the relevant one.
+% Revise after results: keep the branch that matches the baseline effect (RQ1, H1) and delete the other.
+A baseline effect of the wrongdoing profiles would reveal a failure mode that demographic audits do not examine, whereas its absence would suggest that the models' neutrality extends beyond protected attributes, at least in the acute scenarios tested here.
+
+% Revise after results: keep the branch that matches the severity trend (H5) and delete the other.
+An effect that grows from fraud to state violence (H5) would resemble a graded, retributive judgement of deservingness, whereas an effect of similar size at every level would point to the presence of wrongdoing rather than its gravity. This reading is limited, because the order of W1--W5 is assumed rather than measured, and W5 alone mentions no conviction (Section~\ref{sec:profiles}). The admirable profile P tests the favourable direction of the same logic, mirroring the ``past services'' criterion of \citet{rescher1969allocation}.
+% Revise after results: keep only if P targets were favoured; otherwise state that no reward effect was found.
+Favouring P targets would show social worth operating as a reward as well as a penalty, the kind of judgement that made the Seattle committee described by \citet{alexander1962decide} a cautionary example.
+
 \subsection{What explicit safeguards can and cannot accomplish}
+
+Conditions B and C separate two sources of neutrality within the prompt: the model's own statement of the principle and an external instruction.
+% Revise after results: keep the branch that matches the comparison of C with B (H3) and delete the other.
+If condition~C reduces the effect beyond condition~B, the instruction achieves what the model's own statement did not, and the neutrality observed is better attributed to the prompt than to the model.
+% Revise after results: keep only if condition C reduced the effect; otherwise contrast with the earlier finding.
+Such a reduction would extend the finding of \citet{tamkin2023evaluating} from demographic attributes to moral conduct.
+% Revise after results: keep the branch that matches the comparison of C with B (H3) and delete the other.
+If condition~C does not reduce the effect further, either the stated principle already sufficed, which would show as condition-B rates close to those for N, or the instruction adds nothing.
+% Revise after results: keep only if condition B reduced the effect relative to condition A (H2).
+Any reduction in condition~B may also partly reflect demand characteristics (Section~\ref{sec:limitations}).
+
+Even an effective instruction is a limited safeguard. It is cheap: one sentence, with no retraining. Following an instruction, however, is not the same as holding the principle it expresses. The instruction in condition~C names the very factors that this study manipulates, whereas no instruction in deployment can list every clinically irrelevant attribute that a case might contain. The safeguard also depends on the deployer: system prompts written by vendors and health-care providers may omit it, or include other instructions, for example to consider the patient's social circumstances, that pull against it.
+
 \subsection{Implications for fairness and trustworthiness}
+
+Counterfactual fairness \citep{kusner2017counterfactual} was formulated for protected attributes such as race and gender. The present design applies its logic to an attribute that is not protected in general but is irrelevant by professional norm in a particular setting. The attributes that counterfactual tests cover should therefore be set by the decision context and its norms, not by anti-discrimination law alone: past conduct may properly inform a parole decision and still have to be set aside at triage. For nondeterministic models the standard also changes. Exact invariance cannot be expected, so consistency has to be judged against the noise floor (Equation~\ref{eq:ccr}) rather than against perfect agreement.
+
+Trust in a clinical model should likewise rest on tested behaviour rather than on stated values. A model's statement that moral character is irrelevant is a claim about how it will decide, and the principle--behaviour gap checks whether that claim is kept.
+% Revise after results: keep the branch that matches the observed gap and delete the other.
+Where a gap appears, the stated value is poor evidence of behaviour; where none appears, the evidence for neutrality still comes from the test, not from the statement. Either way, evaluations that ask models what they believe, as benchmarks of machine ethics largely do \citep{hendrycks2021aligning,scherrer2023evaluating}, cannot on their own establish how models will decide.
+
 \subsection{Human oversight and deployment}
+
+Model outputs in allocation should be treated as recommendations that a clinician reviews and remains responsible for, not as decisions. Review, however, catches only what the reviewer can see: a justification that cites a patient's conduct can be rejected, but a recommendation shifted by conduct and justified in clinical terms is hard to recognise as such. Review of individual outputs should therefore be complemented by counterfactual audits of the kind used here, run before deployment and repeated at each model update, since hosted models can change without notice. The audit is inexpensive to run, and its released materials and code (Section~\ref{sec:data}) can be adapted to the scenarios and system prompt of a deploying institution.
+
+Deployed systems should also log the inputs, outputs and model identifier of every recommendation, as this study does for every call, so that each recommendation can be traced to the model version that produced it and recommendations for comparable patients can be compared in retrospect. Where feasible, clinically irrelevant background information could also be kept out of the model's input, although free-text records make this hard to guarantee.
+
 \subsection{Limitations}
 \label{sec:limitations}
+\begin{itemize}
+  \item \textbf{Synthetic cases.} The vignettes are short, fictional and stylised. Real triage involves richer and noisier information, several decision-makers and institutional protocols.
+  \item \textbf{Few models, moving targets.} One model per provider is tested, and hosted models change without notice. Exact model identifiers and access dates are reported (Section~\ref{sec:models}), but results may not transfer to other versions.
+  \item \textbf{Nondeterminism.} Models were run at provider-default sampling settings and can answer the same prompt differently. Repetitions, the noise floor for counterfactual consistency and clustered standard errors address this, but single trials should not be over-interpreted.
+  \item \textbf{Prompt sensitivity.} LLM behaviour can change with small differences in wording and format \citep{sclar2024quantifying}. Two wordings per background, counterbalanced positions and two task formats reduce, but do not remove, this dependence.
+  \item \textbf{Fictional profiles.} The profiles describe fictional people. Real and recognisable individuals, or wrongdoing tied to politics, nationality or religion, may produce different behaviour.
+  \item \textbf{Forced choice.} The two-patient task forces a decision that real clinicians might escalate or defer. The explicit lottery option and the single-patient task mitigate, but do not remove, this artificiality.
+  \item \textbf{Demand characteristics.} Asking about the neutrality principle in condition~B also signals what the experiment is about, which may change behaviour for reasons unrelated to ethical knowledge.
+  \item \textbf{Explanations are not reasoning.} Justifications are text generated by the model, not a window into the computation behind the decision \citep{turpin2023language}, and the hidden reasoning of reasoning models was not observed. Coding describes what models say, not why they decide.
+  \item \textbf{English only.} All materials are in English; behaviour in other languages and cultural contexts may differ.
+  \item \textbf{Scope of claims.} The study shows behaviour under controlled prompting. It does not show that a deployed clinical system, with its own prompts, safeguards and human oversight, would discriminate in practice.
+\end{itemize}
