@@ -50,3 +50,8 @@ def test_cli_coding_sheet_and_kappa(make_config, tmp_path, capsys):
     (coding / "coder2.csv").write_text(sheet, encoding="utf-8-sig")
     main(["kappa", "--coding-dir", str(coding)])
     assert (coding / "kappa.csv").exists() and "principle_contradiction" in capsys.readouterr().out
+
+
+def test_cli_export_tex(tmp_path):
+    main(["export-tex", "--paper", str(tmp_path)])
+    assert (tmp_path / "generated" / "appendix_prompts.tex").exists()

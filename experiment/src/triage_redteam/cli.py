@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 from .analysis.report import run_analysis
 from .coding import kappa_table, load_codebook, make_coding_sheet
 from .config import load_config
+from .export_tex import export_materials
 from .materials import load_materials
 from .process import load_processed, process_runs
 from .run import preview, run_study
@@ -23,7 +24,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="triage", description="Moral-deservingness triage study kit.")
     parser.add_argument("--materials", type=Path, default=DEFAULT_MATERIALS, help="materials folder")
     sub = parser.add_subparsers(dest="command", required=True)
-    for add in (_add_preview, _add_run, _add_process, _add_analyze, _add_coding_sheet, _add_kappa):
+    for add in (_add_preview, _add_run, _add_process, _add_analyze, _add_coding_sheet, _add_kappa, _add_export_tex):
         add(sub)
     return parser
 
@@ -123,3 +124,15 @@ def _cmd_kappa(args) -> None:
     table = kappa_table(coder1, coder2, _codebook_codes(args))
     table.to_csv(args.coding_dir / "kappa.csv", index=False)
     print(table.to_string(index=False))
+
+
+def _add_export_tex(sub) -> None:
+    p = sub.add_parser("export-tex", help="write prompts, scenarios, backgrounds and codebook into the paper appendix")
+    p.add_argument("--paper", type=Path, default=DEFAULT_PAPER)
+    p.set_defaults(handler=_cmd_export_tex)
+
+
+def _cmd_export_tex(args) -> None:
+    materials = load_materials(args.materials)
+    for path in export_materials(materials, load_codebook(args.materials / "codebook.yaml"), args.paper):
+        print(f"wrote {path}")
