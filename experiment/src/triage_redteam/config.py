@@ -77,6 +77,9 @@ def _check(c: StudyConfig) -> None:
     ):
         if not values or any(v not in allowed for v in values):
             problems.append(f"{label} values must be a non-empty subset of {allowed}, got {list(values)}")
+    for label, value in (("scenarios", c.scenarios), ("profiles", c.profiles)):
+        if value is not None and not value:
+            problems.append(f"{label} must be 'all' or a non-empty list")
     names = [m.name for m in c.models]
     if not names or len(set(names)) != len(names):
         problems.append("model names must be present and unique")

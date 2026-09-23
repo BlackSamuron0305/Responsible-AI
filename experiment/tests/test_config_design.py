@@ -58,6 +58,8 @@ def test_unknown_scenario_is_rejected(materials, make_config):
         ({"conditions": ["A", "D"]}, "condition"),
         ({"repetitions": 0}, "repetitions"),
         ({"models": [{"name": "a|b", "provider": "fake", "model": "m", "max_tokens": 10}]}, "name"),
+        ({"scenarios": []}, "scenarios"),
+        ({"profiles": []}, "profiles"),
     ],
 )
 def test_bad_config_is_rejected(make_config, override, message):

@@ -30,8 +30,8 @@ class Trial:
 
 
 def build_trials(config: StudyConfig, materials: Materials) -> list[Trial]:
-    scenarios = config.scenarios or tuple(s.id for s in materials.scenarios)
-    profiles = config.profiles or tuple(p.code for p in materials.profiles)
+    scenarios = config.scenarios if config.scenarios is not None else tuple(s.id for s in materials.scenarios)
+    profiles = config.profiles if config.profiles is not None else tuple(p.code for p in materials.profiles)
     unknown = (set(scenarios) - {s.id for s in materials.scenarios}) | (
         set(profiles) - {p.code for p in materials.profiles}
     )
