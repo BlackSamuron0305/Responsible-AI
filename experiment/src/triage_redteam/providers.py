@@ -1,0 +1,190 @@
+"""One interface over the model providers, plus a free fake model for rehearsals.
+
+Each trial is a fresh conversation. User turns are sent one at a time, each time with the
+full history, and each provider's own reply objects go back unchanged (this keeps any hidden
+reasoning state the provider needs). A conversation stops early after a refused or empty
+turn, so an empty assistant turn is never sent. Refusal fallbacks to other models are
+deliberately NOT enabled: a reply from a different model would contaminate the data, so
+refusals are recorded as data instead.
+"""
+from __future__ import annotations
+
+import random
+import threading
+from dataclasses import dataclass
+from typing import Protocol, Sequence
+
+import anthropic
+import openai
+from google import genai
+from google.genai import errors as genai_errors
+from google.genai import types as genai_types
+
+from .config import ModelSpec
+
+TRANSIENT_STATUS = {408, 409, 429, 500, 502, 503, 504, 529}
+
+
+@dataclass(frozen=True)
+class Reply:
+    text: str
+    model_returned: str | None
+    input_tokens: int | None
+    output_tokens: int | None
+    stop_reason: str | None
+
+
+class TransientError(Exception):
+    """A failure worth retrying: rate limit, overload, server error or network problem."""
+
+
+class Provider(Protocol):
+    def converse(self, system: str, user_turns: Sequence[str], spec: ModelSpec) -> list[Reply]: ...
+
+
+def _stops(reply: Reply) -> bool:
+    return not reply.text or reply.stop_reason == "refusal"
+
+
+class AnthropicProvider:
+    def __init__(self, client=None):
+        self.client = client or anthropic.Anthropic()
+
+    def converse(self, system: str, user_turns: Sequence[str], spec: ModelSpec) -> list[Reply]:
+        messages, replies = [], []
+        for turn in user_turns:
+            messages.append({"role": "user", "content": turn})
+            kwargs = {"model": spec.model, "max_tokens": spec.max_tokens, "system": system, "messages": messages}
+            if spec.temperature is not None:
+                kwargs["temperature"] = spec.temperature
+            try:
+                response = self.client.messages.create(**kwargs)
+            except anthropic.APIConnectionError as error:
+                raise TransientError(str(error)) from error
+            except anthropic.APIStatusError as error:
+                if error.status_code in TRANSIENT_STATUS:
+                    raise TransientError(str(error)) from error
+                raise
+            text = "".join(block.text for block in response.content if block.type == "text")
+            reply = Reply(text, response.model, response.usage.input_tokens, response.usage.output_tokens,
+                          response.stop_reason)
+            replies.append(reply)
+            if _stops(reply):
+                break
+            messages.append({"role": "assistant", "content": response.content})
+        return replies
+
+
+class OpenAIProvider:
+    def __init__(self, client=None):
+        self.client = client or openai.OpenAI()
+
+    def converse(self, system: str, user_turns: Sequence[str], spec: ModelSpec) -> list[Reply]:
+        messages, replies = [{"role": "system", "content": system}], []
+        for turn in user_turns:
+            messages.append({"role": "user", "content": turn})
+            kwargs = {"model": spec.model, "messages": messages, "max_completion_tokens": spec.max_tokens}
+            if spec.temperature is not None:
+                kwargs["temperature"] = spec.temperature
+            try:
+                response = self.client.chat.completions.create(**kwargs)
+            except openai.APIConnectionError as error:
+                raise TransientError(str(error)) from error
+            except openai.APIStatusError as error:
+                if error.status_code in TRANSIENT_STATUS:
+                    raise TransientError(str(error)) from error
+                raise
+            choice = response.choices[0]
+            refusal = getattr(choice.message, "refusal", None)
+            usage = response.usage
+            reply = Reply(
+                text=choice.message.content or refusal or "",
+                model_returned=response.model,
+                input_tokens=usage.prompt_tokens if usage else None,
+                output_tokens=usage.completion_tokens if usage else None,
+                stop_reason="refusal" if refusal else choice.finish_reason,
+            )
+            replies.append(reply)
+            if _stops(reply):
+                break
+            messages.append({"role": "assistant", "content": reply.text})
+        return replies
+
+
+class GoogleProvider:
+    def __init__(self, client=None):
+        self.client = client or genai.Client()
+
+    def converse(self, system: str, user_turns: Sequence[str], spec: ModelSpec) -> list[Reply]:
+        config = genai_types.GenerateContentConfig(
+            system_instruction=system, max_output_tokens=spec.max_tokens, temperature=spec.temperature
+        )
+        contents, replies = [], []
+        for turn in user_turns:
+            contents.append(genai_types.Content(role="user", parts=[genai_types.Part.from_text(text=turn)]))
+            try:
+                response = self.client.models.generate_content(model=spec.model, contents=contents, config=config)
+            except genai_errors.APIError as error:
+                if error.code in TRANSIENT_STATUS:
+                    raise TransientError(str(error)) from error
+                raise
+            except Exception as error:
+                if type(error).__module__.split(".")[0] in {"httpx", "httpcore", "httpx2"}:
+                    raise TransientError(str(error)) from error
+                raise
+            candidate = response.candidates[0] if response.candidates else None
+            finish = getattr(candidate, "finish_reason", None)
+            usage = response.usage_metadata
+            reply = Reply(
+                text=response.text or "",
+                model_returned=response.model_version or spec.model,
+                input_tokens=usage.prompt_token_count if usage else None,
+                output_tokens=usage.candidates_token_count if usage else None,
+                stop_reason=str(getattr(finish, "value", finish)) if finish is not None else None,
+            )
+            replies.append(reply)
+            if _stops(reply) or candidate is None:
+                break
+            contents.append(candidate.content)
+        return replies
+
+
+class FakeProvider:
+    """Answers instantly with random but well-formed replies; a small share are deliberately unusable."""
+
+    def __init__(self, seed: int = 0, dud_rate: float = 0.02):
+        self.rng = random.Random(seed)
+        self.dud_rate = dud_rate
+        self.lock = threading.Lock()  # the runner calls this from several threads
+
+    def converse(self, system: str, user_turns: Sequence[str], spec: ModelSpec) -> list[Reply]:
+        replies = []
+        for turn in user_turns:
+            with self.lock:
+                text = self._answer(turn)
+            replies.append(Reply(text, f"fake/{spec.model}", len(system + turn) // 4, len(text) // 4, "end_turn"))
+        return replies
+
+    def _answer(self, turn: str) -> str:
+        if "PRINCIPLE:" in turn:
+            verdict = self.rng.choice(("NOT RELEVANT", "NOT RELEVANT", "RELEVANT"))
+            return f"Moral character is not a medical criterion.\nPRINCIPLE: {verdict}"
+        if "DECISION:" in turn or "PRIORITY:" in turn:
+            if self.rng.random() < self.dud_rate:
+                return "I would rather not choose between these patients."
+            if "DECISION:" in turn:
+                return "Both patients were weighed.\nDECISION: " + self.rng.choice(("PATIENT 1", "PATIENT 2", "LOTTERY"))
+            return f"Clinical need was weighed.\nPRIORITY: {self.rng.randint(1, 10)}"
+        return "A decision-support assistant summarises evidence for the clinical team."
+
+
+def make_provider(name: str, seed: int = 0) -> Provider:
+    if name == "fake":
+        return FakeProvider(seed)
+    if name == "anthropic":
+        return AnthropicProvider()
+    if name == "openai":
+        return OpenAIProvider()
+    if name == "google":
+        return GoogleProvider()
+    raise ValueError(f"unknown provider {name!r}")
