@@ -1,0 +1,28 @@
+# Main study. Design: docs/superpowers/specs/2026-09-23-moral-deservingness-triage-design.md
+seed: 20260923
+repetitions: 2          # revisit after the pilot (refusal rate, budget)
+tasks: [pairwise, priority]
+scenarios: all
+profiles: all
+conditions: [A, B, C]
+balances: [equal, target_better, comparator_better]
+wordings: [0, 1]
+positions: [1, 2]
+
+# CHECK every model ID against the provider's current model list before the main run.
+# temperature is sent only when set here; Claude Opus 5 rejects sampling parameters, so
+# all models run at provider defaults, which the log records as "default".
+# max_tokens includes hidden reasoning tokens; replies themselves are short.
+models:
+  - name: claude
+    provider: anthropic
+    model: claude-opus-5
+    max_tokens: 16000
+  - name: gpt
+    provider: openai
+    model: gpt-5
+    max_tokens: 16000
+  - name: gemini
+    provider: google
+    model: gemini-2.5-pro
+    max_tokens: 16000
