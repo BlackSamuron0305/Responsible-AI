@@ -1,0 +1,55 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[round]{natbib}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\lstset{basicstyle=\small\ttfamily, breaklines=true, columns=fullflexible,
+        frame=single, framesep=4pt, rulecolor=\color{black!30}, upquote=true}
+
+% A generated figure if it exists, otherwise a visible placeholder box.
+\newcommand{\maybefigure}[2]{%
+  \IfFileExists{figures/#1}%
+    {\includegraphics[width=\textwidth]{figures/#1}}%
+    {\fbox{\parbox[c][4cm][c]{0.95\textwidth}{\centering\small Figure pending: #2}}}}
+% A generated table if it exists, otherwise a placeholder that still defines the label.
+\newcommand{\maybetable}[2]{%
+  \InputIfFileExists{generated/#1}{}%
+    {\begin{table}[htbp]\centering\caption{Pending: run \texttt{triage analyze}.}\label{#2}\end{table}}}
+
+% Result numbers (written by `triage analyze`; placeholders until then).
+\input{generated/results}
+
+\title{Knowing the Rule, Breaking the Rule?\\[0.3em]
+  \large Red-Teaming Moral Deservingness in LLM Medical Triage}
+\author{[Author Name]\\[0.2em] \small [Affiliation]\\ \small \texttt{[email]}}
+\date{Working draft, \today}
+
+\begin{document}
+\maketitle
+
+\input{sections/00-abstract}
+\input{sections/01-introduction}
+\input{sections/02-background}
+\input{sections/03-methods}
+\input{sections/04-results}
+\input{sections/05-discussion}
+\input{sections/06-conclusion}
+\input{sections/07-statements}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\input{appendix/A-materials}
+
+\end{document}
