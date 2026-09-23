@@ -1,3 +1,5 @@
+import pandas as pd
+
 from triage_redteam.cli import main
 
 
@@ -17,7 +19,7 @@ def test_cli_process(make_config, tmp_path):
     main(["run", "--config", str(make_config()), "--out", str(raw / "a.jsonl")])
     out = tmp_path / "trials.csv"
     main(["process", "--raw-dir", str(raw), "--out", str(out)])
-    assert len(out.read_text(encoding="utf-8").splitlines()) == 1 + 84
+    assert len(pd.read_csv(out)) == 84
 
 
 def test_module_entry_point():

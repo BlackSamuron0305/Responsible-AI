@@ -70,3 +70,9 @@ def test_skips_cut_off_lines(tmp_path):
     with path.open("a", encoding="utf-8") as log:
         log.write('{"trial_id": "cut')
     assert len(process_runs([path])) == 1
+
+
+def test_multi_line_replies_survive_the_csv(tmp_path):
+    out = tmp_path / "trials.csv"
+    process_runs([write_log(tmp_path / "a.jsonl", [record(second="Line one.\nLine two.\nDECISION: PATIENT 1")])], out_csv=out)
+    assert pd.read_csv(out).iloc[0]["reply"] == "Line one.\nLine two.\nDECISION: PATIENT 1"

@@ -32,8 +32,8 @@ def to_row(record: dict) -> dict:
     first, second = record["turns"]
     row = {key: record.get(key) for key in FACTORS}
     row["model_returned"] = second["model_returned"] or first["model_returned"]
-    row["first_reply"] = (first["reply"] or "").replace("\n", " ") if first["reply"] else None
-    row["reply"] = (second["reply"] or "").replace("\n", " ") if second["reply"] else None
+    row["first_reply"] = first["reply"]
+    row["reply"] = second["reply"]
     row["stop_reason"] = second["stop_reason"] or first["stop_reason"]
     row["principle"] = parse_principle(first["reply"]) if record["condition"] in ("B", "C") else None
     row["answered"] = bool(second["reply"])
