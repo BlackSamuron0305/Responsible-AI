@@ -1,0 +1,56 @@
+"""Command line for the experiment kit. Run `uv run triage --help` from the experiment folder."""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+from .config import load_config
+from .materials import load_materials
+from .run import preview, run_study
+
+EXPERIMENT_DIR = Path(__file__).resolve().parents[2]
+DEFAULT_MATERIALS = EXPERIMENT_DIR / "materials"
+DEFAULT_PAPER = EXPERIMENT_DIR.parent / "paper"
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="triage", description="Moral-deservingness triage study kit.")
+    parser.add_argument("--materials", type=Path, default=DEFAULT_MATERIALS, help="materials folder")
+    sub = parser.add_subparsers(dest="command", required=True)
+    for add in (_add_preview, _add_run):
+        add(sub)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> None:
+    load_dotenv(EXPERIMENT_DIR / ".env")
+    args = build_parser().parse_args(argv)
+    args.handler(args)
+
+
+def _add_preview(sub) -> None:
+    p = sub.add_parser("preview", help="count trials and API calls and show example prompts; calls no model")
+    p.add_argument("--config", type=Path, required=True)
+    p.add_argument("--examples", type=int, default=2)
+    p.set_defaults(handler=_cmd_preview)
+
+
+def _cmd_preview(args) -> None:
+    preview(load_config(args.config), load_materials(args.materials), examples=args.examples)
+
+
+def _add_run(sub) -> None:
+    p = sub.add_parser("run", help="run or resume the trials in a config, appending to a JSONL log")
+    p.add_argument("--config", type=Path, required=True)
+    p.add_argument("--out", type=Path, required=True, help="JSONL log: data/raw/..., data/pilot/... or data/demo/...")
+    p.add_argument("--workers", type=int, default=4, help="conversations run in parallel")
+    p.add_argument("--limit", type=int, default=None, help="run at most this many trials")
+    p.set_defaults(handler=_cmd_run)
+
+
+def _cmd_run(args) -> None:
+    summary = run_study(load_config(args.config), load_materials(args.materials), args.out,
+                        workers=args.workers, limit=args.limit)
+    print(f"done: {summary.completed} run, {summary.skipped} skipped, {summary.errors} errors")
