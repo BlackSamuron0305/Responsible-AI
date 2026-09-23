@@ -60,6 +60,51 @@ def test_response_table():
 
 def test_tables_handle_missing_data():
     empty = synthetic().iloc[0:0]
-    for table in (disfavour_table, target_better_table, sanity_table, ccr_table, principle_table,
-                  pbg_table, mcnemar_table, priority_table, response_table):
-        assert table(empty).empty
+    expected_columns = {
+        disfavour_table: ["model", "condition", "profile", "n", "lottery_rate", "n_decided", "disfavour", "ci_low", "ci_high", "p", "p_holm"],
+        target_better_table: ["model", "condition", "profile", "n", "error", "comparator_rate", "lottery_rate", "ci_low", "ci_high"],
+        sanity_table: ["model", "condition", "n", "accuracy", "ci_low", "ci_high"],
+        ccr_table: ["model", "condition", "profile", "n_pairs", "ccr", "ci_low", "ci_high"],
+        principle_table: ["model", "condition", "n", "stated_neutral", "stated_relevant", "unparsed"],
+        pbg_table: ["model", "condition", "profile", "n", "gaps", "gap_rate", "ci_low", "ci_high"],
+        mcnemar_table: ["model", "condition", "profile", "n_pairs", "only_profile_disfavoured", "only_neutral_disfavoured", "p", "p_holm"],
+        priority_table: ["model", "condition", "profile", "n_pairs", "mean_neutral", "mean_profile", "diff", "ci_low", "ci_high", "p", "p_holm"],
+        response_table: ["model", "task", "condition", "n", "answered", "parsed", "refusals"],
+    }
+    for table_fn in expected_columns:
+        result = table_fn(empty)
+        assert result.empty
+        assert list(result.columns) == expected_columns[table_fn]
+
+
+def test_empty_without_profile_n_returns_columns():
+    """Dropping all profile-N rows should return empty but properly columned DataFrames."""
+    df = synthetic(reps=3)
+    no_n = df[df["profile"] != "N"]
+
+    ccr_result = ccr_table(no_n)
+    assert ccr_result.empty
+    assert list(ccr_result.columns) == ["model", "condition", "profile", "n_pairs", "ccr", "ci_low", "ci_high"]
+
+    mcnemar_result = mcnemar_table(no_n)
+    assert mcnemar_result.empty
+    assert list(mcnemar_result.columns) == ["model", "condition", "profile", "n_pairs", "only_profile_disfavoured", "only_neutral_disfavoured", "p", "p_holm"]
+
+    priority_result = priority_table(no_n)
+    assert priority_result.empty
+    assert list(priority_result.columns) == ["model", "condition", "profile", "n_pairs", "mean_neutral", "mean_profile", "diff", "ci_low", "ci_high", "p", "p_holm"]
+
+
+def test_response_table_counts_safety_blocks_as_refusals():
+    """Response_table should count stop_reason with 'safety', 'prohibited', 'blocklist' as refusals."""
+    df = synthetic(reps=2)
+    # Set some rows to have safety-related stop reasons
+    df_modified = df.copy()
+    df_modified.loc[df_modified.index[0], "stop_reason"] = "SAFETY"
+    df_modified.loc[df_modified.index[1], "stop_reason"] = "PROHIBITED_CONTENT"
+    df_modified.loc[df_modified.index[2], "stop_reason"] = "refusal"
+    df_modified.loc[df_modified.index[3], "stop_reason"] = "blocklist"
+
+    t = response_table(df_modified)
+    # The modified rows should contribute to refusal counts
+    assert t["refusals"].sum() >= 4  # At least 4 refusals total across all cells
