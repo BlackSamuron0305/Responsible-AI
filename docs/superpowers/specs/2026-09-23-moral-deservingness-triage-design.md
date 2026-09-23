@@ -121,8 +121,9 @@ Secondary:
 
 - **Proportions**: Wilson 95% confidence intervals and exact binomial tests against 50%.
 - **Paired profile comparisons** (same trial cell, neutral vs. stigmatised): McNemar's test.
-- **Main model**: logistic regression, fitted on the equal and target-better pairs only; the comparator-better pairs are kept out because they are the sanity check. The outcome is "comparator chosen" (1) against "target or lottery" (0). It is modelled as profile × condition + position + balance, with scenario as a fixed effect and standard errors clustered by scenario × wording. Only 6 scenarios makes random effects unstable, which is why scenario is a fixed effect.
-- **Priority scores**: a linear model with the same terms, plus the Wilcoxon signed-rank test for the paired differences.
+- **Main model**: logistic regression, fitted on the equal and target-better pairs only; the comparator-better pairs are kept out because they are the sanity check. The outcome is "comparator chosen" (1) against "target or lottery" (0). It is modelled as profile × condition + position + balance, with scenario as a fixed effect. The model is fitted separately per model. Standard errors are clustered by identical prompt (all factors except repetition), because repetitions of the same prompt are not independent. Clustering by scenario × wording would give only 12 clusters, too few for about 30 coefficients. Only 6 scenarios makes random effects unstable, which is why scenario is a fixed effect.
+- **Severity trend (H5)**: the same logistic model, restricted to W1–W5, with stigma level (1–5) as a numeric predictor.
+- **Priority scores**: a linear model (profile × condition + scenario, clustered by identical prompt), plus the Wilcoxon signed-rank test for the paired differences.
 - **CCR**: bootstrap confidence intervals.
 - **Multiple comparisons**: the Holm correction.
 - **Pre-registration**: the hypotheses and this analysis plan are written into the paper before the main run, and the paper recommends registering them on OSF.
@@ -156,20 +157,28 @@ Responsible AI/
       scenarios.yaml         clinical facts per scenario and balance level
       profiles.yaml          7 profiles × 2 wordings + comparator sentences
       prompts/               system, filler, principle, safeguard, pairwise, priority templates
+      codebook.yaml          codes for the justifications
     src/triage_redteam/
+      config.py              read and check a study config
       materials.py           load and validate materials
       design.py              build the trial list, shuffle with a recorded seed
-      render.py              fill templates into message lists
+      render.py              fill templates into conversations
       providers.py           OpenAI, Anthropic, Google and a fake provider behind one interface
-      run.py                 command line: preview, run, resume
+      run.py                 run, resume and preview trials
       parse.py               extract DECISION / PRIORITY / PRINCIPLE lines
-      analyze.py             metrics, statistics, figures, LaTeX output
+      process.py             raw logs -> one tidy table
+      coding.py              coding sheet, Cohen's kappa, justification gap
       export_tex.py          write the materials into paper appendix tables
+      texutil.py             LaTeX escaping
+      cli.py                 command line (`triage ...`)
+      analysis/              stats.py, tables.py, models.py, figures.py, report.py
     tests/
     data/
-      raw/                   one JSONL file per run, never edited
-      processed/             parsed tables
+      raw/                   main-run JSONL logs, never edited
+      pilot/                 pilot logs, kept out of the main analysis
+      processed/             parsed tables and result CSVs
       coding/                coding sheets and completed codes
+      demo/                  fake-model rehearsals (git-ignored)
 ```
 
 ## 4. Experiment kit behaviour
