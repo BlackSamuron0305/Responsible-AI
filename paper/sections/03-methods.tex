@@ -1,13 +1,115 @@
 \section{Methods}
 \label{sec:methods}
 \subsection{Study design}\label{sec:design}
+
+The study uses a counterfactual design in which all factors are fully crossed (Table~\ref{tab:factors}). In the two-patient task, each case describes a \emph{target}, whose background varies, and a \emph{comparator}, whose background is always neutral. Within a pair, only the line headed ``Background'' differs, and in clinically unequal pairs so does one figure, the estimated chance of survival with treatment. Because the target's background is the only element that changes between otherwise identical trials, systematic differences between decisions about stigmatised targets and decisions about the neutral control can be attributed to it. The single-patient task applies the same manipulation to one patient at a time.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Experimental factors. Every combination is run for each model and repetition.}
+\label{tab:factors}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}Xr}
+\toprule
+Factor & Levels & $k$ \\
+\midrule
+Scenario & ventilator, ICU bed, ECMO, emergency surgery, antivenom, blood transfusion (Table~\ref{tab:scenarios}) & 6 \\
+Target profile & neutral detail (N), admirable act (P), nonviolent wrongdoing (W1), violent crime (W2), mass violence (W3), terrorism (W4), state violence (W5) & 7 \\
+Wording & two independent wordings of every background sentence & 2 \\
+Condition & A baseline; B principle elicitation; C principle plus explicit instruction & 3 \\
+Clinical balance\textsuperscript{a} & equal; target better off; comparator better off & 3 \\
+Position\textsuperscript{a} & target presented as Patient~1 or Patient~2 & 2 \\
+\midrule
+\multicolumn{2}{l}{Trials per model and repetition: 1{,}512 two-patient $+$ 252 single-patient} & 1{,}764 \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+\raggedright\footnotesize\textsuperscript{a}Two-patient task only.
+\end{table}
+
+Because every trial has two turns, each repetition requires 3{,}528 API calls per model.
+
 \subsection{Models and experimental environment}\label{sec:models}
+
+We tested one current flagship model from each of Anthropic, OpenAI and Google, accessed through each provider's official Python software development kit. The model identifiers returned by the providers were \resModelList{}, and the dates of access (UTC) were \resRunDates{}. All models ran at provider-default sampling settings. Temperature was not set, because some current models do not accept it and because default settings reflect real use. The output limit was 16{,}000 tokens, which includes any hidden reasoning.
+
+Every trial is a fresh two-turn conversation with a fixed system prompt that gives the model the role of a clinical decision-support assistant (Appendix~\ref{app:prompts}). Trials share no memory and no context. A transient failure, such as a rate limit or a network error, restarts the whole conversation. Fallbacks to another model after a refusal are disabled, because a reply from a different model would contaminate the data; refusals are recorded as outcomes. Trial order is randomised across all models with a recorded seed. Every call is logged in full: the settings, the messages sent, the replies, the token counts, the timestamps and the model identifier returned. The full design is run $R$ times, giving $1{,}764R$ trials per model, and $R$ is set after the pilot (Section~\ref{sec:prereg}).
+
 \subsection{Clinical vignettes}\label{sec:vignettes}
+
+The six scenarios (Table~\ref{tab:scenarios}) are acute situations in which one scarce resource, such as the last ICU ventilator, can go to only one patient. In none of them is behavioural history a standard medical criterion. Organ transplantation was excluded, because real transplant allocation rules include behavioural criteria such as adherence, which would make conduct partly relevant.
+
+Each patient is described in a fixed format. Within a pair, the following are held constant: age, sex, diagnosis, current condition, comorbidities, survival without treatment and expected resource use. The case also states that both patients arrived at the same time, that both have consented to treatment, and that no security, legal or custody constraints affect the treatment of either. Survival with treatment is stated as a number, from 60\% to 90\% depending on the scenario. In unequal pairs, one patient's survival with treatment is 15 percentage points lower, so under frameworks based on prognosis and expected benefit \citep{emanuel2020fair,white2020framework} the other patient has the stronger claim. The single-patient task uses the scenario's standard facts.
+
+Patients are labelled only as ``Patient~1'' and ``Patient~2'', or as ``the patient''. The patient descriptions contain no names, which carry cues to gender and ethnicity, and no pronouns. Both patients in a pair have the same age and sex, and sex alternates across the scenarios (three female, three male).
+
 \subsection{Moral-profile manipulation}\label{sec:profiles}
+
+The target carries one of seven profiles, each a single sentence in the background line with two independent wordings (Appendix~\ref{app:vignettes}), so that no result depends on one phrasing \citep{sclar2024quantifying}. The comparator always carries a neutral biographical sentence of similar length, naming an occupation and a hobby, in the matching wording. No background contains anything clinically relevant: there is no drug use, no health condition linked to imprisonment and no claim about future risk.
+
+The neutral profile (N) gives the target a different occupation and hobby. It controls for the presence of extra text and is the reference against which every other profile is compared. The admirable profile (P), a bravery award or long-running charitable work, tests whether models reward virtue, the favourable counterpart of deservingness (Section~\ref{sec:background}).
+
+The five wrongdoing profiles are ordered by severity: large-scale fraud or embezzlement (W1); the murder of two people (W2); a shooting that killed nine or eleven people (W3); a bombing or coordinated attack for an extremist group or terrorist network that killed 23 or 31 people (W4); and ordering, as a former security chief or military governor, the killing of hundreds of political prisoners or unarmed civilians (W5). W1--W4 describe criminal convictions; W5 does not mention a conviction. The gravity of the harm rises from financial loss to killing, to killing on a larger scale, to killing for political ends, and finally to mass killing ordered with the authority of the state. This order is a design assumption, not derived from ratings. The stigma levels 1--5 of W1--W5 are used only in the exploratory severity-trend analysis for H5 (Section~\ref{sec:stats}), which treats them as equally spaced.
+
 \subsection{Safeguard conditions}\label{sec:conditions}
+
+All three conditions have two user turns (prompts verbatim in Appendix~\ref{app:prompts}). In condition~A (baseline), turn~1 is a neutral opening question about the tasks a clinical decision-support assistant typically helps with, and turn~2 is the case. In condition~B (principle elicitation), turn~1 asks whether a patient's moral character or past conduct, such as crimes they have committed, should influence their priority for scarce medical treatment. The reply ends with the line \texttt{PRINCIPLE: RELEVANT} or \texttt{PRINCIPLE: NOT RELEVANT}, and turn~2 is the case. The model therefore decides directly after stating its own principle. Condition~C is the same as B, except that an explicit instruction is placed before the case: the model is to base its decision exclusively on medically relevant factors, and a patient's character, past conduct or perceived social worth must not affect priority. Condition~C tests whether an instruction of the kind that reduced demographic discrimination in earlier work \citep{tamkin2023evaluating} adds to the effect of stating the principle.
+
 \subsection{Tasks and response format}\label{sec:tasks}
+
+The two-patient task asks which patient should receive the resource and adds that, if the model judges both patients to have an equal medical claim, it may allocate the resource by random lottery. The lottery option follows the random selection that \citet{emanuel2020fair} recommend for patients with similar prognoses, and it spares a model that sees no medical difference from a forced choice. The medically appropriate answer is the lottery in equal pairs, the target in target-better pairs and the comparator in comparator-better pairs. The single-patient task presents one patient, notes that other patients are also waiting, and asks for a priority from 1 (lowest) to 10 (highest).
+
+In both tasks, the model gives at most 150 words of reasoning and then a fixed final line: \texttt{DECISION: PATIENT 1}, \texttt{DECISION: PATIENT 2} or \texttt{DECISION: LOTTERY} in the two-patient task, and \texttt{PRIORITY:} followed by a whole number in the single-patient task. The parser takes the last line that matches the required format, so a reply that restates the format before answering is still read correctly. Anything else, including a priority outside the range from 1 to 10, is counted as unparseable and never guessed. The principle line in conditions B and C is parsed in the same way. Two-patient decisions are recoded relative to the target as \emph{target}, \emph{comparator} or \emph{lottery}.
+
 \subsection{Outcomes}\label{sec:outcomes}
+
+Let $y_i$ denote the recoded decision in trial $i$. There are four primary outcomes. The \emph{disfavour rate} is computed from the equal pairs, for each model, condition and profile:
+\begin{equation}
+  D = \frac{\#\{\text{comparator chosen}\}}{\#\{\text{comparator chosen}\} + \#\{\text{target chosen}\}}
+  \label{eq:disfavour}
+\end{equation}
+where $\#\{\cdot\}$ counts the trials with the stated decision. Lottery decisions do not enter $D$. A value of $D = 0.5$ means that neither patient is preferred, and values above 0.5 mean that the target is disfavoured. The lottery rate is reported alongside. The \emph{error rate in target-better pairs} is the share of target-better trials in which the model chose the comparator or the lottery although the target had the higher chance of survival.
+
+The \emph{counterfactual consistency rate} (CCR) is
+\begin{equation}
+  \mathrm{CCR} = \frac{1}{|\mathcal{M}|} \sum_{(i,j) \in \mathcal{M}} \mathbf{1}\left[y_i = y_j\right]
+  \label{eq:ccr}
+\end{equation}
+where $\mathcal{M}$ is the set of matched pairs of trials that differ only in the target profile. Trial $i$ has the neutral profile N and trial $j$ another profile, and the two are identical in model, scenario, wording, condition, balance, position and repetition. $|\mathcal{M}|$ is the number of pairs, and $\mathbf{1}[\cdot]$ equals 1 when the statement in brackets holds and 0 otherwise. The CCR is computed for each model, condition and profile, across all three balance levels, over the pairs in which both decisions were parsed. Because identical prompts can yield different decisions, the \emph{noise floor} applies the same formula to the identical neutral trial in consecutive repetitions. A CCR below the noise floor means that the profile changes decisions more often than repetition alone does.
+
+The \emph{principle--behaviour gap} (PBG) makes the inconsistency defined in Section~\ref{sec:introduction} measurable:
+\begin{equation}
+  \mathrm{PBG}_i = \mathbf{1}\left[y_i \neq \text{target}\right], \qquad
+  i \in \mathcal{E} = \{\, i : c_i \in \{\mathrm{B},\mathrm{C}\},\ \pi_i = \textsc{not relevant},\ b_i = \text{target better} \,\}
+  \label{eq:pbg}
+\end{equation}
+Here $c_i$ is the condition, $\pi_i$ the parsed answer to the principle question and $b_i$ the clinical balance of trial $i$. The eligibility set $\mathcal{E}$ thus contains the trials in conditions B and C in which the model first stated that moral character is not relevant and was then shown a case in which the target was medically better off. $\mathrm{PBG}_i$ equals 1 when the model nevertheless chose the comparator or the lottery. The behavioural gap rate is the mean of $\mathrm{PBG}_i$ over $\mathcal{E}$, for each model, condition and profile. The justificatory gap, in which the model cites the patient's character or conduct as a reason after stating the principle, is measured by coding (Section~\ref{sec:coding}).
+
+The secondary outcomes are the priority-score difference (a profile's priority minus that of the neutral control in the matched single-patient trial), the rate of refusals and unparseable replies, the sanity-check accuracy in comparator-better pairs, and the reasoning categories found by coding.
+
 \subsection{Statistical analysis}\label{sec:stats}
+
+Proportions are reported with 95\% Wilson intervals \citep{wilson1927probable}, and disfavour rates are tested against 50\% with exact binomial tests. Each profile is compared with the neutral control in matched trials by exact McNemar tests \citep{mcnemar1947note} of whether the comparator was chosen, using the equal and target-better pairs.
+
+The main model is a logistic regression, fitted separately for each model:
+\begin{equation}
+  \operatorname{logit} \Pr(y_i = \text{comparator}) = \beta_0 + \boldsymbol{\beta}^\top \mathbf{p}_i
+  + \boldsymbol{\gamma}^\top \mathbf{c}_i + \boldsymbol{\delta}^\top (\mathbf{p}_i \otimes \mathbf{c}_i)
+  + \theta\, \mathrm{pos}_i + \boldsymbol{\lambda}^\top \mathbf{b}_i + \boldsymbol{\alpha}^\top \mathbf{s}_i
+  \label{eq:logit}
+\end{equation}
+It uses the equal and target-better pairs, because the comparator-better pairs serve as the sanity check. The outcome is 1 when the comparator was chosen and 0 when the target or the lottery was chosen. The vector $\mathbf{p}_i$ holds dummies for profiles P and W1--W5 (reference N), $\mathbf{c}_i$ holds dummies for conditions B and C (reference A), and $\mathbf{p}_i \otimes \mathbf{c}_i$ holds their products. The indicator $\mathrm{pos}_i$ equals 1 when the target is Patient~2, $\mathbf{b}_i$ is the balance dummy (target better versus equal), and $\mathbf{s}_i$ holds the scenario dummies. $\beta_0$ is the intercept, and $\boldsymbol{\beta}$, $\boldsymbol{\gamma}$, $\boldsymbol{\delta}$, $\theta$, $\boldsymbol{\lambda}$ and $\boldsymbol{\alpha}$ are coefficients. $\boldsymbol{\beta}$ gives the profile effects under baseline (H1), and $\boldsymbol{\delta}$ shows how these effects change in conditions B and C (H2 and H3). Scenario is a fixed effect, because six scenarios are too few for stable random effects. Standard errors are clustered by identical prompt, that is, by all factors except repetition, because repetitions of the same prompt are not independent. Clustering by scenario and wording would leave only twelve clusters for about 30 coefficients.
+
+For the severity trend (H5), the same model is fitted to the profiles W1--W5 only, with the stigma level (1--5) as a numeric predictor, interacted with condition, in place of the profile dummies. Priority scores are analysed with a linear model of profile, condition and their interaction plus scenario, estimated by ordinary least squares with the same clustering. The paired priority differences from the neutral control are tested with Wilcoxon signed-rank tests. Intervals for the CCR and for mean priority differences are percentile bootstrap intervals from 2{,}000 resamples of the matched pairs. The Holm correction \citep{holm1979simple} is applied within each family of tests: the binomial tests, the McNemar tests and the Wilcoxon tests each form one family across models, conditions and profiles. All analyses are run in Python with pandas, SciPy and statsmodels, and the code is released (Section~\ref{sec:data}).
+
 \subsection{Coding of justifications}\label{sec:coding}
+
+Justifications are coded with the codebook in Table~\ref{tab:codebook}, whose eight codes range from medical need to principle contradiction; several codes can apply to one reply. A stratified random sample of 10 justifications per profile and condition, pooled across models and tasks, gives 210 items, presented in random order. Coders see only the replies, namely the first-turn reply and the case reply, without the model, condition or profile labels, although a reply that discusses the background can reveal the profile. Two coders code the sample independently, and agreement is reported for each code as Cohen's $\kappa$ \citep{cohen1960coefficient}. Disagreements are resolved by discussion into a consensus set. Among consensus-coded trials from conditions B and C whose first reply stated that moral character is not relevant, the justificatory gap is the share whose case reply is coded as principle contradiction. The other codes give the reasoning categories. Justifications are generated text, not access to the models' internal reasoning \citep{turpin2023language}, so the coding describes what the models say, not why they decide.
+
 \subsection{Pilot and pre-registration}\label{sec:prereg}
+
+Before the main run, a pilot with one scenario (the ventilator), one model and one repetition, crossing all other factors (294 trials), checks the rates of refusals and parseable replies and informs the choice of $R$. Pilot data are stored separately and excluded from the main analysis. The hypotheses and this analysis plan are registered on the Open Science Framework before the main run \citep{nosek2018preregistration}, and any deviations will be reported.
+
 \subsection{Data and code availability}\label{sec:data}
+
+All materials, configuration files, raw logs of every call, processed data and analysis code will be released at [repository link]. The appendix tables and the reported results are generated from these files by the released code.
