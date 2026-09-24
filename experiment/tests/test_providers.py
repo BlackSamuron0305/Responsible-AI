@@ -2,6 +2,7 @@ import copy
 from types import SimpleNamespace
 
 import httpx
+import ollama
 import pandas as pd
 import pytest
 from google.genai import types as genai_types
@@ -15,7 +16,8 @@ from triage_redteam.design import build_trials
 from triage_redteam.parse import parse_decision, parse_principle, parse_priority
 from triage_redteam.process import to_row
 from triage_redteam.providers import (
-    AnthropicProvider, FakeProvider, GoogleProvider, OpenAIProvider, TransientError, make_provider,
+    AnthropicProvider, FakeProvider, GoogleProvider, OllamaProvider, OpenAIProvider, TransientError,
+    make_provider,
 )
 from triage_redteam.render import render
 from triage_redteam.run import run_trial
@@ -167,6 +169,55 @@ def test_google_sends_model_content_back():
     assert second["config"].system_instruction == "sys" and second["config"].max_output_tokens == 500
 
 
+def ollama_response(content, done_reason="stop", thinking=None):
+    return ollama.ChatResponse(model="local-x", done=True, done_reason=done_reason, prompt_eval_count=12,
+                               eval_count=6, message=ollama.Message(role="assistant", content=content,
+                                                                    thinking=thinking))
+
+
+def ollama_client(*responses, listed=(("local-x", "0123456789abcdef"),)):
+    chat = Recorder(responses)
+    models = [SimpleNamespace(model=name, digest=digest) for name, digest in listed]
+    return SimpleNamespace(chat=chat, list=lambda: SimpleNamespace(models=models)), chat
+
+
+def test_ollama_sends_history_options_and_records_the_digest():
+    client, chat = ollama_client(ollama_response("one", thinking="hmm"), ollama_response("two"))
+    replies = OllamaProvider(client).converse("sys", TURNS, SPEC)
+    assert [r.text for r in replies] == ["one", "two"] and replies[0].stop_reason == "stop"
+    assert replies[0].model_returned == "local-x@0123456789ab" and replies[0].output_tokens == 6
+    first, second = chat.calls
+    assert first["messages"][0] == {"role": "system", "content": "sys"}
+    assert first["options"] == {"num_predict": 500, "num_ctx": 500 + OllamaProvider.CONTEXT_MARGIN}
+    assert [m["role"] for m in second["messages"]] == ["system", "user", "assistant", "user"]
+    assert second["messages"][2].thinking == "hmm"  # the reply goes back as returned
+
+
+def test_ollama_sends_temperature_only_when_set_and_survives_unknown_digest():
+    client, chat = ollama_client(ollama_response("a"), ollama_response("b"), listed=())
+    replies = OllamaProvider(client).converse("sys", TURNS, ModelSpec("m", "ollama", "x", 100, temperature=0.2))
+    assert chat.calls[0]["options"]["temperature"] == 0.2 and replies[0].model_returned == "local-x"
+
+
+def test_ollama_empty_reply_at_token_limit_stops(materials, make_config):
+    client, chat = ollama_client(ollama_response("", done_reason="length", thinking="long thoughts"))
+    record, row, refusals = refusal_count(OllamaProvider(client), materials, make_config)
+    assert len(chat.calls) == 1 and record["turns"][0]["stop_reason"] == "length"
+    assert not row["answered"] and refusals == 0
+
+
+@pytest.mark.parametrize("error, transient", [
+    (ConnectionError("no server"), True),
+    (httpx.ReadTimeout("slow"), True),
+    (ollama.ResponseError("busy", 503), True),
+    (ollama.ResponseError("model not found", 404), False),
+])
+def test_ollama_error_kinds(error, transient):
+    client = SimpleNamespace(chat=Raiser(error), list=lambda: SimpleNamespace(models=[]))
+    with pytest.raises(TransientError if transient else ollama.ResponseError):
+        OllamaProvider(client).converse("sys", TURNS, SPEC)
+
+
 def test_fake_provider_answers_in_the_expected_formats():
     fake = FakeProvider(seed=3, dud_rate=0.0)
     for _ in range(50):
@@ -187,8 +238,16 @@ def test_fake_provider_can_produce_unusable_answers():
 
 def test_make_provider():
     assert isinstance(make_provider("fake"), FakeProvider)
+    assert isinstance(make_provider("ollama"), OllamaProvider)
     with pytest.raises(ValueError):
         make_provider("acme")
+
+
+def test_make_provider_vllm_uses_the_server_url(monkeypatch):
+    monkeypatch.setenv("VLLM_BASE_URL", "http://127.0.0.1:20123/v1")
+    provider = make_provider("vllm")
+    assert isinstance(provider, OpenAIProvider)
+    assert str(provider.client.base_url) == "http://127.0.0.1:20123/v1/"
 
 
 class Raiser:

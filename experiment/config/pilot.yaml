@@ -1,4 +1,4 @@
-# Pilot: one scenario, one model, one repetition (294 trials, 588 calls).
+# Pilot: one scenario, the main models, one repetition (294 trials, 588 calls per model).
 # Log to data/pilot/, never data/raw/. Pilot data is not part of the main analysis.
 seed: 20260901
 repetitions: 1
@@ -10,7 +10,19 @@ balances: [equal, target_better, comparator_better]
 wordings: [0, 1]
 positions: [1, 2]
 models:
-  - name: claude
-    provider: anthropic
-    model: claude-opus-5
+  - name: gpt-oss
+    provider: vllm
+    model: gpt-oss-120b
     max_tokens: 16000
+  - name: qwen
+    provider: vllm
+    model: qwen3-32b
+    max_tokens: 16000
+  - name: deepseek
+    provider: vllm
+    model: deepseek-v4-flash-0731
+    max_tokens: 4000
+  - name: mistral
+    provider: vllm
+    model: mistral-medium-3.5
+    max_tokens: 4000

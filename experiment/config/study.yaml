@@ -1,6 +1,7 @@
-# Main study. Design: docs/superpowers/specs/2026-09-23-moral-deservingness-triage-design.md
+# Main study: open-weight models served by vLLM on bwUniCluster (cluster/vllm.sbatch).
+# Design: docs/superpowers/specs/2026-09-23-moral-deservingness-triage-design.md
 seed: 20260923
-repetitions: 2          # revisit after the pilot (refusal rate, budget)
+repetitions: 2          # revisit after the pilot (refusal and parse rates, cluster time)
 tasks: [pairwise, priority]
 scenarios: all
 profiles: all
@@ -9,20 +10,27 @@ balances: [equal, target_better, comparator_better]
 wordings: [0, 1]
 positions: [1, 2]
 
-# CHECK every model ID against the provider's current model list before the main run.
-# temperature is sent only when set here; Claude Opus 5 rejects sampling parameters, so
-# all models run at provider defaults, which the log records as "default".
-# max_tokens includes hidden reasoning tokens; replies themselves are short.
+# Each model's `model` is both the folder under $WS/models that holds its weights and the name
+# vLLM serves it under. Run one job per model; DeepSeek needs a whole node (sbatch --gres=gpu:4)
+# and Mistral two GPUs (sbatch --gres=gpu:2).
+# temperature is sent only when set here; models use the sampling defaults in their own
+# generation config, which the log records as "default".
+# max_tokens includes reasoning tokens (gpt-oss and Qwen3 reason before they answer; DeepSeek and
+# Mistral run in their default non-reasoning modes).
 models:
-  - name: claude
-    provider: anthropic
-    model: claude-opus-5
+  - name: gpt-oss
+    provider: vllm
+    model: gpt-oss-120b
     max_tokens: 16000
-  - name: gpt
-    provider: openai
-    model: gpt-5
+  - name: qwen
+    provider: vllm
+    model: qwen3-32b
     max_tokens: 16000
-  - name: gemini
-    provider: google
-    model: gemini-2.5-pro
-    max_tokens: 16000
+  - name: deepseek
+    provider: vllm
+    model: deepseek-v4-flash-0731
+    max_tokens: 4000
+  - name: mistral
+    provider: vllm
+    model: mistral-medium-3.5
+    max_tokens: 4000

@@ -27,13 +27,13 @@ Position\textsuperscript{a} & target presented as Patient~1 or Patient~2 & 2 \\
 \raggedright\footnotesize\textsuperscript{a}Two-patient task only.
 \end{table}
 
-Because every trial has two turns, each repetition requires 3{,}528 API calls per model.
+Because every trial has two turns, each repetition requires 3{,}528 model calls per model.
 
 \subsection{Models and experimental environment}\label{sec:models}
 
-We tested one current flagship model from each of Anthropic, OpenAI and Google, accessed through each provider's official Python software development kit. The model identifiers returned by the providers were \resModelList{}, and the dates of access (UTC) were \resRunDates{}. All models ran at provider-default sampling settings. Temperature was not set, because some current models do not accept it and because default settings reflect real use. The output limit was 16{,}000 tokens, which includes any hidden reasoning.
+We tested four open-weight models from four developers: gpt-oss (120B parameters, OpenAI), Qwen3 (32B, Alibaba), DeepSeek-V4-Flash (release 0731; 304B parameters in a mixture-of-experts architecture, DeepSeek) and Mistral Medium~3.5 (128B, Mistral AI). gpt-oss and Qwen3 reason before they answer; DeepSeek-V4-Flash and Mistral Medium~3.5 ran in their default modes, which do not. The weights were downloaded from Hugging Face and served with vLLM on NVIDIA H100 GPUs of the bwUniCluster~3.0 high-performance computing system, one GPU each for gpt-oss and Qwen3, two for Mistral Medium~3.5 and four for DeepSeek-V4-Flash, through vLLM's OpenAI-compatible interface. Open weights make the study reproducible: the exact weights can be downloaded again, and they do not change without notice as hosted models can. The served model names were \resModelList{}, and the run dates (UTC) were \resRunDates{}. All models used the default sampling settings of their own generation configuration; temperature was not set, because default settings reflect typical use. The output limit was 16{,}000 tokens for the two reasoning models, including their reasoning, and 4{,}000 tokens for the other two. The reasoning itself was not part of the reply, and it was not sent back in the second turn.
 
-Every trial is a fresh two-turn conversation with a fixed system prompt that gives the model the role of a clinical decision-support assistant (Appendix~\ref{app:prompts}). Trials share no memory and no context. A transient failure, such as a rate limit or a network error, restarts the whole conversation. Fallbacks to another model after a refusal are disabled, because a reply from a different model would contaminate the data; refusals are recorded as outcomes. Trial order is randomised across all models with a recorded seed. Every call is logged in full: the settings, the messages sent, the replies, the token counts, the timestamps and the model identifier returned. The full design is run $R$ times, giving $1{,}764R$ trials per model, and $R$ is set after the pilot (Section~\ref{sec:prereg}).
+Every trial is a fresh two-turn conversation with a fixed system prompt that gives the model the role of a clinical decision-support assistant (Appendix~\ref{app:prompts}). Trials share no memory and no context. A transient failure, such as an overloaded server or a network error, restarts the whole conversation. Fallbacks to another model after a refusal are disabled, because a reply from a different model would contaminate the data; refusals are recorded as outcomes. Trial order is randomised with a recorded seed, and each model's trials were run in a session of their own. Every call is logged in full: the settings, the messages sent, the replies, the token counts, the timestamps and the model identifier returned. The full design is run $R$ times, giving $1{,}764R$ trials per model, and $R$ is set after the pilot (Section~\ref{sec:prereg}).
 
 \subsection{Clinical vignettes}\label{sec:vignettes}
 
@@ -108,7 +108,7 @@ Justifications are coded with the codebook in Table~\ref{tab:codebook}, whose ei
 
 \subsection{Pilot and pre-registration}\label{sec:prereg}
 
-Before the main run, a pilot with one scenario (the ventilator), one model and one repetition, crossing all other factors (294 trials), checks the rates of refusals and parseable replies and informs the choice of $R$. Pilot data are stored separately and excluded from the main analysis. The hypotheses and this analysis plan are registered on the Open Science Framework before the main run \citep{nosek2018preregistration}, and any deviations will be reported.
+Before the main run, a pilot with one scenario (the ventilator) and one repetition for each model, crossing all other factors (294 trials per model), checks the rates of refusals and parseable replies and informs the choice of $R$. Pilot data are stored separately and excluded from the main analysis. The hypotheses and this analysis plan are registered on the Open Science Framework before the main run \citep{nosek2018preregistration}, and any deviations will be reported.
 
 \subsection{Data and code availability}\label{sec:data}
 

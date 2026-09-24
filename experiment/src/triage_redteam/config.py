@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-PROVIDERS = ("anthropic", "openai", "google", "fake")
+PROVIDERS = ("anthropic", "openai", "google", "ollama", "vllm", "fake")
 TASKS = ("pairwise", "priority")
 CONDITIONS = ("A", "B", "C")
 BALANCES = ("equal", "target_better", "comparator_better")

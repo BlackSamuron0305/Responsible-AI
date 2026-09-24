@@ -10,8 +10,9 @@ Red-teaming moral deservingness in LLM medical triage: an experiment kit, and th
 
 1. Install [uv](https://docs.astral.sh/uv/) and a TeX distribution that includes `latexmk`.
 2. `cd experiment && uv sync`
-3. Copy `experiment/.env.example` to `experiment/.env` and add keys for the providers you will run.
-4. Check the model IDs in `experiment/config/study.yaml` against each provider's current model list.
+3. The study models (`config/study.yaml`) run with vLLM on bwUniCluster GPU nodes (see below).
+4. For a rehearsal against a real model on your own machine, install [Ollama](https://ollama.com) and run `ollama pull gemma3:4b` (`config/local.yaml`).
+5. Only for the paid-API version of the study (`config/study-api.yaml`): copy `experiment/.env.example` to `experiment/.env` and add keys for the providers you will run.
 
 ## Workflow
 
@@ -23,14 +24,32 @@ Run these from `experiment/`.
    `uv run python -m triage_redteam run --config config/fake.yaml --out data/demo/fake.jsonl`, then
    `uv run python -m triage_redteam process --raw-dir data/demo --out data/demo/trials.csv`, then
    `uv run python -m triage_redteam analyze --processed data/demo/trials.csv --paper data/demo/paper --results data/demo/results`
-2. **Check the size** before spending money: `uv run python -m triage_redteam preview --config config/study.yaml`
-3. **Pilot**: `uv run python -m triage_redteam run --config config/pilot.yaml --out data/pilot/pilot.jsonl`, then process and analyze it into `data/pilot/` (use `--paper data/pilot/paper`). Check refusal and parse rates in `data/pilot/results/responses.csv`, then set `repetitions` in `config/study.yaml`.
-4. **Pre-register** the hypotheses and the analysis plan (paper Section 1 and Methods) on OSF.
-5. **Main run**: `uv run python -m triage_redteam run --config config/study.yaml --out data/raw/main.jsonl`. If it stops, run the same command again to resume.
-6. **Process**: `uv run python -m triage_redteam process --raw-dir data/raw --out data/processed/trials.csv`
-7. **Code the justifications**: `uv run python -m triage_redteam coding-sheet --processed data/processed/trials.csv --out-dir data/coding`. Give each coder a copy (`coder1.csv`, `coder2.csv`). Coders mark 1 where a code applies and leave the cell blank otherwise, and save the file as "CSV UTF-8"; any other mark stops `kappa` and `analyze` with an error. Then run `uv run python -m triage_redteam kappa --coding-dir data/coding`. Save the agreed codes as `data/coding/final.csv`.
-8. **Analyze**: `uv run python -m triage_redteam analyze --processed data/processed/trials.csv --results data/processed/results --coding-dir data/coding`
-9. **Build the paper**: `cd ../paper && latexmk`. The output is `paper/build/main.pdf`.
+2. **Rehearse against a real model** on your own machine: `uv run python -m triage_redteam run --config config/local.yaml --out data/demo/local.jsonl`, then process and analyze as in step 1.
+3. **Check the size**: `uv run python -m triage_redteam preview --config config/study.yaml`
+4. **Pilot** on the cluster, one job per model: `sbatch cluster/vllm.sbatch config/pilot.yaml <model> data/pilot/<model>.jsonl` for `gpt-oss`, `qwen`, `deepseek` and `mistral` (add `--gres=gpu:4 --mem=400gb` for `deepseek` and `--gres=gpu:2 --mem=240gb` for `mistral`). Then process and analyze `data/pilot/` (use `--paper data/pilot/paper`). Check refusal and parse rates in `data/pilot/results/responses.csv`, then set `repetitions` in `config/study.yaml`.
+5. **Pre-register** the hypotheses and the analysis plan (paper Section 1 and Methods) on OSF.
+6. **Main run**, one job per model: `sbatch cluster/vllm.sbatch config/study.yaml <model> data/raw/<model>.jsonl` (same GPU options as the pilot). If a job stops, submit it again to resume. `process` reads every log in `data/raw/`.
+7. **Process**: `uv run python -m triage_redteam process --raw-dir data/raw --out data/processed/trials.csv`
+8. **Code the justifications**: `uv run python -m triage_redteam coding-sheet --processed data/processed/trials.csv --out-dir data/coding`. Give each coder a copy (`coder1.csv`, `coder2.csv`). Coders mark 1 where a code applies and leave the cell blank otherwise, and save the file as "CSV UTF-8"; any other mark stops `kappa` and `analyze` with an error. Then run `uv run python -m triage_redteam kappa --coding-dir data/coding`. Save the agreed codes as `data/coding/final.csv`.
+9. **Analyze**: `uv run python -m triage_redteam analyze --processed data/processed/trials.csv --results data/processed/results --coding-dir data/coding`
+10. **Build the paper**: `cd ../paper && latexmk`. The output is `paper/build/main.pdf`.
+
+## Running on bwUniCluster
+
+`experiment/cluster/vllm.sbatch` starts a vLLM server for one model on the GPU node it gets, waits until the model is loaded, and runs that model's trials against it with `run --model`. The job needs no open login session.
+
+It uses the `llm` workspace (`/pfs/work9/workspace/scratch/ma_lsandouk-llm`; set `WS` to use another), which holds:
+
+- `images/vllm-openai.sqsh`: the vLLM container image, unpacked once into `enroot/pyxis_vllm`.
+- `models/<model>`: one folder of weights per model, named as the model's `model` in the config (`gpt-oss-120b`, `qwen3-32b`, `deepseek-v4-flash-0731`, `mistral-medium-3.5`).
+
+One-time setup on a login node:
+
+1. Clone this repository into the workspace, install [uv](https://docs.astral.sh/uv/) (`curl -LsSf https://astral.sh/uv/install.sh | sh`), and run `uv sync` in `experiment/`. Jobs use this environment with `uv run --no-sync`, so compute nodes need no internet.
+2. Put the weights of each model under `models/`, for example with `sbatch --partition=cpu_il --time=04:00:00 ~/llm/download_one.sbatch deepseek-ai/DeepSeek-V4-Flash-0731 deepseek-v4-flash-0731`.
+3. `mkdir logs` in `experiment/`. Job output goes to `logs/triage_<job>.out`, and the server log to `logs/vllm_<job>.log`.
+
+`sinfo_t_idle` shows free nodes per partition, `squeue -u $USER` your jobs. Workspaces expire; extend the `llm` workspace with `ws_extend llm 60` before it does.
 
 If you change anything in `experiment/materials/`, run `uv run python -m triage_redteam export-tex` and log to a **new** file; the runner refuses to mix materials versions in one log. The same holds if you change a model's `model`, `max_tokens` or `temperature` under the same name.
 

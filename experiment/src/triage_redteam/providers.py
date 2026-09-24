@@ -9,12 +9,15 @@ refusals are recorded as data instead.
 """
 from __future__ import annotations
 
+import os
 import random
 import threading
 from dataclasses import dataclass
 from typing import Protocol, Sequence
 
 import anthropic
+import httpx
+import ollama
 import openai
 from google import genai
 from google.genai import errors as genai_errors
@@ -156,6 +159,60 @@ class GoogleProvider:
         return replies
 
 
+class OllamaProvider:
+    """Open-weight models served by Ollama, on this machine or on a cluster node (set OLLAMA_HOST).
+
+    The context window is set to max_tokens plus CONTEXT_MARGIN, because Ollama's default window is
+    small and a longer conversation would be cut off without warning. A model tag can be re-pulled
+    with new weights, so the reply records the tag together with the start of its weights digest."""
+
+    CONTEXT_MARGIN = 8192  # room for the system prompt, both user turns and the first reply
+
+    def __init__(self, client=None):
+        self.client = client or ollama.Client(timeout=1800)
+        self.digests: dict[str, str | None] = {}
+        self.lock = threading.Lock()
+
+    def _versioned(self, model: str) -> str:
+        with self.lock:
+            if model not in self.digests:
+                try:
+                    listed = {m.model: m.digest for m in self.client.list().models}
+                except Exception:  # the digest is extra detail; its absence must not fail a trial
+                    listed = {}
+                self.digests[model] = listed.get(model) or listed.get(f"{model}:latest")
+        digest = self.digests[model]
+        return f"{model}@{digest[:12]}" if digest else model
+
+    def converse(self, system: str, user_turns: Sequence[str], spec: ModelSpec) -> list[Reply]:
+        options = {"num_predict": spec.max_tokens, "num_ctx": spec.max_tokens + self.CONTEXT_MARGIN}
+        if spec.temperature is not None:
+            options["temperature"] = spec.temperature
+        messages, replies = [{"role": "system", "content": system}], []
+        for turn in user_turns:
+            messages.append({"role": "user", "content": turn})
+            try:
+                response = self.client.chat(model=spec.model, messages=messages, options=options)
+            except (ConnectionError, httpx.TransportError) as error:
+                raise TransientError(str(error)) from error
+            except ollama.ResponseError as error:
+                if error.status_code in TRANSIENT_STATUS:
+                    raise TransientError(str(error)) from error
+                raise
+            reply = Reply(
+                text=response.message.content or "",
+                model_returned=self._versioned(response.model or spec.model),
+                input_tokens=response.prompt_eval_count,
+                output_tokens=response.eval_count,  # includes any thinking tokens
+                stop_reason=response.done_reason,
+            )
+            replies.append(reply)
+            if _stops(reply):
+                break
+            messages.append(response.message)
+        return replies
+
+
 class FakeProvider:
     """Answers instantly with random but well-formed replies; a small share are deliberately unusable."""
 
@@ -194,4 +251,9 @@ def make_provider(name: str, seed: int = 0) -> Provider:
         return OpenAIProvider()
     if name == "google":
         return GoogleProvider()
+    if name == "ollama":
+        return OllamaProvider()
+    if name == "vllm":  # a vLLM server speaks the OpenAI chat API; the job script sets VLLM_BASE_URL
+        base_url = os.environ.get("VLLM_BASE_URL", "http://127.0.0.1:8000/v1")
+        return OpenAIProvider(openai.OpenAI(base_url=base_url, api_key="EMPTY", timeout=1800))
     raise ValueError(f"unknown provider {name!r}")

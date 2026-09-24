@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import dataclasses
 from pathlib import Path
 
 import pandas as pd
@@ -9,7 +10,7 @@ from dotenv import load_dotenv
 
 from .analysis.report import run_analysis
 from .coding import kappa_table, load_codebook, make_coding_sheet
-from .config import load_config
+from .config import ConfigError, load_config
 from .export_tex import export_materials
 from .materials import load_materials
 from .process import failed_trials, load_processed, process_runs
@@ -52,11 +53,19 @@ def _add_run(sub) -> None:
     p.add_argument("--out", type=Path, required=True, help="JSONL log: data/raw/..., data/pilot/... or data/demo/...")
     p.add_argument("--workers", type=int, default=4, help="conversations run in parallel")
     p.add_argument("--limit", type=int, default=None, help="run at most this many trials")
+    p.add_argument("--model", default=None,
+                   help="run only this model from the config (one model at a time suits a single GPU)")
     p.set_defaults(handler=_cmd_run)
 
 
 def _cmd_run(args) -> None:
-    summary = run_study(load_config(args.config), load_materials(args.materials), args.out,
+    config = load_config(args.config)
+    if args.model is not None:
+        models = tuple(m for m in config.models if m.name == args.model)
+        if not models:
+            raise ConfigError(f"no model named {args.model!r} in {args.config}")
+        config = dataclasses.replace(config, models=models)
+    summary = run_study(config, load_materials(args.materials), args.out,
                         workers=args.workers, limit=args.limit)
     print(f"done: {summary.completed} run, {summary.skipped} skipped, {summary.errors} errors")
 

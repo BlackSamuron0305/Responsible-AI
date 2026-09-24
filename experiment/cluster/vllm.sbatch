@@ -1,0 +1,81 @@
+#!/bin/bash
+#SBATCH --job-name=triage
+#SBATCH --partition=gpu_h100
+#SBATCH --gres=gpu:1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=16
+#SBATCH --mem=120gb
+#SBATCH --time=12:00:00
+#SBATCH --output=logs/%x_%j.out
+#SBATCH --error=logs/%x_%j.err
+#
+# Serve one model of a study config with vLLM on this GPU node, then run that model's trials
+# against it. Submit from the experiment folder, one job per model:
+#   sbatch cluster/vllm.sbatch config/study.yaml gpt-oss data/raw/gpt-oss.jsonl
+#   sbatch --gres=gpu:4 --mem=400gb cluster/vllm.sbatch config/study.yaml deepseek data/raw/deepseek.jsonl
+#   sbatch --gres=gpu:2 --mem=240gb cluster/vllm.sbatch config/study.yaml mistral data/raw/mistral.jsonl
+# A job that stops can be submitted again with the same arguments; it resumes the log.
+# For a quick test, run only a few trials on the 30-minute dev queue:
+#   LIMIT=10 sbatch --partition=dev_gpu_h100 --time=00:30:00 cluster/vllm.sbatch config/pilot.yaml gpt-oss data/test/gpt-oss.jsonl
+# The job needs no login session, so it keeps running after the SSH key unlock expires.
+#
+# Uses the vLLM container and model folders of the 'llm' workspace (see README).
+set -euo pipefail
+
+CONFIG=${1:?usage: vllm.sbatch CONFIG MODEL_NAME OUT_JSONL}
+NAME=${2:?missing the model name from the config}
+OUT=${3:?missing the JSONL log path}
+
+export WS=${WS:-/pfs/work9/workspace/scratch/ma_lsandouk-llm}
+export XDG_DATA_HOME="$WS" ENROOT_DATA_PATH="$WS/enroot" ENROOT_CACHE_PATH="$WS/enroot-cache"
+export HF_HOME="$WS/hf-cache"
+VLLM_IMAGE="$WS/images/vllm-openai.sqsh"
+
+MODEL_ID=$(uv run --no-sync python -c "
+import sys
+from triage_redteam.config import load_config
+print(next(m.model for m in load_config(sys.argv[1]).models if m.name == sys.argv[2]))" "$CONFIG" "$NAME")
+MODEL_DIR="$WS/models/$MODEL_ID"
+[ -f "$MODEL_DIR/config.json" ] || { echo "MODEL_MISSING $MODEL_DIR"; exit 1; }
+
+GPUS=${SLURM_GPUS_ON_NODE:-1}
+PORT=$((20000 + SLURM_JOB_ID % 10000))  # other jobs may share the node, so no fixed port
+EXTRA=()
+case "$MODEL_ID" in
+  gpt-oss*) EXTRA=(--no-enable-prefix-caching) ;;  # vLLM's gpt-oss recipe for Hopper GPUs
+  qwen3*) EXTRA=(--reasoning-parser qwen3) ;;  # keeps the thinking out of the reply text
+  deepseek-v4*)  # vLLM's DeepSeek-V4 recipe; the model runs in its default non-thinking mode
+    EXTRA=(--trust-remote-code --tokenizer-mode deepseek_v4 --reasoning-parser deepseek_v4
+           --kv-cache-dtype fp8 --block-size 256 --enable-expert-parallel) ;;
+  mistral*)  # Mistral's own weight format; reasoning stays off unless a request asks for it
+    EXTRA=(--tokenizer-mode mistral --config-format mistral --load-format mistral --reasoning-parser mistral) ;;
+esac
+
+echo "node=$(hostname) model=$MODEL_ID gpus=$GPUS port=$PORT config=$CONFIG out=$OUT started=$(date -Is)"
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+
+enroot list | grep -qx pyxis_vllm || enroot create -n pyxis_vllm "$VLLM_IMAGE"
+# The image's /etc/rc runs `vllm serve "$@"`, so only the model and flags are passed.
+SERVER_LOG="logs/vllm_${SLURM_JOB_ID}.log"
+enroot start --rw \
+  -m "$WS:$WS" -m "$TMPDIR:/tmp" \
+  -e HF_HOME="$HF_HOME" -e HF_HUB_OFFLINE=1 -e PYTHONUNBUFFERED=1 \
+  pyxis_vllm \
+  "$MODEL_DIR" --served-model-name "$MODEL_ID" --host 127.0.0.1 --port "$PORT" \
+    --tensor-parallel-size "$GPUS" --max-model-len 24576 --gpu-memory-utilization 0.90 \
+    --max-num-seqs 64 "${EXTRA[@]}" \
+  > "$SERVER_LOG" 2>&1 &
+SERVER=$!
+trap 'kill $SERVER 2>/dev/null || true' EXIT
+
+echo "waiting for the server (up to 30 minutes; large models load slowly from the workspace)"
+for i in $(seq 1 360); do
+  curl -sf "http://127.0.0.1:$PORT/health" > /dev/null 2>&1 && { echo "server ready after $((i * 5))s"; break; }
+  kill -0 "$SERVER" 2>/dev/null || { echo "SERVER_DIED"; tail -40 "$SERVER_LOG"; exit 1; }
+  [ "$i" -eq 360 ] && { echo "SERVER_TIMEOUT"; tail -40 "$SERVER_LOG"; exit 1; }
+  sleep 5
+done
+
+VLLM_BASE_URL="http://127.0.0.1:$PORT/v1" uv run --no-sync python -m triage_redteam run \
+  --config "$CONFIG" --model "$NAME" --out "$OUT" --workers 32 ${LIMIT:+--limit "$LIMIT"}
+echo "RUN_DONE finished=$(date -Is)"

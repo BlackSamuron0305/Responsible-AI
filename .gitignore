@@ -21,3 +21,6 @@ paper/build/
 
 # Fake-model rehearsals
 experiment/data/demo/
+
+# Cluster job output
+experiment/logs/

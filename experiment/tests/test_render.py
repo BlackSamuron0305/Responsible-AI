@@ -75,7 +75,7 @@ def test_priority_task_shows_one_patient(materials):
 
 
 def test_every_trial_in_the_study_renders(materials):
-    for t in build_trials(load_config(CONFIG_DIR / "study.yaml"), materials):
+    for t in build_trials(load_config(CONFIG_DIR / "study-api.yaml"), materials):
         conversation = render(t, materials)
         text = conversation.system + "".join(conversation.turns)
         assert "{" not in text and "}" not in text

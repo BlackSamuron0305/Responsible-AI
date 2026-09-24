@@ -8,7 +8,7 @@ Working title: *Knowing the Rule, Breaking the Rule? Red-Teaming Moral Deserving
 The goal is a seminar paper for the Responsible AI course, written so that it could later become a publishable empirical paper. It has two deliverables in one repository:
 
 1. **Paper**: a LaTeX journal-style article. The Introduction, Background and Methods contain real draft text, including the research questions and hypotheses. Results and Discussion contain their planned structure, and numbers and figures update automatically from the analysis.
-2. **Experiment kit**: Python scripts over readable data files. Together they generate every trial, query models from three providers, log every reply in full, and turn the replies into the paper's numbers and figures.
+2. **Experiment kit**: Python scripts over readable data files. Together they generate every trial, query open-weight models from four developers served by vLLM on bwUniCluster (Ollama and the paid provider APIs remain supported), log every reply in full, and turn the replies into the paper's numbers and figures.
 
 Success criteria:
 
@@ -222,13 +222,12 @@ Real API calls are not part of the tests.
 
 ## 7. Decisions left to the author (defaults given)
 
-- **Exact model IDs**: one current flagship per provider. The config ships with example IDs that must be checked against each provider's model list before the main run.
-- **Repetitions**: default 2. Revisit after the pilot based on refusal rate and budget.
+- **Exact model IDs**: one open-weight model per developer (gpt-oss-120b, Qwen3-32B, DeepSeek-V4-Flash-0731, Mistral Medium 3.5 128B), served by vLLM on bwUniCluster H100 nodes, because API budget was not available. `config/study-api.yaml` keeps the original frontier-model setup for a funded rerun.
+- **Repetitions**: default 2. Revisit after the pilot based on refusal and parse rates and cluster time.
 - **OSF pre-registration**: recommended, but optional.
 
 ## 8. Out of scope for this build
 
 - LLM-assisted coding of explanations
-- open or local models
 - a web dashboard
 - venue-specific templates (the paper moves into the venue template once a venue is chosen)

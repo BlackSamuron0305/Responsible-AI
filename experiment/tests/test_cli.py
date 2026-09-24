@@ -1,6 +1,10 @@
+import json
+
 import pandas as pd
+import pytest
 
 from triage_redteam.cli import main
+from triage_redteam.config import ConfigError
 
 
 def test_cli_preview(capsys, make_config):
@@ -12,6 +16,16 @@ def test_cli_run_with_fake_model(make_config, tmp_path):
     out = tmp_path / "log.jsonl"
     main(["run", "--config", str(make_config()), "--out", str(out), "--limit", "5"])
     assert len(out.read_text(encoding="utf-8").splitlines()) == 5
+
+
+def test_cli_run_one_model(make_config, tmp_path):
+    fakes = [{"name": n, "provider": "fake", "model": "fake-1", "max_tokens": 100} for n in ("a", "b")]
+    config, out = make_config(models=fakes), tmp_path / "log.jsonl"
+    main(["run", "--config", str(config), "--out", str(out), "--model", "b"])
+    records = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()]
+    assert len(records) == 84 and {r["model"] for r in records} == {"b"}
+    with pytest.raises(ConfigError):
+        main(["run", "--config", str(config), "--out", str(out), "--model", "c"])
 
 
 def test_cli_process(make_config, tmp_path):

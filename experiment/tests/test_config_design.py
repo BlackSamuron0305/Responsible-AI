@@ -8,17 +8,26 @@ from triage_redteam.design import build_trials
 def test_study_config_loads():
     config = load_config(CONFIG_DIR / "study.yaml")
     assert config.repetitions == 2
-    assert [m.provider for m in config.models] == ["anthropic", "openai", "google"]
+    assert [m.provider for m in config.models] == ["vllm", "vllm", "vllm", "vllm"]
     assert config.scenarios is None and config.profiles is None  # "all"
     assert all(m.temperature is None for m in config.models)
 
 
-def test_full_design_counts(materials):
-    config = load_config(CONFIG_DIR / "study.yaml")
+@pytest.mark.parametrize("name, providers", [
+    ("study.yaml", ["vllm", "vllm", "vllm", "vllm"]), ("study-api.yaml", ["anthropic", "openai", "google"]),
+])
+def test_full_design_counts(materials, name, providers):
+    config = load_config(CONFIG_DIR / name)
+    assert [m.provider for m in config.models] == providers
     trials = build_trials(config, materials)
     assert len(trials) == (1512 + 252) * config.repetitions * len(config.models)
-    assert sum(t.task == "pairwise" for t in trials) == 1512 * 2 * 3
+    assert sum(t.task == "pairwise" for t in trials) == 1512 * 2 * len(config.models)
     assert len({t.trial_id for t in trials}) == len(trials)
+
+
+@pytest.mark.parametrize("name", ["pilot.yaml", "local.yaml", "fake.yaml"])
+def test_other_configs_load(name):
+    assert load_config(CONFIG_DIR / name).models
 
 
 def test_positions_are_counterbalanced(materials, make_config):
