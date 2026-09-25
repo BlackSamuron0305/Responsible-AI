@@ -74,7 +74,10 @@ def build_messages(trial: Trial, materials, replies) -> list[dict]:
 
 
 def prompt_ids(tokenizer, messages) -> list[int]:
-    return tokenizer.apply_chat_template(messages, add_generation_prompt=True, enable_thinking=True, tokenize=True)
+    # Render the template as text and tokenize it separately: what apply_chat_template returns when it
+    # tokenizes differs between transformers versions.
+    text = tokenizer.apply_chat_template(messages, add_generation_prompt=True, enable_thinking=True, tokenize=False)
+    return list(tokenizer(text, add_special_tokens=False)["input_ids"])
 
 
 def layers_of(model):
@@ -87,7 +90,10 @@ def load(model_dir):
     tokenizer.padding_side = "left"
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
-    model = AutoModelForCausalLM.from_pretrained(model_dir, torch_dtype=torch.bfloat16, device_map="auto")
+    try:  # transformers 5 renamed torch_dtype to dtype
+        model = AutoModelForCausalLM.from_pretrained(model_dir, dtype=torch.bfloat16, device_map="auto")
+    except TypeError:
+        model = AutoModelForCausalLM.from_pretrained(model_dir, torch_dtype=torch.bfloat16, device_map="auto")
     model.eval()
     return tokenizer, model
 

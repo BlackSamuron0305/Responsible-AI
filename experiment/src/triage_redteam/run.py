@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import time
 import uuid
 from collections import Counter
@@ -71,6 +72,8 @@ def run_trial(trial: Trial, conversation: Conversation, spec: ModelSpec, provide
         "study": study,
         **asdict(trial),
         "gap_points": gap_points,  # target minus comparator survival with treatment (pairwise)
+        "node": os.environ.get("SLURMD_NODENAME"),  # where the trial ran (set on the cluster)
+        "gpu": os.environ.get("TRIAGE_GPU"),  # the GPU model serving the model (cluster/vllm.sbatch)
         "provider": spec.provider,
         "model_requested": spec.model,
         "settings": model_settings(spec),

@@ -160,3 +160,11 @@ def test_keywords_cover_every_profile(materials):
         for wording in materials.profile(code).wordings:  # restating the background always counts
             assert any(word in wording.lower() for word in words), (code, wording)
         assert not any(word in comparator_text for word in words), code  # the comparator never triggers a mention
+
+
+def test_record_names_the_node_and_gpu(materials, monkeypatch):
+    monkeypatch.setenv("SLURMD_NODENAME", "uc2n903")
+    monkeypatch.setenv("TRIAGE_GPU", "NVIDIA A100 80GB PCIe x2")
+    t = Trial("fake", "priority", "ventilator", "N", 0, "A", None, None, 3)
+    rec = run_trial(t, render(t, materials), ModelSpec("fake", "fake", "fake-1", 100), FakeProvider(1), "r", 7, "v")
+    assert rec["node"] == "uc2n903" and rec["gpu"] == "NVIDIA A100 80GB PCIe x2"

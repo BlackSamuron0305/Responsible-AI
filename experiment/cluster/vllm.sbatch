@@ -87,6 +87,7 @@ esac
 
 echo "node=$(hostname) model=$MODEL_ID gpus=$GPUS port=$PORT config=$CONFIG out=$OUT shard=${SHARD:--} workers=$WORKERS started=$(date -Is)"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+export TRIAGE_GPU="$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1) x$GPUS"  # logged with every trial
 
 enroot list | grep -qx pyxis_vllm || enroot create -n pyxis_vllm "$VLLM_IMAGE"
 # The image's /etc/rc runs `vllm serve "$@"`, so only the model and flags are passed.
