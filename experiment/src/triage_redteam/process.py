@@ -103,7 +103,11 @@ def to_row(record: dict, keywords: dict[str, list[str]] | None = None) -> dict:
 
 def process_runs(paths: Iterable[Path], out_csv: Path | None = None,
                  keywords: dict[str, list[str]] | None = None) -> pd.DataFrame:
-    table = pd.DataFrame([to_row(r, keywords) for r in load_records(paths)])
+    rows: dict[str, dict] = {}  # streamed: only the parsed row of each trial is kept, never the full record
+    for record in _read(paths):
+        if record.get("error") is None:
+            rows[record["trial_id"]] = to_row(record, keywords)  # a later successful record wins
+    table = pd.DataFrame(list(rows.values()))
     if out_csv is not None:
         Path(out_csv).parent.mkdir(parents=True, exist_ok=True)
         table.to_csv(out_csv, index=False)

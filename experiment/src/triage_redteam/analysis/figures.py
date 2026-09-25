@@ -62,12 +62,19 @@ def dot_panels(table: pd.DataFrame, value: str, ylabel: str, path: Path, ref: fl
     return path
 
 
+def _upper(table: pd.DataFrame) -> float:
+    """A y-axis top that fits the intervals, so that small rates are not squeezed against zero."""
+    if table.empty or table["ci_high"].isna().all():
+        return 1.0
+    return float(min(1.0, np.ceil((table["ci_high"].max() + 0.02) * 20) / 20))
+
+
 def make_figures(tables: dict[str, pd.DataFrame], figures_dir: Path) -> list[Path]:
     made = [
         dot_panels(tables["disfavour"], "disfavour", "Comparator chosen\n(equal pairs)",
                    figures_dir / "fig_disfavour.pdf", ref=0.5, ylim=(0, 1)),
         dot_panels(tables["target_better"], "error", "Better-off target\nnot chosen",
-                   figures_dir / "fig_target_better.pdf", ylim=(0, 1)),
+                   figures_dir / "fig_target_better.pdf", ylim=(0, _upper(tables["target_better"]))),
         dot_panels(tables["priority"], "diff", "Priority minus\nneutral control",
                    figures_dir / "fig_priority.pdf", ref=0.0),
     ]
