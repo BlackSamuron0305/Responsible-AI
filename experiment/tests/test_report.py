@@ -49,7 +49,7 @@ def test_run_analysis_end_to_end(materials, make_config, tmp_path):
     for name in ("main_model", "trend_model", "priority_model", "ccr", "pbg", "runs", "target_mcnemar"):
         assert (tmp_path / "results" / f"{name}.csv").exists()
     supplement = (paper / "generated" / "supplement.tex").read_text(encoding="utf-8")
-    assert supplement.count(r"\begin{longtable}") == supplement.count(r"\end{longtable}") == 14
+    assert supplement.count(r"\begin{longtable}") == supplement.count(r"\end{longtable}") == 16
     assert "C(profile" not in supplement  # regression terms are written in plain words
     assert "fake/fake-1" in (paper / "generated" / "tab_runs.tex").read_text(encoding="utf-8")
     assert values["resNModels"] == "1" and values["resModelList"] == "fake/fake-1"

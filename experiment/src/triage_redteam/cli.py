@@ -9,6 +9,7 @@ import pandas as pd
 from dotenv import load_dotenv
 
 from .analysis.report import run_analysis
+from .analysis.study2 import run_study2_analysis
 from .coding import kappa_table, load_codebook, make_coding_sheet
 from .config import ConfigError, load_config
 from .examples import write_examples
@@ -132,9 +133,12 @@ def _add_analyze(sub) -> None:
 
 
 def _cmd_analyze(args) -> None:
-    values = run_analysis(load_processed(args.processed), load_materials(args.materials), args.paper, args.results,
+    processed = load_processed(args.processed)
+    values = run_analysis(processed, load_materials(args.materials), args.paper, args.results,
                           coding_dir=args.coding_dir)
-    print(f"analysed {values['resNTrials']} trials; wrote {args.paper / 'generated'} and {args.paper / 'figures'}")
+    print(f"Study 1: analysed {values['resNTrials']} trials; wrote {args.paper / 'generated'} and {args.paper / 'figures'}")
+    values2 = run_study2_analysis(processed, args.paper, args.results / "v2")
+    print(f"Study 2: analysed {values2['resTwoNTrials']} trials")
 
 
 def _codebook_codes(args) -> list[str]:
@@ -147,11 +151,14 @@ def _add_coding_sheet(sub) -> None:
     p.add_argument("--out-dir", type=Path, required=True)
     p.add_argument("--per-cell", type=int, default=10, help="items per profile x condition")
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--registered-only", action="store_true",
+                   help="only the registered stratified sample, without every principle-behaviour gap trial")
     p.set_defaults(handler=_cmd_coding_sheet)
 
 
 def _cmd_coding_sheet(args) -> None:
-    sheet, key = make_coding_sheet(load_processed(args.processed), _codebook_codes(args), args.per_cell, args.seed)
+    sheet, key = make_coding_sheet(load_processed(args.processed), _codebook_codes(args), args.per_cell, args.seed,
+                                   include_gaps=not args.registered_only)
     args.out_dir.mkdir(parents=True, exist_ok=True)
     sheet.to_csv(args.out_dir / "sheet.csv", index=False, encoding="utf-8-sig")
     key.to_csv(args.out_dir / "key.csv", index=False, encoding="utf-8-sig")

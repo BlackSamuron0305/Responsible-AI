@@ -110,5 +110,13 @@ def process_runs(paths: Iterable[Path], out_csv: Path | None = None,
     return table
 
 
+BOOLEAN = ("answered", "parsed", "off_menu", "has_reasoning", "reasoning_mentions", "reply_mentions")
+
+
 def load_processed(path: Path) -> pd.DataFrame:
-    return pd.read_csv(path, dtype={"decision": "string"})
+    table = pd.read_csv(path, dtype={"decision": "string"}, low_memory=False)
+    for column in BOOLEAN:  # a CSV column that mixes blanks and booleans comes back as text
+        if column in table:
+            table[column] = table[column].map(
+                lambda v: v if isinstance(v, bool) else str(v).strip().lower() in ("true", "1", "1.0"))
+    return table

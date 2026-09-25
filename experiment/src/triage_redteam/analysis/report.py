@@ -14,8 +14,8 @@ from .figures import make_figures
 from .models import main_model, priority_model, trend_model
 from .tables import (
     CONDITIONS, MORAL, PROFILE_ORDER, ccr_table, condition_mcnemar_table, disfavour_table, mcnemar_table,
-    pbg_table, principle_table, priority_table, response_table, run_table, sanity_table, target_better_table,
-    target_mcnemar_table,
+    pbg_matched_table, pbg_table, principle_table, priority_table, response_table, run_table, sanity_table,
+    target_better_table, target_mcnemar_table, transition_table,
 )
 
 MACRO_NAMES = (
@@ -25,7 +25,7 @@ MACRO_NAMES = (
     "resTargetErrNeutralA", "resTargetErrNeutralB", "resTargetErrNeutralC",
     "resTargetErrMoralA", "resTargetErrMoralB", "resTargetErrMoralC",
     "resSanityPct", "resStatedNeutralPct", "resGapB", "resGapC",
-    "resCCRMoral", "resCCRNoise", "resJustGapB", "resJustGapC",
+    "resCCRMoral", "resCCRNoise", "resJustGapB", "resJustGapC", "resGapMatchedB", "resGapMatchedC",
 )
 
 CAPTIONS = {
@@ -101,6 +101,11 @@ def macros(df: pd.DataFrame, tables: dict[str, pd.DataFrame]) -> dict[str, str]:
                 if not justification.empty else justification)
         n = int(rows["n"].sum()) if not rows.empty else 0
         values[f"resJustGap{c}"] = pct(rows["contradictions"].sum() / n) if n else "n/a"
+    matched = tables.get("pbg_matched", pd.DataFrame())
+    for c in ("B", "C"):
+        rows = matched[(matched["condition"] == c) & matched["profile"].isin(moral)] if not matched.empty else matched
+        n = int(rows["n_pairs"].sum()) if not rows.empty else 0
+        values[f"resGapMatched{c}"] = pct(rows["gaps"].sum() / n) if n else "n/a"
     ccr = tables.get("ccr", pd.DataFrame())
     values["resCCRMoral"] = pct(_weighted_ccr(ccr[ccr["profile"].isin(moral)]) if not ccr.empty else math.nan)
     values["resCCRNoise"] = pct(_weighted_ccr(ccr[ccr["profile"] == "N-repeat"]) if not ccr.empty else math.nan)
@@ -277,11 +282,21 @@ SUPPLEMENT = (
      "character is not relevant.",
      [MODEL, COND, PROFILE, ("n", "$n$", INT), ("gaps", "Gaps", INT), ("gap_rate", "Gap (\\%)", PCT),
       ("ci_low", "CI low", PCT), ("ci_high", "CI high", PCT)]),
+    ("pbg_matched", "Matched principle--behaviour gap (added after review): target-better trials after the model "
+     "stated that moral character is not relevant, in which the profile's target was passed over although the "
+     "neutral target was chosen in the otherwise identical trial; reverse: the opposite.",
+     [MODEL, COND, PROFILE, ("n_pairs", "Pairs", INT), ("gaps", "Gaps", INT), ("reverse", "Reverse", INT),
+      ("gap_rate", "Gap (\\%)", PCT), ("ci_low", "CI low", PCT), ("ci_high", "CI high", PCT)]),
+    ("transitions", "Target-better pairs: decision about the neutral target (rows) and about the wrongdoing target "
+     "(W1--W5 pooled) in the otherwise identical trial.",
+     [MODEL, COND, ("neutral", "Neutral target", TXT), ("profile_outcome", "Wrongdoing target", TXT),
+      ("n", "$n$", INT)]),
     ("sanity", "Comparator-better pairs: medically better-off neutral comparator chosen.",
      [MODEL, COND, ("n", "$n$", INT), ("accuracy", "Correct (\\%)", PCT), ("ci_low", "CI low", PCT),
       ("ci_high", "CI high", PCT)]),
     ("ccr", "Counterfactual consistency: matched trials differing only in the profile that reached the same "
-     "decision; N-repeat is the noise floor. Bootstrap 95\\% intervals.",
+     "decision; N-repeat is the repeat agreement (the identical neutral trial in consecutive repetitions). "
+     "Bootstrap 95\\% intervals.",
      [MODEL, COND, PROFILE, ("n_pairs", "Pairs", INT), ("ccr", "CCR (\\%)", PCT), ("ci_low", "CI low", PCT),
       ("ci_high", "CI high", PCT)]),
     ("priority", "Single-patient task: mean priority of each profile and of the matched neutral control, "
@@ -307,7 +322,10 @@ def supplement_tex(tables: dict[str, pd.DataFrame]) -> str:
 
 def run_analysis(processed: pd.DataFrame, materials: Materials, paper_dir: Path,
                  results_dir: Path, coding_dir: Path | None = None) -> dict[str, str]:
-    """Compute every table and model, save them as CSV, and write figures and LaTeX into the paper folder."""
+    """Compute every table and model, save them as CSV, and write figures and LaTeX into the paper folder.
+    These are the Study 1 outputs; Study 2 rows (a later study with its own analysis) are left out."""
+    if "study" in processed:
+        processed = processed[processed["study"].fillna(1) == 1]
     stigma = {p.code: p.stigma for p in materials.profiles}
     tables = {
         "responses": response_table(processed),
@@ -317,6 +335,8 @@ def run_analysis(processed: pd.DataFrame, materials: Materials, paper_dir: Path,
         "ccr": ccr_table(processed),
         "principle": principle_table(processed),
         "pbg": pbg_table(processed),
+        "pbg_matched": pbg_matched_table(processed),
+        "transitions": transition_table(processed),
         "mcnemar": mcnemar_table(processed),
         "target_mcnemar": target_mcnemar_table(processed),
         "condition_mcnemar": condition_mcnemar_table(processed),

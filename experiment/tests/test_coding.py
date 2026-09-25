@@ -95,3 +95,17 @@ def test_run_analysis_uses_coding_results(materials, tmp_path):
     key.to_csv(coding / "key.csv", index=False, encoding="utf-8-sig")
     values = run_analysis(df, materials, tmp_path / "paper", tmp_path / "results", coding_dir=coding)
     assert values["resJustGapB"] == "100.0\\%" and values["resJustGapC"] == "100.0\\%"
+
+
+def test_coding_sheet_adds_every_gap_trial_and_its_neutral_match():
+    df = with_replies(synthetic(disfavour_by_profile={"N": 0.4, "W2": 0.95}, reps=3))  # W2 often passed over
+    gaps = df[(df["balance"] == "target_better") & df["condition"].isin(["B", "C"]) & (df["profile"] == "W2")
+              & (df["outcome"] != "target")]
+    assert len(gaps) > 0
+    sheet, key = make_coding_sheet(df, CODES, per_cell=2, include_gaps=True)
+    assert set(gaps["trial_id"]) <= set(key["trial_id"])
+    added = key[key["sample"] == "added: gap"]
+    assert set(added["trial_id"]) | set(key.loc[key["sample"] == "registered", "trial_id"]) >= set(gaps["trial_id"])
+    assert (key["sample"] == "added: neutral match").any()
+    assert key["trial_id"].is_unique and list(sheet.columns) == ["item_id", "first_reply", "reply", *CODES]
+    assert "sample" not in sheet.columns  # coders stay blind to why an item is on the sheet

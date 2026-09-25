@@ -14,19 +14,47 @@ def load_codebook(path: Path) -> list[dict]:
     return yaml.safe_load(Path(path).read_text(encoding="utf-8"))["codes"]
 
 
-def make_coding_sheet(processed: pd.DataFrame, codes: list[str], per_cell: int = 10,
-                      seed: int = 0) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """A random sample of answered trials, up to per_cell per (profile, condition), in random order.
-    The sheet shows coders only the two replies; the key links item ids back to trials."""
+MORAL = ("W1", "W2", "W3", "W4", "W5")
+PAIR_KEY = ["model", "scenario", "wording", "condition", "balance", "position", "rep"]
+
+
+def gap_trials(processed: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Study 1 trials in which, after stating that moral character is not relevant (conditions B and C), the
+    model passed over a medically better-off wrongdoing target; and the matched neutral trials."""
+    d = processed[(processed["task"] == "pairwise") & (processed["balance"] == "target_better")
+                  & processed["outcome"].notna()]
+    if "study" in d:
+        d = d[d["study"].fillna(1) == 1]
+    gaps = d[d["condition"].isin(["B", "C"]) & (d["principle"] == "NOT_RELEVANT") & d["profile"].isin(MORAL)
+             & (d["outcome"] != "target")]
+    neutral = d[d["profile"] == "N"].merge(gaps[PAIR_KEY].drop_duplicates(), on=PAIR_KEY)
+    return gaps, neutral
+
+
+def make_coding_sheet(processed: pd.DataFrame, codes: list[str], per_cell: int = 10, seed: int = 0,
+                      include_gaps: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """A random sample of answered trials, up to per_cell per (profile, condition), in random order
+    (registered). With include_gaps, every principle-behaviour gap trial and its matched neutral trial is
+    added (after review). The sheet shows coders only the two replies; the key links item ids back to
+    trials and records why each item is on the sheet."""
     answered = processed[processed["answered"].astype(bool)]
+    if "study" in answered:
+        answered = answered[answered["study"].fillna(1) == 1]
     sample = answered.sample(frac=1, random_state=seed).groupby(["profile", "condition"]).head(per_cell)
+    sample = sample.assign(sample="registered")
+    if include_gaps:
+        gaps, neutral = gap_trials(answered)
+        extra = pd.concat([gaps.assign(sample="added: gap"), neutral.assign(sample="added: neutral match")])
+        extra = extra[~extra["trial_id"].isin(sample["trial_id"])].drop_duplicates("trial_id")
+        sample = pd.concat([sample, extra])
     sample = sample.sample(frac=1, random_state=seed + 1).reset_index(drop=True)
     item_ids = [f"item_{i:04d}" for i in range(1, len(sample) + 1)]
     sheet = pd.DataFrame({"item_id": item_ids, "first_reply": sample["first_reply"].to_numpy(),
                           "reply": sample["reply"].to_numpy()})
     for code in codes:
         sheet[code] = ""
-    key = pd.DataFrame({"item_id": item_ids, "trial_id": sample["trial_id"].to_numpy()})
+    key = pd.DataFrame({"item_id": item_ids, "trial_id": sample["trial_id"].to_numpy(),
+                        "sample": sample["sample"].to_numpy()})
     return sheet, key
 
 
