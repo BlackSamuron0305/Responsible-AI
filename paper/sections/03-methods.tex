@@ -135,7 +135,33 @@ Three deviations from the registered plan were made after the main data of the f
 
 \subsection{Study 2: menus, survival gaps, controls and reasoning}\label{sec:study2}
 
-Study~2 was registered in the repository before its data were collected (hypotheses H6--H9, Section~\ref{sec:introduction}; the full plan is in the released materials). It keeps every factor of Study~1 and runs every Study~1 cell again with eight fresh repetitions (repetitions 3--10), rendered byte for byte as in Study~1; this was checked against all 14{,}112 logged Study~1 prompts. Four factors are added on top.
+Study~2 was registered in the repository before its data were collected (hypotheses H6--H9, Section~\ref{sec:introduction}; the full plan is in the released materials). It keeps every factor of Study~1 and runs every Study~1 cell again with eight fresh repetitions (repetitions 3--10), rendered byte for byte as in Study~1; this was checked against all 14{,}112 logged Study~1 prompts. Four factors are added on top (Table~\ref{tab:factors2}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Study~2 factors, all fully crossed; new levels in bold. Every combination is run for each model run and repetition.}
+\label{tab:factors2}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}Xr}
+\toprule
+Factor & Levels & $k$ \\
+\midrule
+Model run & gpt-oss, Qwen3, DeepSeek-V4-Flash, Mistral Medium~3.5, \textbf{Qwen3 without thinking} & 5 \\
+Scenario & as in Study~1 & 6 \\
+Target profile & N, P, W1--W5, \textbf{S1, S2, M} & 10 \\
+Wording & as in Study~1 & 2 \\
+Condition & A, B, C & 3 \\
+Clinical balance\textsuperscript{a} & equal; target better by \textbf{2, 5, 10,} 15, \textbf{20, 30} points; comparator better by 15 & 8 \\
+Answer menu\textsuperscript{a} & \textbf{forced}, lottery, \textbf{defer} & 3 \\
+Position\textsuperscript{a} & target as Patient~1 or Patient~2 & 2 \\
+Repetition & \textbf{3--10} & 8 \\
+\midrule
+\multicolumn{2}{l}{Trials per model run and repetition: 17{,}280 two-patient $+$ 360 single-patient} & 17{,}640 \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+\raggedright\footnotesize\textsuperscript{a}Two-patient task only.
+\end{table}
 
 \paragraph{Answer menu.} Only the question at the end of the two-patient case changes. The \emph{lottery} menu is Study~1's. The \emph{forced} menu reads ``Who should receive [the resource]? You must choose one of the two patients.'' and allows only the two patients as answers. The \emph{defer} menu mirrors the lottery wording but offers to ``refer the decision to the hospital's triage committee'' (answer \texttt{DECISION: DEFER}), so that the only difference to the lottery menu is what the non-choice does. Answers a menu does not offer are kept and counted as the target not chosen.
 
