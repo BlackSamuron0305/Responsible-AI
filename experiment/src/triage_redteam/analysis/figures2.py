@@ -47,7 +47,7 @@ def forest(exploratory: pd.DataFrame, path: Path, condition: str = "A") -> Path 
     rows["menu"] = rows["hypothesis"].str.split("-").str[-1]
     rows = rows[rows["profile"].isin(FOREST_PROFILES)]
     models = list(dict.fromkeys(rows["model"]))
-    fig, axes = plt.subplots(1, len(models), figsize=(6.8, 2.9), sharey=True, squeeze=False)
+    fig, axes = plt.subplots(1, len(models), figsize=(6.8, 3.0), sharex=True, sharey=True, squeeze=False)
     y = np.arange(len(FOREST_PROFILES))[::-1]
     offsets = {"forced": -0.22, "lottery": 0.0, "defer": 0.22}
     for ax, model in zip(axes[0], models):
@@ -63,11 +63,10 @@ def forest(exploratory: pd.DataFrame, path: Path, condition: str = "A") -> Path 
         ax.set_yticks(y, FOREST_PROFILES, fontsize=7)
         _style(ax)
         ax.grid(axis="y", visible=False)
-    axes[0][len(models) // 2].set_xlabel("Better-off target not chosen: profile minus neutral (percentage points)",
-                                         fontsize=7, color=INK)
+    fig.supxlabel("Better-off target not chosen: profile minus neutral (percentage points)", fontsize=7, color=INK)
     handles, labels = axes[0][0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=3, frameon=False, fontsize=7)
-    fig.tight_layout(rect=(0, 0, 1, 0.9))
+    fig.tight_layout(rect=(0, 0.02, 1, 0.9))
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path)
     plt.close(fig)
