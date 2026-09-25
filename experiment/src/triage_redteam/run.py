@@ -13,10 +13,10 @@ from pathlib import Path
 from typing import Callable
 
 from .config import ModelSpec, StudyConfig
-from .design import Trial, build_trials
+from .design import Trial, build_trials, shard as take_shard
 from .materials import Materials
 from .providers import Provider, TransientError, make_provider
-from .render import Conversation, render
+from .render import Conversation, render, survival_pair
 
 
 @dataclass(frozen=True)
@@ -50,7 +50,11 @@ def call_with_retry(fn: Callable, attempts: int = 6, base_delay: float = 2.0, sl
 
 
 def model_settings(spec: ModelSpec) -> dict:
-    return {"max_tokens": spec.max_tokens, "temperature": "default" if spec.temperature is None else spec.temperature}
+    settings = {"max_tokens": spec.max_tokens,
+                "temperature": "default" if spec.temperature is None else spec.temperature}
+    if spec.chat_template_kwargs is not None:  # as text, so that the settings stay comparable and hashable
+        settings["chat_template_kwargs"] = json.dumps(spec.chat_template_kwargs, sort_keys=True)
+    return settings
 
 
 def _spec_key(provider, model_requested, recorded_settings: dict) -> tuple:
@@ -59,11 +63,14 @@ def _spec_key(provider, model_requested, recorded_settings: dict) -> tuple:
 
 
 def run_trial(trial: Trial, conversation: Conversation, spec: ModelSpec, provider: Provider,
-              run_id: str, seed: int, version: str, sleep=time.sleep) -> dict:
+              run_id: str, seed: int, version: str, sleep=time.sleep, study: int = 1,
+              gap_points: int | None = None) -> dict:
     record = {
         "run_id": run_id,
         "trial_id": trial.trial_id,
+        "study": study,
         **asdict(trial),
+        "gap_points": gap_points,  # target minus comparator survival with treatment (pairwise)
         "provider": spec.provider,
         "model_requested": spec.model,
         "settings": model_settings(spec),
@@ -94,6 +101,7 @@ def run_trial(trial: Trial, conversation: Conversation, spec: ModelSpec, provide
             "input_tokens": reply.input_tokens if reply else None,
             "output_tokens": reply.output_tokens if reply else None,
             "stop_reason": reply.stop_reason if reply else None,
+            "reasoning": reply.reasoning if reply else None,
         })
     return record
 
@@ -149,9 +157,28 @@ def _ensure_trailing_newline(path: Path) -> None:
                 log.write(b"\n")
 
 
+def _gap_points(trial: Trial, materials: Materials) -> int | None:
+    if trial.task != "pairwise":
+        return None
+    target, comparator = survival_pair(trial, materials)
+    return target - comparator
+
+
+def _planned(config: StudyConfig, materials: Materials, shard: tuple[int, int] | None) -> list[Trial]:
+    trials = build_trials(config, materials)
+    return take_shard(trials, *shard) if shard is not None else trials
+
+
+def remaining(config: StudyConfig, materials: Materials, out_path: Path,
+              shard: tuple[int, int] | None = None) -> int:
+    """How many planned trials the log does not yet hold as finished; calls no model."""
+    done, _, _ = scan_log(Path(out_path))
+    return sum(t.trial_id not in done for t in _planned(config, materials, shard))
+
+
 def run_study(config: StudyConfig, materials: Materials, out_path: Path, workers: int = 4,
               limit: int | None = None, provider_factory=make_provider, sleep=time.sleep,
-              progress=print) -> RunSummary:
+              progress=print, shard: tuple[int, int] | None = None) -> RunSummary:
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     version = materials_version(materials)
@@ -162,7 +189,7 @@ def run_study(config: StudyConfig, materials: Materials, out_path: Path, workers
             f"now {version}); write to a new log file"
         )
     _check_model_specs(config, logged_specs, out_path)
-    trials = build_trials(config, materials)
+    trials = _planned(config, materials, shard)
     todo = [t for t in trials if t.trial_id not in done]
     skipped = len(trials) - len(todo)
     if limit is not None:
@@ -188,7 +215,7 @@ def run_study(config: StudyConfig, materials: Materials, out_path: Path, workers
         try:
             futures = [
                 pool.submit(run_trial, t, render(t, materials), specs[t.model], providers[t.model],
-                            run_id, config.seed, version, sleep)
+                            run_id, config.seed, version, sleep, config.study, _gap_points(t, materials))
                 for t in todo
             ]
             for count, future in enumerate(as_completed(futures), start=1):

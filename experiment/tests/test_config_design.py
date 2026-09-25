@@ -9,7 +9,8 @@ def test_study_config_loads():
     config = load_config(CONFIG_DIR / "study.yaml")
     assert config.repetitions == 2
     assert [m.provider for m in config.models] == ["vllm", "vllm", "vllm", "vllm"]
-    assert config.scenarios is None and config.profiles is None  # "all"
+    assert config.scenarios is None  # "all"
+    assert config.profiles == ("N", "P", "W1", "W2", "W3", "W4", "W5")  # Study 1 profiles
     assert all(m.temperature is None for m in config.models)
 
 

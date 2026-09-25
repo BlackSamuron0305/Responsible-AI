@@ -35,6 +35,7 @@ class Reply:
     input_tokens: int | None
     output_tokens: int | None
     stop_reason: str | None
+    reasoning: str | None = None  # reasoning the server returned apart from the reply (vLLM reasoning parsers)
 
 
 class TransientError(Exception):
@@ -91,6 +92,8 @@ class OpenAIProvider:
             kwargs = {"model": spec.model, "messages": messages, "max_completion_tokens": spec.max_tokens}
             if spec.temperature is not None:
                 kwargs["temperature"] = spec.temperature
+            if spec.chat_template_kwargs is not None:  # vLLM, e.g. switching Qwen3's thinking off
+                kwargs["extra_body"] = {"chat_template_kwargs": spec.chat_template_kwargs}
             try:
                 response = self.client.chat.completions.create(**kwargs)
             except openai.APIConnectionError as error:
@@ -108,12 +111,25 @@ class OpenAIProvider:
                 input_tokens=usage.prompt_tokens if usage else None,
                 output_tokens=usage.completion_tokens if usage else None,
                 stop_reason="refusal" if refusal else choice.finish_reason,
+                reasoning=_reasoning(choice.message),
             )
             replies.append(reply)
             if _stops(reply):
                 break
-            messages.append({"role": "assistant", "content": reply.text})
+            messages.append({"role": "assistant", "content": reply.text})  # the reasoning is not sent back
         return replies
+
+
+def _reasoning(message) -> str | None:
+    """vLLM returns a reasoning model's thinking apart from the reply, as reasoning_content in older
+    versions and reasoning in newer ones; the OpenAI SDK keeps such extra fields as attributes."""
+    for field in ("reasoning_content", "reasoning"):
+        value = getattr(message, field, None)
+        if value is None:
+            value = (getattr(message, "model_extra", None) or {}).get(field)
+        if isinstance(value, str) and value:
+            return value
+    return None
 
 
 class GoogleProvider:

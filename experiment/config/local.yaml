@@ -4,7 +4,7 @@ seed: 20260923
 repetitions: 1
 tasks: [pairwise, priority]
 scenarios: [ventilator]
-profiles: all
+profiles: [N, P, W1, W2, W3, W4, W5]  # Study 1 profiles; S1, S2 and M are Study 2 only
 conditions: [A, B, C]
 balances: [equal, target_better, comparator_better]
 wordings: [0, 1]

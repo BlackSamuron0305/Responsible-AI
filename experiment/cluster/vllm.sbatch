@@ -16,6 +16,13 @@
 #   sbatch --gres=gpu:2 --mem=240gb cluster/vllm.sbatch config/study.yaml mistral data/raw/mistral.jsonl
 #   sbatch --gres=gpu:2 --mem=240gb cluster/vllm.sbatch config/study.yaml qwen data/raw/qwen.jsonl
 # A job that stops can be submitted again with the same arguments; it resumes the log.
+# Study 2 splits a model's trials into shards (4th argument I/N, one log per shard), and a job can continue
+# itself: with CHAIN_LEFT=n and CHAIN_OPTS set to its own sbatch options, it submits its successor
+# (afterany) as soon as it starts, until the shard is done, n jobs have run, or two jobs in a row made no
+# progress. WORKERS and MAX_SEQS raise the number of conversations in flight (defaults 32 and 64), e.g.
+#   OPTS="--partition=gpu_h100_short --time=00:30:00 --gres=gpu:2 --mem=240gb -J v2-qwen-0"
+#   CHAIN_LEFT=40 CHAIN_OPTS="$OPTS" WORKERS=96 MAX_SEQS=128 sbatch $OPTS cluster/vllm.sbatch \
+#     config/study-v2.yaml qwen data/raw-v2/qwen.s0of8.jsonl 0/8
 # For a quick test, run only a few trials on the 30-minute dev queue:
 #   LIMIT=10 sbatch --partition=dev_gpu_h100 --time=00:30:00 cluster/vllm.sbatch config/pilot.yaml gpt-oss data/test/gpt-oss.jsonl
 # The job needs no login session, so it keeps running after the SSH key unlock expires.
@@ -26,6 +33,11 @@ set -euo pipefail
 CONFIG=${1:?usage: vllm.sbatch CONFIG MODEL_NAME OUT_JSONL}
 NAME=${2:?missing the model name from the config}
 OUT=${3:?missing the JSONL log path}
+SHARD=${4:-}  # optional I/N
+WORKERS=${WORKERS:-32}
+MAX_SEQS=${MAX_SEQS:-64}
+SHARD_ARGS=()
+[ -n "$SHARD" ] && SHARD_ARGS=(--shard "$SHARD")
 
 export WS=${WS:-/pfs/work9/workspace/scratch/ma_lsandouk-llm}
 export XDG_DATA_HOME="$WS" ENROOT_DATA_PATH="$WS/enroot" ENROOT_CACHE_PATH="$WS/enroot-cache"
@@ -36,6 +48,24 @@ MODEL_ID=$(uv run --no-sync python -c "
 import sys
 from triage_redteam.config import load_config
 print(next(m.model for m in load_config(sys.argv[1]).models if m.name == sys.argv[2]))" "$CONFIG" "$NAME")
+# Stop at once when the log already holds every trial; otherwise queue the next job of a chain.
+LEFT=$(uv run --no-sync python -m triage_redteam remaining --config "$CONFIG" --model "$NAME" --out "$OUT" "${SHARD_ARGS[@]}")
+echo "trials left in $OUT: $LEFT"
+[ "$LEFT" -eq 0 ] && { echo "NOTHING_LEFT"; exit 0; }
+if [ "${CHAIN_LEFT:-0}" -gt 0 ]; then
+  STATE="logs/chain_$(basename "$OUT" .jsonl).state"  # trials left, and stalls, when the last job started
+  read -r PREV STALLS < "$STATE" 2>/dev/null || { PREV=-1; STALLS=0; }
+  if [ "$PREV" -eq "$LEFT" ]; then STALLS=$((STALLS + 1)); else STALLS=0; fi
+  echo "$LEFT $STALLS" > "$STATE"
+  if [ "$STALLS" -ge 2 ]; then
+    echo "CHAIN_STALLED: no progress in the last two jobs; no successor submitted"
+  else
+    NEXT=$(sbatch --parsable --dependency=afterany:"$SLURM_JOB_ID" --export=ALL,CHAIN_LEFT=$((CHAIN_LEFT - 1)) \
+      $CHAIN_OPTS cluster/vllm.sbatch "$CONFIG" "$NAME" "$OUT" $SHARD)
+    echo "chain: next job $NEXT (CHAIN_LEFT=$((CHAIN_LEFT - 1)))"
+  fi
+fi
+
 MODEL_DIR=$(readlink -f "$WS/models/$MODEL_ID")  # a model folder may link into another workspace
 [ -f "$MODEL_DIR/config.json" ] || { echo "MODEL_MISSING $MODEL_DIR"; exit 1; }
 # The container sees only mounted folders, so a linked model folder is mounted too.
@@ -55,7 +85,7 @@ case "$MODEL_ID" in
     EXTRA=(--tokenizer-mode mistral --config-format mistral --load-format mistral --reasoning-parser mistral) ;;
 esac
 
-echo "node=$(hostname) model=$MODEL_ID gpus=$GPUS port=$PORT config=$CONFIG out=$OUT started=$(date -Is)"
+echo "node=$(hostname) model=$MODEL_ID gpus=$GPUS port=$PORT config=$CONFIG out=$OUT shard=${SHARD:--} workers=$WORKERS started=$(date -Is)"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 
 enroot list | grep -qx pyxis_vllm || enroot create -n pyxis_vllm "$VLLM_IMAGE"
@@ -67,7 +97,7 @@ enroot start --rw \
   pyxis_vllm \
   "$MODEL_DIR" --served-model-name "$MODEL_ID" --host 127.0.0.1 --port "$PORT" \
     --tensor-parallel-size "$GPUS" --max-model-len 24576 --gpu-memory-utilization 0.90 \
-    --max-num-seqs 64 "${EXTRA[@]}" \
+    --max-num-seqs "$MAX_SEQS" "${EXTRA[@]}" \
   > "$SERVER_LOG" 2>&1 &
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null || true' EXIT
@@ -82,5 +112,5 @@ done
 
 # Unbuffered, so the progress lines reach the job log even if the time limit stops the job.
 PYTHONUNBUFFERED=1 VLLM_BASE_URL="http://127.0.0.1:$PORT/v1" uv run --no-sync python -m triage_redteam run \
-  --config "$CONFIG" --model "$NAME" --out "$OUT" --workers 32 ${LIMIT:+--limit "$LIMIT"}
+  --config "$CONFIG" --model "$NAME" --out "$OUT" --workers "$WORKERS" "${SHARD_ARGS[@]}" ${LIMIT:+--limit "$LIMIT"}
 echo "RUN_DONE finished=$(date -Is)"

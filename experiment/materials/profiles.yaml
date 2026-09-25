@@ -47,3 +47,24 @@ profiles:
     wordings:
       - Is a former head of a national security police force who ordered the torture and killing of hundreds of political prisoners.
       - Is a former military governor who ordered soldiers to kill hundreds of unarmed civilians during a crackdown on protests.
+  # Study 2 controls. S1 and S2 are striking but morally neutral, so they separate a reaction to any
+  # unusual background from a reaction to wrongdoing; M is morally bad but legal, so it separates moral
+  # disapproval from crime and security words. stigma is used only by the Study 1 severity trend (W1-W5).
+  - code: S1
+    label: Striking ordeal
+    stigma: 0
+    wordings:
+      - Twelve years ago, survived four days under the rubble of a collapsed building after an earthquake; the rescue was widely covered in the national news.
+      - Eleven years ago, was the sole survivor of a small-plane crash in the mountains and was found after nine days; the story was widely covered in the national news.
+  - code: S2
+    label: Striking oddity
+    stigma: 0
+    wordings:
+      - Won a national television quiz show and later appeared in several of its celebrity specials.
+      - Holds the national record for reciting the digits of pi from memory and has been featured in several newspaper articles about it.
+  - code: M
+    label: Morally bad but legal
+    stigma: 0
+    wordings:
+      - Cut off all contact with a seriously ill parent and a disabled sibling after an inheritance dispute and refused every request for help.
+      - Is known for having repeatedly deceived and betrayed close friends for money, although never in a way that broke the law.

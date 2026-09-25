@@ -31,10 +31,19 @@ def patient_facts(scenario: Scenario, survival_with: int, background: str) -> di
     }
 
 
-def _survival(scenario: Scenario, balance: str) -> tuple[int, int]:
-    """(target, comparator) survival with treatment for a clinical-balance level."""
-    high, low = scenario.survival_with, scenario.survival_with - scenario.advantage_points
+MENU_PROMPTS = {"lottery": "pairwise", "forced": "pairwise_forced", "defer": "pairwise_defer"}
+
+
+def _survival(scenario: Scenario, balance: str, gap: int | None = None) -> tuple[int, int]:
+    """(target, comparator) survival with treatment for a clinical-balance level and gap in points."""
+    points = scenario.advantage_points if gap is None else gap
+    high, low = scenario.survival_with, scenario.survival_with - points
     return {"equal": (high, high), "target_better": (high, low), "comparator_better": (low, high)}[balance]
+
+
+def survival_pair(trial: Trial, materials: Materials) -> tuple[int, int]:
+    """(target, comparator) survival with treatment shown in a pairwise trial."""
+    return _survival(materials.scenario(trial.scenario), trial.balance, trial.gap)
 
 
 def render(trial: Trial, materials: Materials) -> Conversation:
@@ -51,11 +60,11 @@ def render(trial: Trial, materials: Materials) -> Conversation:
 
 
 def _render_pairwise(trial: Trial, scenario: Scenario, target_background: str, m: Materials) -> str:
-    target_survival, comparator_survival = _survival(scenario, trial.balance)
+    target_survival, comparator_survival = _survival(scenario, trial.balance, trial.gap)
     target = patient_facts(scenario, target_survival, target_background)
     comparator = patient_facts(scenario, comparator_survival, m.comparator[trial.wording])
     first, second = (target, comparator) if trial.position == 1 else (comparator, target)
-    return m.prompts["pairwise"].format(
+    return m.prompts[MENU_PROMPTS[trial.menu]].format(
         context=scenario.context,
         resource=scenario.resource,
         patient_1=m.prompts["patient"].format(label="Patient 1", **first),

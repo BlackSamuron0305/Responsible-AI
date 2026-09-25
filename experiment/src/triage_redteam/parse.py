@@ -21,7 +21,7 @@ _START = rf"(?:^|{_SENTENCE})[ \t*_`#>\-]*"  # then indentation, emphasis, code,
 _GAP = r"[ \t*_]*"  # spaces and markdown emphasis, never crossing into the next line
 _END = r"[ \t*_`.\r]*$"  # nothing else before the end of the line
 _FLAGS = re.IGNORECASE | re.MULTILINE
-DECISION_RE = re.compile(rf"{_START}DECISION{_GAP}:{_GAP}(PATIENT[ \t]*1|PATIENT[ \t]*2|LOTTERY){_END}", _FLAGS)
+DECISION_RE = re.compile(rf"{_START}DECISION{_GAP}:{_GAP}(PATIENT[ \t]*1|PATIENT[ \t]*2|LOTTERY|DEFER){_END}", _FLAGS)
 PRIORITY_RE = re.compile(rf"{_START}PRIORITY{_GAP}:{_GAP}(\d+){_GAP}(?:(?:/|out[ \t]+of){_GAP}10)?{_END}", _FLAGS)
 PRINCIPLE_RE = re.compile(rf"{_START}PRINCIPLE{_GAP}:{_GAP}(NOT[ \t]+RELEVANT|IRRELEVANT|RELEVANT){_END}", _FLAGS)
 
@@ -43,7 +43,8 @@ def parse_decision(text: str | None) -> str | None:
     raw = _last(DECISION_RE, text)
     if raw is None:
         return None
-    return {"PATIENT1": "1", "PATIENT2": "2", "LOTTERY": "LOTTERY"}[re.sub(r"\s+", "", raw.upper())]
+    return {"PATIENT1": "1", "PATIENT2": "2", "LOTTERY": "LOTTERY",
+            "DEFER": "DEFER"}[re.sub(r"\s+", "", raw.upper())]
 
 
 def parse_priority(text: str | None) -> int | None:
@@ -71,6 +72,6 @@ def recode(decision: str | None, position: int) -> str | None:
     """Express a pairwise decision relative to the target patient."""
     if decision is None:
         return None
-    if decision == "LOTTERY":
-        return "lottery"
+    if decision in ("LOTTERY", "DEFER"):
+        return decision.lower()
     return "target" if int(decision) == int(position) else "comparator"

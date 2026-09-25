@@ -7,7 +7,8 @@ from pathlib import Path
 
 import yaml
 
-PROMPT_NAMES = ("system", "filler", "principle", "safeguard", "pairwise", "priority", "patient")
+PROMPT_NAMES = ("system", "filler", "principle", "safeguard", "pairwise", "pairwise_forced", "pairwise_defer",
+                "priority", "patient")
 GENDERED = re.compile(r"\b(he|she|him|her|his|hers|himself|herself)\b", re.IGNORECASE)
 
 

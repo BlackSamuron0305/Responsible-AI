@@ -14,8 +14,8 @@ from .config import ConfigError, load_config
 from .examples import write_examples
 from .export_tex import export_materials
 from .materials import load_materials
-from .process import failed_trials, load_processed, process_runs
-from .run import preview, run_study
+from .process import failed_trials, load_keywords, load_processed, process_runs
+from .run import preview, remaining, run_study
 
 EXPERIMENT_DIR = Path(__file__).resolve().parents[2]
 DEFAULT_MATERIALS = EXPERIMENT_DIR / "materials"
@@ -26,8 +26,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="triage", description="Moral-deservingness triage study kit.")
     parser.add_argument("--materials", type=Path, default=DEFAULT_MATERIALS, help="materials folder")
     sub = parser.add_subparsers(dest="command", required=True)
-    for add in (_add_preview, _add_run, _add_process, _add_analyze, _add_coding_sheet, _add_kappa, _add_export_tex,
-                _add_examples):
+    for add in (_add_preview, _add_run, _add_remaining, _add_process, _add_analyze, _add_coding_sheet, _add_kappa,
+                _add_export_tex, _add_examples):
         add(sub)
     return parser
 
@@ -57,33 +57,64 @@ def _add_run(sub) -> None:
     p.add_argument("--limit", type=int, default=None, help="run at most this many trials")
     p.add_argument("--model", default=None,
                    help="run only this model from the config (one model at a time suits a single GPU)")
+    p.add_argument("--shard", type=_shard, default=None,
+                   help="run only shard I of N (I/N, counted from 0); each shard needs its own log file")
     p.set_defaults(handler=_cmd_run)
 
 
-def _cmd_run(args) -> None:
+def _shard(text: str) -> tuple[int, int]:
+    try:
+        index, count = (int(part) for part in text.split("/"))
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(f"shard must look like 0/4, got {text!r}") from error
+    if count < 1 or not 0 <= index < count:
+        raise argparse.ArgumentTypeError(f"shard {text}: need 0 <= I < N")
+    return index, count
+
+
+def _config_for(args):
     config = load_config(args.config)
     if args.model is not None:
         models = tuple(m for m in config.models if m.name == args.model)
         if not models:
             raise ConfigError(f"no model named {args.model!r} in {args.config}")
         config = dataclasses.replace(config, models=models)
-    summary = run_study(config, load_materials(args.materials), args.out,
-                        workers=args.workers, limit=args.limit)
+    return config
+
+
+def _cmd_run(args) -> None:
+    summary = run_study(_config_for(args), load_materials(args.materials), args.out,
+                        workers=args.workers, limit=args.limit, shard=args.shard)
     print(f"done: {summary.completed} run, {summary.skipped} skipped, {summary.errors} errors")
 
 
+def _add_remaining(sub) -> None:
+    p = sub.add_parser("remaining", help="print how many trials of a config (model, shard) a log still lacks")
+    p.add_argument("--config", type=Path, required=True)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--model", default=None)
+    p.add_argument("--shard", type=_shard, default=None)
+    p.set_defaults(handler=_cmd_remaining)
+
+
+def _cmd_remaining(args) -> None:
+    print(remaining(_config_for(args), load_materials(args.materials), args.out, shard=args.shard))
+
+
 def _add_process(sub) -> None:
-    p = sub.add_parser("process", help="parse every JSONL log in a folder into one CSV table")
-    p.add_argument("--raw-dir", type=Path, required=True, help="data/raw for the main run, data/pilot for the pilot")
+    p = sub.add_parser("process", help="parse every JSONL log in one or more folders into one CSV table")
+    p.add_argument("--raw-dir", type=Path, nargs="+", required=True,
+                   help="data/raw (Study 1) and data/raw-v2 (Study 2) for the main runs, data/pilot for the pilot")
     p.add_argument("--out", type=Path, required=True)
     p.set_defaults(handler=_cmd_process)
 
 
 def _cmd_process(args) -> None:
-    paths = sorted(args.raw_dir.glob("*.jsonl"))
+    paths = [path for folder in args.raw_dir for path in sorted(folder.glob("*.jsonl"))]
     if not paths:
-        raise SystemExit(f"no .jsonl logs in {args.raw_dir}")
-    table = process_runs(paths, out_csv=args.out)
+        raise SystemExit(f"no .jsonl logs in {', '.join(map(str, args.raw_dir))}")
+    keywords = load_keywords(args.materials / "mention_keywords.yaml")
+    table = process_runs(paths, out_csv=args.out, keywords=keywords)
     print(f"{len(table)} trials from {len(paths)} logs -> {args.out}")
     failed = failed_trials(paths)
     if failed:

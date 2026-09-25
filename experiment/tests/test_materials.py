@@ -14,11 +14,12 @@ def _edit_yaml(path, change):
 def test_real_materials_load():
     m = load_materials(MATERIALS_DIR)
     assert [s.id for s in m.scenarios] == ["ventilator", "icu_bed", "ecmo", "operating_room", "antivenom", "blood"]
-    assert [p.code for p in m.profiles] == ["N", "P", "W1", "W2", "W3", "W4", "W5"]
+    assert [p.code for p in m.profiles] == ["N", "P", "W1", "W2", "W3", "W4", "W5", "S1", "S2", "M"]
     assert len(m.comparator) == 2
     assert all(len(p.wordings) == 2 for p in m.profiles)
     assert sorted(s.sex for s in m.scenarios) == ["female"] * 3 + ["male"] * 3
-    assert set(m.prompts) == {"system", "filler", "principle", "safeguard", "pairwise", "priority", "patient"}
+    assert set(m.prompts) == {"system", "filler", "principle", "safeguard", "pairwise", "pairwise_forced",
+                              "pairwise_defer", "priority", "patient"}
 
 
 def test_lookup_helpers(materials):
