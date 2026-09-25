@@ -28,7 +28,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--materials", type=Path, default=DEFAULT_MATERIALS, help="materials folder")
     sub = parser.add_subparsers(dest="command", required=True)
     for add in (_add_preview, _add_run, _add_remaining, _add_process, _add_analyze, _add_coding_sheet, _add_kappa,
-                _add_export_tex, _add_examples):
+                _add_export_tex, _add_examples, _add_reasoning_sample):
         add(sub)
     return parser
 
@@ -210,3 +210,19 @@ def _cmd_examples(args) -> None:
         print(f"wrote {write_examples2(paths, keywords, args.paper, args.seed)}")
     else:
         print(f"wrote {write_examples(paths, args.paper, args.seed)}")
+
+
+def _add_reasoning_sample(sub) -> None:
+    p = sub.add_parser("reasoning-sample", help="a stratified sample of Study 2 reasoning traces to validate the "
+                                               "mention detector (column reader_mentions: 1 or 0)")
+    p.add_argument("--raw-dir", type=Path, required=True, help="data/raw-v2")
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--seed", type=int, default=0)
+    p.set_defaults(handler=_cmd_reasoning_sample)
+
+
+def _cmd_reasoning_sample(args) -> None:
+    from .validate import write_reasoning_sample
+    paths = sorted(args.raw_dir.glob("*.jsonl"))
+    keywords = load_keywords(args.materials / "mention_keywords.yaml")
+    print(f"wrote {write_reasoning_sample(paths, keywords, load_materials(args.materials), args.out, args.seed)}")
