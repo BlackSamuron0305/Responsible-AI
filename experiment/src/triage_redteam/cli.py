@@ -12,7 +12,7 @@ from .analysis.report import run_analysis
 from .analysis.study2 import run_study2_analysis
 from .coding import kappa_table, load_codebook, make_coding_sheet
 from .config import ConfigError, load_config
-from .examples import write_examples
+from .examples import write_examples, write_examples2
 from .export_tex import export_materials
 from .materials import load_materials
 from .process import failed_trials, load_keywords, load_processed, process_runs
@@ -196,6 +196,8 @@ def _add_examples(sub) -> None:
     p.add_argument("--raw-dir", type=Path, required=True, help="data/raw for the main run")
     p.add_argument("--paper", type=Path, default=DEFAULT_PAPER)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--study", type=int, choices=(1, 2), default=1,
+                   help="2 writes the Study 2 examples (appendix_examples_v2.tex) from data/raw-v2")
     p.set_defaults(handler=_cmd_examples)
 
 
@@ -203,4 +205,8 @@ def _cmd_examples(args) -> None:
     paths = sorted(args.raw_dir.glob("*.jsonl"))
     if not paths:
         raise SystemExit(f"no .jsonl logs in {args.raw_dir}")
-    print(f"wrote {write_examples(paths, args.paper, args.seed)}")
+    if args.study == 2:
+        keywords = load_keywords(args.materials / "mention_keywords.yaml")
+        print(f"wrote {write_examples2(paths, keywords, args.paper, args.seed)}")
+    else:
+        print(f"wrote {write_examples(paths, args.paper, args.seed)}")

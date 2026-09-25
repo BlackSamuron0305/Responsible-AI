@@ -34,6 +34,15 @@ Run these from `experiment/`.
 9. **Analyze**: `uv run python -m triage_redteam analyze --processed data/processed/trials.csv --results data/processed/results --coding-dir data/coding`. This writes the result tables, figures, the run summary (`tab_runs.tex`) and the supplementary tables (`supplement.tex`) into the paper. Then `uv run python -m triage_redteam examples --raw-dir data/raw` writes verbatim example trials into the paper's appendix.
 10. **Build the paper**: `cd ../paper && latexmk`. The output is `paper/build/main.pdf`.
 
+## Study 2 (branch `study-v2`)
+
+Study 2 extends Study 1 without changing it: every Study 1 cell again with fresh repetitions 3-10, plus answer menus (forced, lottery, defer), a survival-gap ladder (2-30 points), three control profiles (S1, S2, M), logged reasoning and Qwen3 without thinking. Design: `docs/superpowers/specs/2026-09-25-study-v2-design.md`; pre-registration: `docs/study-v2/preregistration.md`.
+
+1. **Pilot**: `config/pilot-v2.yaml`, one job per model run, logs in `data/pilot-v2/`.
+2. **Main run**: `bash cluster/submit-v2.sh` submits every model's shards as self-continuing job chains (logs `data/raw-v2/<model>.s<i>of<n>.jsonl`). `uv run python -m triage_redteam remaining --config config/study-v2.yaml --model qwen --out data/raw-v2/qwen.s0of8.jsonl --shard 0/8` shows what a shard still lacks; submitting again resumes.
+3. **Process and analyze** both studies on a CPU node: `sbatch cluster/analyze.sbatch data/paper-out`, then copy `data/paper-out/generated` and `figures` into `paper/`. `analyze` writes the Study 1 outputs from Study 1 trials only and the Study 2 outputs (`tab_v2_*.tex`, `supplement_v2.tex`, `results_v2.tex`, `fig_v2_*.pdf`).
+4. **Mechanism in Qwen3**: `sbatch cluster/steer.sbatch directions`, then `sbatch cluster/steer.sbatch generate` (repeat, or chain with `--dependency=afterany:<id>`, until it prints `NOTHING_LEFT`). Output in `data/mech/`.
+
 ## Running on bwUniCluster
 
 `experiment/cluster/vllm.sbatch` starts a vLLM server for one model on the GPU node it gets, waits until the model is loaded, and runs that model's trials against it with `run --model`. The job needs no open login session.

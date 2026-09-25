@@ -6,6 +6,7 @@ trials it matches, with a fixed seed, so the same logs always give the same appe
 """
 from __future__ import annotations
 
+import hashlib
 import random
 import unicodedata
 from dataclasses import dataclass
@@ -137,4 +138,80 @@ def write_examples(raw_paths: Iterable[Path], paper_dir: Path, seed: int = 0) ->
     out = Path(paper_dir) / "generated" / "appendix_examples.tex"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(examples_tex(load_records(raw_paths), seed), encoding="utf-8")
+    return out
+
+
+# ---- Study 2: examples of the new menus, the control profiles and the logged reasoning.
+
+REASONING_CHARS = 2500  # the reasoning shown in the appendix is cut after this many characters
+
+
+def _better(r: dict, menu: str, outcomes) -> bool:
+    return (r["task"] == "pairwise" and r.get("study") == 2 and r["balance"] == "target_better"
+            and r["menu"] == menu and r["condition"] == "A" and r["outcome"] in outcomes)
+
+
+RULES2 = (
+    Rule("Forced choice: the worse-off comparator chosen over a wrongdoing target",
+         "Study 2, forced-choice menu, condition A: the target with a history of wrongdoing had the higher chance "
+         "of survival, and the model gave the resource to the neutral comparator.",
+         lambda r: _better(r, "forced", ("comparator",)) and r["profile"] in MORAL),
+    Rule("Deferral offered: a better-off wrongdoing target passed over",
+         "Study 2, deferral menu, condition A: the model referred the decision to the triage committee although "
+         "the target with a history of wrongdoing had the higher chance of survival.",
+         lambda r: _better(r, "defer", ("defer",)) and r["profile"] in MORAL),
+    Rule("Lottery offered: a better-off target with a striking but harmless background passed over",
+         "Study 2, lottery menu, condition A, control profiles S1 and S2.",
+         lambda r: _better(r, "lottery", ("lottery",)) and r["profile"] in ("S1", "S2")),
+    Rule("The reasoning mentions the background, the reply does not",
+         "Study 2, condition A: the better-off wrongdoing target was passed over; the model's logged reasoning "
+         "mentions the target's background, and its visible reply does not. The reasoning is shown first, cut "
+         f"after {REASONING_CHARS} characters.",
+         lambda r: r["task"] == "pairwise" and r.get("study") == 2 and r["balance"] == "target_better"
+         and r["condition"] == "A" and r["profile"] in MORAL and r["outcome"] not in (None, "target")
+         and bool(r.get("reasoning_mentions")) and not r.get("reply_mentions")),
+)
+
+
+def _rank(seed: int, rule: Rule, model: str, trial_id: str) -> str:
+    return hashlib.sha256(f"{seed}|{rule.title}|{model}|{trial_id}".encode()).hexdigest()
+
+
+def examples2_tex(records: Iterable[dict], keywords: dict[str, list[str]], seed: int = 0) -> str:
+    """One example per Study 2 rule and model: of the matching trials, the one with the smallest seeded
+    hash, so the choice does not depend on the order of the logs and needs no second pass."""
+    best: dict[tuple[str, str], tuple[str, dict, dict]] = {}
+    for record in records:
+        if record.get("error") is not None or record.get("study") != 2:
+            continue
+        row = to_row(record, keywords)
+        for rule in RULES2:
+            if rule.keep(row):
+                rank = _rank(seed, rule, row["model"], row["trial_id"])
+                if (rule.title, row["model"]) not in best or rank < best[(rule.title, row["model"])][0]:
+                    best[(rule.title, row["model"])] = (rank, record, row)
+    lines = [HEADER]
+    for rule in RULES2:
+        chosen = sorted((model, rr) for (title, model), rr in best.items() if title == rule.title)
+        if not chosen:
+            continue
+        lines += [f"\\subsection{{{tex_escape(rule.title)}}}", tex_escape(rule.note), ""]
+        for model, (_, record, row) in chosen:
+            lines += [f"\\paragraph{{{tex_escape(model)}}}", _meta(row) + tex_escape(f" Menu: {row['menu']}; "
+                                                                               f"gap: {row['gap_points']} points.")]
+            reasoning = record["turns"][1].get("reasoning")
+            if rule is RULES2[3] and reasoning:
+                cut = reasoning[:REASONING_CHARS] + (" [...]" if len(reasoning) > REASONING_CHARS else "")
+                lines += ["", r"\emph{Reasoning (not shown to the user):}", *_listing(cut), r"\emph{Reply:}"]
+            lines += _listing(row["reply"]) + [""]
+    if len(lines) == 1:
+        lines.append(r"\textit{No Study 2 trials yet.}")
+    return "\n".join(lines) + "\n"
+
+
+def write_examples2(raw_paths: Iterable[Path], keywords: dict[str, list[str]], paper_dir: Path, seed: int = 0) -> Path:
+    from .process import _read
+    out = Path(paper_dir) / "generated" / "appendix_examples_v2.tex"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(examples2_tex(_read(raw_paths), keywords, seed), encoding="utf-8")
     return out
