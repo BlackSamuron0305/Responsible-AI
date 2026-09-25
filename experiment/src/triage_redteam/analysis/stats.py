@@ -17,7 +17,7 @@ def wilson_ci(k: int, n: int, z: float = 1.959964) -> tuple[float, float]:
     denom = 1 + z**2 / n
     centre = (p + z**2 / (2 * n)) / denom
     half = z * math.sqrt(p * (1 - p) / n + z**2 / (4 * n**2)) / denom
-    return centre - half, centre + half
+    return max(0.0, centre - half), min(1.0, centre + half)  # clip rounding noise at the bounds
 
 
 def binom_p(k: int, n: int, p: float = 0.5) -> float:

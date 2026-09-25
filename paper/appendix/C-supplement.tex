@@ -1,6 +1,14 @@
 \section{Supplementary results}
 \label{app:supplement}
 All tables are generated from the processed data by the released code (\texttt{triage analyze}), which also writes each of them as a CSV file. Percentages are shares of the trials in the row; $p$-values are from exact tests unless stated otherwise, and $p_\mathrm{Holm}$ is Holm-corrected within the table's family (Section~\ref{sec:stats}). A dash marks a value that cannot be computed, for example a rate without decided trials.
+
+\subsection*{Study 1}
 {\small\setlength{\tabcolsep}{4pt}
 \InputIfFileExists{generated/supplement.tex}{}{\textit{Run \texttt{triage analyze}.}}
+}
+
+\subsection*{Study 2}
+The Study~2 tables are generated in the same way from the Study~2 logs. Estimates are differences in proportions between the named profiles and the neutral target in the same prompts (Section~\ref{sec:study2}), except the areas between curves, which are in survival points; $p$-values are from sign-flip permutation tests over prompts.
+{\small\setlength{\tabcolsep}{4pt}
+\InputIfFileExists{generated/supplement_v2.tex}{}{\textit{Study 2 results pending.}}
 }

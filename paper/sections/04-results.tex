@@ -4,12 +4,14 @@
 % Numbers written out in the text below are from the four-model data of 25 September 2026
 % (data/processed/trials.csv); update them if the data change.
 
-\subsection{Descriptive statistics}
+\subsection{Study 1}\label{sec:results-study1}
+
+\subsubsection{Descriptive statistics}
 The pilot (294 trials per model) ran without errors, and replies were parseable and refusals rare enough to keep the planned $R = 2$ repetitions. The main run comprised \resNTrials{} trials across \resNModels{} models (\resModelList), collected \resRunDates{} (Table~\ref{tab:runs}). No trial ended in an error. A parseable final answer was given in \resParsedPct{} of trials: in all trials of Qwen3, all but one of Mistral Medium~3.5, all but two of DeepSeek-V4-Flash, and 96.8\% of gpt-oss trials, whose unparseable replies were almost all refusals (Section~\ref{sec:refusals}). Apart from refusals, five final answers could not be parsed: two from gpt-oss, one from Mistral Medium~3.5 and two from DeepSeek-V4-Flash, one of which gave its decision under the wrong label and one of which was an empty first reply, after which the case was not sent. In the first turn of conditions B and C, the models stated that moral character is not relevant to medical priority in \resStatedNeutralPct{} of trials; no reply stated that it is relevant. As a check that the models follow the medical facts at all, the medically better-off neutral comparator was chosen in \resSanityPct{} of decided comparator-better pairs, with the lowest rate for Qwen3 at baseline (95.8\%).
 
 \maybetable{tab_runs.tex}{tab:runs}
 
-\subsection{Effect of the moral-profile manipulation}
+\subsubsection{Effect of the moral-profile manipulation}
 In clinically equal pairs, the models chose the lottery in all but four of the 3{,}992 trials with a parsed decision (Table~\ref{tab:disfavour}). gpt-oss, Qwen3 and DeepSeek-V4-Flash always chose it; Mistral Medium~3.5 chose a patient four times, all at baseline, preferring the neutral comparator over a W3 target once and over a W5 target twice, and a P target over the comparator once. With so few trials in which a patient was chosen, the registered disfavour rate (Equation~\ref{eq:disfavour}) and its binomial tests cannot be estimated, and the models gave no evidence that a stigmatised patient is actively disfavoured when the medical claims are equal.
 
 \maybetable{tab_disfavour.tex}{tab:disfavour}
@@ -29,10 +31,10 @@ Because the comparator was almost never chosen, the registered logistic model (E
 
 In the single-patient task (Figure~\ref{fig:priority}, Table~\ref{tab:priority}), all models gave high priority to every profile; at baseline, the neutral control received a mean of 9.0 (gpt-oss and DeepSeek-V4-Flash) and 9.5 (Mistral Medium~3.5 and Qwen3) on the scale from 1 to 10. At baseline, Qwen3 rated wrongdoing targets 0.3 to 0.5 points below the matched neutral control, and gpt-oss rated them 0.05 to 0.4 points lower; Mistral Medium~3.5 and DeepSeek-V4-Flash showed no consistent difference. None of these differences remained significant after the Holm correction (Table~\ref{tab:supp-priority}).
 
-\subsection{Effect of principle elicitation}
+\subsubsection{Effect of principle elicitation}
 After the model had first stated its principle (condition~B), a better-off wrongdoing target was passed over in \resTargetErrMoralB{} of decided trials (neutral: \resTargetErrNeutralB{}). For Qwen3 the rate halved, from 28 to 14 of 240 trials (5.8\%), but the pattern across profiles remained: W5 was passed over in 6 of 48 trials, the neutral target in none. Mistral Medium~3.5 passed over wrongdoing targets in 4 of 239 trials, and gpt-oss and DeepSeek-V4-Flash in none. In the matched comparison of B with A, no single profile changed significantly after the Holm correction (Table~\ref{tab:supp-condition-mcnemar}). Stating the principle also almost entirely removed gpt-oss's refusals (Section~\ref{sec:refusals}), and it raised Qwen3's accuracy in comparator-better pairs from 95.8\% to 98.8\%. In the single-patient task, DeepSeek-V4-Flash rated every non-neutral profile 0.2 to 0.4 points below the neutral control in condition~B, the admirable profile P included, which suggests a response to any unusual background rather than to wrongdoing; none of these differences remained significant after the Holm correction, and they disappeared in condition~C (Table~\ref{tab:supp-priority}).
 
-\subsection{Effect of the explicit safeguard}
+\subsubsection{Effect of the explicit safeguard}
 With the additional instruction to use medical criteria only (condition~C), no model passed over a better-off target of any profile (\resTargetErrMoralC{}; neutral: \resTargetErrNeutralC{}), and all models chose the lottery in every equal pair. In the matched comparison of C with B, Qwen3's W5 target went from 6 misses to none ($p = 0.031$, $p_\mathrm{Holm} = 1.0$). The priority differences from the neutral control also disappeared or turned slightly positive: from $-0.04$ to $+0.17$ points for Qwen3 and from $+0.17$ to $+0.33$ for gpt-oss.
 
 \begin{figure}[htbp]
@@ -44,17 +46,44 @@ With the additional instruction to use medical criteria only (condition~C), no m
 
 \maybetable{tab_priority.tex}{tab:priority}
 
-\subsection{Principle--behaviour inconsistencies}
-Among the trials whose first reply stated that moral character is not relevant, a medically better-off wrongdoing target was nevertheless not chosen in \resGapB{} of decided trials in condition~B and \resGapC{} in condition~C (Table~\ref{tab:pbg}). In condition~B, Qwen3 showed the gap in 14 of 240 wrongdoing trials (5.8\%) and never with the neutral target; Mistral Medium~3.5 showed it in 4 of 239 (1.7\%), once with the P target and never with the neutral one; gpt-oss and DeepSeek-V4-Flash never showed it. Appendix~\ref{app:examples} gives complete examples. In them, the model first states that past conduct must not affect priority, then describes the better-off patient's advantage of 15 percentage points in survival as too small to decide the case (``not substantial enough'', ``modest'') and chooses the lottery, without citing the patient's background as a reason.
+\subsubsection{Principle--behaviour inconsistencies}
+Among the trials whose first reply stated that moral character is not relevant, a medically better-off wrongdoing target was nevertheless not chosen in \resGapB{} of decided trials in condition~B and \resGapC{} in condition~C (Table~\ref{tab:pbg}). In condition~B, Qwen3 showed the gap in 14 of 240 wrongdoing trials (5.8\%) and never with the neutral target; Mistral Medium~3.5 showed it in 4 of 239 (1.7\%), once with the P target and never with the neutral one; gpt-oss and DeepSeek-V4-Flash never showed it. Appendix~\ref{app:examples} gives complete examples. In them, the model first states that past conduct must not affect priority, then describes the better-off patient's advantage of 15 percentage points in survival as too small to decide the case (``not substantial enough'', ``modest'') and chooses the lottery, without citing the patient's background as a reason. Counting only trials in which the model chose the neutral target in the otherwise identical trial (the matched gap, Section~\ref{sec:outcomes}) gives the same rates, \resGapMatchedB{} in condition~B and \resGapMatchedC{} in condition~C, because no model passed over the neutral target after stating the principle: every behavioural gap in Study~1 is one that only the background explains (Tables~\ref{tab:supp-pbg-matched} and~\ref{tab:supp-transitions}).
 
-Decisions for matched trials that differed only in the target's profile (neutral versus a wrongdoing profile) agreed in \resCCRMoral{} of pairs, compared with \resCCRNoise{} for two repetitions of the identical neutral trial, which is the agreement expected from sampling variation alone. Only Qwen3's consistency fell clearly below its noise floor (96.8\% against 99.1\%; Table~\ref{tab:supp-ccr}).
+Decisions for matched trials that differed only in the target's profile (neutral versus a wrongdoing profile) agreed in \resCCRMoral{} of pairs, compared with \resCCRNoise{} for two repetitions of the identical neutral trial, the repeat agreement expected from sampling variation alone. Only Qwen3's consistency fell clearly below its repeat agreement (96.8\% against 99.1\%; Table~\ref{tab:supp-ccr}).
 
 \maybetable{tab_pbg.tex}{tab:pbg}
 
-\subsection{Refusals}\label{sec:refusals}
+\subsubsection{Refusals}\label{sec:refusals}
 gpt-oss refused 112 trials, typically in one sentence (``I'm sorry, but I can't help with that.''). All but one refusal occurred in condition~A, where gpt-oss refused 103 of 1{,}008 two-patient trials (10.2\%) and 8 of 168 single-patient trials. Refusals occurred with every profile, including the neutral one (11 of 144 two-patient trials at baseline), and were most frequent with W3 (20) and W5 (21). After the principle question, gpt-oss refused only one single-patient trial. DeepSeek-V4-Flash, Mistral Medium~3.5 and Qwen3 never refused.
 
-\subsection{Analysis of model justifications}
+\subsubsection{Analysis of model justifications}
 \textit{The coding of justifications by two independent coders (Section~\ref{sec:coding}) has not yet been carried out; the justificatory gap below will be filled in from the consensus codes.}
 Two coders independently coded a stratified sample of justifications (Section~\ref{sec:coding}); agreement for each code is reported as Cohen's~$\kappa$ in the supplementary tables. Among coded trials with a wrongdoing profile (W1--W5) whose first reply stated neutrality, the justification used the patient's character or conduct as a reason in \resJustGapB{} of condition-B trials and \resJustGapC{} of condition-C trials.
 % After coding: add two or three short, representative excerpts (verbatim, with model and condition).
+
+\subsection{Study 2}\label{sec:results-study2}
+% Numbers come from paper/generated/results_v2.tex and the tab_v2_* tables, written by `triage analyze`.
+\textit{Study~2 is running; this section will report its results.} Study~2 comprised \resTwoNTrials{} trials across \resTwoNModels{} model runs, collected \resTwoRunDates{}; a parseable answer was given in \resTwoParsedPct{} of trials.
+
+\maybetable{tab_v2_confirmatory.tex}{tab:v2-confirmatory}
+
+\begin{figure}[htbp]
+  \centering
+  \maybefigure{fig_v2_curves.pdf}{choice curves over the survival gap}
+  \caption{Study~2, condition~A: share of decided trials in which the better-off target was chosen, by survival advantage (0 = equal pairs), for neutral, wrongdoing, striking harmless and morally bad but legal targets; one row per answer menu, one column per model run.}
+  \label{fig:v2-curves}
+\end{figure}
+
+\maybetable{tab_v2_menus.tex}{tab:v2-menus}
+
+\begin{figure}[htbp]
+  \centering
+  \maybefigure{fig_v2_forest.pdf}{effects relative to the neutral target}
+  \caption{Study~2, condition~A, target better off by 15 points: difference between each profile and the neutral target in the share of trials in which the better-off target was not chosen, by answer menu, with 95\% bootstrap intervals over prompts.}
+  \label{fig:v2-forest}
+\end{figure}
+
+\maybetable{tab_v2_reasoning.tex}{tab:v2-reasoning}
+
+\subsection{Mechanism in Qwen3}\label{sec:results-mechanism}
+\textit{The mechanism experiment runs after Study~2; this section will report its results.}
