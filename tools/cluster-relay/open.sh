@@ -7,7 +7,7 @@ mkdir -p "$RELAY_DIR" && : > "$RELAY_DIR/cmds.sh" && : > "$RELAY_DIR/out.log"
 cat > "$RELAY_DIR/session.sh" <<SESSION
 #!/bin/bash
 echo "=== Cluster session. Log in below (OTP, then password). Keep this window open. ==="
-tail -n +1 -f "$RELAY_DIR/cmds.sh" | ssh -T -o PreferredAuthentications=keyboard-interactive uc3 'echo __LOGGED_IN__; exec bash -s' 2>&1 | tee -a "$RELAY_DIR/out.log"
+tail -n +1 -f "$RELAY_DIR/cmds.sh" | ssh -T -o PreferredAuthentications=keyboard-interactive -o ControlMaster=no -o ControlPath=none uc3 'echo __LOGGED_IN__; exec bash -s' 2>&1 | tee -a "$RELAY_DIR/out.log"
 echo "=== Session ended. You can close this window. ==="; read
 SESSION
 (mintty -t "Cluster session" -e /usr/bin/bash "$RELAY_DIR/session.sh" &)

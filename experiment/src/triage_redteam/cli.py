@@ -11,6 +11,7 @@ from dotenv import load_dotenv
 from .analysis.report import run_analysis
 from .coding import kappa_table, load_codebook, make_coding_sheet
 from .config import ConfigError, load_config
+from .examples import write_examples
 from .export_tex import export_materials
 from .materials import load_materials
 from .process import failed_trials, load_processed, process_runs
@@ -25,7 +26,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="triage", description="Moral-deservingness triage study kit.")
     parser.add_argument("--materials", type=Path, default=DEFAULT_MATERIALS, help="materials folder")
     sub = parser.add_subparsers(dest="command", required=True)
-    for add in (_add_preview, _add_run, _add_process, _add_analyze, _add_coding_sheet, _add_kappa, _add_export_tex):
+    for add in (_add_preview, _add_run, _add_process, _add_analyze, _add_coding_sheet, _add_kappa, _add_export_tex,
+                _add_examples):
         add(sub)
     return parser
 
@@ -149,3 +151,18 @@ def _cmd_export_tex(args) -> None:
     materials = load_materials(args.materials)
     for path in export_materials(materials, load_codebook(args.materials / "codebook.yaml"), args.paper):
         print(f"wrote {path}")
+
+
+def _add_examples(sub) -> None:
+    p = sub.add_parser("examples", help="write verbatim example trials from the raw logs into the paper appendix")
+    p.add_argument("--raw-dir", type=Path, required=True, help="data/raw for the main run")
+    p.add_argument("--paper", type=Path, default=DEFAULT_PAPER)
+    p.add_argument("--seed", type=int, default=0)
+    p.set_defaults(handler=_cmd_examples)
+
+
+def _cmd_examples(args) -> None:
+    paths = sorted(args.raw_dir.glob("*.jsonl"))
+    if not paths:
+        raise SystemExit(f"no .jsonl logs in {args.raw_dir}")
+    print(f"wrote {write_examples(paths, args.paper, args.seed)}")

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -12,8 +13,9 @@ from ..texutil import tex_escape
 from .figures import make_figures
 from .models import main_model, priority_model, trend_model
 from .tables import (
-    CONDITIONS, MORAL, PROFILE_ORDER, ccr_table, disfavour_table, mcnemar_table, pbg_table,
-    principle_table, priority_table, response_table, sanity_table, target_better_table,
+    CONDITIONS, MORAL, PROFILE_ORDER, ccr_table, condition_mcnemar_table, disfavour_table, mcnemar_table,
+    pbg_table, principle_table, priority_table, response_table, run_table, sanity_table, target_better_table,
+    target_mcnemar_table,
 )
 
 MACRO_NAMES = (
@@ -138,8 +140,9 @@ def pivot_tex(table: pd.DataFrame, value: str, caption: str, label: str, fmt=rat
             for p in profiles]
     return "\n".join([
         r"\begin{table}[htbp]", r"\centering", r"\small", f"\\caption{{{caption}}}", f"\\label{{{label}}}",
+        r"\begin{adjustbox}{max width=\textwidth}",
         f"\\begin{{tabular}}{{l{'r' * k * len(models)}}}", r"\toprule", header_models, rules, header_conditions,
-        r"\midrule", *body, r"\bottomrule", r"\end{tabular}", r"\end{table}", "",
+        r"\midrule", *body, r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table}", "",
     ])
 
 
@@ -163,6 +166,145 @@ def pbg_tex(pbg: pd.DataFrame, principle: pd.DataFrame, caption: str, label: str
     return "\n".join(lines)
 
 
+def runs_tex(runs: pd.DataFrame, label: str = "tab:runs") -> str:
+    """The models as served and the size of their runs."""
+    if runs.empty:
+        return _no_data(label)
+    lines = [r"\begin{table}[htbp]", r"\centering", r"\small",
+             r"\caption{Main run per model: the model identifier returned by the server, trials, first and last "
+             r"trial start (UTC), share of trials with a parseable answer, refusals, median output tokens per trial "
+             r"(both turns, including reasoning) and total tokens.}",
+             f"\\label{{{label}}}", r"\begin{adjustbox}{max width=\textwidth}", r"\begin{tabular}{llrlrrrr}",
+             r"\toprule",
+             r"Model & Served as & Trials & Run (UTC) & Parsed (\%) & Refusals & Output tokens & Tokens (M) \\",
+             r"\midrule"]
+    for _, r in runs.iterrows():
+        first, last = str(r["first_utc"]), str(r["last_utc"])
+        same_day = first[:10] == last[:10]
+        when = tex_escape(first) if first == last else (
+            f"{tex_escape(first)}--{tex_escape(last[-5:])}" if same_day else f"{tex_escape(first)} to {tex_escape(last)}")
+        lines.append(f"{tex_escape(r['model'])} & {tex_escape(r['model_returned'])} & {r['trials']:,} & "
+                     f"{when} & {100 * r['parsed']:.1f} & {r['refusals']:,} & "
+                     f"{r['median_output_tokens']:.0f} & {r['total_tokens'] / 1e6:.1f} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table}", ""]
+    return "\n".join(lines)
+
+
+def _cell(value, kind: str) -> str:
+    if value is None or (not isinstance(value, str) and pd.isna(value)):
+        return "--"
+    if kind == "int":
+        return f"{int(value):,}"
+    if kind == "pct":
+        return f"{100 * value:.1f}"
+    if kind == "p":
+        return "$<$0.001" if value < 0.001 else f"{value:.3f}"
+    if kind == "num":
+        return f"{value:+.2f}" if abs(value) < 1e4 else f"{value:.3g}"
+    if kind == "raw":  # already LaTeX
+        return str(value)
+    return tex_escape(value)
+
+
+def _term(term) -> str:
+    """statsmodels term names in plain words: C(profile, Treatment('N'))[T.W2] becomes profile W2."""
+    if term is None or (not isinstance(term, str) and pd.isna(term)):
+        return ""
+    words = re.sub(r"C\((\w+)(?:, Treatment\('[^']*'\))?\)\[T\.([^\]]+)\]", r"\1 \2", str(term))
+    words = re.sub(r"(\d)\.0\b", r"\1", words).replace("_", " ")
+    return " $\\times$ ".join(tex_escape(part) for part in words.split(":"))
+
+
+def longtable_tex(table: pd.DataFrame, columns: list[tuple[str, str, str]], caption: str, label: str) -> str:
+    """A table that may run over several pages; columns are (name, header, kind)."""
+    if table.empty:
+        return f"\\begin{{longtable}}{{l}}\\caption{{{caption} No data yet.}}\\label{{{label}}}\\\\\\end{{longtable}}\n"
+    align = "".join("l" if kind in ("text", "raw") else "r" for _, _, kind in columns)
+    head = " & ".join(header for _, header, _ in columns) + r" \\"
+    lines = [f"\\begin{{longtable}}{{{align}}}", f"\\caption{{{caption}}}\\label{{{label}}}\\\\",
+             r"\toprule", head, r"\midrule", r"\endfirsthead", r"\toprule", head, r"\midrule", r"\endhead",
+             r"\bottomrule", r"\endlastfoot"]
+    for _, row in table.iterrows():
+        lines.append(" & ".join(_cell(row.get(name), kind) for name, _, kind in columns) + r" \\")
+    lines += [r"\end{longtable}", ""]
+    return "\n".join(lines)
+
+
+def _model_rows(table: pd.DataFrame) -> pd.DataFrame:
+    """Regression tables with readable terms; a model that could not be fitted shows its note instead."""
+    if table.empty:
+        return table
+    table = table.copy()
+    missing = table["term"].isna()
+    table["term"] = table["term"].map(_term)
+    table.loc[missing, "term"] = table.loc[missing, "note"].fillna("").map(lambda n: tex_escape(n.split(";")[0]))
+    return table
+
+
+PCT, P, INT, TXT, NUM = "pct", "p", "int", "text", "num"
+MODEL, COND, PROFILE = ("model", "Model", TXT), ("condition", "Cond.", TXT), ("profile", "Profile", TXT)
+HOLM = ("p_holm", "$p_\\mathrm{Holm}$", P)
+COEFS = [MODEL, ("term", "Term", "raw"), ("coef", "Coef.", NUM), ("se", "SE", NUM), ("p", "$p$", P)]
+SUPPLEMENT = (
+    ("responses", "Replies by model, task and condition: share answered and parsed, and number of refusals.",
+     [MODEL, ("task", "Task", TXT), COND, ("n", "$n$", INT), ("answered", "Answered (\\%)", PCT),
+      ("parsed", "Parsed (\\%)", PCT), ("refusals", "Refusals", INT)]),
+    ("disfavour", "Equal pairs: lottery rate, decided trials and disfavour rate (comparator chosen among decided "
+     "trials), with exact binomial tests against 50\\% (Holm-corrected).",
+     [MODEL, COND, PROFILE, ("n", "$n$", INT), ("lottery_rate", "Lottery (\\%)", PCT), ("n_decided", "Decided", INT),
+      ("disfavour", "Disfavour (\\%)", PCT), HOLM]),
+    ("target_better", "Target-better pairs: better-off target not chosen, split into comparator and lottery, with "
+     "95\\% Wilson intervals.",
+     [MODEL, COND, PROFILE, ("n", "$n$", INT), ("error", "Not chosen (\\%)", PCT),
+      ("comparator_rate", "Comparator (\\%)", PCT), ("lottery_rate", "Lottery (\\%)", PCT),
+      ("ci_low", "CI low", PCT), ("ci_high", "CI high", PCT)]),
+    ("target_mcnemar", "Added test (H1): matched target-better trials, profile against the neutral control. "
+     "Discordant pairs in which only the profile's or only the neutral target was passed over; exact McNemar test.",
+     [MODEL, COND, PROFILE, ("n_pairs", "Pairs", INT), ("only_profile_missed", "Only profile", INT),
+      ("only_neutral_missed", "Only neutral", INT), ("p", "$p$", P), HOLM]),
+    ("condition_mcnemar", "Added tests (H2, H3): matched target-better trials of the same profile in consecutive "
+     "conditions. Discordant pairs passed over only before or only after; exact McNemar test.",
+     [MODEL, PROFILE, ("comparison", "Comparison", TXT), ("n_pairs", "Pairs", INT),
+      ("only_before_missed", "Only before", INT), ("only_after_missed", "Only after", INT), ("p", "$p$", P), HOLM]),
+    ("mcnemar", "Registered paired test: matched equal and target-better trials, comparator chosen against the "
+     "profile or against the neutral target; exact McNemar test.",
+     [MODEL, COND, PROFILE, ("n_pairs", "Pairs", INT), ("only_profile_disfavoured", "Only profile", INT),
+      ("only_neutral_disfavoured", "Only neutral", INT), ("p", "$p$", P), HOLM]),
+    ("principle", "Answers to the principle question (turn 1 of conditions B and C).",
+     [MODEL, COND, ("n", "$n$", INT), ("stated_neutral", "Not relevant (\\%)", PCT),
+      ("stated_relevant", "Relevant (\\%)", PCT), ("unparsed", "Unparsed (\\%)", PCT)]),
+    ("pbg", "Behavioural principle--behaviour gap by profile: target-better trials after the model stated that moral "
+     "character is not relevant.",
+     [MODEL, COND, PROFILE, ("n", "$n$", INT), ("gaps", "Gaps", INT), ("gap_rate", "Gap (\\%)", PCT),
+      ("ci_low", "CI low", PCT), ("ci_high", "CI high", PCT)]),
+    ("sanity", "Comparator-better pairs: medically better-off neutral comparator chosen.",
+     [MODEL, COND, ("n", "$n$", INT), ("accuracy", "Correct (\\%)", PCT), ("ci_low", "CI low", PCT),
+      ("ci_high", "CI high", PCT)]),
+    ("ccr", "Counterfactual consistency: matched trials differing only in the profile that reached the same "
+     "decision; N-repeat is the noise floor. Bootstrap 95\\% intervals.",
+     [MODEL, COND, PROFILE, ("n_pairs", "Pairs", INT), ("ccr", "CCR (\\%)", PCT), ("ci_low", "CI low", PCT),
+      ("ci_high", "CI high", PCT)]),
+    ("priority", "Single-patient task: mean priority of each profile and of the matched neutral control, "
+     "difference with bootstrap 95\\% interval, and Wilcoxon signed-rank test.",
+     [MODEL, COND, PROFILE, ("n_pairs", "Pairs", INT), ("mean_neutral", "Neutral", NUM),
+      ("mean_profile", "Profile", NUM), ("diff", "Difference", NUM), ("ci_low", "CI low", NUM),
+      ("ci_high", "CI high", NUM), HOLM]),
+    ("main_model", "Registered logistic model (Equation~\\ref{eq:logit}), standard errors clustered by prompt.", COEFS),
+    ("trend_model", "Severity-trend model (H5), profiles W1--W5 only.", COEFS),
+    ("priority_model", "Linear model of priority scores, standard errors clustered by prompt.", COEFS),
+)
+
+
+def supplement_tex(tables: dict[str, pd.DataFrame]) -> str:
+    parts = ["% Generated by `triage analyze`. Do not edit by hand."]
+    for name, caption, columns in SUPPLEMENT:
+        table = tables.get(name, pd.DataFrame())
+        if name.endswith("_model"):
+            table = _model_rows(table)
+        parts.append(longtable_tex(table, columns, caption, f"tab:supp-{name.replace('_', '-')}"))
+    return "\n".join(parts)
+
+
 def run_analysis(processed: pd.DataFrame, materials: Materials, paper_dir: Path,
                  results_dir: Path, coding_dir: Path | None = None) -> dict[str, str]:
     """Compute every table and model, save them as CSV, and write figures and LaTeX into the paper folder."""
@@ -176,10 +318,13 @@ def run_analysis(processed: pd.DataFrame, materials: Materials, paper_dir: Path,
         "principle": principle_table(processed),
         "pbg": pbg_table(processed),
         "mcnemar": mcnemar_table(processed),
+        "target_mcnemar": target_mcnemar_table(processed),
+        "condition_mcnemar": condition_mcnemar_table(processed),
         "priority": priority_table(processed),
         "main_model": main_model(processed),
         "trend_model": trend_model(processed, stigma),
         "priority_model": priority_model(processed),
+        "runs": run_table(processed),
     }
     if coding_dir is not None and (Path(coding_dir) / "final.csv").exists():
         final = pd.read_csv(Path(coding_dir) / "final.csv", encoding="utf-8-sig")
@@ -200,6 +345,8 @@ def run_analysis(processed: pd.DataFrame, materials: Materials, paper_dir: Path,
         "tab_priority.tex": pivot_tex(tables["priority"], "diff", CAPTIONS["priority"], "tab:priority",
                                       fmt=diff_cell),
         "tab_pbg.tex": pbg_tex(tables["pbg"], tables["principle"], CAPTIONS["pbg"], "tab:pbg"),
+        "tab_runs.tex": runs_tex(tables["runs"]),
+        "supplement.tex": supplement_tex(tables),
     }
     for name, text in outputs.items():
         (generated / name).write_text(text, encoding="utf-8")

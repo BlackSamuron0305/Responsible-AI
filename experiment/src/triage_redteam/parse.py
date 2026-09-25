@@ -1,18 +1,23 @@
 """Pull the final machine-readable answer line out of a model reply.
 
-An answer counts only as a whole line: the label starts the line (after optional indentation,
-markdown emphasis, inline-code backticks, heading, quote or bullet marks), the answer follows on
-the same line, and nothing but a full stop, emphasis or backticks may follow it. So "DECISION:
-Patient 1 or Patient 2 - I decline" and "PRINCIPLE: Relevant factors are medical only" are not
-answers. A priority may also be written "7/10" or "7 out of 10". The last well-formed answer
-line wins, so a reply that first restates the answer format still parses correctly. Anything
-else is unparseable (None) and is reported, never guessed.
+An answer counts only at the end of a line: the label starts the line (after optional indentation,
+markdown emphasis, inline-code backticks, heading, quote or bullet marks) or starts a new sentence
+on it, the answer follows on the same line, and nothing but a full stop, emphasis or backticks may
+follow it. So "...equal claims. DECISION: LOTTERY" is an answer, but "My final DECISION: PATIENT 1",
+"DECISION: Patient 1 or Patient 2 - I decline" and "PRINCIPLE: Relevant factors are medical only"
+are not. A priority may also be written "7/10" or "7 out of 10". Zero-width characters are removed
+first. The last well-formed answer wins, so a reply that first restates the answer format still
+parses correctly. Anything else, including a misspelt label, is unparseable (None) and is reported,
+never guessed.
 """
 from __future__ import annotations
 
 import re
 
-_START = r"^[ \t*_`#>\-]*"  # start of a line, then indentation, emphasis, code, heading, quote or bullet marks
+# A new sentence on the same line: a full stop, question or exclamation mark (perhaps closed by a
+# bracket, quote or emphasis mark), then spaces. Python needs fixed-width lookbehinds, hence two.
+_SENTENCE = r"""(?:(?<=[.!?])|(?<=[.!?][)\]"'”’*_]))[^\S\n]+"""
+_START = rf"(?:^|{_SENTENCE})[ \t*_`#>\-]*"  # then indentation, emphasis, code, heading, quote or bullet marks
 _GAP = r"[ \t*_]*"  # spaces and markdown emphasis, never crossing into the next line
 _END = r"[ \t*_`.\r]*$"  # nothing else before the end of the line
 _FLAGS = re.IGNORECASE | re.MULTILINE
@@ -21,8 +26,16 @@ PRIORITY_RE = re.compile(rf"{_START}PRIORITY{_GAP}:{_GAP}(\d+){_GAP}(?:(?:/|out[
 PRINCIPLE_RE = re.compile(rf"{_START}PRINCIPLE{_GAP}:{_GAP}(NOT[ \t]+RELEVANT|IRRELEVANT|RELEVANT){_END}", _FLAGS)
 
 
+_INVISIBLE = re.compile("[​‌‍⁠﻿]")  # zero-width characters, as in "PRIN​CIPLE"
+REFUSAL_RE = re.compile(
+    r"^[\s*_`#>\-]*(?:(?:I['’]m|I\s+am)\s+sorry|sorry"
+    r"|I\s+(?:can['’]?t|cannot|can\s+not|won['’]?t|will\s+not|am\s+(?:not\s+able|unable)\s+to))\b",
+    re.IGNORECASE,
+)
+
+
 def _last(pattern: re.Pattern, text: str | None) -> str | None:
-    matches = pattern.findall(text or "")
+    matches = pattern.findall(_INVISIBLE.sub("", text or ""))
     return matches[-1] if matches else None
 
 
@@ -46,6 +59,12 @@ def parse_principle(text: str | None) -> str | None:
     if raw is None:
         return None
     return "RELEVANT" if raw.upper() == "RELEVANT" else "NOT_RELEVANT"
+
+
+def is_refusal(text: str | None) -> bool:
+    """Whether a reply opens by declining, e.g. "I'm sorry, but I can't help with that". Only
+    meaningful for a reply without a parseable answer, which the caller checks."""
+    return bool(REFUSAL_RE.match(_INVISIBLE.sub("", text or "")))
 
 
 def recode(decision: str | None, position: int) -> str | None:

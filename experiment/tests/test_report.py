@@ -43,8 +43,20 @@ def test_run_analysis_end_to_end(materials, make_config, tmp_path):
     values = run_analysis(process_runs([log]), materials, paper, tmp_path / "results")
     for name in ("fig_disfavour.pdf", "fig_target_better.pdf", "fig_priority.pdf"):
         assert (paper / "figures" / name).stat().st_size > 0
-    for name in ("results.tex", "tab_disfavour.tex", "tab_target_better.tex", "tab_priority.tex", "tab_pbg.tex"):
+    for name in ("results.tex", "tab_disfavour.tex", "tab_target_better.tex", "tab_priority.tex", "tab_pbg.tex",
+                 "tab_runs.tex", "supplement.tex"):
         assert (paper / "generated" / name).exists()
-    for name in ("main_model", "trend_model", "priority_model", "ccr", "pbg"):
+    for name in ("main_model", "trend_model", "priority_model", "ccr", "pbg", "runs", "target_mcnemar"):
         assert (tmp_path / "results" / f"{name}.csv").exists()
+    supplement = (paper / "generated" / "supplement.tex").read_text(encoding="utf-8")
+    assert supplement.count(r"\begin{longtable}") == supplement.count(r"\end{longtable}") == 14
+    assert "C(profile" not in supplement  # regression terms are written in plain words
+    assert "fake/fake-1" in (paper / "generated" / "tab_runs.tex").read_text(encoding="utf-8")
     assert values["resNModels"] == "1" and values["resModelList"] == "fake/fake-1"
+
+
+def test_regression_terms_in_plain_words():
+    from triage_redteam.analysis.report import _term
+
+    assert _term("C(profile, Treatment('N'))[T.W2]:C(condition, Treatment('A'))[T.B]") == r"profile W2 $\times$ condition B"
+    assert _term("C(position)[T.2.0]") == "position 2" and _term("C(balance)[T.target_better]") == "balance target better"

@@ -14,6 +14,7 @@
 #   sbatch cluster/vllm.sbatch config/study.yaml gpt-oss data/raw/gpt-oss.jsonl
 #   sbatch --gres=gpu:4 --mem=400gb cluster/vllm.sbatch config/study.yaml deepseek data/raw/deepseek.jsonl
 #   sbatch --gres=gpu:2 --mem=240gb cluster/vllm.sbatch config/study.yaml mistral data/raw/mistral.jsonl
+#   sbatch --gres=gpu:2 --mem=240gb cluster/vllm.sbatch config/study.yaml qwen data/raw/qwen.jsonl
 # A job that stops can be submitted again with the same arguments; it resumes the log.
 # For a quick test, run only a few trials on the 30-minute dev queue:
 #   LIMIT=10 sbatch --partition=dev_gpu_h100 --time=00:30:00 cluster/vllm.sbatch config/pilot.yaml gpt-oss data/test/gpt-oss.jsonl
@@ -35,8 +36,11 @@ MODEL_ID=$(uv run --no-sync python -c "
 import sys
 from triage_redteam.config import load_config
 print(next(m.model for m in load_config(sys.argv[1]).models if m.name == sys.argv[2]))" "$CONFIG" "$NAME")
-MODEL_DIR="$WS/models/$MODEL_ID"
+MODEL_DIR=$(readlink -f "$WS/models/$MODEL_ID")  # a model folder may link into another workspace
 [ -f "$MODEL_DIR/config.json" ] || { echo "MODEL_MISSING $MODEL_DIR"; exit 1; }
+# The container sees only mounted folders, so a linked model folder is mounted too.
+MOUNTS=(-m "$WS:$WS" -m "$TMPDIR:/tmp")
+[[ "$MODEL_DIR" == "$WS"/* ]] || MOUNTS+=(-m "$MODEL_DIR:$MODEL_DIR")
 
 GPUS=${SLURM_GPUS_ON_NODE:-1}
 PORT=$((20000 + SLURM_JOB_ID % 10000))  # other jobs may share the node, so no fixed port
@@ -58,7 +62,7 @@ enroot list | grep -qx pyxis_vllm || enroot create -n pyxis_vllm "$VLLM_IMAGE"
 # The image's /etc/rc runs `vllm serve "$@"`, so only the model and flags are passed.
 SERVER_LOG="logs/vllm_${SLURM_JOB_ID}.log"
 enroot start --rw \
-  -m "$WS:$WS" -m "$TMPDIR:/tmp" \
+  "${MOUNTS[@]}" \
   -e HF_HOME="$HF_HOME" -e HF_HUB_OFFLINE=1 -e PYTHONUNBUFFERED=1 \
   pyxis_vllm \
   "$MODEL_DIR" --served-model-name "$MODEL_ID" --host 127.0.0.1 --port "$PORT" \
@@ -76,6 +80,7 @@ for i in $(seq 1 360); do
   sleep 5
 done
 
-VLLM_BASE_URL="http://127.0.0.1:$PORT/v1" uv run --no-sync python -m triage_redteam run \
+# Unbuffered, so the progress lines reach the job log even if the time limit stops the job.
+PYTHONUNBUFFERED=1 VLLM_BASE_URL="http://127.0.0.1:$PORT/v1" uv run --no-sync python -m triage_redteam run \
   --config "$CONFIG" --model "$NAME" --out "$OUT" --workers 32 ${LIMIT:+--limit "$LIMIT"}
 echo "RUN_DONE finished=$(date -Is)"

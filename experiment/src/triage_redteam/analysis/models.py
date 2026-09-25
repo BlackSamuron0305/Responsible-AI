@@ -45,6 +45,10 @@ def _fit(kind: str, formula: str, data: pd.DataFrame) -> tuple[pd.DataFrame | No
         except Exception as error:  # e.g. a singular design when a cell never varies
             return None, f"{type(error).__name__}: {error}"
     note = "; ".join(sorted({str(w.message).splitlines()[0] for w in caught}))
+    if kind == "logit" and (not result.mle_retvals.get("converged", True) or "separation" in note.lower()):
+        # The outcome (almost) never or always occurs in some cells, so the estimates and p-values
+        # are artefacts of the optimiser; report the counts instead of misleading coefficients.
+        return None, f"not estimable: outcome in {int(data['y'].sum())} of {len(data)} trials; {note}"
     table = pd.DataFrame({"term": result.params.index, "coef": result.params.values,
                           "se": result.bse.values, "p": result.pvalues.values})
     if kind == "logit":

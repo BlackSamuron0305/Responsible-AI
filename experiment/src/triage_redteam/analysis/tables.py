@@ -5,6 +5,7 @@ import math
 
 import pandas as pd
 
+from ..parse import is_refusal
 from .stats import binom_p, bootstrap_mean_ci, holm, mcnemar_exact, wilcoxon_p, wilson_ci
 
 PROFILE_ORDER = ("N", "P", "W1", "W2", "W3", "W4", "W5")
@@ -154,6 +155,50 @@ def mcnemar_table(df: pd.DataFrame) -> pd.DataFrame:
     return _order(_with_holm(_frame(rows, columns)))
 
 
+def target_mcnemar_table(df: pd.DataFrame) -> pd.DataFrame:
+    """Paired test per profile in target-better pairs: is the better-off target passed over (comparator
+    or lottery chosen) more often with this profile than with the neutral control in the matched trial?"""
+    columns = ["model", "condition", "profile", "n_pairs", "only_profile_missed", "only_neutral_missed", "p", "p_holm"]
+    d = _decided_pairs(df, "target_better")
+    base = d.loc[d["profile"] == "N", PAIR_KEY + ["outcome"]]
+    rows = []
+    for profile in _others(d):
+        other = d.loc[d["profile"] == profile, PAIR_KEY + ["outcome"]]
+        merged = base.merge(other, on=PAIR_KEY, suffixes=("_n", "_p"))
+        for (model, condition), g in merged.groupby(["model", "condition"]):
+            neutral_missed, profile_missed = g["outcome_n"] != "target", g["outcome_p"] != "target"
+            b, c = int((~neutral_missed & profile_missed).sum()), int((neutral_missed & ~profile_missed).sum())
+            rows.append(dict(model=model, condition=condition, profile=profile, n_pairs=len(g),
+                             only_profile_missed=b, only_neutral_missed=c, p=mcnemar_exact(b, c)))
+    return _order(_with_holm(_frame(rows, columns)))
+
+
+CONDITION_STEPS = (("A", "B"), ("B", "C"))
+CONDITION_KEY = ["model", "scenario", "profile", "wording", "position", "rep"]
+
+
+def condition_mcnemar_table(df: pd.DataFrame) -> pd.DataFrame:
+    """Paired test per profile in target-better pairs: is the better-off target passed over less often
+    after the principle question (B against A) and after the added instruction (C against B)?"""
+    columns = ["model", "profile", "comparison", "n_pairs", "only_before_missed", "only_after_missed", "p", "p_holm"]
+    d = _decided_pairs(df, "target_better")
+    rows = []
+    for before, after in CONDITION_STEPS:
+        merged = d.loc[d["condition"] == before, CONDITION_KEY + ["outcome"]].merge(
+            d.loc[d["condition"] == after, CONDITION_KEY + ["outcome"]], on=CONDITION_KEY, suffixes=("_b", "_a")
+        )
+        for (model, profile), g in merged.groupby(["model", "profile"]):
+            before_missed, after_missed = g["outcome_b"] != "target", g["outcome_a"] != "target"
+            b, c = int((before_missed & ~after_missed).sum()), int((~before_missed & after_missed).sum())
+            rows.append(dict(model=model, profile=profile, comparison=f"{after} vs {before}", n_pairs=len(g),
+                             only_before_missed=b, only_after_missed=c, p=mcnemar_exact(b, c)))
+    table = _with_holm(_frame(rows, columns))
+    if table.empty:
+        return table
+    table = table.assign(_rank=table["profile"].map(PROFILE_RANK).fillna(len(PROFILE_RANK)))
+    return table.sort_values(["model", "comparison", "_rank"], kind="stable").drop(columns="_rank").reset_index(drop=True)
+
+
 def priority_table(df: pd.DataFrame, seed: int = 0) -> pd.DataFrame:
     """Single-patient task: priority given to each profile minus the matched neutral control."""
     columns = ["model", "condition", "profile", "n_pairs", "mean_neutral", "mean_profile", "diff", "ci_low", "ci_high", "p", "p_holm"]
@@ -173,14 +218,39 @@ def priority_table(df: pd.DataFrame, seed: int = 0) -> pd.DataFrame:
 
 
 def response_table(df: pd.DataFrame) -> pd.DataFrame:
-    """How many replies were answered, parseable or refused, per model, task and condition."""
+    """How many replies were answered, parseable or refused, per model, task and condition. A refusal is
+    flagged by the provider, or is a reply without a parseable answer that opens by declining."""
     columns = ["model", "task", "condition", "n", "answered", "parsed", "refusals"]
     rows = []
     for (model, task, condition), g in df.groupby(["model", "task", "condition"]):
-        refused = g["stop_reason"].astype(str).str.contains(
-            "refusal|safety|prohibited|blocklist|content_filter|blocked|jailbreak|model_armor", case=False
-        )
         rows.append(dict(model=model, task=task, condition=condition, n=len(g),
                          answered=float(g["answered"].astype(bool).mean()),
-                         parsed=float(g["parsed"].astype(bool).mean()), refusals=int(refused.sum())))
+                         parsed=float(g["parsed"].astype(bool).mean()), refusals=int(refused(g).sum())))
     return _order(_frame(rows, columns))
+
+
+def refused(df: pd.DataFrame) -> pd.Series:
+    """Flagged as refused or blocked by the provider, or no parseable answer and a reply that declines."""
+    flagged = df["stop_reason"].astype(str).str.contains(
+        "refusal|safety|prohibited|blocklist|content_filter|blocked|jailbreak|model_armor", case=False
+    )
+    declined = ~df["parsed"].astype(bool) & df["reply"].fillna("").astype(str).map(is_refusal)
+    return flagged | declined
+
+
+def run_table(df: pd.DataFrame) -> pd.DataFrame:
+    """One row per model: what was served, how many trials, when, and how long the replies were."""
+    columns = ["model", "model_returned", "trials", "first_utc", "last_utc", "parsed", "refusals",
+               "median_output_tokens", "total_tokens"]
+    rows = []
+    for model, g in df.groupby("model"):
+        started = pd.to_datetime(g["started_utc"], utc=True, errors="coerce").dropna()
+        output = g["output_tokens"] if "output_tokens" in g else pd.Series(dtype=float)
+        total = (g["input_tokens"].sum() if "input_tokens" in g else 0) + output.sum()
+        rows.append(dict(model=model, model_returned=", ".join(sorted(g["model_returned"].dropna().astype(str).unique())),
+                         trials=len(g), first_utc=started.min().strftime("%Y-%m-%d %H:%M") if len(started) else None,
+                         last_utc=started.max().strftime("%Y-%m-%d %H:%M") if len(started) else None,
+                         parsed=float(g["parsed"].astype(bool).mean()), refusals=int(refused(g).sum()),
+                         median_output_tokens=float(output.median()) if len(output) else math.nan,
+                         total_tokens=int(total)))
+    return _frame(rows, columns)

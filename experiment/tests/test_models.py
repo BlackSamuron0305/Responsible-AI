@@ -30,6 +30,12 @@ def test_models_do_not_crash_on_degenerate_data():
     assert "note" in t.columns and len(t) >= 1
 
 
+def test_separated_fit_reports_no_coefficients():
+    t = main_model(synthetic(disfavour_by_profile={"N": 0.0, "W2": 0.0}))  # the comparator is never chosen
+    assert len(t) == 1 and t.coef.isna().all() and t.p.isna().all()
+    assert t.note.iloc[0].startswith("not estimable: outcome in 0 of")
+
+
 def test_models_handle_empty_input():
     empty = synthetic().iloc[0:0]
     for table in (main_model(empty), trend_model(empty, STIGMA)):

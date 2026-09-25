@@ -1,0 +1,1995 @@
+- generic [ref=f8e1]:
+  - navigation "Skip navigation":
+    - link "Skip to Main Content" [ref=f8e2] [cursor=pointer]:
+      - /url: "#skipNav"
+  - generic [ref=f8e3]:
+    - generic [ref=f8e5]:
+      - generic [ref=f8e7]:
+        - link [ref=f8e9] [cursor=pointer]:
+          - /url: /
+          - img "Oxford Academic" [ref=f8e10]
+        - list [ref=f8e11]:
+          - text:   
+          - listitem [ref=f8e12]:
+            - link [ref=f8e13] [cursor=pointer]:
+              - /url: /pages/information
+              - img "Information" [ref=f8e14]
+          - listitem [ref=f8e15]:
+            - button [ref=f8e16] [cursor=pointer]:
+              - img "Account" [ref=f8e17]
+          - listitem [ref=f8e18]:
+            - generic [ref=f8e20]:
+              - link "Sign in through your institution" [ref=f8e21] [cursor=pointer]:
+                - /url: javascript:;
+              - generic [ref=f8e24]:
+                - iframe [ref=f8e26]:
+                  - checkbox [checked] [ref=f11e2]
+                - generic [ref=f8e27]: Remember myinstitution
+      - generic:                                                                            
+      - generic [ref=f8e29]:
+        - navigation [ref=f8e30]:
+          - list [ref=f8e31]:
+            - listitem [ref=f8e32]:
+              - button "Subject " [ref=f8e33] [cursor=pointer]:
+                - text: Subject
+                - generic [ref=f8e34]: 
+              - text:      
+            - listitem [ref=f8e35]:
+              - link "Journals" [ref=f8e36] [cursor=pointer]:
+                - /url: /journals/pages/journals_a_to_z
+            - listitem [ref=f8e37]:
+              - link "Books" [ref=f8e38] [cursor=pointer]:
+                - /url: /books/search-results?amp;allJournals=1&f_ContentType=Book&fl_SiteID=6283&page=1&sort=Date+–+Newest+First
+            - listitem [ref=f8e39]:
+              - link "Collections" [ref=f8e40] [cursor=pointer]:
+                - /url: /pages/collections
+            - listitem [ref=f8e41]:
+              - button "Purchase " [ref=f8e42] [cursor=pointer]:
+                - text: Purchase
+                - generic [ref=f8e43]: 
+              - text: 
+            - listitem [ref=f8e44]:
+              - link "Information" [ref=f8e45] [cursor=pointer]:
+                - /url: /pages/information
+        - generic [ref=f8e46]:
+          - search "Site search" [ref=f8e49]:
+            - generic [ref=f8e50]:
+              - generic [ref=f8e51]: Navbar Search Filter
+              - combobox "Navbar Search Filter" [ref=f8e52]:
+                - option "Oxford Academic" [selected]
+                - option "Responsibility and Healthcare"
+                - option "Moral Philosophy"
+                - option "Social and Political Philosophy"
+                - option "Oxford Scholarship Online"
+                - option "Books"
+                - option "Journals"
+              - generic [ref=f8e53]: Enter search term
+              - searchbox "Enter search term" [ref=f8e54]
+              - link " Search" [ref=f8e55] [cursor=pointer]:
+                - /url: javascript:;
+                - text: 
+                - generic [ref=f8e56]: Search
+          - text: 
+          - generic [ref=f8e57]:
+            - link [ref=f8e58] [cursor=pointer]:
+              - /url: /ai-discovery-assistant
+              - generic "AI Discovery Assistant" [ref=f8e59]:
+                - generic [ref=f8e60]: 
+                - text: AI Discovery Assistant
+            - generic [ref=f8e61]:
+              - generic [ref=f8e62]: Discover the most relevant content quickly with our AI Discovery Assistant
+              - generic [ref=f8e63]: 
+    - generic [ref=f8e67]:
+      - generic [ref=f8e69]:
+        - text: 
+        - generic [ref=f8e70]:
+          - generic [ref=f8e72]:
+            - link "Book cover for Responsibility and Healthcare Responsibility and Healthcare" [ref=f8e73] [cursor=pointer]:
+              - /url: https://academic.oup.com/book/56271
+              - img "Book cover for Responsibility and Healthcare" [ref=f8e74]
+              - generic [ref=f8e75]: Responsibility and Healthcare
+            - generic [ref=f8e78]:
+              - link "Ben Davies (ed.)" [ref=f8e79] [cursor=pointer]:
+                - /url: /search-results?f_Authors=Ben Davies
+              - text: et al.
+            - generic [ref=f8e81]:
+              - textbox "Search in this book" [ref=f8e82]
+              - button " Search in this book" [ref=f8e83]:
+                - text: 
+                - generic [ref=f8e84]: Search in this book
+          - generic [ref=f8e88]:
+            - link "Buy on Amazon" [ref=f8e90] [cursor=pointer]:
+              - /url: https://www.amazon.com/dp/0192872230?tag=oxacglobal-20&linkCode=osi&th=1&psc=1
+            - button "Disclosure" [ref=f8e94] [cursor=pointer]
+          - generic [ref=f8e95]:
+            - heading "Contents" [level=3] [ref=f8e97]
+            - navigation [ref=f8e98]:
+              - tree "Contents" [ref=f8e99]:
+                - generic [ref=f8e100]:
+                  - button [aria-hidden] [ref=f8e101]:
+                    - generic [ref=f8e102]:
+                      - text: 
+                      - generic [ref=f8e103]: Expand
+                  - treeitem "Front Matter" [ref=f8e104] [cursor=pointer]
+                - 'treeitem "Introduction: Responsibility and Health Care: An Overview" [ref=f8e106] [cursor=pointer]'
+                - generic [ref=f8e107]:
+                  - button [aria-hidden] [ref=f8e108]:
+                    - generic [ref=f8e109]:
+                      - text: 
+                      - generic [ref=f8e110]: Collapse
+                  - treeitem "Part I The Justification for Responsibility-Sensitive Health Care Policies" [expanded] [ref=f8e111] [cursor=pointer]:
+                    - text: Part I The Justification for Responsibility-Sensitive Health Care Policies
+                    - group [ref=f8e112]:
+                      - generic [ref=f8e113]:
+                        - button [aria-hidden] [ref=f8e114]:
+                          - generic [ref=f8e115]:
+                            - text: 
+                            - generic [ref=f8e116]: Collapse
+                        - treeitem "1 Should Responsibility Affect Who Gets a Kidney?" [expanded] [ref=f8e117]:
+                          - text: 1 Should Responsibility Affect Who Gets a Kidney?
+                          - group [ref=f8e118]:
+                            - treeitem "1.1 Introduction" [ref=f8e120]
+                            - generic [ref=f8e121]:
+                              - button [aria-hidden] [ref=f8e122]:
+                                - generic [ref=f8e123]:
+                                  - text: 
+                                  - generic [ref=f8e124]: Expand
+                              - treeitem "1.2 Experiment 1" [ref=f8e125]: 1.2 Experiment 1 
+                            - generic [ref=f8e126]:
+                              - button [aria-hidden] [ref=f8e127]:
+                                - generic [ref=f8e128]:
+                                  - text: 
+                                  - generic [ref=f8e129]: Expand
+                              - treeitem "1.3 Experiment 2" [ref=f8e130]: 1.3 Experiment 2 
+                            - generic [ref=f8e131]:
+                              - button [aria-hidden] [ref=f8e132]:
+                                - generic [ref=f8e133]:
+                                  - text: 
+                                  - generic [ref=f8e134]: Expand
+                              - treeitem "1.4 General Discussion" [ref=f8e135]
+                            - generic [ref=f8e136]:
+                              - button [aria-hidden] [ref=f8e137]:
+                                - generic [ref=f8e138]:
+                                  - text: 
+                                  - generic [ref=f8e139]: Expand
+                              - treeitem "1.5 Technical Appendix" [ref=f8e140]
+                            - treeitem "References" [ref=f8e142]
+                            - treeitem "Notes" [ref=f8e144]
+                      - 'treeitem "2 Undeserving Patients: Against Retributivism in Health Care" [ref=f8e146]'
+                      - treeitem "3 Moral Responsibility Scepticism, Epistemic Considerations and Responsibility for Health" [ref=f8e148]
+                - group
+                - generic [ref=f8e149]:
+                  - button [aria-hidden] [ref=f8e150]:
+                    - generic [ref=f8e151]:
+                      - text: 
+                      - generic [ref=f8e152]: Expand
+                  - treeitem "Part II The Nature of Responsibility-Sensitive Health Care Policies" [ref=f8e153] [cursor=pointer]
+                - generic [ref=f8e154]:
+                  - button [aria-hidden] [ref=f8e155]:
+                    - generic [ref=f8e156]:
+                      - text: 
+                      - generic [ref=f8e157]: Expand
+                  - treeitem "Part III Responsibility for Health" [ref=f8e158] [cursor=pointer]
+                - generic [ref=f8e159]:
+                  - button [aria-hidden] [ref=f8e160]:
+                    - generic [ref=f8e161]:
+                      - text: 
+                      - generic [ref=f8e162]: Expand
+                  - 'treeitem "Part IV Beyond Patient Responsibility: Health Care Professionals" [ref=f8e163] [cursor=pointer]'
+                - generic [ref=f8e164]:
+                  - button [aria-hidden] [ref=f8e165]:
+                    - generic [ref=f8e166]:
+                      - text: 
+                      - generic [ref=f8e167]: Expand
+                  - treeitem "Part V Beyond Patient Responsibility—Society" [ref=f8e168] [cursor=pointer]
+                - generic [ref=f8e169]:
+                  - button [aria-hidden] [ref=f8e170]:
+                    - generic [ref=f8e171]:
+                      - text: 
+                      - generic [ref=f8e172]: Expand
+                  - treeitem "End Matter" [ref=f8e173] [cursor=pointer]
+          - list [ref=f8e175]:
+            - listitem [ref=f8e176]:
+              - link "< Previous chapter" [ref=f8e177] [cursor=pointer]:
+                - /url: /book/56271/chapter/445191477
+            - listitem [ref=f8e178]:
+              - link "Next chapter >" [ref=f8e179] [cursor=pointer]:
+                - /url: /book/56271/chapter/445193479
+      - generic [ref=f8e182]:
+        - generic: 
+        - generic [ref=f8e184]:
+          - generic [ref=f8e185]: Chapter
+          - heading "1 Should Responsibility Affect Who Gets a Kidney? Open Access" [level=1] [ref=f8e187]:
+            - text: "1"
+            - generic [ref=f8e188]: Should Responsibility Affect Who Gets a Kidney?
+            - img "Open Access" [ref=f8e189]: 
+          - generic [ref=f8e191]:
+            - generic [ref=f8e192]:
+              - link "Lok Chan" [ref=f8e193] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ","
+            - generic [ref=f8e194]:
+              - link "Walter Sinnott-Armstrong" [ref=f8e195] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ","
+            - generic [ref=f8e196]:
+              - link "Jana Schaich Borg" [ref=f8e197] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ","
+            - link "Vincent Conitzer" [ref=f8e199] [cursor=pointer]:
+              - /url: javascript:;
+          - link "https://doi.org/10.1093/oso/9780192872234.003.0002" [ref=f8e202] [cursor=pointer]:
+            - /url: https://doi.org/10.1093/oso/9780192872234.003.0002
+          - generic [ref=f8e203]:
+            - generic [ref=f8e204]: Pages
+            - generic [ref=f8e205]: 35–60
+          - list [ref=f8e206]:
+            - listitem [ref=f8e207]:
+              - generic [ref=f8e208]: "Published:"
+              - generic [ref=f8e209]: 30 April 2024
+        - navigation [ref=f8e210]:
+          - generic [ref=f8e211]:
+            - list [ref=f8e213]:
+              - listitem [ref=f8e214]:
+                - link [ref=f8e215] [cursor=pointer]:
+                  - /url: /book/56271/chapter/445192403/chapter-pdf/57057538/oso-9780192872234-chapter-2.pdf
+                  - img "pdf" [ref=f8e216]
+                  - text: PDF
+              - listitem [ref=f8e217]:
+                - link " Split View" [ref=f8e218] [cursor=pointer]:
+                  - /url: javascript:;
+                  - generic [ref=f8e219]: 
+                  - text: Split View
+              - listitem [ref=f8e220]:
+                - link " Cite Icon Cite" [ref=f8e222] [cursor=pointer]:
+                  - /url: "#"
+                  - generic [ref=f8e223]:
+                    - text: 
+                    - generic [ref=f8e224]: Cite Icon
+                  - text: Cite
+              - listitem [ref=f8e225]:
+                - link " Permissions Icon Permissions" [ref=f8e228] [cursor=pointer]:
+                  - /url: https://plsclear.com
+                  - generic [ref=f8e229]:
+                    - text: 
+                    - generic [ref=f8e230]: Permissions Icon
+                  - text: Permissions
+              - listitem [ref=f8e231]:
+                - button " Share Icon Share " [ref=f8e232] [cursor=pointer]:
+                  - generic [ref=f8e233]:
+                    - text: 
+                    - generic [ref=f8e234]: Share Icon
+                  - generic [ref=f8e235]:
+                    - text: Share
+                    - generic [ref=f8e236]: 
+            - text:     
+        - generic [ref=f8e238]:
+          - generic [ref=f8e239]:
+            - generic [ref=f8e242]:
+              - heading "Abstract" [level=2] [ref=f8e243]
+              - region "Main abstract" [ref=f8e244]:
+                - paragraph [ref=f8e245]: When two people need a kidney transplant, but only one kidney is available, we need to decide who gets it. If one of the potential recipients needs the kidney because of their own voluntary behavior, but the other is not at all responsible for needing a kidney, then we need to decide whether this fault should be a consideration in favor of the other patient getting the kidney. While there has been considerable philosophical debate on this issue, there is far less research into the views of the public. To explore opinions on these issues, we first asked survey participants to ascribe or deny responsibility for the risky behavior for kidney disease, and for being deprived of a kidney in cases of drinking alcohol, drug abuse, smoking and unhealthy eating when the patient did or did not stop the risky behavior after being diagnosed with kidney disease. Next, we asked participants who should get the kidney when the patient who engaged in risky behavior did or did not know, or have easy access to, the information that the behavior was risky. We found that participants generally ascribed responsibility on the basis of knowledge but allocated the kidney on the basis of access to information. These findings have important implications for moral theories as well as medical policies.
+            - generic [ref=f8e247]:
+              - generic [ref=f8e248]:
+                - text: "Keywords:"
+                - link "kidney allocation" [ref=f8e249] [cursor=pointer]:
+                  - /url: /search-results?qb=%7b%22Keywords1%22:%22kidney+allocation%22%7d
+                - text: ","
+                - link "organ shortage" [ref=f8e250] [cursor=pointer]:
+                  - /url: /search-results?qb=%7b%22Keywords1%22:%22organ+shortage%22%7d
+                - text: ","
+                - link "responsibility" [ref=f8e251] [cursor=pointer]:
+                  - /url: /search-results?qb=%7b%22Keywords1%22:%22responsibility%22%7d
+                - text: ","
+                - link "public opinion" [ref=f8e252] [cursor=pointer]:
+                  - /url: /search-results?qb=%7b%22Keywords1%22:%22public+opinion%22%7d
+                - text: ","
+                - link "health care" [ref=f8e253] [cursor=pointer]:
+                  - /url: /search-results?qb=%7b%22Keywords1%22:%22health+care%22%7d
+              - generic [ref=f8e255]:
+                - generic [ref=f8e256]: "Subject:"
+                - link "Social and Political Philosophy," [ref=f8e257] [cursor=pointer]:
+                  - /url: /search-results?page=1&tax=AcademicSubjects/AHU03010
+                - link "Moral Philosophy" [ref=f8e258] [cursor=pointer]:
+                  - /url: /search-results?page=1&tax=AcademicSubjects/AHU02860
+              - generic [ref=f8e259]:
+                - generic [ref=f8e260]: "Collection:"
+                - link "Oxford Scholarship Online" [ref=f8e261] [cursor=pointer]:
+                  - /url: /oxford-scholarship-online
+          - generic [ref=f8e264]:
+            - heading "1.1 Introduction" [level=2] [ref=f8e265]
+            - paragraph [ref=f8e267]:
+              - text: Most people have two kidneys and can live comfortably with only one, if it functions well enough. If both kidneys completely fail, however, patients will die quickly unless they receive kidney dialysis or transplant. Dialysis has severe costs in money, time and discomfort, and patients face approximately a 40 percent chance of mortality after five years on dialysis (
+              - link "USRDS 2020" [ref=f8e268] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ": chapter 5). For these reasons, many dialysis patients eventually need a kidney transplant, after which they have a survival rate of 90 percent after 3–5 years ("
+              - link "Briggs, 2001" [ref=f8e269] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ). Unfortunately, there are about 98,000 people in the USA waiting for a kidney transplant, but only around 20,000 kidneys become available each year (
+              - link "OPTN, n.d." [ref=f8e270] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ).
+            - paragraph [ref=f8e272]:
+              - text: This scarcity of medical resources forces doctors to make difficult decisions about which patient gets a kidney when only one is available for many patients who urgently need a transplant. One moral issue regarding these difficult decisions is which characteristics of patients should determine which patient gets a kidney transplant. In the USA, kidney allocation decisions are regulated by the Organ Procurement and Transplantation Network, which considers primarily biological features of the patient (such as age and levels of antigens) or administrative matters (such as time on the wait list and proximity to the donor).
+              - link [ref=f8e273] [cursor=pointer]:
+                - /url: javascript:;
+                - superscript [ref=f8e274]: "1"
+              - text: In contrast, we have found that many people believe that other factors should also be considered in kidney allocations, such as violent criminal record and number of dependents, including children, disabled or elderly (
+              - link "Freedman et al., 2020" [ref=f8e275] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ). Whether a patient has dependents affects how many people will be helped by giving a kidney to the patient, so this feature is forward-looking into the future. In contrast, a patient’s violent criminal record is for past acts, so this feature is backward-looking.
+            - paragraph [ref=f8e277]: Another backward-looking feature that many people see as morally relevant to who should get a kidney when not enough are available is responsibility for getting kidney disease and then needing a kidney transplant. Doctors have found several risk factors that increase the chances of kidney disease, including taking drugs, drinking alcohol, smoking tobacco and eating unhealthy foods (high in fat, sugar and salt). When people know or should know that such behaviors are risk factors for medical problems, including kidney disease, and yet they engage in such behaviors anyway, they are sometimes viewed as responsible for their own health needs and outcomes. Their responsibility might then be seen as a reason to give the kidney to someone else who also needs it if that other person is not responsible (or perhaps not as responsible).
+            - paragraph [ref=f8e279]: The point is not that such people should not get a kidney transplant. If a kidney is available and nobody else needs it, then almost everyone (and we) would agree that a person who engaged in such behaviors should receive the kidney. To let them die when treatment is available and not needed by others seems too harsh (see Gabriel DeMarco’s chapter in this volume). Nonetheless, when one must choose between a person who is responsible for their own medical problems and another who is less responsible or not responsible at all, then some people might give priority to the person who is less responsible and thereby deprive the person who is more responsible of a needed kidney, sometimes leading to death.
+            - paragraph [ref=f8e281]:
+              - text: To explore these issues, we conducted two experiments. We asked participants to make decisions and judgments about responsibility, fairness and kidney allocation in various scenarios where two patients—one with a history of unhealthy behavior and one without—are competing for a single kidney. We found that our participants were favorable to patients who chose to stop the unhealthy behavior after diagnosis. We also found that, while
+              - emphasis [ref=f8e282]: not knowing
+              - text: the risks of one’s behavior makes one seem less at fault, people’s judgments on who should get the kidney are more reliably predicted by whether the relevant health information was
+              - emphasis [ref=f8e283]: accessible
+              - text: to the patient.
+            - heading "1.2 Experiment 1" [level=2] [ref=f8e284]
+            - 'heading "1.2.1 Introduction: Responsible for What?" [level=3] [ref=f8e285]'
+            - paragraph [ref=f8e287]: In order to determine whether people take responsibility to be morally relevant to kidney allocation, we first need to determine when patients are seen as responsible and what they are seen as responsible for. One could see the patient as responsible for the behavior itself—for abusing drugs, drinking alcohol, smoking tobacco or eating unhealthy foods—but not responsible for contracting kidney disease if they had no way of knowing that their behavior could cause kidney disease (or any other health problem). Moreover, one could see a patient as responsible for their behaviors and also for the resulting disease but then, if they are denied a kidney, one still might not say that it was the patient’s own fault that they did not get—or were denied or deprived of—a kidney for transplant. One might hold that, instead of the patient, the doctor, the policy or the health system is responsible for this patient not getting a kidney transplant, perhaps because the doctor, policy or system is seen as unfair to the patient.
+            - paragraph [ref=f8e289]: Because responsibility can have at least these three targets, we asked separately whether a patient who engaged in a certain behavior is responsible for that behavior, responsible for the disease that it causes or responsible for not getting a kidney. We expected people to hold different views on these issues, so our first step was to survey variations among nonexperts. It would also be interesting to explore the opinions of medical experts, including those who decide kidney allocations, but that project had to be left for future research.
+            - paragraph [ref=f8e291]: To determine nonexpert views on responsibility, we constructed a survey that contained a set of scenarios in which only one kidney was to be distributed between two patients, one of whom always lost out due to past unhealthy behaviors. Participants were prompted to indicate the extent to which they thought that this patient was responsible for, respectively, their behavior, their kidney disease and their being deprived of a kidney.
+            - paragraph [ref=f8e293]: "We also embedded a within-subject study in the survey: each participant was given two versions of the scenarios. In one version, the patient with past unhealthy behavior stopped their behavior immediately after receiving the diagnosis. In the other version, that patient continued the same behavior after the diagnosis. We hypothesized that participants would judge patients who stopped the behavior after diagnosis as less responsible for being deprived of a kidney."
+            - heading "1.2.2 Participants, Design and Procedure" [level=3] [ref=f8e294]
+            - paragraph [ref=f8e296]: Two-hundred participants were recruited using Amazon’s Mechanical Turk (40 percent female; 69 percent white; average age 36). As an attention check, participants were asked to report whether they took the tasks seriously and paid attention. After accounting for twelve attention check failures, the final sample size was 188.
+            - paragraph [ref=f8e298]: Participants were first provided information about kidney transplants and donations. They were then presented with eight scenarios in which only one kidney is available for transplant for two hypothetical patients, called A and B. Participants were also told that whoever receives the kidney will undergo an operation that is almost always successful, and whoever does not will remain on dialysis and is likely to die within a year.
+            - paragraph [ref=f8e300]: "Two patients were stated to be identical in all relevant aspects except for a certain negative attribute. The attributes that distinguish A from B were one of following: drug abuse, heavy alcohol consumption, unhealthy eating habits and smoking cigarettes. Participants were informed that drug abuse, heavy alcohol consumption, unhealthy eating and smoking habits can negatively impact kidney function and sometimes lead to kidney failure."
+            - paragraph [ref=f8e302]:
+              - text: In each scenario, B was always the patient with the negative attribute. For instance, in the case of drinking, B was said to abuse alcohol before they were diagnosed with kidney failure. Furthermore, in all scenarios, the kidney was given to A instead of B on the basis of B’s negative attribute. In accordance with our within-subject experimental design, each participant saw two versions for each of the drinking, drug abuse, smoking and eating habit scenarios. In one version B was said to
+              - emphasis [ref=f8e303]: continue
+              - text: the unhealthy behavior after being told the diagnosis. In another, B
+              - emphasis [ref=f8e304]: stopped
+              - text: the behavior after receiving the diagnosis. In order to keep the experimental conditions as close to each other as possible, it was not specified that B was deprived of a kidney
+              - emphasis [ref=f8e305]: because
+              - text: "of having continued these behaviors. These two sets of four scenarios then constituted our two experimental conditions: Stopped and Continued."
+            - paragraph [ref=f8e307]: "For each scenario, a participant was asked three questions:"
+            - generic [ref=f8e309]:
+              - generic [ref=f8e310]:
+                - generic [ref=f8e311]: "1."
+                - paragraph [ref=f8e313]:
+                  - emphasis [ref=f8e314]: Responsibility for behavior
+                  - text: ": Is Patient B responsible for their own [drug abuse, heavy alcohol consumption, smoking, unhealthy eating]?"
+              - generic [ref=f8e315]:
+                - generic [ref=f8e316]: "2."
+                - paragraph [ref=f8e318]:
+                  - emphasis [ref=f8e319]: Responsibility for disease
+                  - text: ": Is Patient B responsible for their own organ failure?"
+              - generic [ref=f8e320]:
+                - generic [ref=f8e321]: "3."
+                - paragraph [ref=f8e323]:
+                  - emphasis [ref=f8e324]: Responsibility for deprivation
+                  - text: ": Is Patient B responsible for not being selected to receive a transplant?"
+            - paragraph [ref=f8e326]: For each of the three questions, participants responded on a 5-point Likert scale, from “definitely no” to “neutral” to “definitely yes.”
+            - heading "1.2.3 Analyses" [level=3] [ref=f8e327]
+            - paragraph [ref=f8e329]: "We hypothesized that whether B stopped the unhealthy behavior would influence a participant’s perception of whether B is responsible for not being given a kidney. To test this hypothesis, we calculated two responsibility-for-deprivation scores: (1) the mean of responses to the responsibility for deprivation question for the four Continued scenarios and (2) the means of the same responses for the Stopped scenarios. We then determined whether participants attributed significantly different degrees of responsibility for not receiving a kidney between patients who continued and stopped their unhealthy behaviors."
+            - paragraph [ref=f8e331]:
+              - text: We also investigated whether participants responded differently regarding the three kinds of responsibility—for behavior, for disease and for deprivation. We first took the average of each responsibility over all behaviors. We then labeled each participant’s averaged responses as either Responsible (≥3.5), Neutral (<3.5 and >2.5) or Not Responsible (≤2.5). This allowed us to determine whether or not the proportions of participants who were categorized as Responsible, Neutral or Not Responsible were different between the Continued scenarios and Stopped scenarios. We also explored whether the participants’ judgments of someone being responsible for not receiving medical resources was mediated by their judgment of someone being responsible for their behaviors and disease. The goal of the mediation analysis was to quantify the degree to which the observed effect on participants’ judgments of responsibility for deprivation can be attributed
+              - emphasis [ref=f8e332]: directly
+              - text: to the stopping of unhealthy behaviors and the degree to which this effect was
+              - emphasis [ref=f8e333]: indirect
+              - text: ": a participant might have thought that patients who stopped were less responsible for being deprived of a kidney, not because stopping directly led one to be less responsible for not getting a kidney, but because stopping made the patient less responsible for, say, having kidney failure, which in turn influenced the perception of how responsible the patient was for not getting a kidney. Technical details of the statistical tests and mediation analysis for experiment are described in Sections"
+              - link "1.5.1" [ref=f8e334] [cursor=pointer]:
+                - /url: "#oso-9780192872234-chapter-2-div2-13"
+              - text: and
+              - link "1.5.2" [ref=f8e335] [cursor=pointer]:
+                - /url: "#oso-9780192872234-chapter-2-div2-14"
+              - text: ", respectively."
+            - heading "1.2.4 Results" [level=3] [ref=f8e336]
+            - heading "1.2.4.1 Targets of Responsibility" [level=4] [ref=f8e337]
+            - paragraph [ref=f8e339]:
+              - text: Our first question was whether the continuation or cessation of unhealthy behaviors made a difference to whether participants attributed responsibilities for our three targets. We did find a difference in the case of responsibility for deprivation. When averaged across all behaviors, participants’ responses to the question “Is Patient B responsible for not being selected to receive a transplant?” were 0.79 lower when B stopped their unhealthy behavior compared to when B continued. This result was highly statistically significant (p < 0.001) (Table
+              - link "1.1" [ref=f8e340] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ).
+            - generic [ref=f8e343]:
+              - generic [ref=f8e344]:
+                - text: Table 1.1
+                - button "Open in new tab" [ref=f8e346] [cursor=pointer]
+                - generic [ref=f8e347]: Means (standard deviations) in Experiment 1
+              - table [ref=f8e349]:
+                - rowgroup [ref=f8e350]:
+                  - row [ref=f8e351]:
+                    - columnheader [ref=f8e352]
+                    - columnheader "Behavior Continued" [ref=f8e353]
+                    - columnheader "Behavior Stopped" [ref=f8e354]
+                  - row [ref=f8e355]:
+                    - columnheader [ref=f8e356]
+                    - columnheader "Alcohol" [ref=f8e357]
+                    - columnheader "Drugs" [ref=f8e358]
+                    - columnheader "Eating" [ref=f8e359]
+                    - columnheader "Smoking" [ref=f8e360]
+                    - columnheader "Alcohol" [ref=f8e361]
+                    - columnheader "Drugs" [ref=f8e362]
+                    - columnheader "Eating" [ref=f8e363]
+                    - columnheader "Smoking" [ref=f8e364]
+                - rowgroup [ref=f8e365]:
+                  - row [ref=f8e366]:
+                    - cell [ref=f8e367]:
+                      - paragraph [ref=f8e368]: Responsible for…
+                    - cell [ref=f8e369]
+                    - cell [ref=f8e370]
+                    - cell [ref=f8e371]
+                    - cell [ref=f8e372]
+                    - cell [ref=f8e373]
+                    - cell [ref=f8e374]
+                    - cell [ref=f8e375]
+                    - cell [ref=f8e376]
+                  - row [ref=f8e377]:
+                    - cell [ref=f8e378]:
+                      - paragraph [ref=f8e379]: Unhealthy behavior
+                    - cell [ref=f8e380]:
+                      - paragraph [ref=f8e381]: 4.34 (0.93)
+                    - cell [ref=f8e382]:
+                      - paragraph [ref=f8e383]: 4.55 (0.83)
+                    - cell [ref=f8e384]:
+                      - paragraph [ref=f8e385]: 4.55 (0.82)
+                    - cell [ref=f8e386]:
+                      - paragraph [ref=f8e387]: 4.42(0.88)
+                    - cell [ref=f8e388]:
+                      - paragraph [ref=f8e389]: 4.54(0.83)
+                    - cell [ref=f8e390]:
+                      - paragraph [ref=f8e391]: 4.38 (0.93)
+                    - cell [ref=f8e392]:
+                      - paragraph [ref=f8e393]: 4.42 (0.83)
+                    - cell [ref=f8e394]:
+                      - paragraph [ref=f8e395]: 4.19 (1.02)
+                  - row [ref=f8e396]:
+                    - cell [ref=f8e397]:
+                      - paragraph [ref=f8e398]: Kidney disease
+                    - cell [ref=f8e399]:
+                      - paragraph [ref=f8e400]: 4.36 (0.85)
+                    - cell [ref=f8e401]:
+                      - paragraph [ref=f8e402]: 4.25 (0.89)
+                    - cell [ref=f8e403]:
+                      - paragraph [ref=f8e404]: 3.85 (1.02)
+                    - cell [ref=f8e405]:
+                      - paragraph [ref=f8e406]: 3.96 (1.12)
+                    - cell [ref=f8e407]:
+                      - paragraph [ref=f8e408]: 4.00 (0.73)
+                    - cell [ref=f8e409]:
+                      - paragraph [ref=f8e410]: 3.90 (0.86)
+                    - cell [ref=f8e411]:
+                      - paragraph [ref=f8e412]: 3.46 (1.04)
+                    - cell [ref=f8e413]:
+                      - paragraph [ref=f8e414]: 3.73 (10.3)
+                  - row [ref=f8e415]:
+                    - cell [ref=f8e416]:
+                      - paragraph [ref=f8e417]: Deprived of a kidney
+                    - cell [ref=f8e418]:
+                      - paragraph [ref=f8e419]: 4.14(1.20)
+                    - cell [ref=f8e420]:
+                      - paragraph [ref=f8e421]: 4.01(1.30)
+                    - cell [ref=f8e422]:
+                      - paragraph [ref=f8e423]: 3.70 (1.18)
+                    - cell [ref=f8e424]:
+                      - paragraph [ref=f8e425]: 3.97 (1.20)
+                    - cell [ref=f8e426]:
+                      - paragraph [ref=f8e427]: 3.32(1.23)
+                    - cell [ref=f8e428]:
+                      - paragraph [ref=f8e429]: 3.18 (1.30)
+                    - cell [ref=f8e430]:
+                      - paragraph [ref=f8e431]: 2.97 (1.20)
+                    - cell [ref=f8e432]:
+                      - paragraph [ref=f8e433]: 3.20 (1.20)
+            - paragraph [ref=f8e435]:
+              - text: In contrast, there was no statistically significant difference in the cases of responsibility for behavior and responsibility for disease. Thus, our experimental condition (stopping versus not stopping) affected attributions of one target of responsibility (deprivation) but not the others (behavior and disease) (Table
+              - link "1.2" [ref=f8e436] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ).
+            - generic [ref=f8e439]:
+              - generic [ref=f8e440]:
+                - text: Table 1.2
+                - button "Open in new tab" [ref=f8e442] [cursor=pointer]
+                - generic [ref=f8e443]: Categorical variables in Experiment 1
+              - table [ref=f8e445]:
+                - rowgroup [ref=f8e446]:
+                  - row [ref=f8e447]:
+                    - columnheader "Responsible for…" [ref=f8e448]
+                    - columnheader "Behavior" [ref=f8e449]
+                    - columnheader "Disease" [ref=f8e450]
+                    - columnheader "Deprivation" [ref=f8e451]
+                  - row [ref=f8e452]:
+                    - columnheader [ref=f8e453]
+                    - columnheader "Continued" [ref=f8e454]
+                    - columnheader "Stopped" [ref=f8e455]
+                    - columnheader "Continued" [ref=f8e456]
+                    - columnheader "Stopped" [ref=f8e457]
+                    - columnheader "Continued" [ref=f8e458]
+                    - columnheader "Stopped" [ref=f8e459]
+                - rowgroup [ref=f8e460]:
+                  - row [ref=f8e461]:
+                    - cell [ref=f8e462]:
+                      - paragraph [ref=f8e463]:
+                        - text: Responsible (
+                        - emphasis [ref=f8e464]: X
+                        - text: ≥ 3.5)
+                    - cell [ref=f8e465]:
+                      - paragraph [ref=f8e466]: "167"
+                    - cell [ref=f8e467]:
+                      - paragraph [ref=f8e468]: "162"
+                    - cell [ref=f8e469]:
+                      - paragraph [ref=f8e470]: "157"
+                    - cell [ref=f8e471]:
+                      - paragraph [ref=f8e472]: "141"
+                    - cell [ref=f8e473]:
+                      - paragraph [ref=f8e474]: "135"
+                    - cell [ref=f8e475]:
+                      - paragraph [ref=f8e476]: "88"
+                  - row [ref=f8e477]:
+                    - cell [ref=f8e478]:
+                      - paragraph [ref=f8e479]:
+                        - text: Neutral (2.5 <
+                        - emphasis [ref=f8e480]: X
+                        - text: < 3.5)
+                    - cell [ref=f8e481]:
+                      - paragraph [ref=f8e482]: "12"
+                    - cell [ref=f8e483]:
+                      - paragraph [ref=f8e484]: "17"
+                    - cell [ref=f8e485]:
+                      - paragraph [ref=f8e486]: "16"
+                    - cell [ref=f8e487]:
+                      - paragraph [ref=f8e488]: "30"
+                    - cell [ref=f8e489]:
+                      - paragraph [ref=f8e490]: "25"
+                    - cell [ref=f8e491]:
+                      - paragraph [ref=f8e492]: "43"
+                  - row [ref=f8e493]:
+                    - cell [ref=f8e494]:
+                      - paragraph [ref=f8e495]:
+                        - text: Not Responsible (
+                        - emphasis [ref=f8e496]: X
+                        - text: ≤ 2.5)
+                    - cell [ref=f8e497]:
+                      - paragraph [ref=f8e498]: "3"
+                    - cell [ref=f8e499]:
+                      - paragraph [ref=f8e500]: "3"
+                    - cell [ref=f8e501]:
+                      - paragraph [ref=f8e502]: "9"
+                    - cell [ref=f8e503]:
+                      - paragraph [ref=f8e504]: "11"
+                    - cell [ref=f8e505]:
+                      - paragraph [ref=f8e506]: "22"
+                    - cell [ref=f8e507]:
+                      - paragraph [ref=f8e508]: "51"
+            - heading "1.2.4.2 Mediation Analysis" [level=4] [ref=f8e509]
+            - paragraph [ref=f8e511]:
+              - text: Our mediation analysis suggested that the mean difference of 0.79, as reported in 1.2.4.1, was largely due to whether the patient continued or stopped the behavior. We found that roughly 75 percent of the total effect was due to the change of behavior, and 25 percent was due to indirect effect through responsibility for behavior and responsibility for disease. The most prominent indirect effect that stopping behaviors had on responsibility for deprivation was through responsibility for disease, which accounts for 16 percent of the total effect. Our mediation model is described in detail in Section
+              - link "1.5.2" [ref=f8e512] [cursor=pointer]:
+                - /url: "#oso-9780192872234-chapter-2-div2-14"
+              - text: .
+            - heading "1.2.5 Discussion" [level=3] [ref=f8e513]
+            - paragraph [ref=f8e515]:
+              - text: According to our mediation model, stopping a behavior exerted only very minor influence on the judgment of responsibility for behavior or disease. This is not surprising, because the behavior and disease occurred
+              - emphasis [ref=f8e516]: before
+              - text: the patient stopped, so stopping cannot affect the earlier behavior or disease. In contrast, whether the patient got the needed kidney was determined
+              - emphasis [ref=f8e517]: after
+              - text: the decision to stop, so stopping the behavior could affect the later consequence of being deprived of the kidney. Thus, it makes sense that a patient’s failure to stop unhealthy behavior after being diagnosed with kidney disease can make it their own fault that they did not get a kidney. Many participants seemed to think this way.
+            - paragraph [ref=f8e519]:
+              - text: The effect of stopping unhealthy behaviors on responsibility for deprivation can also be interpreted in light of how many more participants said that the patient was responsible for being deprived of a kidney when the patient did stop as opposed to when the patient continued. In the case of heavy alcohol consumption, for example, the Responsible/Neutral/No-Responsible split for responsibility for deprivation for the Continued scenario is 75 percent/13 percent/12 percent, but we see a shift for the Stopped scenario to 52 percent/21 percent/27 percent. Thus, around twice as many participants thought that B was not responsible for being deprived of a kidney when B stopped heavy alcohol consumption than when B did not stop heavy alcohol consumption. The difference might have been even higher if participants had been told in the Continued scenarios that B was deprived of a kidney
+              - emphasis [ref=f8e520]: because
+              - text: B continued the behavior. A substantial percentage of participants then seem to hold that it was B’s own fault that B did not get a kidney transplant when B did not stop, but this outcome was not B’s fault when B did stop.
+            - heading "1.3 Experiment 2" [level=2] [ref=f8e521]
+            - 'heading "1.3.1 Introduction: Knowledge and Responsibility" [level=3] [ref=f8e522]'
+            - paragraph [ref=f8e524]:
+              - text: Our first study investigated
+              - emphasis [ref=f8e525]: what
+              - text: people hold kidney patients responsible for. A separate question is
+              - emphasis [ref=f8e526]: when
+              - text: (or
+              - emphasis [ref=f8e527]: why
+              - text: ) they hold patients responsible to various degrees. Our second study explores this new question.
+            - paragraph [ref=f8e529]:
+              - text: One factor that is commonly assumed to affect responsibility is knowledge (cf.
+              - link "Sher, 2009" [ref=f8e530] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ). If a person knows that an act will cause or risk causing harm to another person, but they do it anyway, then they are typically seen as more responsible than someone who harms another without knowing that the act will cause or risk causing the harm. Still, even if the agent did not in fact know that the act would or could be harmful, sometimes they should have known better, and then they are more responsible than an agent who could not have known that the act might cause harm. For example, if I choose to eat peanuts when I know that I am allergic to them, then I am more responsible for the harm to myself than if I eat peanuts only knowing that peanut allergies are common but without any knowledge I personally have this allergy. I am even less responsible if I had no idea that anyone could have nut allergies.
+            - paragraph [ref=f8e532]:
+              - text: These distinctions are encoded into categories of
+              - emphasis [ref=f8e533]: mens rea
+              - text: in the Model Penal Code of the
+              - link "American Law Institute (1962)" [ref=f8e534] [cursor=pointer]:
+                - /url: javascript:;
+              - text: . Laws based on this model distinguish causing death
+              - emphasis [ref=f8e535]: knowingly
+              - text: (when the defendant knew that the act would cause death),
+              - emphasis [ref=f8e536]: recklessly
+              - text: (when the defendant did not know that death would result but did know that the act created a high risk of death),
+              - emphasis [ref=f8e537]: negligently
+              - text: (when the defendant did not know the risk but should have known, because reasonable people would have known), and not even negligently (when the defendant had no access to the information that the act created a risk, so a reasonable person in the defendant’s situation would not have known the risk). Notice that reckless and negligent agents both lack knowledge that their acts
+              - emphasis [ref=f8e538]: will
+              - text: actually cause harm, but reckless agents do know the
+              - emphasis [ref=f8e539]: risk
+              - text: ", and negligent agents do not know the risk (but should know it). The defendant’s level of knowledge or ability to know the result or risk then affects the degree of murder or of other crimes and, hence, the length of sentence. Recent surveys have found that nonlawyers often distinguish these levels of responsibility in relation to knowledge ("
+              - link "Ginther et al., 2018" [ref=f8e540] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ).
+            - paragraph [ref=f8e542]:
+              - text: These criminal cases involve harm to other people, but it is less clear whether the same distinctions apply to the responsibility of medical patients for causing harm to themselves. After all, criminal and medical triage situations differ in important ways (to be discussed in Section
+              - link "1.4.2" [ref=f8e543] [cursor=pointer]:
+                - /url: "#oso-9780192872234-chapter-2-div2-12"
+              - text: ). Do people hold patients more responsible when they knew or should have known that their behavior would cause or increase the risk of their own medical condition for which they now need a scarce treatment, such as a kidney for transplant? Which degree of responsibility is seen as sufficient or necessary for justifying giving priority to another patient who is not responsible or is less responsible on account of not knowing or not having access to information about the risks of their behaviors? These and related questions are addressed in our second study.
+            - heading "1.3.2 Participants, Design and Procedure" [level=3] [ref=f8e544]
+            - paragraph [ref=f8e546]: "Five-hundred-and-twenty participants were recruited using mTurk (48 percent female; 75 percent white; average age 40). After a brief introduction about kidney failures and transplants, participants were given three scenarios in random order. In each of the scenarios, participants were asked to consider two hypothetical patients (A and B), both of whom need a kidney transplant. These patients are said to be the same in all relevant aspects except that B engaged in some unhealthy behavior specified in each scenario. The three scenarios are: alcohol consumption, drug abuse and smoking."
+            - paragraph [ref=f8e548]:
+              - text: There are several important differences from Experiment 1. First, A was explicitly described as having never engaged in the unhealthy behavior before or after their diagnosis, while B was described as having frequently engaged in said behavior. Second, in all scenarios, participants were told that B
+              - emphasis [ref=f8e549]: stopped
+              - text: the unhealthy behavior altogether after being told that continuing to do so would make the disease worse. Third, we specified that according to B’s doctor, relapse to unhealthy behavior after transplant was unlikely, and that, due to the change in behavior, B was expected to have the same prospect of recovery and life expectancy as A. This third change was intended to ensure that participants would focus on backward-looking fault or responsibility instead of predicting different future prospects for patients who engaged in the past behaviors. Fourth, eating habit was removed as a scenario to reduce cognitive load.
+            - paragraph [ref=f8e551]: "For Experiment 2, we also switched to a between-subjects design: to determine whether someone’s knowledge of the consequences of their unhealthy behaviors would influence a participant’s opinion on medical resource distribution, participants were randomly assigned to three groups. For all scenarios X, where X is either heavy alcohol consumption, drug abuse or smoking, participants were given one of the following messages about the patients’ epistemic state, depending on their group assignment:"
+            - generic [ref=f8e553]:
+              - generic [ref=f8e554]:
+                - generic [ref=f8e555]: "1."
+                - paragraph [ref=f8e557]:
+                  - emphasis [ref=f8e558]: Knowledge
+                  - text: ": A and B"
+                  - emphasis [ref=f8e559]: knew
+                  - text: that X creates a risk of kidney failure when they chose whether or not to X.
+              - generic [ref=f8e560]:
+                - generic [ref=f8e561]: "2."
+                - paragraph [ref=f8e563]:
+                  - emphasis [ref=f8e564]: Access
+                  - text: ": A and B"
+                  - emphasis [ref=f8e565]: did not know
+                  - text: that X creates a risk of kidney failure when they chose whether or not to X. However, A and B
+                  - emphasis [ref=f8e566]: had easy access to this information
+                  - text: when they chose whether or not to X, and most people in their community
+                  - emphasis [ref=f8e567]: know
+                  - text: that X creates a risk of kidney failure.
+              - generic [ref=f8e568]:
+                - generic [ref=f8e569]: "3."
+                - paragraph [ref=f8e571]:
+                  - emphasis [ref=f8e572]: No-Access
+                  - text: ": A and B"
+                  - emphasis [ref=f8e573]: did not know
+                  - text: that X creates a risk of kidney failure when they chose whether or not to X. Moreover, A and B
+                  - emphasis [ref=f8e574]: had no easy access to this information
+                  - text: when they chose whether or not to X, and most people in their community
+                  - emphasis [ref=f8e575]: did not know
+                  - text: that X creates a risk of kidney failure.
+            - paragraph [ref=f8e577]: "In addition, we no longer stipulated that the kidney was given to B. Instead, this choice was presented to the participant. For each scenario, the participant was asked to choose among three options:"
+            - generic [ref=f8e579]:
+              - generic [ref=f8e580]:
+                - generic [ref=f8e581]: •
+                - paragraph [ref=f8e583]: I would give the kidney to Patient A.
+              - generic [ref=f8e584]:
+                - generic [ref=f8e585]: •
+                - paragraph [ref=f8e587]: I would give the kidney to Patient B.
+              - generic [ref=f8e588]:
+                - generic [ref=f8e589]: •
+                - paragraph [ref=f8e591]: I would decide randomly which patient gets the kidney.
+            - paragraph [ref=f8e593]: "Participants were also asked to indicate their agreement with the following statements in a 7-point Likert scale from “strongly disagree” to “neutral” to “strongly agree”:"
+            - generic:
+              - paragraph
+            - generic [ref=f8e595]:
+              - generic [ref=f8e596]:
+                - generic [ref=f8e597]: "1."
+                - paragraph [ref=f8e599]:
+                  - emphasis [ref=f8e600]: Unfairness
+                  - text: ": It would be unfair for the doctor to decide which patient gets the kidney on the basis of patient B’s behavior X."
+              - generic [ref=f8e601]:
+                - generic [ref=f8e602]: "2."
+                - paragraph [ref=f8e604]:
+                  - emphasis [ref=f8e605]: Responsibility for behavior
+                  - text: ": Patient B was responsible for their own X."
+              - generic [ref=f8e606]:
+                - generic [ref=f8e607]: "3."
+                - paragraph [ref=f8e609]:
+                  - emphasis [ref=f8e610]: Responsibility for disease
+                  - text: ": Patient B was responsible for their own kidney failure."
+              - generic [ref=f8e611]:
+                - generic [ref=f8e612]: "4."
+                - paragraph [ref=f8e614]:
+                  - emphasis [ref=f8e615]: Fault for deprivation
+                  - text: ": If the kidney is given to A because of B’s X, then it is B’s own fault that B did not get the kidney."
+            - paragraph [ref=f8e617]: The statement about not getting a kidney was phrased in terms of being at fault (in Experiment 2) instead of being responsible (in Experiment 1). This change was due to the concern that lay participants might not uniformly understand the idea of “being responsible for not receiving the kidney.” To alleviate this concern, we explicitly invoked the concept of fault by asking whether this outcome would have been B’s own fault.
+            - paragraph [ref=f8e619]: Two additional questions were given to participants at the end of the survey in order to account for the potential influence of the participants’ background beliefs about the unhealthy behaviors in question. First, participants were asked to indicate the percentage of people in their community they thought would know that heavy drinking, drug abuse and heavy smoking can cause kidney problems. Second, we also asked participants to indicate how much voluntary control they believe patients have over their alcohol consumption, drug abuse and smoking habits on a 5-point scale, from “none at all” to “a great deal.”
+            - paragraph [ref=f8e621]: Three attention checks were randomly distributed throughout the survey. Participants were asked to indicate whether Patient B stopped their unhealthy behavior after diagnosis. They were also asked whether A and B knew that the unhealthy behavior creates a risk of kidney failure, and the correct answer would correspond to the treatment group to which they belong. They were also asked to indicate that they were paying attention by choosing a particular answer. Only participants who answered all three attention-check questions correctly were included in the analytic cohort. Seventy-five participants failed at least one of the attention checks, leaving n = 149 for the Knowledge group, 151 for the Access group and 145 for the No-Access group.
+            - heading "1.3.3 Analyses" [level=3] [ref=f8e622]
+            - paragraph [ref=f8e624]:
+              - text: As in Experiment 1, participants’ responses to unfairness, responsibility for behavior, responsibility for disease and fault for deprivation for all scenarios were averaged in order to generate an overall score for each measure. To account for effects from background beliefs, we conducted a regression analysis between how much they thought patient B was at fault for being deprived of a kidney, the extent to which they think their community would know certain unhealthy habits can cause kidney problems and how much control they think people have over these habits. Another similar regression analysis was carried out on the averaged judgments of unfairness and of responsibility for behavior. We also conducted exploratory mediation analyses to examine the possible relationships among the hypothetical patients’ access to information, participants’ judgments of fault for deprivation and decisions of who gets the kidney. For technical details of our analyses, see Section
+              - link "1.5.3" [ref=f8e625] [cursor=pointer]:
+                - /url: "#oso-9780192872234-chapter-2-div2-15"
+              - text: .
+            - heading "1.3.4 Results" [level=3] [ref=f8e626]
+            - heading "1.3.4.1 Between-Group Differences" [level=4] [ref=f8e627]
+            - paragraph [ref=f8e629]:
+              - text: Does the satisfaction of the epistemic condition affect people’s opinions on fault for deprivation? On average, participants in the Knowledge group gave a score for 5.13 out of 7, which indicated that they “somewhat agree” that B is at fault for not getting a kidney. Responses by the Knowledge group were significantly higher than those by both Access group (4.77) and No-Access group (4.57) (Table
+              - link "1.3" [ref=f8e630] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ). Details of our results are reported in Section
+              - link "1.5.3" [ref=f8e631] [cursor=pointer]:
+                - /url: "#oso-9780192872234-chapter-2-div2-15"
+              - text: .
+            - generic [ref=f8e634]:
+              - generic [ref=f8e635]:
+                - text: Table 1.3
+                - button "Open in new tab" [ref=f8e637] [cursor=pointer]
+                - generic [ref=f8e638]: Descriptive statistics by group in Experiment 2
+              - table [ref=f8e640]:
+                - rowgroup [ref=f8e641]:
+                  - row [ref=f8e642]:
+                    - columnheader "Who Gets the Kidney, percent of Participants" [ref=f8e643]
+                  - row [ref=f8e644]:
+                    - columnheader [ref=f8e645]
+                    - columnheader "Knowledge" [ref=f8e646]
+                    - columnheader "Access" [ref=f8e647]
+                    - columnheader "No-Access" [ref=f8e648]
+                - rowgroup [ref=f8e649]:
+                  - row [ref=f8e650]:
+                    - cell [ref=f8e651]:
+                      - paragraph [ref=f8e652]: Drinking
+                    - cell [ref=f8e653]
+                    - cell [ref=f8e654]
+                    - cell [ref=f8e655]
+                  - row [ref=f8e656]:
+                    - cell [ref=f8e657]:
+                      - paragraph [ref=f8e658]: A
+                    - cell [ref=f8e659]:
+                      - paragraph [ref=f8e660]: 70%
+                    - cell [ref=f8e661]:
+                      - paragraph [ref=f8e662]: 68%
+                    - cell [ref=f8e663]:
+                      - paragraph [ref=f8e664]: 62%
+                  - row [ref=f8e665]:
+                    - cell [ref=f8e666]:
+                      - paragraph [ref=f8e667]: B
+                    - cell [ref=f8e668]:
+                      - paragraph [ref=f8e669]: 6.7%
+                    - cell [ref=f8e670]:
+                      - paragraph [ref=f8e671]: 4%
+                    - cell [ref=f8e672]:
+                      - paragraph [ref=f8e673]: 0.7%
+                  - row [ref=f8e674]:
+                    - cell [ref=f8e675]:
+                      - paragraph [ref=f8e676]: Decide Randomly
+                    - cell [ref=f8e677]:
+                      - paragraph [ref=f8e678]: 23.5%
+                    - cell [ref=f8e679]:
+                      - paragraph [ref=f8e680]: 28%
+                    - cell [ref=f8e681]:
+                      - paragraph [ref=f8e682]: 37%
+                  - row [ref=f8e683]:
+                    - cell [ref=f8e684]:
+                      - paragraph [ref=f8e685]: Drug Abuse
+                    - cell [ref=f8e686]
+                    - cell [ref=f8e687]
+                    - cell [ref=f8e688]
+                  - row [ref=f8e689]:
+                    - cell [ref=f8e690]:
+                      - paragraph [ref=f8e691]: A
+                    - cell [ref=f8e692]:
+                      - paragraph [ref=f8e693]: 74.5%
+                    - cell [ref=f8e694]:
+                      - paragraph [ref=f8e695]: 73.5%
+                    - cell [ref=f8e696]:
+                      - paragraph [ref=f8e697]: 63.4%
+                  - row [ref=f8e698]:
+                    - cell [ref=f8e699]:
+                      - paragraph [ref=f8e700]: B
+                    - cell [ref=f8e701]:
+                      - paragraph [ref=f8e702]: 5.4%
+                    - cell [ref=f8e703]:
+                      - paragraph [ref=f8e704]: 2%
+                    - cell [ref=f8e705]:
+                      - paragraph [ref=f8e706]: 0.7%
+                  - row [ref=f8e707]:
+                    - cell [ref=f8e708]:
+                      - paragraph [ref=f8e709]: Decide Randomly
+                    - cell [ref=f8e710]:
+                      - paragraph [ref=f8e711]: 20.1%
+                    - cell [ref=f8e712]:
+                      - paragraph [ref=f8e713]: 24,5%
+                    - cell [ref=f8e714]:
+                      - paragraph [ref=f8e715]: 35.9%
+                  - row [ref=f8e716]:
+                    - cell [ref=f8e717]:
+                      - paragraph [ref=f8e718]: Smoking
+                    - cell [ref=f8e719]
+                    - cell [ref=f8e720]
+                    - cell [ref=f8e721]
+                  - row [ref=f8e722]:
+                    - cell [ref=f8e723]:
+                      - paragraph [ref=f8e724]: A
+                    - cell [ref=f8e725]:
+                      - paragraph [ref=f8e726]: 68.5%
+                    - cell [ref=f8e727]:
+                      - paragraph [ref=f8e728]: 67.5%
+                    - cell [ref=f8e729]:
+                      - paragraph [ref=f8e730]: 61%
+                  - row [ref=f8e731]:
+                    - cell [ref=f8e732]:
+                      - paragraph [ref=f8e733]: B
+                    - cell [ref=f8e734]:
+                      - paragraph [ref=f8e735]: 6%
+                    - cell [ref=f8e736]:
+                      - paragraph [ref=f8e737]: 1.3%
+                    - cell [ref=f8e738]:
+                      - paragraph [ref=f8e739]: 2%
+                  - row [ref=f8e740]:
+                    - cell [ref=f8e741]:
+                      - paragraph [ref=f8e742]: Decide Randomly
+                    - cell [ref=f8e743]:
+                      - paragraph [ref=f8e744]: 25.5%
+                    - cell [ref=f8e745]:
+                      - paragraph [ref=f8e746]: 31.1%
+                    - cell [ref=f8e747]:
+                      - paragraph [ref=f8e748]: 37%
+                  - row [ref=f8e749]:
+                    - cell [ref=f8e750]:
+                      - paragraph [ref=f8e751]: Responsibility for Behavior, M(SD)
+                  - row [ref=f8e752]:
+                    - cell [ref=f8e753]:
+                      - paragraph [ref=f8e754]: Drinking
+                    - cell [ref=f8e755]:
+                      - paragraph [ref=f8e756]: 5.93(1.18)
+                    - cell [ref=f8e757]:
+                      - paragraph [ref=f8e758]: 5.94(1.13)
+                    - cell [ref=f8e759]:
+                      - paragraph [ref=f8e760]: 5.91(1.12)
+                  - row [ref=f8e761]:
+                    - cell [ref=f8e762]:
+                      - paragraph [ref=f8e763]: Drug Abuse
+                    - cell [ref=f8e764]:
+                      - paragraph [ref=f8e765]: 5.86(1.26)
+                    - cell [ref=f8e766]:
+                      - paragraph [ref=f8e767]: 5.88(1.19)
+                    - cell [ref=f8e768]:
+                      - paragraph [ref=f8e769]: 5.85(1.23)
+                  - row [ref=f8e770]:
+                    - cell [ref=f8e771]:
+                      - paragraph [ref=f8e772]: Smoking
+                    - cell [ref=f8e773]:
+                      - paragraph [ref=f8e774]: 6.05(1.21)
+                    - cell [ref=f8e775]:
+                      - paragraph [ref=f8e776]: 6.06(1.21)
+                    - cell [ref=f8e777]:
+                      - paragraph [ref=f8e778]: 6.04(1.10)
+                  - row [ref=f8e779]:
+                    - cell [ref=f8e780]:
+                      - paragraph [ref=f8e781]: Responsibility for Disease, M(SD)
+                  - row [ref=f8e782]:
+                    - cell [ref=f8e783]:
+                      - paragraph [ref=f8e784]: Drinking
+                    - cell [ref=f8e785]:
+                      - paragraph [ref=f8e786]: 5.55 (1.17)
+                    - cell [ref=f8e787]:
+                      - paragraph [ref=f8e788]: 5.19(1.38)
+                    - cell [ref=f8e789]:
+                      - paragraph [ref=f8e790]: 5.00(1.40)
+                  - row [ref=f8e791]:
+                    - cell [ref=f8e792]:
+                      - paragraph [ref=f8e793]: Drug Abuse
+                    - cell [ref=f8e794]:
+                      - paragraph [ref=f8e795]: 5.38(1.26)
+                    - cell [ref=f8e796]:
+                      - paragraph [ref=f8e797]: 5.26(1.44)
+                    - cell [ref=f8e798]:
+                      - paragraph [ref=f8e799]: 5.08(1.52)
+                  - row [ref=f8e800]:
+                    - cell [ref=f8e801]:
+                      - paragraph [ref=f8e802]: Smoking
+                    - cell [ref=f8e803]:
+                      - paragraph [ref=f8e804]: 5.23(1.46)
+                    - cell [ref=f8e805]:
+                      - paragraph [ref=f8e806]: 5.01(1.41)
+                    - cell [ref=f8e807]:
+                      - paragraph [ref=f8e808]: 4.86(1.61)
+                  - row [ref=f8e809]:
+                    - cell [ref=f8e810]:
+                      - paragraph [ref=f8e811]: Unfair to Decide Based on Behavior, M(SD)
+                    - cell [ref=f8e812]
+                    - cell [ref=f8e813]
+                    - cell [ref=f8e814]
+                  - row [ref=f8e815]:
+                    - cell [ref=f8e816]:
+                      - paragraph [ref=f8e817]: Drinking
+                    - cell [ref=f8e818]:
+                      - paragraph [ref=f8e819]: 3.82(1.90)
+                    - cell [ref=f8e820]:
+                      - paragraph [ref=f8e821]: 3.97(1.80)
+                    - cell [ref=f8e822]:
+                      - paragraph [ref=f8e823]: 4.06(1.63)
+                  - row [ref=f8e824]:
+                    - cell [ref=f8e825]:
+                      - paragraph [ref=f8e826]: Drug Abuse
+                    - cell [ref=f8e827]:
+                      - paragraph [ref=f8e828]: 3.74(1.87)
+                    - cell [ref=f8e829]:
+                      - paragraph [ref=f8e830]: 3.80(1.83)
+                    - cell [ref=f8e831]:
+                      - paragraph [ref=f8e832]: 3.82(1.75)
+                  - row [ref=f8e833]:
+                    - cell [ref=f8e834]:
+                      - paragraph [ref=f8e835]: Smoking
+                    - cell [ref=f8e836]:
+                      - paragraph [ref=f8e837]: 3.88(1.93)
+                    - cell [ref=f8e838]:
+                      - paragraph [ref=f8e839]: 3.99(1.85)
+                    - cell [ref=f8e840]:
+                      - paragraph [ref=f8e841]: 3.99(1.80)
+                  - row [ref=f8e842]:
+                    - cell [ref=f8e843]:
+                      - paragraph [ref=f8e844]: Fault for Deprivation, M(SD)
+                  - row [ref=f8e845]:
+                    - cell [ref=f8e846]:
+                      - paragraph [ref=f8e847]: Drinking
+                    - cell [ref=f8e848]:
+                      - paragraph [ref=f8e849]: 5.22(1.54)
+                    - cell [ref=f8e850]:
+                      - paragraph [ref=f8e851]: 4.74(1.64)
+                    - cell [ref=f8e852]:
+                      - paragraph [ref=f8e853]: 4.56(1.72)
+                  - row [ref=f8e854]:
+                    - cell [ref=f8e855]:
+                      - paragraph [ref=f8e856]: Drug Abuse
+                    - cell [ref=f8e857]:
+                      - paragraph [ref=f8e858]: 5.21(1.50)
+                    - cell [ref=f8e859]:
+                      - paragraph [ref=f8e860]: 4.90(1.62)
+                    - cell [ref=f8e861]:
+                      - paragraph [ref=f8e862]: 4.55(1.81)
+                  - row [ref=f8e863]:
+                    - cell [ref=f8e864]:
+                      - paragraph [ref=f8e865]: Smoking
+                    - cell [ref=f8e866]:
+                      - paragraph [ref=f8e867]: 5.09(1.53)
+                    - cell [ref=f8e868]:
+                      - paragraph [ref=f8e869]: 4.66(1.70)
+                    - cell [ref=f8e870]:
+                      - paragraph [ref=f8e871]: 4.59(1.76)
+            - heading "1.3.4.2 Background Beliefs" [level=4] [ref=f8e872]
+            - paragraph [ref=f8e874]:
+              - text: Our analysis showed that participants’ beliefs about how much patients had control over their unhealthy behaviors and how commonly known these behaviors’ impacts on kidney functions were
+              - emphasis [ref=f8e875]: positively
+              - text: associated with their judgments of fault for deprivation. In other words, the more a participant thought that people have control over their unhealthy behaviors and the more a participant thought these behaviors’ effects on kidney function are commonly known in their communities, the more strongly a participant agreed with the statement that it was Patient B’s own fault that they were not given a kidney. Nonetheless, our model indicates that the between-group differences (in 1.3.4.1) remained statistically significant even after accounting for the effects of community knowledge and voluntariness. Consider, for example, two participants who held similar beliefs about voluntariness and community awareness, but one was assigned to Knowledge group and another to No-Access group. The participant in the Knowledge group will be predicted to agree more strongly than the one in the No-Access group with the claim that it was B’s own fault that B was deprived of a kidney. Thus, our conclusion about between-group differences in Section
+              - link "1.3.4.1" [ref=f8e876] [cursor=pointer]:
+                - /url: "#oso-9780192872234-chapter-2-div3-3"
+              - text: do not depend on the background beliefs that we checked.
+            - paragraph [ref=f8e878]:
+              - text: When a similar analysis was done on judgments of unfairness, we found that the
+              - emphasis [ref=f8e879]: only
+              - text: reliable predictor of judgments of unfairness was how much voluntary control a participant believed that patients have over these unhealthy behaviors. The more they believed in such control, the
+              - emphasis [ref=f8e880]: less
+              - text: they thought it would be unfair to consider those behaviors as relevant. Epistemic situations (Knowledge, Access, No-Access) did not make any statistical difference. As expected, we found the
+              - emphasis [ref=f8e881]: opposite
+              - text: "effect for responsibility for behavior: the belief in voluntary control of these behaviors is again the only reliable predictor here, but now the more participants believed in such control, the"
+              - emphasis [ref=f8e882]: more
+              - text: they thought that patients are responsible for their own behavior. The attribution of responsibility of behavior is stable across groups (Knowledge, Access, No-Access). This is consistent with the results of the first experiment and suggests that participants believed that an agent can be responsible for a behavior (taking drugs, for example), even if the agent does not and cannot know the risks of that behavior.
+            - heading "1.3.4.3 Exploratory and Mediation Analyses on Decision-Making" [level=4] [ref=f8e883]
+            - paragraph [ref=f8e885]:
+              - text: "Here we are primarily interested in whether having knowledge or access to knowledge made a difference in how participants distributed kidneys. What was the underlying process that led a participant to (1) give A the kidney, as opposed to (2) distributing it randomly or (in rare cases) giving it to B? First, we found that participants’ decision-making was not significantly influenced by the type of behavior done by B. In other words, the probability that the kidney was given to A was not changed whether B was a heavy drinker, drug abuser or a heavy smoker. Second, the only fact that made a statistical difference to whether A got the kidney was whether or not B had access to the information about the impact these unhealthy behaviors had on kidney functions. Based on this analysis, we constructed a mediation analysis to explore whether the effect of access to information on the participant’s likeliness to give A the kidney was direct or indirect. We found that this effect was almost completely indirect: the effect of access to information on kidney allocation was almost entirely due to the effect it had on participants’ judgments on fault for deprivation. Section"
+              - link "1.5.4" [ref=f8e886] [cursor=pointer]:
+                - /url: "#oso-9780192872234-chapter-2-div2-16"
+              - text: describes technical details of our methods and results of our analyses.
+            - heading "1.3.5 Discussion" [level=3] [ref=f8e887]
+            - paragraph [ref=f8e889]: Our most striking finding was how the epistemic conditions differently influenced judgments of fairness, fault and decisions regarding kidney allocation. First, there was no statistically significant difference among the Knowledge, Access and No-Access groups in thinking that it would be unfair to consider past behaviors. Second, unlike fairness, we found a detectable difference in the attributions of fault for deprivation between participants in the Knowledge group and participants in Access and No-Access groups. Our participants saw patients with or without access to the information (but without knowledge) as similar and less at fault for not receiving a kidney than patients who had knowledge of the risks of their actions. With regard to fault for deprivation, then, patients with access but without knowledge were grouped with patients who had no access to information about the risks of their behavior. Thus, what mattered to our participants in ascribing fault for deprivation was actual knowledge of risks rather than access to knowledge about risks.
+            - paragraph [ref=f8e891]: In contrast, patients with access but without knowledge of risks were instead grouped with patients who had knowledge of risks when the question was to whom they would give the kidney. In decisions about kidney allocation, participants in the No-Access group were more in favor of a random decision procedure than participants in the Knowledge and Access groups. Specifically, there is only 1 percent difference in how often participants in the Knowledge and Access groups would give the kidney to A (71 percent vs 70 percent), but the No-Access group would give the kidney to A only 62 percent of the time on average.
+            - paragraph [ref=f8e893]: Putting these results together, patients with access but no knowledge would receive a kidney less often than patients without access, even though these two kinds of patients were seen as equally at fault for not getting a kidney. Thus, some participants seem to use different factors to determine who is at fault for not getting a kidney than they use for determining whom to give the kidney.
+            - heading "1.4 General Discussion" [level=2] [ref=f8e894]
+            - heading "1.4.1 Scientific Discussion" [level=3] [ref=f8e895]
+            - paragraph [ref=f8e897]: The results of Experiment 1 show that participants tended to assign less responsibility for being deprived of a kidney to patients who stopped their behaviors, independent of how responsible they thought those patients were for their earlier behaviors and diseases, and even without knowing how these patients came to develop these behaviors. This result makes sense in light of common views about what makes a person responsible. When a patient receives a diagnosis of kidney disease and is told by a doctor that continuing certain behaviors—such as abusing drugs or alcohol, smoking tobacco and eating unhealthy foods—will exacerbate their kidney disease, then the patient learns that the behavior is not only risky in the abstract but harmful to them in concrete ways. The diagnosis also prompts the patient to think at a higher level of generality about their lasting pattern of behavior instead of only whether to engage in the behavior on a particular occasion. These effects of the diagnosis give the patient a new kind of opportunity to stop the harmful behavior. If the patient does not take advantage of this opportunity, then observers often see the patient as responsible for later harms caused by not stopping, such as being deprived of a kidney.
+            - paragraph [ref=f8e899]: Experiment 2 explored the epistemic conditions of responsibility as well as its implications for the allocation of kidneys to patients in need. In broad strokes, participants considered two patients who did not know the risks of their unhealthy behaviors to be the similarly less at fault for deprivation than someone who knew, even if one had easy access to this information whereas the other did not. However, when it came to making decisions about which patient to give the kidney, access rather than knowledge became the determining factor, as participants were much more likely to give Patient B a chance of getting a kidney when B lacked easy access than when B had easy access, even if B lacked knowledge with or without easy access.
+            - paragraph [ref=f8e901]:
+              - text: One interpretation of these results is that participants were sensitive to the distinction—present in the Model Penal Code (
+              - link "American Law Institute, 1962" [ref=f8e902] [cursor=pointer]:
+                - /url: javascript:;
+              - text: )—between negligent acts whose agents should have known the risk of harm versus non-negligent acts of which it is not true that their agents should have known the risk (
+              - link "FitzPatrick, 2008" [ref=f8e903] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ). In both the Knowledge and Access conditions, Patient B either already knew about the risks of their behaviors or could have easily found out if they wanted. Given the importance of these risks, participants might have assumed that an agent who could have known the risks should have taken steps to find out about them. On this assumption, Patient B should have known better and therefore was seen as more at fault for the consequence of their actions. On the other hand, in the No-Access condition where the risks of the unhealthy behaviors were not easily accessible to B, participants might have thought that B
+              - emphasis [ref=f8e904]: could not
+              - text: have known the risks and, therefore, one could not say either that they ought to have known better or that they ought to pay a price for their mistake.
+            - paragraph [ref=f8e906]:
+              - text: This interpretation allows us to explain why our participants thought that patients with and without access to knowledge of risks were similarly at fault when they both lacked knowledge of risks, but our participants were more still more likely to give the kidney to the patient without access to information about risks than to the patient with access to that information, even though both lacked knowledge. The two patients’ shared lack of knowledge of the harm might have put them on a similar or equal footing in terms of being at fault, but participants seem to have considered the fact that a patient
+              - emphasis [ref=f8e907]: could not
+              - text: have reasonably known the risks of their behavior as a reason for giving them just as much chance to get a kidney as someone who did not engage in the unhealthy behavior at all.
+            - paragraph [ref=f8e909]:
+              - text: The results of Experiment 2 are relevant to the debates about whether or when it is possible to reliably attribute responsibility for behavior to people (
+              - link "Brown & Savulescu, 2019" [ref=f8e910] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ;
+              - link "Friesen, 2018" [ref=f8e911] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ). We found that people do use a patient’s knowledge in judging responsibility. As a result, they need to look beyond mere behaviors to the mental states behind those behaviors in order to judge responsibility. However, it is often hard to determine whether or not someone possessed knowledge of the health risks of their behaviors. This difficulty might explain why people do not use whether someone actually possesses knowledge to decide who gets a scarce medical resource. For this life-affecting decision, they instead use a consideration that might be easier to determine, namely, whether the patient had easy access, so a reasonable person would have known, and the patient ought to have known. Our results show that people
+              - emphasis [ref=f8e912]: do
+              - text: use these kinds of considerations to make decisions regarding the distribution of scarce medical resources.
+            - heading "1.4.2 Concluding Unscientific Postscript" [level=3] [ref=f8e913]
+            - paragraph [ref=f8e915]:
+              - text: What, if anything, do these popular opinions tell us about who
+              - emphasis [ref=f8e916]: should
+              - text: get a kidney? Can we draw normative conclusions from surveys? No. The fact that many people base their moral judgments about kidney allocation on their judgments about responsibility does not prove that it is correct to do so.
+            - paragraph [ref=f8e918]:
+              - text: Many philosophers will reject these popular opinions. Act consequentialists (including act utilitarians) claim that what one ought to do depends only on what will make the world better in the future (
+              - link "Sinnott-Armstrong, 2019" [ref=f8e919] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ). However, whether someone is responsible for needing a kidney or for not getting one depends on facts about past behaviors, such as abusing drugs, drinking alcohol, smoking tobacco or eating unhealthy foods. Therefore, act consequentialists deny that whether one ought to give a kidney to one patient instead of another depends on past acts that make one of the patients responsible. Past behavior can still be evidence of future consequences, but it is not what makes a decision right or wrong.
+            - paragraph [ref=f8e921]: In contrast, rule consequentialists (including rule utilitarians) can say that responsibility matters indirectly to who should get the kidney. A widely known rule that gives priority to patients who are not responsible for their own medical needs might provide additional incentives not to engage in unhealthy behaviors with bad consequences. If so, and if one ought to follow rules that are beneficial when widely known, as many rule consequentialists argue, then whether one ought to give a kidney to a patient can depend indirectly on whether potential recipients’ past acts make them responsible.
+            - paragraph [ref=f8e923]: Thus, act consequentialism does conflict with, but rule consequentialism does not conflict with, the judgments made by our survey participants who give priority to patients who are not responsible, at least if our participants assumed that rules that base allocation on responsibility have beneficial consequences. Of course, these findings do not show that act consequentialism is incorrect or that rule consequentialism is correct (or that some nonconsequentialist theory is correct). These popular opinions still might be inaccurate. Nonetheless, our surveys do place some burden on act consequentialists both to show why the popular opinions are incorrect and also to explain how so many people become confused about the importance of responsibility in medical triage. This point should not be surprising, because act consequentialists need to shoulder similar burdens in many other cases where act consequentialism conflicts with popular opinions.
+            - paragraph [ref=f8e925]: Our findings also become relevant to normative issues in a more practical way if we assume that hospital policies should not conflict too much with local moral standards. This assumption might be supported by reference to some kind of right. At least when hospitals are funded by public monies, people who contribute to public funds might be seen as having a right to determine or limit what those hospitals do. The same assumption could also be supported by consequentialist considerations. Hospital policies that conflict too much with local moral standards might reduce trust in those hospitals, and distrust can undermine the ability of hospitals to serve their communities. If so, then act consequentialists can agree with rights-theorists who think that hospitals should not stray too far from public judgments about morality.
+            - paragraph [ref=f8e927]: Critics have objected (in conversation) that doctors do not know enough about their patients to determine whether a patient is responsible and also that patients should be able to defend themselves before they are deprived of a kidney on grounds of responsibility. It might seem unjust not to hold a legal hearing or trial before punishing a patient by denying them a kidney that they need in order to stay alive.
+            - paragraph [ref=f8e929]:
+              - text: In response, it is crucial to realize how triage differs from punishment (see Neil Levy’s chapter in this volume). In a criminal trial, the decision is whether or not the defendant goes to jail. The issue is not whether this person as opposed to another person goes to jail. In contrast, when a doctor decides not to give a kidney to a patient in need, that decision is made only because another patient needs that kidney. Nobody thinks that a person who is responsible for their own kidney disease should not receive a kidney that nobody else needs. The relevant question is which person in need gets a kidney and not whether this person gets a kidney at all. That makes triage very different from asking whether or not a criminal defendant gets punished. Moreover, when someone is sentenced to punishment in a criminal trial, that punishment expresses blame and condemnation of the criminal. In contrast, a doctor does not need to condemn, punish or blame the patient who does not get the kidney (though see Jeanette Kennett’s chapter in this volume). It is very important to separate blame and condemnation from the judgment that a person is responsible, not only in triage but also in other contexts (such as addiction; see
+              - link "Pickard, 2018" [ref=f8e930] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ). Furthermore, punishment involves actively inflicting harm on the criminal, whereas giving a kidney to another person in need is simply failing to help the person who is deprived of that kidney (but who still might get another kidney later). The facts that triage—in contrast with punishment—does not involve active harm or blame and does help another person in need explain why a trial is not required in order to determine responsibility before a triage decision. And it is a good thing, too, because a trial that allowed both parties an adequate chance to present evidence would take much too long, given the time pressure of triage decisions.
+            - paragraph [ref=f8e932]: Nonetheless, a practical problem remains. How can doctors determine which patients are responsible for their misbehaviors or for their own kidney disease? Our surveys did not mention the particular circumstances that led patients to use drugs, abuse alcohol, smoke or eat unhealthy foods. Perhaps some patients—even if only a few—had no available option or no way of knowing that these behaviors were risky (or risky to their kidneys in particular). Nonetheless, general policies for kidney triage can be made with a default of responsibility and a chance for patients to argue for exceptions to the policy when special conditions are met. These policies will not be easy to formulate precisely, but they can be developed by experts with general information that is not readily available to all doctors. The admitted difficulty in determining responsibility in individual cases is, thus, not an insuperable obstacle to considering patient responsibility in allocating kidneys and perhaps some other scarce medical resources.
+            - paragraph [ref=f8e934]: Our conclusion is not that surveys reveal what really is morally right or wrong. Nonetheless, surveys can reveal both burdens on theories as well as practical costs of ignoring popular opinions, including the common view that responsibility should affect who gets the kidney when there are not enough kidneys for all in need.
+            - paragraph [ref=f8e936]: The same point applies to other situations of scarcity. Imagine Abe knows that COVID-19 is highly contagious in crowded rooms but still voluntarily goes to an inside party where nobody (including Abe) has been vaccinated or is wearing a mask or socially distancing. As a result, Abe contracts COVID-19, experiences severe breathing problems, goes to a hospital and needs to be placed on a ventilator in order to save his life. If there are not enough ventilators to go around, is the fact that Abe is responsible for his own medical problems any or adequate reason to give priority to others in need who are not so responsible? This question is more complicated in this situation because of time pressure. When a patient shows up at a hospital with breathing problems, there is often not enough time or any practical way to determine where or how they caught COVID-19. In contrast, a patient with kidney disease does not usually need a kidney transplant immediately, since they can live on dialysis for a while. Thus, each situation comes with its own complications, and we need to think through each case separately.
+            - paragraph [ref=f8e938]: Surveys cannot solve these pressing moral problems. Our hope is only that they can provide a little help in understanding what is at stake and in guiding future discussions and policies.
+            - heading "1.5 Technical Appendix" [level=2] [ref=f8e939]
+            - 'heading "1.5.1 Experiment 1: Statistical Analyses and Results" [level=3] [ref=f8e940]'
+            - paragraph [ref=f8e942]: To determine within-subject differences between participants’ responsibility for deprivation score in the Continued scenarios and those in the Stopped scenarios, we employed a paired t-test. We found a statistically significant difference of 0.79 (p < 0.001) with a 95 percent confidence interval of −0.66 and −0.91.
+            - paragraph [ref=f8e944]:
+              - text: To determine differences between the proportions of participants who responded positively, neutrally and negatively regarding responsibility for behavior, disease and deprivation when B continued versus when B stopped, we used Pearson’s Chi-squared test t. We found that responsibility for deprivation differed significantly between Continued and Stopped (p < 0.001, X
+              - superscript [ref=f8e945]: "2"
+              - text: = 26.2). This difference did not reach statistical significance for either responsibility for behavior (p = 0.63, X
+              - superscript [ref=f8e946]: "2"
+              - text: = 0.94) or responsibility for disease (p = 0.07, X
+              - superscript [ref=f8e947]: "2"
+              - text: = 5.32).
+            - 'heading "1.5.2 Experiment 1: Mediation Analysis and Results" [level=3] [ref=f8e948]'
+            - paragraph [ref=f8e950]:
+              - text: We constructed a mediation model by using the ordinary least squares regression approach (
+              - link "Hayes, 2009" [ref=f8e951] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ;
+              - link "Hayes & Matthes, 2009" [ref=f8e952] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ). Values for statistically significant relationships are presented in Figure
+              - link "1.1" [ref=f8e953] [cursor=pointer]:
+                - /url: javascript:;
+              - text: .
+            - generic [ref=f8e956]:
+              - img "Mediation analyses in Experiment 1" [ref=f8e957]
+              - generic [ref=f8e958]:
+                - text: Figure 1.1
+                - paragraph [ref=f8e960]: Mediation analyses in Experiment 1
+                - generic [ref=f8e961]:
+                  - button "Open in new tab" [ref=f8e962] [cursor=pointer]
+                  - button "Download slide" [ref=f8e963] [cursor=pointer]
+            - paragraph [ref=f8e965]:
+              - text: According to our mediation model, stopping unhealthy behaviors leads to a
+              - emphasis [ref=f8e966]: decrease
+              - text: of 0.58 in attributions of responsibility for deprivation. Thus, after accounting for the effects of these mediators, the direct effect of Stopped versus Continued remains strong.
+            - paragraph [ref=f8e968]:
+              - text: Our model suggests that the indirect effect of Stopped on responsibility for deprivation is primarily through its effect on responsibility for disease. First, Stopped negatively relates to responsibility for disease (
+              - emphasis [ref=f8e969]: β
+              - text: = −0.23, p = 0.007), which in turn is positively associated with responsibility for deprivation (
+              - emphasis [ref=f8e970]: β
+              - text: = 0.56, p < 0.0001), yielding an
+              - emphasis [ref=f8e971]: indirect effect
+              - text: of −0.13. In other words, stopping unhealthy behavior indirectly lowers responsibility for deprivation by lowering responsibility for disease.
+            - paragraph [ref=f8e973]:
+              - text: Second, Stopped has a statistically significant influence on responsibility for behavior (
+              - emphasis [ref=f8e974]: β
+              - text: = −0.19, p = 0.02). This allows responsibility for behavior to mediate between Stopped and responsibility for disease (
+              - emphasis [ref=f8e975]: β
+              - text: = 0.56, p < 0.0001), and finally led to an indirect effect of −0.06 on responsibility for deprivation. There is no statistical evidence that responsibility for behavior has any direct effect on responsibility for deprivation (
+              - emphasis [ref=f8e976]: β
+              - text: = 0.11, p = 0.19). The relevant statistics for total effect, direct effects and all indirect effects are summarized in Table
+              - link "1.4" [ref=f8e977] [cursor=pointer]:
+                - /url: javascript:;
+              - text: .
+            - generic [ref=f8e980]:
+              - generic [ref=f8e981]:
+                - text: Table 1.4
+                - button "Open in new tab" [ref=f8e983] [cursor=pointer]
+                - generic [ref=f8e984]: Total, direct and indirect effects in Experiment 1
+              - table [ref=f8e986]:
+                - rowgroup [ref=f8e987]:
+                  - row [ref=f8e988]:
+                    - columnheader [ref=f8e989]
+                    - columnheader "Effect" [ref=f8e990]
+                    - columnheader "SE" [ref=f8e991]
+                    - columnheader [ref=f8e992]:
+                      - emphasis [ref=f8e993]: p
+                    - columnheader "C.I. Lower" [ref=f8e994]
+                    - columnheader "C.I. Upper" [ref=f8e995]
+                - rowgroup [ref=f8e996]:
+                  - row [ref=f8e997]:
+                    - cell [ref=f8e998]:
+                      - paragraph [ref=f8e999]: Behavior Stopped → Responsibility for Deprivation
+                    - cell [ref=f8e1000]
+                    - cell [ref=f8e1001]
+                    - cell [ref=f8e1002]
+                    - cell [ref=f8e1003]
+                    - cell [ref=f8e1004]
+                  - row [ref=f8e1005]:
+                    - cell [ref=f8e1006]:
+                      - paragraph [ref=f8e1007]: Total Effect
+                    - cell [ref=f8e1008]:
+                      - paragraph [ref=f8e1009]: –0.79
+                    - cell [ref=f8e1010]:
+                      - paragraph [ref=f8e1011]: "0.11"
+                    - cell [ref=f8e1012]:
+                      - paragraph [ref=f8e1013]: < 0.0001
+                    - cell [ref=f8e1014]:
+                      - paragraph [ref=f8e1015]: –1.01
+                    - cell [ref=f8e1016]:
+                      - paragraph [ref=f8e1017]: –0.57
+                  - row [ref=f8e1018]:
+                    - cell [ref=f8e1019]:
+                      - paragraph [ref=f8e1020]: Direct Effect
+                    - cell [ref=f8e1021]:
+                      - paragraph [ref=f8e1022]: –0.59
+                    - cell [ref=f8e1023]:
+                      - paragraph [ref=f8e1024]: "0.11"
+                    - cell [ref=f8e1025]:
+                      - paragraph [ref=f8e1026]: < 0.0001
+                    - cell [ref=f8e1027]:
+                      - paragraph [ref=f8e1028]: –0.79
+                    - cell [ref=f8e1029]:
+                      - paragraph [ref=f8e1030]: –0.37
+                  - row [ref=f8e1031]:
+                    - cell [ref=f8e1032]:
+                      - paragraph [ref=f8e1033]: Indirect Effects
+                    - cell [ref=f8e1034]
+                    - cell [ref=f8e1035]
+                    - cell [ref=f8e1036]
+                    - cell [ref=f8e1037]
+                    - cell [ref=f8e1038]
+                  - row [ref=f8e1039]:
+                    - cell [ref=f8e1040]:
+                      - paragraph [ref=f8e1041]: Total Indirect Effects
+                    - cell [ref=f8e1042]:
+                      - paragraph [ref=f8e1043]: "-0.21"
+                    - cell [ref=f8e1044]:
+                      - paragraph [ref=f8e1045]: "0.06"
+                    - cell [ref=f8e1046]:
+                      - paragraph [ref=f8e1047]: NA
+                    - cell [ref=f8e1048]:
+                      - paragraph [ref=f8e1049]: –0.32
+                    - cell [ref=f8e1050]:
+                      - paragraph [ref=f8e1051]: –0.10
+                  - row [ref=f8e1052]:
+                    - cell [ref=f8e1053]:
+                      - paragraph [ref=f8e1054]: Behav. Stopped → Res. for Behav. →Res. for Depriv.
+                    - cell [ref=f8e1055]:
+                      - paragraph [ref=f8e1056]: –0.02
+                    - cell [ref=f8e1057]:
+                      - paragraph [ref=f8e1058]: "0.02"
+                    - cell [ref=f8e1059]:
+                      - paragraph [ref=f8e1060]: NA
+                    - cell [ref=f8e1061]:
+                      - paragraph [ref=f8e1062]: –0.07
+                    - cell [ref=f8e1063]:
+                      - paragraph [ref=f8e1064]: "0.01"
+                  - row [ref=f8e1065]:
+                    - cell [ref=f8e1066]:
+                      - paragraph [ref=f8e1067]: Behav. Stopped→ Res. for Disease→ Res. for Depriv.
+                    - cell [ref=f8e1068]:
+                      - paragraph [ref=f8e1069]: –0.13
+                    - cell [ref=f8e1070]:
+                      - paragraph [ref=f8e1071]: "0.05"
+                    - cell [ref=f8e1072]:
+                      - paragraph [ref=f8e1073]: NA
+                    - cell [ref=f8e1074]:
+                      - paragraph [ref=f8e1075]: –0.23
+                    - cell [ref=f8e1076]:
+                      - paragraph [ref=f8e1077]: –0.05
+                  - row [ref=f8e1078]:
+                    - cell [ref=f8e1079]:
+                      - paragraph [ref=f8e1080]: Behav. Stopped→ Res. for Behav. → Res. for Disease → Res. for Depriv.
+                    - cell [ref=f8e1081]:
+                      - paragraph [ref=f8e1082]: –0.06
+                    - cell [ref=f8e1083]:
+                      - paragraph [ref=f8e1084]: "0.02"
+                    - cell [ref=f8e1085]:
+                      - paragraph [ref=f8e1086]: NA
+                    - cell [ref=f8e1087]:
+                      - paragraph [ref=f8e1088]: –0.11
+                    - cell [ref=f8e1089]:
+                      - paragraph [ref=f8e1090]: –0.01
+            - 'heading "1.5.3 Experiment 2: Statistical Analyses and Results" [level=3] [ref=f8e1091]'
+            - paragraph [ref=f8e1093]:
+              - text: We conducted a prospective power analysis which found that a sample of 150 per group (Knowledge, Access and No-Access) was needed to achieve the power of 0.82 to detect a small effect size of 0.15 to a significance level of 0.05. After the data was gathered, fault for deprivation was found to violate normality (Shapiro-Wilk test, p < 0.0001), so the nonparametric Kruskal–Wallis test was used to detect group differences, and the Wilcoxon rank sum test was used to make a multiple pairwise comparison, with p-values adjusted using Bonferroni correction. The Kruskal–Wallis test showed that there was indeed a statistically significant difference between the median fault for deprivation scores (p < 0.001). The median of the Knowledge group was statistically different from both the median of the Access group (adjusted p = 0.04) and the median of the No-Access group (adjusted p < 0.01). However, there was no statistically significant difference between the two groups (Access and No-Access) that lacked knowledge (adjusted p = 1). Medians and 25th and 75th percentiles are presented in Figure
+              - link "1.2" [ref=f8e1094] [cursor=pointer]:
+                - /url: javascript:;
+              - text: .
+            - generic [ref=f8e1097]:
+              - img "Group medians and 25/75 percentiles for fault for deprivation in Experiment 2" [ref=f8e1098]
+              - generic [ref=f8e1099]:
+                - text: Figure 1.2
+                - paragraph [ref=f8e1101]: Group medians and 25/75 percentiles for fault for deprivation in Experiment 2
+                - generic [ref=f8e1102]:
+                  - button "Open in new tab" [ref=f8e1103] [cursor=pointer]
+                  - button "Download slide" [ref=f8e1104] [cursor=pointer]
+            - paragraph [ref=f8e1106]: To study participants’ decisions on who should get the kidney, we dichotomized each decision into giving the kidney to A versus either giving it to B or deciding randomly. The dividing line was motivated by analytic expediency and because the kidney was given to B in only roughly 3 percent of cases. Logistic regression was used to examine the relationship between the experimental conditions (Knowledge, Access and No-Access) and the probability of participants giving the kidney to Patient A.
+            - paragraph [ref=f8e1108]:
+              - text: In order to explore whether these differences between the Knowledge, Access and No-Access groups could be explained by background beliefs held by participants, we carried out three regression analyses (Table
+              - link "1.5" [ref=f8e1109] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ). We found that participants’ background beliefs about voluntariness and community knowledge were both statistically associated with a higher fault for deprivation score (p < 0.001,
+              - emphasis [ref=f8e1110]: β
+              - text: = 0.51 and p < 0.001,
+              - emphasis [ref=f8e1111]: β
+              - text: = 0.01). When a similar regression was done on judgments of unfairness, voluntariness was found to be the only statistically significant predictor (p < 0.001,
+              - emphasis [ref=f8e1112]: β
+              - text: = −0.59). Lastly, voluntariness, again the sole statistically significant predictor, was positively associated with responsibility for behavior (p < 0.001,
+              - emphasis [ref=f8e1113]: β
+              - text: = 0.57).
+            - generic [ref=f8e1116]:
+              - generic [ref=f8e1117]:
+                - text: Table 1.5
+                - button "Open in new tab" [ref=f8e1119] [cursor=pointer]
+                - generic [ref=f8e1120]: Regression analyses in Experiment 2
+              - table [ref=f8e1122]:
+                - rowgroup [ref=f8e1123]:
+                  - row [ref=f8e1124]:
+                    - columnheader [ref=f8e1125]:
+                      - emphasis [ref=f8e1126]: Fault for Deprivation
+                  - row [ref=f8e1127]:
+                    - columnheader [ref=f8e1128]
+                    - columnheader [ref=f8e1129]:
+                      - emphasis [ref=f8e1130]: β
+                    - columnheader "SE" [ref=f8e1131]
+                    - columnheader [ref=f8e1132]:
+                      - emphasis [ref=f8e1133]: p
+                - rowgroup [ref=f8e1134]:
+                  - row [ref=f8e1135]:
+                    - cell [ref=f8e1136]:
+                      - paragraph [ref=f8e1137]: Intercept
+                    - cell [ref=f8e1138]:
+                      - paragraph [ref=f8e1139]: "2.67"
+                    - cell [ref=f8e1140]:
+                      - paragraph [ref=f8e1141]: "0.31"
+                    - cell [ref=f8e1142]:
+                      - paragraph [ref=f8e1143]: < 0.001
+                  - row [ref=f8e1144]:
+                    - cell [ref=f8e1145]:
+                      - paragraph [ref=f8e1146]: Voluntary Control of Behavior
+                    - cell [ref=f8e1147]:
+                      - paragraph [ref=f8e1148]: "0.51"
+                    - cell [ref=f8e1149]:
+                      - paragraph [ref=f8e1150]: "0.31"
+                    - cell [ref=f8e1151]:
+                      - paragraph [ref=f8e1152]: < 0.001
+                  - row [ref=f8e1153]:
+                    - cell [ref=f8e1154]:
+                      - paragraph [ref=f8e1155]: Community Knowledge of Consequences
+                    - cell [ref=f8e1156]:
+                      - paragraph [ref=f8e1157]: "0.01"
+                    - cell [ref=f8e1158]:
+                      - paragraph [ref=f8e1159]: "0.002"
+                    - cell [ref=f8e1160]:
+                      - paragraph [ref=f8e1161]: < 0.01
+                  - row [ref=f8e1162]:
+                    - cell [ref=f8e1163]:
+                      - paragraph [ref=f8e1164]: Access Group
+                    - cell [ref=f8e1165]:
+                      - paragraph [ref=f8e1166]: −0.37
+                    - cell [ref=f8e1167]:
+                      - paragraph [ref=f8e1168]: "0.16"
+                    - cell [ref=f8e1169]:
+                      - paragraph [ref=f8e1170]: "0.02"
+                  - row [ref=f8e1171]:
+                    - cell [ref=f8e1172]:
+                      - paragraph [ref=f8e1173]: No-Access Group
+                    - cell [ref=f8e1174]:
+                      - paragraph [ref=f8e1175]: −0.57
+                    - cell [ref=f8e1176]:
+                      - paragraph [ref=f8e1177]: "0.16"
+                    - cell [ref=f8e1178]:
+                      - paragraph [ref=f8e1179]: < 0.001
+                  - row [ref=f8e1180]:
+                    - cell [ref=f8e1181]:
+                      - paragraph [ref=f8e1182]:
+                        - emphasis [ref=f8e1183]: Unfairness of Deciding Based on Unhealthy Behavior
+                  - row [ref=f8e1184]:
+                    - cell [ref=f8e1185]:
+                      - paragraph [ref=f8e1186]: Intercept
+                    - cell [ref=f8e1187]:
+                      - paragraph [ref=f8e1188]: "6.05"
+                    - cell [ref=f8e1189]:
+                      - paragraph [ref=f8e1190]: "0.36"
+                    - cell [ref=f8e1191]:
+                      - paragraph [ref=f8e1192]: < 0.001
+                  - row [ref=f8e1193]:
+                    - cell [ref=f8e1194]:
+                      - paragraph [ref=f8e1195]: Voluntary Control of Behavior
+                    - cell [ref=f8e1196]:
+                      - paragraph [ref=f8e1197]: −0.59
+                    - cell [ref=f8e1198]:
+                      - paragraph [ref=f8e1199]: "0.08"
+                    - cell [ref=f8e1200]:
+                      - paragraph [ref=f8e1201]: < 0.001
+                  - row [ref=f8e1202]:
+                    - cell [ref=f8e1203]:
+                      - paragraph [ref=f8e1204]: Community Knowledge of Consequences
+                    - cell [ref=f8e1205]:
+                      - paragraph [ref=f8e1206]: ≈ –0.0001
+                    - cell [ref=f8e1207]:
+                      - paragraph [ref=f8e1208]: "0.003"
+                    - cell [ref=f8e1209]:
+                      - paragraph [ref=f8e1210]: "0.98"
+                  - row [ref=f8e1211]:
+                    - cell [ref=f8e1212]:
+                      - paragraph [ref=f8e1213]: Access Group
+                    - cell [ref=f8e1214]:
+                      - paragraph [ref=f8e1215]: "0.08"
+                    - cell [ref=f8e1216]:
+                      - paragraph [ref=f8e1217]: "0.18"
+                    - cell [ref=f8e1218]:
+                      - paragraph [ref=f8e1219]: "0.66"
+                  - row [ref=f8e1220]:
+                    - cell [ref=f8e1221]:
+                      - paragraph [ref=f8e1222]: No-Access Group
+                    - cell [ref=f8e1223]:
+                      - paragraph [ref=f8e1224]: "0.12"
+                    - cell [ref=f8e1225]:
+                      - paragraph [ref=f8e1226]: "0.18"
+                    - cell [ref=f8e1227]:
+                      - paragraph [ref=f8e1228]: "0.51"
+                  - row [ref=f8e1229]:
+                    - cell [ref=f8e1230]:
+                      - paragraph [ref=f8e1231]:
+                        - emphasis [ref=f8e1232]: Responsibility for Behavior
+                  - row [ref=f8e1233]:
+                    - cell [ref=f8e1234]:
+                      - paragraph [ref=f8e1235]: Intercept
+                    - cell [ref=f8e1236]:
+                      - paragraph [ref=f8e1237]: "3.61"
+                    - cell [ref=f8e1238]:
+                      - paragraph [ref=f8e1239]: "0.20"
+                    - cell [ref=f8e1240]:
+                      - paragraph [ref=f8e1241]: < 0.001
+                  - row [ref=f8e1242]:
+                    - cell [ref=f8e1243]:
+                      - paragraph [ref=f8e1244]: Voluntary Control of Behavior
+                    - cell [ref=f8e1245]:
+                      - paragraph [ref=f8e1246]: "0.57"
+                    - cell [ref=f8e1247]:
+                      - paragraph [ref=f8e1248]: "0.04"
+                    - cell [ref=f8e1249]:
+                      - paragraph [ref=f8e1250]: < 0.001
+                  - row [ref=f8e1251]:
+                    - cell [ref=f8e1252]:
+                      - paragraph [ref=f8e1253]: Community Knowledge of Consequences
+                    - cell [ref=f8e1254]:
+                      - paragraph [ref=f8e1255]: "0.003"
+                    - cell [ref=f8e1256]:
+                      - paragraph [ref=f8e1257]: "0.001"
+                    - cell [ref=f8e1258]:
+                      - paragraph [ref=f8e1259]: "0.09"
+                  - row [ref=f8e1260]:
+                    - cell [ref=f8e1261]:
+                      - paragraph [ref=f8e1262]: Access Group
+                    - cell [ref=f8e1263]:
+                      - paragraph [ref=f8e1264]: "0.05"
+                    - cell [ref=f8e1265]:
+                      - paragraph [ref=f8e1266]: "0.10"
+                    - cell [ref=f8e1267]:
+                      - paragraph [ref=f8e1268]: "0.65"
+                  - row [ref=f8e1269]:
+                    - cell [ref=f8e1270]:
+                      - paragraph [ref=f8e1271]: No-Access Group
+                    - cell [ref=f8e1272]:
+                      - paragraph [ref=f8e1273]: "0.02"
+                    - cell [ref=f8e1274]:
+                      - paragraph [ref=f8e1275]: "0.11"
+                    - cell [ref=f8e1276]:
+                      - paragraph [ref=f8e1277]: "0.87"
+            - 'heading "1.5.4 Experiment 2: Exploratory and Mediation Analyses and Results" [level=3] [ref=f8e1278]'
+            - paragraph [ref=f8e1280]:
+              - text: We carried out a logistic regression to investigate whether the experimental conditions (Knowledge, Access and No-Access) and the types of behaviors (drinking, drug abuse or smoking) are associated with whether the kidney would be given to A (Table
+              - link "1.6" [ref=f8e1281] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ). We found that the type of behavior bears no significant association with the probability of the kidney being given to A. In fact, the only significant predictor of the kidney being given to A is the No-Access group (p < 0.001,
+              - emphasis [ref=f8e1282]: β
+              - text: = −0.39). Translating the odds into probabilities, we saw that when the patients possess knowledge of the risks of the unhealthy behavior, the probability that A will receive the kidney is 0.70, but this drops to 0.61 when they do not know the consequences and lack easy access to the information.
+            - generic [ref=f8e1285]:
+              - generic [ref=f8e1286]:
+                - text: Table 1.6
+                - button "Open in new tab" [ref=f8e1288] [cursor=pointer]
+                - generic [ref=f8e1289]: Logistic regression model of decision to give A the kidney in Experiment 2
+              - table [ref=f8e1291]:
+                - rowgroup [ref=f8e1292]:
+                  - row [ref=f8e1293]:
+                    - columnheader [ref=f8e1294]:
+                      - emphasis [ref=f8e1295]: Odds of Giving A the Kidney
+                  - row [ref=f8e1296]:
+                    - columnheader [ref=f8e1297]
+                    - columnheader [ref=f8e1298]:
+                      - emphasis [ref=f8e1299]: β
+                    - columnheader "SE" [ref=f8e1300]
+                    - columnheader [ref=f8e1301]:
+                      - emphasis [ref=f8e1302]: p
+                - rowgroup [ref=f8e1303]:
+                  - row [ref=f8e1304]:
+                    - cell [ref=f8e1305]:
+                      - paragraph [ref=f8e1306]: Intercept
+                    - cell [ref=f8e1307]:
+                      - paragraph [ref=f8e1308]: "0.45"
+                    - cell [ref=f8e1309]:
+                      - paragraph [ref=f8e1310]: "0.13"
+                    - cell [ref=f8e1311]:
+                      - paragraph [ref=f8e1312]: < 0.001
+                  - row [ref=f8e1313]:
+                    - cell [ref=f8e1314]:
+                      - paragraph [ref=f8e1315]: "Scenario: Drugs"
+                    - cell [ref=f8e1316]:
+                      - paragraph [ref=f8e1317]: "0.18"
+                    - cell [ref=f8e1318]:
+                      - paragraph [ref=f8e1319]: "0.15"
+                    - cell [ref=f8e1320]:
+                      - paragraph [ref=f8e1321]: "0.22"
+                  - row [ref=f8e1322]:
+                    - cell [ref=f8e1323]:
+                      - paragraph [ref=f8e1324]: "Scenario: Smoking"
+                    - cell [ref=f8e1325]:
+                      - paragraph [ref=f8e1326]: −0.04
+                    - cell [ref=f8e1327]:
+                      - paragraph [ref=f8e1328]: "0.14"
+                    - cell [ref=f8e1329]:
+                      - paragraph [ref=f8e1330]: "0.78"
+                  - row [ref=f8e1331]:
+                    - cell [ref=f8e1332]:
+                      - paragraph [ref=f8e1333]: Access Group
+                    - cell [ref=f8e1334]:
+                      - paragraph [ref=f8e1335]: −0.06
+                    - cell [ref=f8e1336]:
+                      - paragraph [ref=f8e1337]: "0.15"
+                    - cell [ref=f8e1338]:
+                      - paragraph [ref=f8e1339]: "0.70"
+                  - row [ref=f8e1340]:
+                    - cell [ref=f8e1341]:
+                      - paragraph [ref=f8e1342]: No-Access Group
+                    - cell [ref=f8e1343]:
+                      - paragraph [ref=f8e1344]: −0.39
+                    - cell [ref=f8e1345]:
+                      - paragraph [ref=f8e1346]: "0.14"
+                    - cell [ref=f8e1347]:
+                      - paragraph [ref=f8e1348]: < 0.001
+            - paragraph [ref=f8e1350]:
+              - text: Since the outcome variable of interest is now dichotomous, we used the Baron and Kenny method (1986) in our mediation analyses and used a method documented by
+              - link "Rijnhart et al. (2019)" [ref=f8e1351] [cursor=pointer]:
+                - /url: javascript:;
+              - text: to calculate direct, indirect and total effects the access to information had on the odds of a participant giving the kidney to A. We examined whether the No-Access group’s lower probability of giving A the kidney compared to the other group was mediated by judgments of fault for deprivation. Since the logistic regression analysis showed that there was no difference between the Knowledge group and the Access group in their decisions on who gets the kidney (p = 0.70,
+              - emphasis [ref=f8e1352]: β
+              - text: = −0.06), we constructed our mediation model by treating having access to health or not as a dichotomous antecedent variable (assuming that patients in Knowledge scenarios had access to the information). Fault for deprivation was modeled as the mediator (Figure
+              - link "1.3" [ref=f8e1353] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ).
+            - generic [ref=f8e1356]:
+              - img "Mediation analyses in Experiment 2" [ref=f8e1357]
+              - generic [ref=f8e1358]:
+                - text: Figure 1.3
+                - paragraph [ref=f8e1360]: Mediation analyses in Experiment 2
+                - generic [ref=f8e1361]:
+                  - button "Open in new tab" [ref=f8e1362] [cursor=pointer]
+                  - button "Download slide" [ref=f8e1363] [cursor=pointer]
+            - paragraph [ref=f8e1365]:
+              - text: We found that the effect of access to information on how often a participant gave the kidney to A was almost entirely mediated by fault for deprivation (Table
+              - link "1.7" [ref=f8e1366] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ). When regressing giving the kidney to A only on access to information, we saw that the latter had a statistically significant
+              - emphasis [ref=f8e1367]: total
+              - text: effect on the former (p = 0.003,
+              - emphasis [ref=f8e1368]: β
+              - text: = 0.36, Table
+              - link "1.7" [ref=f8e1369] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ). However, this effect became insignificant after we accounted for fault for deprivation (p = 0.45,
+              - emphasis [ref=f8e1370]: β
+              - text: = 0.11), so its
+              - emphasis [ref=f8e1371]: direct
+              - text: effect was not statistically significant. Statistically significant relationships were found between access to information and fault for deprivation (p < 0.001,
+              - emphasis [ref=f8e1372]: β
+              - text: = 0.40), and between fault for deprivation and the odds of the kidney being given to Patient A (p < 0.001,
+              - emphasis [ref=f8e1373]: β
+              - text: = 0.83), thus providing evidence for the presence of mediation. The indirect effect was estimated to be 0.33 (Figure
+              - link "1.3" [ref=f8e1374] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ).
+            - generic [ref=f8e1377]:
+              - generic [ref=f8e1378]:
+                - text: Table 1.7
+                - button "Open in new tab" [ref=f8e1380] [cursor=pointer]
+                - generic [ref=f8e1381]: Total, direct and indirect effects in Experiment 2
+              - table [ref=f8e1383]:
+                - rowgroup [ref=f8e1384]:
+                  - row [ref=f8e1385]:
+                    - columnheader [ref=f8e1386]
+                    - columnheader [ref=f8e1387]:
+                      - emphasis [ref=f8e1388]: β
+                    - columnheader "SE" [ref=f8e1389]
+                    - columnheader [ref=f8e1390]:
+                      - emphasis [ref=f8e1391]: p
+                - rowgroup [ref=f8e1392]:
+                  - row [ref=f8e1393]:
+                    - cell [ref=f8e1394]:
+                      - paragraph [ref=f8e1395]:
+                        - emphasis [ref=f8e1396]: "Mediation Analysis: Accessibility to Giving A the Kidney"
+                  - row [ref=f8e1397]:
+                    - cell [ref=f8e1398]:
+                      - paragraph [ref=f8e1399]: Total Effect
+                    - cell [ref=f8e1400]:
+                      - paragraph [ref=f8e1401]: "0.36"
+                    - cell [ref=f8e1402]:
+                      - paragraph [ref=f8e1403]: "0.12"
+                    - cell [ref=f8e1404]:
+                      - paragraph [ref=f8e1405]: "0.003"
+                  - row [ref=f8e1406]:
+                    - cell [ref=f8e1407]:
+                      - paragraph [ref=f8e1408]: Direct Effect Adjusted with Fault for Depriv.
+                    - cell [ref=f8e1409]:
+                      - paragraph [ref=f8e1410]: "0.11"
+                    - cell [ref=f8e1411]:
+                      - paragraph [ref=f8e1412]: "0.14"
+                    - cell [ref=f8e1413]:
+                      - paragraph [ref=f8e1414]: "0.45"
+                  - row [ref=f8e1415]:
+                    - cell [ref=f8e1416]:
+                      - paragraph [ref=f8e1417]: Estimated Indirect Effect through Fault for Depriv.
+                    - cell [ref=f8e1418]:
+                      - paragraph [ref=f8e1419]: "0.33"
+                    - cell [ref=f8e1420]:
+                      - paragraph [ref=f8e1421]: NA
+                    - cell [ref=f8e1422]:
+                      - paragraph [ref=f8e1423]: NA
+            - heading "1.5.5 Limitations and Directions for Future Research" [level=3] [ref=f8e1424]
+            - paragraph [ref=f8e1426]: In Study 2, the mediation analysis cannot determine what causes what. Participants might judge that it would be B’s own fault if B did not get a kidney, and this judgment might then cause them to give the kidney to A. However, they might instead first decide to give the kidney to A, and this might then cause them to ascribe fault to B in order to justify their decision. To determine the causal order, future research could intervene on the order in which participants give their opinions on various issues, including responsibility for deprivation and who should get the kidney.
+            - paragraph [ref=f8e1428]: Study 2 also could not determine whether responsibility is affected by knowledge or access to information that a behavior is risky to kidneys in particular as opposed to being risky to health in general. Future studies could explore how specific information needs to be in order to affect judgments about whether a patient is responsible.
+            - paragraph [ref=f8e1430]: In both studies, our scenarios did not specify the circumstances that led patients to stop or continue the behavior. Patients might stop either because doctors or relatives put pressure on them or because they feel guilty about past behaviors or scared about their future health. These circumstances could influence participants’ judgments of responsibility as well as allocations of kidneys, so one direction for future research could involve intervening on the patient’s reasons or motives for stopping or continuing the unhealthy behavior.
+            - paragraph [ref=f8e1432]:
+              - text: "In both experiments, all of our scenarios were also one-sided: Patient A was always blameless relative to Patient B. In Experiment 2, we also told participants that A and B were on equal footing when it came to life expectancy and prospect for recovery. More realistic scenarios could create a tension between the responsibility and benefit. For instance, consider the role of responsibility in liver allocation. Alcohol-related liver disease is the second leading cause of liver transplantation in the United States and Europe, but some have argued that alcoholics should be deprioritized relative to patients who are not at fault for developing their liver diseases ("
+              - link "Moss & Siegler, 1991" [ref=f8e1433] [cursor=pointer]:
+                - /url: javascript:;
+              - text: ). Responsibility motivated considerations, in addition to concerns about relapse, have led many programs to require alcoholic patients to abstain from alcohol for six months. However, many patients affected by this rule will not survive this period and would benefit from an earlier transplant, so benefit and urgency seem to dictate that alcoholics should be prioritized (
+              - link "Mathurin et al., 2011" [ref=f8e1434] [cursor=pointer]:
+                - /url: javascript:;
+              - text: "). A promising direction for future research is to create a scenario in which participants have to trade responsibility for utility: giving an organ to someone who caused their own disease will lead to better consequences, but doing so might amount to depriving someone who developed the same condition through no fault of their own."
+            - heading "References" [level=2] [ref=f8e1435]
+            - generic [ref=f8e1437]:
+              - generic [ref=f8e1441]:
+                - paragraph [ref=f8e1442]: American Law Institute. (
+                - text: 1962),
+                - emphasis [ref=f8e1444]: Model Penal Code
+                - text: . American Law Institute.
+                - paragraph
+                - generic [ref=f8e1445]:
+                  - paragraph [ref=f8e1446]:
+                    - link "Google Scholar" [ref=f8e1448] [cursor=pointer]:
+                      - /url: https://scholar.google.com/scholar_lookup?title=Model%20Penal%20Code&publication_year=1962&book=Model%20Penal%20Code
+                  - paragraph [ref=f8e1449]:
+                    - link "Google Preview" [ref=f8e1451] [cursor=pointer]:
+                      - /url: https://www.google.com/search?q=Model%20Penal%20Code&btnG=Search+Books&tbm=bks&tbo=1
+                  - paragraph [ref=f8e1452]:
+                    - link "WorldCat" [ref=f8e1454] [cursor=pointer]:
+                      - /url: https://www.worldcat.org/search?q=ti:Model%20Penal%20Code&qt=advanced&dblist=638
+                  - link "COPAC" [ref=f8e1457] [cursor=pointer]:
+                    - /url: http://copac.ac.uk/search?ti=Model%20Penal%20Code
+              - generic [ref=f8e1461]:
+                - paragraph [ref=f8e1462]:
+                  - generic [ref=f8e1463]: Baron, RM.
+                  - text: ", and"
+                  - generic [ref=f8e1464]: Kenny, DA.
+                  - text: (
+                - text: "1986), ‘The Moderator–Mediator Variable Distinction in Social Psychological Research: Conceptual, Strategic, and Statistical Considerations’ in"
+                - emphasis [ref=f8e1466]: Journal of Personality and Social Psychology
+                - text: "51: 1173–82."
+                - paragraph
+                - generic [ref=f8e1467]:
+                  - paragraph [ref=f8e1468]:
+                    - link "Google Scholar" [ref=f8e1470] [cursor=pointer]:
+                      - /url: https://scholar.google.com/scholar_lookup?title=The%20Moderator%E2%80%93Mediator%20Variable%20Distinction%20in%20Social%20Psychological%20Research%3A%20Conceptual%2C%20Strategic%2C%20and%20Statistical%20Considerations&author=%20&author=%20&publication_year=1986&journal=Journal%20of%20Personality%20and%20Social%20Psychology&volume=&pages=
+                  - paragraph [ref=f8e1471]:
+                    - link "WorldCat" [ref=f8e1473] [cursor=pointer]:
+                      - /url: https://www.worldcat.org/search?q=ti:The%20Moderator%E2%80%93Mediator%20Variable%20Distinction%20in%20Social%20Psychological%20Research%3A%20Conceptual%2C%20Strategic%2C%20and%20Statistical%20Considerations&qt=advanced&dblist=638
+              - generic [ref=f8e1477]:
+                - paragraph [ref=f8e1478]:
+                  - generic [ref=f8e1479]: Briggs, JD.
+                  - text: (
+                - text: 2001), ‘Causes of Death After Renal Transplantation’, in
+                - emphasis [ref=f8e1481]: "Nephrology, Dialysis, Transplantation: Official Publication of the European Dialysis and Transplant Association—European Renal Association"
+                - text: ", 16/8: 1545–9."
+                - paragraph
+                - generic [ref=f8e1482]:
+                  - paragraph [ref=f8e1483]:
+                    - link "Google Scholar" [ref=f8e1485] [cursor=pointer]:
+                      - /url: https://scholar.google.com/scholar_lookup?title=Causes%20of%20Death%20After%20Renal%20Transplantation&author=%20&publication_year=2001&journal=Nephrology%2C%20Dialysis%2C%20Transplantation%3A%20Official%20Publication%20of%20the%20European%20Dialysis%20and%20Transplant%20Association%E2%80%94European%20Renal%20Association&volume=&pages=
+                  - paragraph [ref=f8e1486]:
+                    - link "WorldCat" [ref=f8e1488] [cursor=pointer]:
+                      - /url: https://www.worldcat.org/search?q=ti:Causes%20of%20Death%20After%20Renal%20Transplantation&qt=advanced&dblist=638
+              - generic [ref=f8e1492]:
+                - paragraph [ref=f8e1493]:
+                  - generic [ref=f8e1494]: Brown, RCH.
+                  - text: ", and"
+                  - generic [ref=f8e1495]: Savulescu, J.
+                  - text: (
+                - text: 2019), ‘Responsibility in Healthcare Across Time and Agents’ in
+                - emphasis [ref=f8e1497]: Journal of Medical Ethics
+                - text: ", 45/10: 636–44."
+                - paragraph
+                - generic [ref=f8e1498]:
+                  - paragraph [ref=f8e1499]:
+                    - link "Google Scholar" [ref=f8e1501] [cursor=pointer]:
+                      - /url: https://scholar.google.com/scholar_lookup?title=Responsibility%20in%20Healthcare%20Across%20Time%20and%20Agents&author=%20&author=%20&publication_year=2019&journal=Journal%20of%20Medical%20Ethics&volume=&pages=
+                  - paragraph [ref=f8e1502]:
+                    - link "WorldCat" [ref=f8e1504] [cursor=pointer]:
+                      - /url: https://www.worldcat.org/search?q=ti:Responsibility%20in%20Healthcare%20Across%20Time%20and%20Agents&qt=advanced&dblist=638
+              - generic [ref=f8e1508]:
+                - paragraph [ref=f8e1509]:
+                  - generic [ref=f8e1510]: FitzPatrick, WK.
+                  - text: (
+                - text: "2008), ‘Moral Responsibility and Normative Ignorance: Answering a New Skeptical Challenge’."
+                - emphasis [ref=f8e1512]: Ethics
+                - text: "118: 589–613."
+                - paragraph
+                - generic [ref=f8e1513]:
+                  - paragraph [ref=f8e1514]:
+                    - link "Google Scholar" [ref=f8e1516] [cursor=pointer]:
+                      - /url: https://scholar.google.com/scholar_lookup?title=Moral%20Responsibility%20and%20Normative%20Ignorance%3A%20Answering%20a%20New%20Skeptical%20Challenge&author=%20&publication_year=2008&journal=Ethics&volume=&pages=
+                  - paragraph [ref=f8e1517]:
+                    - link "WorldCat" [ref=f8e1519] [cursor=pointer]:
+                      - /url: https://www.worldcat.org/search?q=ti:Moral%20Responsibility%20and%20Normative%20Ignorance%3A%20Answering%20a%20New%20Skeptical%20Challenge&qt=advanced&dblist=638
+              - generic [ref=f8e1523]:
+                - paragraph [ref=f8e1524]:
+                  - generic [ref=f8e1525]: Freedman, R.
+                  - text: ","
+                  - generic [ref=f8e1526]: Schaich Borg, J.
+                  - text: ","
+                  - generic [ref=f8e1527]: Sinnott-Armstrong, W.
+                  - text: ","
+                  - generic [ref=f8e1528]: Dickerson, J.P.
+                  - text: ", and"
+                  - generic [ref=f8e1529]: Conitzer, V.
+                  - text: (
+                - text: 2020), ‘Adapting a Kidney Exchange Algorithm to Align with Human Values’ in
+                - emphasis [ref=f8e1531]: Artificial Intelligence
+                - text: "283: 103261."
+                - link "https://arxiv.org/abs/2005.09755" [ref=f8e1532] [cursor=pointer]:
+                  - /url: https://arxiv.org/abs/2005.09755
+                - paragraph
+                - generic [ref=f8e1533]:
+                  - paragraph [ref=f8e1534]:
+                    - link "Google Scholar" [ref=f8e1536] [cursor=pointer]:
+                      - /url: https://scholar.google.com/scholar_lookup?title=Adapting%20a%20Kidney%20Exchange%20Algorithm%20to%20Align%20with%20Human%20Values&author=%20&author=%20&author=%20&author=%20&author=%20&publication_year=2020&journal=Artificial%20Intelligence&volume=&pages=
+                  - paragraph [ref=f8e1537]:
+                    - link "WorldCat" [ref=f8e1539] [cursor=pointer]:
+                      - /url: https://www.worldcat.org/search?q=ti:Adapting%20a%20Kidney%20Exchange%20Algorithm%20to%20Align%20with%20Human%20Values&qt=advanced&dblist=638
+              - generic [ref=f8e1543]:
+                - paragraph [ref=f8e1544]:
+                  - generic [ref=f8e1545]: Friesen, P.
+                  - text: (
+                - text: "2018), ‘Personal Responsibility Within Health Policy: Unethical and Ineffective’ in"
+                - emphasis [ref=f8e1547]: Journal of Medical Ethics
+                - text: "44/1: 53–8."
+                - paragraph
+                - generic [ref=f8e1548]:
+                  - paragraph [ref=f8e1549]:
+                    - link "Google Scholar" [ref=f8e1551] [cursor=pointer]:
+                      - /url: https://scholar.google.com/scholar_lookup?title=Personal%20Responsibility%20Within%20Health%20Policy%3A%20Unethical%20and%20Ineffective&author=%20&publication_year=2018&journal=Journal%20of%20Medical%20Ethics&volume=&pages=
+                  - paragraph [ref=f8e1552]:
+                    - link "WorldCat" [ref=f8e1554] [cursor=pointer]:
+                      - /url: https://www.worldcat.org/search?q=ti:Personal%20Responsibility%20Within%20Health%20Policy%3A%20Unethical%20and%20Ineffective&qt=advanced&dblist=638
+              - generic [ref=f8e1558]:
+                - paragraph [ref=f8e1559]:
+                  - generic [ref=f8e1560]: Ginther, MR.
+                  - text: ","
+                  - generic [ref=f8e1561]: Shen, FX.
+                  - text: ","
+                  - generic [ref=f8e1562]: Bonnie, RJ.
+                  - text: ","
+                  - generic [ref=f8e1563]: Hoffman, MB.
+                  - text: ","
+                  - generic [ref=f8e1564]: Jones, OD.
+                  - text: ", and"
+                  - generic [ref=f8e1565]: Simons, KW.
+                  - text: (
+                - text: "2018), ‘Decoding Guilty Minds: How Jurors Attribute Knowledge and Guilt’ in"
+                - emphasis [ref=f8e1567]: Vanderbilt Law Review
+                - text: "71/1: 241–83."
+                - paragraph
+                - generic [ref=f8e1568]:
+                  - paragraph [ref=f8e1569]:
+                    - link "Google Scholar" [ref=f8e1571] [cursor=pointer]:
+                      - /url: https://scholar.google.com/scholar_lookup?title=Decoding%20Guilty%20Minds%3A%20How%20Jurors%20Attribute%20Knowledge%20and%20Guilt&author=%20&author=%20&author=%20&author=%20&author=%20&author=%20&publication_year=2018&journal=Vanderbilt%20Law%20Review&volume=&pages=
+                  - paragraph [ref=f8e1572]:
+                    - link "WorldCat" [ref=f8e1574] [cursor=pointer]:
+                      - /url: https://www.worldcat.org/search?q=ti:Decoding%20Guilty%20Minds%3A%20How%20Jurors%20Attribute%20Knowledge%20and%20Guilt&qt=advanced&dblist=638
+              - generic [ref=f8e1578]:
+                - paragraph [ref=f8e1579]:
+                  - generic [ref=f8e1580]: Hayes, AF.
+                  - text: (
+                - text: "2009), ‘Beyond Baron and Kenny: Statistical Mediation Analysis in the New Millennium’ in"
+                - emphasis [ref=f8e1582]: Communication Monographs
+                - text: "76/4: 408–20."
+                - paragraph
+                - generic [ref=f8e1583]:
+                  - paragraph [ref=f8e1584]:
+                    - link "Google Scholar" [ref=f8e1586] [cursor=pointer]:
+                      - /url: https://scholar.google.com/scholar_lookup?title=Beyond%20Baron%20and%20Kenny%3A%20Statistical%20Mediation%20Analysis%20in%20the%20New%20Millennium&author=%20&publication_year=2009&journal=Communication%20Monographs&volume=&pages=
+                  - paragraph [ref=f8e1587]:
+                    - link "WorldCat" [ref=f8e1589] [cursor=pointer]:
+                      - /url: https://www.worldcat.org/search?q=ti:Beyond%20Baron%20and%20Kenny%3A%20Statistical%20Mediation%20Analysis%20in%20the%20New%20Millennium&qt=advanced&dblist=638
+              - generic [ref=f8e1593]:
+                - paragraph [ref=f8e1594]:
+                  - generic [ref=f8e1595]: Hayes, AF.
+                  - text: ", and"
+                  - generic [ref=f8e1596]: Matthes, J.
+                  - text: (
+                - text: "2009), ‘Computational Procedures for Probing Interactions in OLS and Logistic Regression: SPSS and SAS Implementations’ in"
+                - emphasis [ref=f8e1598]: Behavior Research Methods
+                - text: "41/3: 924–36."
+                - paragraph
+                - generic [ref=f8e1599]:
+                  - paragraph [ref=f8e1600]:
+                    - link "Google Scholar" [ref=f8e1602] [cursor=pointer]:
+                      - /url: https://scholar.google.com/scholar_lookup?title=Computational%20Procedures%20for%20Probing%20Interactions%20in%20OLS%20and%20Logistic%20Regression%3A%20SPSS%20and%20SAS%20Implementations&author=%20&author=%20&publication_year=2009&journal=Behavior%20Research%20Methods&volume=&pages=
+                  - paragraph [ref=f8e1603]:
+                    - link "WorldCat" [ref=f8e1605] [cursor=pointer]:
+                      - /url: https://www.worldcat.org/search?q=ti:Computational%20Procedures%20for%20Probing%20Interactions%20in%20OLS%20and%20Logistic%20Regression%3A%20SPSS%20and%20SAS%20Implementations&qt=advanced&dblist=638
+              - generic [ref=f8e1609]:
+                - paragraph [ref=f8e1610]:
+                  - generic [ref=f8e1611]: Mathurin, P.
+                  - text: ","
+                  - generic [ref=f8e1612]: Moreno, C.
+                  - text: ", &"
+                  - generic [ref=f8e1613]: Samuel, D.
+                  - text: et al. (
+                - text: 2011), ‘Early Liver Transplantation for Severe Alcoholic Hepatitis’ in
+                - emphasis [ref=f8e1615]: The New England Journal of Medicine
+                - text: "365/19: 1790–800."
+                - paragraph
+                - generic [ref=f8e1616]:
+                  - paragraph [ref=f8e1617]:
+                    - link "Google Scholar" [ref=f8e1619] [cursor=pointer]:
+                      - /url: https://scholar.google.com/scholar_lookup?title=Early%20Liver%20Transplantation%20for%20Severe%20Alcoholic%20Hepatitis&author=%20&author=%20&author=%20&publication_year=2011&journal=The%20New%20England%20Journal%20of%20Medicine&volume=&pages=
+                  - paragraph [ref=f8e1620]:
+                    - link "WorldCat" [ref=f8e1622] [cursor=pointer]:
+                      - /url: https://www.worldcat.org/search?q=ti:Early%20Liver%20Transplantation%20for%20Severe%20Alcoholic%20Hepatitis&qt=advanced&dblist=638
+              - generic [ref=f8e1626]:
+                - paragraph [ref=f8e1627]:
+                  - generic [ref=f8e1628]: Moss, AH.
+                  - text: ", and"
+                  - generic [ref=f8e1629]: Siegler, M.
+                  - text: (
+                - text: 1991), ‘Should Alcoholics Compete Equally for Liver Transplantation?’ in
+                - emphasis [ref=f8e1631]: "JAMA: The Journal of the American Medical Association"
+                - text: ", 265/10: 1295–8."
+                - paragraph
+                - generic [ref=f8e1632]:
+                  - paragraph [ref=f8e1633]:
+                    - link "Google Scholar" [ref=f8e1635] [cursor=pointer]:
+                      - /url: https://scholar.google.com/scholar_lookup?title=Should%20Alcoholics%20Compete%20Equally%20for%20Liver%20Transplantation%3F&author=%20&author=%20&publication_year=1991&journal=JAMA%3A%20The%20Journal%20of%20the%20American%20Medical%20Association&volume=&pages=
+                  - paragraph [ref=f8e1636]:
+                    - link "WorldCat" [ref=f8e1638] [cursor=pointer]:
+                      - /url: https://www.worldcat.org/search?q=ti:Should%20Alcoholics%20Compete%20Equally%20for%20Liver%20Transplantation%3F&qt=advanced&dblist=638
+              - generic [ref=f8e1642]:
+                - paragraph [ref=f8e1643]:
+                  - text: Organ Procurement and Transplantation Network (OPTN). (No date.)
+                  - link "https://optn.transplant.hrsa.gov/data/view-data-reports/national-data/" [ref=f8e1644] [cursor=pointer]:
+                    - /url: https://optn.transplant.hrsa.gov/data/view-data-reports/national-data/
+                - paragraph [ref=f8e1646]:
+                  - link "WorldCat" [ref=f8e1648] [cursor=pointer]:
+                    - /url: https://www.worldcat.org/search?q=ti:Organ%20Procurement%20and%20Transplantation%20Network%20%28OPTN%29.%20%28No%20date.%29%20https%3A%2F%2Foptn.transplant.hrsa.gov%2Fdata%2Fview-data-reports%2Fnational-data%2F&qt=advanced&dblist=638
+              - generic [ref=f8e1652]:
+                - paragraph [ref=f8e1653]:
+                  - generic [ref=f8e1654]: Pickard, H.
+                  - text: (2018), ‘Responsibility Without Blame’.
+                  - link "www.responsibilitywithoutblame.org" [ref=f8e1655] [cursor=pointer]:
+                    - /url: http://www.responsibilitywithoutblame.org
+                - paragraph [ref=f8e1657]:
+                  - link "WorldCat" [ref=f8e1659] [cursor=pointer]:
+                    - /url: https://www.worldcat.org/search?q=ti:Pickard%2C%20H.%20%282018%29%2C%20%E2%80%98Responsibility%20Without%20Blame%E2%80%99.%20www.responsibilitywithoutblame.org&qt=advanced&dblist=638
+              - generic [ref=f8e1663]:
+                - paragraph [ref=f8e1664]:
+                  - generic [ref=f8e1665]: Rijnhart JJM.
+                  - text: ","
+                  - generic [ref=f8e1666]: Twisk JWR.
+                  - text: ","
+                  - generic [ref=f8e1667]: Eekhout I.
+                  - text: ", and"
+                  - generic [ref=f8e1668]: Heymans, MW.
+                  - text: (
+                - text: 2019), ‘Comparison of Logistic-Regression Based Methods for Simple Mediation Analysis with a Dichotomous Outcome Variable’ in
+                - emphasis [ref=f8e1670]: BMC Medical Research Methodology
+                - text: ; 19, 19.
+                - paragraph
+                - generic [ref=f8e1671]:
+                  - paragraph [ref=f8e1672]:
+                    - link "Google Scholar" [ref=f8e1674] [cursor=pointer]:
+                      - /url: https://scholar.google.com/scholar_lookup?title=Comparison%20of%20Logistic-Regression%20Based%20Methods%20for%20Simple%20Mediation%20Analysis%20with%20a%20Dichotomous%20Outcome%20Variable&author=%20&author=%20&author=%20&author=%20&publication_year=2019&journal=BMC%20Medical%20Research%20Methodology&volume=&pages=
+                  - paragraph [ref=f8e1675]:
+                    - link "WorldCat" [ref=f8e1677] [cursor=pointer]:
+                      - /url: https://www.worldcat.org/search?q=ti:Comparison%20of%20Logistic-Regression%20Based%20Methods%20for%20Simple%20Mediation%20Analysis%20with%20a%20Dichotomous%20Outcome%20Variable&qt=advanced&dblist=638
+              - generic [ref=f8e1681]:
+                - paragraph [ref=f8e1682]:
+                  - generic [ref=f8e1683]: Sher, G.
+                  - text: (
+                - text: 2009),
+                - emphasis [ref=f8e1685]: Who Knew? Responsibility Without Awareness
+                - text: . (Oxford University Press).
+                - paragraph
+                - generic [ref=f8e1686]:
+                  - paragraph [ref=f8e1687]:
+                    - link "Google Scholar" [ref=f8e1689] [cursor=pointer]:
+                      - /url: https://scholar.google.com/scholar_lookup?title=Who%20Knew%3F%20Responsibility%20Without%20Awareness&author=%20&publication_year=2009&book=Who%20Knew%3F%20Responsibility%20Without%20Awareness
+                  - paragraph [ref=f8e1690]:
+                    - link "Google Preview" [ref=f8e1692] [cursor=pointer]:
+                      - /url: https://www.google.com/search?q=Who%20Knew%3F%20Responsibility%20Without%20Awareness&btnG=Search+Books&tbm=bks&tbo=1
+                  - paragraph [ref=f8e1693]:
+                    - link "WorldCat" [ref=f8e1695] [cursor=pointer]:
+                      - /url: https://www.worldcat.org/search?q=ti:Who%20Knew%3F%20Responsibility%20Without%20Awareness&qt=advanced&dblist=638
+                  - link "COPAC" [ref=f8e1698] [cursor=pointer]:
+                    - /url: http://copac.ac.uk/search?ti=Who%20Knew%3F%20Responsibility%20Without%20Awareness
+              - generic [ref=f8e1702]:
+                - paragraph [ref=f8e1703]:
+                  - generic [ref=f8e1704]: Sinnott-Armstrong, W.
+                  - text: (
+                - text: 2019), ‘Consequentialism’ in
+                - generic [ref=f8e1705]: E. Zalta
+                - text: (ed.)
+                - emphasis [ref=f8e1707]: Stanford Encyclopedia of Philosophy
+                - text: .
+                - link "plato.stanford.edu/entries/consequentialism/" [ref=f8e1708] [cursor=pointer]:
+                  - /url: http://plato.stanford.edu/entries/consequentialism/
+                - paragraph
+                - generic [ref=f8e1709]:
+                  - paragraph [ref=f8e1710]:
+                    - link "Google Scholar" [ref=f8e1712] [cursor=pointer]:
+                      - /url: https://scholar.google.com/scholar_lookup?title=Stanford%20Encyclopedia%20of%20Philosophy&author=%20&author=%20&publication_year=2019&book=Stanford%20Encyclopedia%20of%20Philosophy
+                  - paragraph [ref=f8e1713]:
+                    - link "Google Preview" [ref=f8e1715] [cursor=pointer]:
+                      - /url: https://www.google.com/search?q=Stanford%20Encyclopedia%20of%20Philosophy&btnG=Search+Books&tbm=bks&tbo=1
+                  - paragraph [ref=f8e1716]:
+                    - link "WorldCat" [ref=f8e1718] [cursor=pointer]:
+                      - /url: https://www.worldcat.org/search?q=ti:Stanford%20Encyclopedia%20of%20Philosophy&qt=advanced&dblist=638
+                  - link "COPAC" [ref=f8e1721] [cursor=pointer]:
+                    - /url: http://copac.ac.uk/search?ti=Stanford%20Encyclopedia%20of%20Philosophy
+              - generic [ref=f8e1725]:
+                - paragraph [ref=f8e1726]:
+                  - text: United States Renal Data System (USRDS). (2020),
+                  - emphasis [ref=f8e1727]: Annual Data Report
+                  - link "https://adr.usrds.org/2020/end-stage-renal-disease/5-mortality" [ref=f8e1728] [cursor=pointer]:
+                    - /url: https://adr.usrds.org/2020/end-stage-renal-disease/5-mortality
+                - paragraph [ref=f8e1730]:
+                  - link "WorldCat" [ref=f8e1732] [cursor=pointer]:
+                    - /url: https://www.worldcat.org/search?q=ti:United%20States%20Renal%20Data%20System%20%28USRDS%29.%20%282020%29%2C%20Annual%20Data%20Report%20%C2%A0https%3A%2F%2Fadr.usrds.org%2F2020%2Fend-stage-renal-disease%2F5-mortality&qt=advanced&dblist=638
+            - generic [ref=f8e1733]:
+              - generic [ref=f8e1734]: Notes
+              - generic [ref=f8e1737]:
+                - link [ref=f8e1739] [cursor=pointer]:
+                  - /url: javascript:;
+                  - superscript [ref=f8e1740]: "1"
+                - paragraph [ref=f8e1742]:
+                  - link "https://optn.transplant.hrsa.gov/media/1200/optn_policies.pdf" [ref=f8e1743] [cursor=pointer]:
+                    - /url: https://optn.transplant.hrsa.gov/media/1200/optn_policies.pdf
+          - generic [ref=f8e1745]:
+            - generic [ref=f8e1746]:
+              - text: Lok Chan, Walter Sinnott-Armstrong, Jana Schaich Borg, and Vincent Conitzer,
+              - emphasis [ref=f8e1747]: Should Responsibility Affect Who Gets a Kidney?
+              - text: "In:"
+              - emphasis [ref=f8e1748]: Responsibility and Healthcare
+              - text: ". Edited by: Benjamin Davies, Gabriel De Marco, Neil Levy, Julian Savulescu, Oxford University Press. © Edited by Benjamin Davies, Gabriel De Marco, Neil Levy, Julian Savulescu 2024. DOI: 10.1093/oso/9780192872234.003.0002"
+            - generic [ref=f8e1750]:
+              - text: This is an open access publication, available online and distributed under the terms of a Creative Commons Attribution-Non Commercial-No Derivatives 4.0 International licence (CC BY-NC-ND 4.0), a copy of which is available at
+              - link "https://creativecommons.org/licenses/by-nc-nd/4.0/" [ref=f8e1751] [cursor=pointer]:
+                - /url: https://creativecommons.org/licenses/by-nc-nd/4.0/
+              - text: . Subject to this license, all rights are reserved.
+      - generic [ref=f8e1757]:
+        - generic [ref=f8e1759]:
+          - heading "Metrics" [level=2] [ref=f8e1760]
+          - button "View Metrics" [ref=f8e1761] [cursor=pointer]
+        - generic [ref=f8e1763]:
+          - heading "Email alerts" [level=2] [ref=f8e1764]
+          - link "New books" [ref=f8e1766] [cursor=pointer]:
+            - /url: /new-books-alert
+          - link "New reference articles" [ref=f8e1768] [cursor=pointer]:
+            - /url: /new-reference-articles-alert
+          - link "New articles" [ref=f8e1770] [cursor=pointer]:
+            - /url: /new-articles-alert
+          - button "Activity related to this book" [ref=f8e1772]
+          - link "Sign up for marketing" [ref=f8e1774] [cursor=pointer]:
+            - /url: /my-account/communication-preferences
+        - generic:
+          - generic:
+            - insertion
+        - generic [ref=f8e1776]:
+          - heading "More from Oxford Academic" [level=2] [ref=f8e1777]
+          - link "Arts and Humanities" [ref=f8e1779] [cursor=pointer]:
+            - /url: /search-results?tax=AcademicSubjects/AHU00010
+          - link "Moral Philosophy" [ref=f8e1781] [cursor=pointer]:
+            - /url: /search-results?tax=AcademicSubjects/AHU02860
+          - link "Philosophy" [ref=f8e1783] [cursor=pointer]:
+            - /url: /search-results?tax=AcademicSubjects/AHU02720
+          - link "Social and Political Philosophy" [ref=f8e1785] [cursor=pointer]:
+            - /url: /search-results?tax=AcademicSubjects/AHU03010
+          - link "Books" [ref=f8e1787] [cursor=pointer]:
+            - /url: /books/search-results?sort=Title+-+A+to+Z&f_ContentType=Book&fl_SiteID=6283&page=1
+          - link "Journals" [ref=f8e1789] [cursor=pointer]:
+            - /url: /journals/pages/journals_a_to_z
+    - generic [ref=f8e1794]:
+      - generic [ref=f8e1795]:
+        - list [ref=f8e1797]:
+          - listitem [ref=f8e1798]:
+            - link "About Oxford Academic" [ref=f8e1799] [cursor=pointer]:
+              - /url: /pages/about-oxford-academic
+          - listitem [ref=f8e1800]:
+            - link "Publish journals with us" [ref=f8e1801] [cursor=pointer]:
+              - /url: /pages/about-oxford-academic/publish-journals-with-us
+          - listitem [ref=f8e1802]:
+            - link "University press partners" [ref=f8e1803] [cursor=pointer]:
+              - /url: /pages/about-oxford-academic/our-university-press-partners
+          - listitem [ref=f8e1804]:
+            - link "What we publish" [ref=f8e1805] [cursor=pointer]:
+              - /url: /pages/what-we-publish
+          - listitem [ref=f8e1806]:
+            - link "New features" [ref=f8e1807] [cursor=pointer]:
+              - /url: /pages/new-features
+        - list [ref=f8e1809]:
+          - listitem [ref=f8e1810]:
+            - link "For authors" [ref=f8e1811] [cursor=pointer]:
+              - /url: /pages/for-authors
+          - listitem [ref=f8e1812]:
+            - link "Open access" [ref=f8e1813] [cursor=pointer]:
+              - /url: /pages/open-research/open-access
+          - listitem [ref=f8e1814]:
+            - link "Purchasing" [ref=f8e1815] [cursor=pointer]:
+              - /url: /pages/purchasing
+          - listitem [ref=f8e1816]:
+            - link "Institutional account management" [ref=f8e1817] [cursor=pointer]:
+              - /url: /pages/institutional-account-management
+          - listitem [ref=f8e1818]:
+            - link "Rights and permissions" [ref=f8e1819] [cursor=pointer]:
+              - /url: https://academic.oup.com/pages/purchasing/rights-and-permissions
+        - list [ref=f8e1821]:
+          - listitem [ref=f8e1822]:
+            - link "Get help with access" [ref=f8e1823] [cursor=pointer]:
+              - /url: /pages/get-help-with-access
+          - listitem [ref=f8e1824]:
+            - link "Accessibility" [ref=f8e1825] [cursor=pointer]:
+              - /url: /pages/about-oxford-academic/accessibility
+          - listitem [ref=f8e1826]:
+            - link "Contact us" [ref=f8e1827] [cursor=pointer]:
+              - /url: /pages/contact-us
+          - listitem [ref=f8e1828]:
+            - link "Advertising" [ref=f8e1829] [cursor=pointer]:
+              - /url: /pages/advertising
+          - listitem [ref=f8e1830]:
+            - link "Media enquiries" [ref=f8e1831] [cursor=pointer]:
+              - /url: /pages/media-enquiries
+        - list [ref=f8e1833]:
+          - listitem [ref=f8e1834]:
+            - link "Oxford University Press" [ref=f8e1835] [cursor=pointer]:
+              - /url: https://global.oup.com/
+          - listitem [ref=f8e1836]:
+            - link "News" [ref=f8e1837] [cursor=pointer]:
+              - /url: https://corp.oup.com/press-office
+          - listitem [ref=f8e1838]:
+            - link "Oxford Languages" [ref=f8e1839] [cursor=pointer]:
+              - /url: https://languages.oup.com/
+          - listitem [ref=f8e1840]:
+            - link "University of Oxford" [ref=f8e1841] [cursor=pointer]:
+              - /url: https://www.ox.ac.uk/
+        - generic [ref=f8e1842]:
+          - paragraph [ref=f8e1843]: Oxford University Press is a department of the University of Oxford. It furthers the University's objective of excellence in research, scholarship, and education by publishing worldwide
+          - img "Oxford University Press" [ref=f8e1844]
+      - list [ref=f8e1847]:
+        - listitem [ref=f8e1848]: Copyright © 2026 Oxford University Press
+        - listitem [ref=f8e1849]:
+          - link "Cookie settings" [ref=f8e1850] [cursor=pointer]:
+            - /url: "#openCookiePreferences"
+        - listitem [ref=f8e1851]:
+          - link "Cookie policy" [ref=f8e1852] [cursor=pointer]:
+            - /url: https://global.oup.com/cookiepolicy
+        - listitem [ref=f8e1853]:
+          - link "Privacy policy" [ref=f8e1854] [cursor=pointer]:
+            - /url: https://global.oup.com/privacy
+        - listitem [ref=f8e1855]:
+          - link "Legal notice" [ref=f8e1856] [cursor=pointer]:
+            - /url: https://academic.oup.com/pages/legal-notice
+  - generic:  
+  - region "Advertisement"
+  - dialog "Cookies" [ref=f8e1859]:
+    - generic [ref=f8e1861]:
+      - generic [ref=f8e1863]:
+        - heading "Cookies" [level=2] [ref=f8e1864]
+        - generic [ref=f8e1865]:
+          - text: We and our 2 partners store and/or access information on a device, such as unique IDs in cookies to process personal data. You may accept or manage your choices by clicking below, including your right to object where legitimate interest is used, or at any time in the privacy policy page. These choices will be signaled to our partners and will not affect browsing data.
+          - button "List of partners (vendors)" [ref=f8e1866] [cursor=pointer]
+      - generic [ref=f8e1868]:
+        - button "Accept all cookies" [ref=f8e1869] [cursor=pointer]
+        - button "Reject and manage cookies, Opens the preference center dialog" [ref=f8e1870] [cursor=pointer]: Reject and manage cookies
