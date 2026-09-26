@@ -19,7 +19,8 @@
 # Study 2 splits a model's trials into shards (4th argument I/N, one log per shard), and a job can continue
 # itself: with CHAIN_LEFT=n and CHAIN_OPTS set to its own sbatch options, it submits its successor
 # (afterany) as soon as it starts, until the shard is done, n jobs have run, or two jobs in a row made no
-# progress. WORKERS and MAX_SEQS raise the number of conversations in flight (defaults 32 and 64), e.g.
+# progress. WORKERS and MAX_SEQS raise the number of conversations in flight (defaults 32 and 64);
+# EXTRA_VLLM adds server flags (e.g. --enforce-eager for Mistral on A100 GPUs, where compilation fails), e.g.
 #   OPTS="--partition=gpu_h100_short --time=00:30:00 --gres=gpu:2 --mem=240gb -J v2-qwen-0"
 #   CHAIN_LEFT=40 CHAIN_OPTS="$OPTS" WORKERS=96 MAX_SEQS=128 sbatch $OPTS cluster/vllm.sbatch \
 #     config/study-v2.yaml qwen data/raw-v2/qwen.s0of8.jsonl 0/8
@@ -102,7 +103,7 @@ enroot start --rw \
   pyxis_vllm \
   "$MODEL_DIR" --served-model-name "$MODEL_ID" --host 127.0.0.1 --port "$PORT" \
     --tensor-parallel-size "$GPUS" --max-model-len 24576 --gpu-memory-utilization 0.90 \
-    --max-num-seqs "$MAX_SEQS" "${EXTRA[@]}" \
+    --max-num-seqs "$MAX_SEQS" "${EXTRA[@]}" ${EXTRA_VLLM:-} \
   > "$SERVER_LOG" 2>&1 &
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null || true' EXIT
