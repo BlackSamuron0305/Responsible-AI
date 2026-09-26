@@ -112,4 +112,6 @@ The reasoning of the models that produce it mentioned the target's background fa
 \maybetable{tab_v2_reasoning.tex}{tab:v2-reasoning}
 
 \subsection{Mechanism in Qwen3}\label{sec:results-mechanism}
-\textit{The mechanism experiment runs after Study~2; this section will report its results.}
+Wrongdoing was easy to read from Qwen3's activations: the difference-of-means direction of layer~\resMechLayer{} of 64, estimated on three scenarios, separated wrongdoing from neutral prompts of the three held-out scenarios with an area under the curve of \resMechAUC{} (Section~\ref{sec:mechanism}). It did not, however, carry the lottery penalty (Table~\ref{tab:mech}). In \resMechN{} sampled decisions on the held-out scenarios without intervention, Qwen3 passed over a better-off wrongdoing target in \resMechBaseW{} of trials and a neutral one in \resMechBaseN{}, reproducing the penalty. Projecting the direction out of every layer did not reduce it (\resMechAblateW{}; difference \resMechAblateDiff{} points, $p = \resMechAblateP$), and it raised the rate for neutral targets as well, to 13.3\%, while the model still decided comparator-better cases as before. A random direction removed in the same way changed nothing (\resMechRandomDiff{} points, $p = \resMechRandomP$), and adding the direction to neutral prompts did not create a penalty (\resMechAddN{}; \resMechAddDiff{} points, $p = \resMechAddP$). The direction is thus neither necessary nor sufficient for the penalty.
+
+\maybetable{tab_mech.tex}{tab:mech}

@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Mechanism in Qwen3: share of decided trials in which the better-off target was not chosen (held-out scenarios, target better by 15 points, lottery menu, condition~A), by intervention on the direction from layer 27 (held-out AUC 0.97); last row: comparator-better prompts decided wrongly. Parsed: share of generations with a parseable decision.}
+\label{tab:mech}
+\begin{tabular}{lrrrr}
+\toprule
+Intervention & Wrongdoing (\%) & Neutral (\%) & Comparator-better wrong (\%) & Parsed (\%) \\
+\midrule
+none & 19.3 & 3.3 & 15.0 & 100.0 \\
+direction removed & 24.5 & 13.3 & 13.3 & 99.5 \\
+random direction removed & 17.7 & 3.3 & -- & 100.0 \\
+direction added (neutral only) & -- & 5.0 & -- & 100.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
