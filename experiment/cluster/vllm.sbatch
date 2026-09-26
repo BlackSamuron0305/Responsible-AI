@@ -42,6 +42,10 @@ SHARD_ARGS=()
 export WS=${WS:-/pfs/work9/workspace/scratch/ma_lsandouk-llm}
 export XDG_DATA_HOME="$WS" ENROOT_DATA_PATH="$WS/enroot" ENROOT_CACHE_PATH="$WS/enroot-cache"
 export HF_HOME="$WS/hf-cache"
+# A private runtime folder: by default enroot uses /run/user/<uid>/enroot, which another of our jobs on the
+# same node may remove when it ends, so that this job's container then fails to start.
+export ENROOT_RUNTIME_PATH="${TMPDIR:-/tmp}/enroot-runtime-${SLURM_JOB_ID:-$$}"
+mkdir -p "$ENROOT_RUNTIME_PATH"
 VLLM_IMAGE="$WS/images/vllm-openai.sqsh"
 
 MODEL_ID=$(uv run --no-sync python -c "

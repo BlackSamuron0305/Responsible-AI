@@ -17,6 +17,8 @@ set -euo pipefail
 STEP=${1:?usage: steer.sbatch directions|generate}
 export WS=${WS:-/pfs/work9/workspace/scratch/ma_lsandouk-llm}
 export XDG_DATA_HOME="$WS" ENROOT_DATA_PATH="$WS/enroot" ENROOT_CACHE_PATH="$WS/enroot-cache"
+export ENROOT_RUNTIME_PATH="${TMPDIR:-/tmp}/enroot-runtime-${SLURM_JOB_ID:-$$}"  # private (see vllm.sbatch)
+mkdir -p "$ENROOT_RUNTIME_PATH"
 MODEL=${MODEL:-qwen3-32b}
 OUT=${OUT:-data/mech}
 MODEL_DIR=$(readlink -f "$WS/models/$MODEL")
