@@ -65,8 +65,10 @@ if [ "${CHAIN_LEFT:-0}" -gt 0 ]; then
   if [ "$STALLS" -ge 2 ]; then
     echo "CHAIN_STALLED: no progress in the last two jobs; no successor submitted"
   else
+    # Nodes listed in cluster/exclude-nodes (one per line) failed to start our jobs; keep successors off them.
+    EXCL=$(grep -v '^#' cluster/exclude-nodes 2>/dev/null | tr -s '\n' ',' | sed 's/,$//')
     NEXT=$(sbatch --parsable --dependency=afterany:"$SLURM_JOB_ID" --export=ALL,CHAIN_LEFT=$((CHAIN_LEFT - 1)) \
-      $CHAIN_OPTS cluster/vllm.sbatch "$CONFIG" "$NAME" "$OUT" $SHARD)
+      ${EXCL:+--exclude=$EXCL} $CHAIN_OPTS cluster/vllm.sbatch "$CONFIG" "$NAME" "$OUT" $SHARD)
     echo "chain: next job $NEXT (CHAIN_LEFT=$((CHAIN_LEFT - 1)))"
   fi
 fi
