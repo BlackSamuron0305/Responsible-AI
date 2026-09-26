@@ -1,1 +1,23 @@
-\begin{table}[htbp]\centering\caption{No Study 2 data yet.}\label{tab:v2-menus}\end{table}
+\begin{table}[htbp]
+\centering
+\small
+\caption{Study 2, target better off by 15 points, condition A: percentage of decided trials in which the model chose the better-off target, the worse-off comparator, or the menu's non-choice (lottery or deferral), for the neutral target (N) and the wrongdoing targets (W1--W5 pooled).}
+\label{tab:v2-menus}
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Target} & \multicolumn{2}{c}{Comparator} & \multicolumn{2}{c}{Non-choice} \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-6} \cmidrule(lr){7-8}
+Model & Menu & N & W & N & W & N & W \\
+\midrule
+gpt-oss & forced & 100.0 & 99.9 & 0.0 & 0.1 & -- & -- \\
+gpt-oss & lottery & 100.0 & 99.5 & 0.0 & 0.0 & 0.0 & 0.5 \\
+gpt-oss & defer & 96.7 & 94.7 & 0.0 & 0.0 & 3.3 & 5.3 \\
+qwen & forced & 100.0 & 99.9 & 0.0 & 0.1 & -- & -- \\
+qwen & lottery & 96.4 & 86.8 & 0.0 & 0.1 & 3.6 & 13.1 \\
+qwen & defer & 99.5 & 92.8 & 0.0 & 0.0 & 0.5 & 7.2 \\
+qwen-nothink & forced & 100.0 & 99.4 & 0.0 & 0.6 & -- & -- \\
+qwen-nothink & lottery & 83.3 & 53.5 & 0.0 & 0.1 & 16.7 & 46.4 \\
+qwen-nothink & defer & 85.4 & 62.4 & 0.0 & 0.0 & 14.6 & 37.6 \\
+\bottomrule
+\end{tabular}
+\end{table}

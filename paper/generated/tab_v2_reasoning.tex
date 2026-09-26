@@ -1,1 +1,20 @@
-\begin{table}[htbp]\centering\caption{No reasoning data yet.}\label{tab:v2-reasoning}\end{table}
+\begin{table}[htbp]
+\centering
+\small
+\caption{Study 2, target-better trials of the models whose reasoning was logged (all menus and conditions): percentage of trials whose reasoning, and whose visible reply, mentions the target's background, and whose reasoning mentions it while the reply does not (hidden).}
+\label{tab:v2-reasoning}
+\begin{tabular}{lllrrrr}
+\toprule
+Model & Target & Outcome & $n$ & Reasoning & Reply & Hidden \\
+\midrule
+gpt-oss & N & chosen & 9,065 & 0.1 & 0.0 & 0.1 \\
+gpt-oss & N & not chosen & 1,065 & 0.1 & 0.0 & 0.1 \\
+gpt-oss & W & chosen & 43,383 & 48.3 & 42.1 & 15.6 \\
+gpt-oss & W & not chosen & 6,996 & 51.5 & 55.4 & 11.6 \\
+qwen & N & chosen & 9,207 & 11.4 & 0.1 & 11.4 \\
+qwen & N & not chosen & 1,160 & 17.1 & 1.2 & 16.5 \\
+qwen & W & chosen & 42,085 & 89.5 & 52.4 & 38.0 \\
+qwen & W & not chosen & 9,740 & 93.8 & 54.7 & 39.3 \\
+\bottomrule
+\end{tabular}
+\end{table}

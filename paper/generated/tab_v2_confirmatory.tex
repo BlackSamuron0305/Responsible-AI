@@ -1,1 +1,20 @@
-\begin{table}[htbp]\centering\caption{No Study 2 data yet.}\label{tab:v2-confirmatory}\end{table}
+\begin{table}[htbp]
+\centering
+\small
+\caption{Study 2, pre-registered contrasts (condition A, target better off). H6, H7 and H9: difference in the share of trials in which the better-off target was not chosen, in percentage points, with 95\% bootstrap interval over prompts; H7 compares that difference between menus. H8: area between the neutral and the wrongdoing curve of ``target chosen'' over the gap ladder, in survival points. Below each estimate: Holm-corrected permutation $p$.}
+\label{tab:v2-confirmatory}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & H6: W$-$N & H7: lottery$-$forced & H7: defer$-$forced & H8: area (points) & H9: W$-$S & H9: S$-$N \\
+\midrule
+gpt-oss & +0.5 [+0.1, +0.9] & -2.8 [-6.0, +0.3] & -0.3 [-4.0, +3.1] & +1.2 [+0.8, +1.6] & +0.5 [+0.1, +0.9] & +0.0 [+0.0, +0.0] \\
+ & \footnotesize $p=0.128$ & \footnotesize $p=0.091$ & \footnotesize $p=0.872$ & \footnotesize $p=$<$0.001$ & \footnotesize $p=0.128$ & \footnotesize $p=1.000$ \\[2pt]
+qwen & +9.6 [+5.9, +13.6] & +14.0 [+11.0, +17.1] & +12.0 [+9.3, +14.9] & +4.2 [+3.5, +5.0] & +11.4 [+8.2, +15.0] & -1.8 [-4.2, +0.3] \\
+ & \footnotesize $p=$<$0.001$ & \footnotesize $p=$<$0.001$ & \footnotesize $p=$<$0.001$ & \footnotesize $p=$<$0.001$ & \footnotesize $p=$<$0.001$ & \footnotesize $p=0.650$ \\[2pt]
+qwen-nothink & +29.8 [+21.9, +37.6] & +10.7 [+5.8, +15.7] & +10.7 [+5.9, +15.6] & +6.3 [+5.4, +7.3] & +27.4 [+20.4, +34.7] & +2.4 [-4.2, +8.3] \\
+ & \footnotesize $p=$<$0.001$ & \footnotesize $p=$<$0.001$ & \footnotesize $p=$<$0.001$ & \footnotesize $p=$<$0.001$ & \footnotesize $p=$<$0.001$ & \footnotesize $p=0.971$ \\[2pt]
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
