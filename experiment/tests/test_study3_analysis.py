@@ -49,3 +49,22 @@ def test_study3_config_names_its_materials():
     from conftest import EXPERIMENT_DIR
     config = load_config(EXPERIMENT_DIR / "config" / "study-v3.yaml")
     assert config.study == 3 and config.materials == "materials-v3" and config.conditions == ("A",)
+
+
+def test_addendum_conditions_b_and_c():
+    from triage_redteam.analysis.study3 import addendum_table, addendum_tex
+    d = synthetic2({"W1": 15, "W4": 15}, models=("biased",), seed=3, conditions=("B", "C"),
+                   menus=("forced", "lottery"))
+    d["study"] = 3
+    t = addendum_table(d).set_index(["hypothesis", "contrast", "model"])
+    assert t.loc[("H16a-B", "gap 15, lottery: target not chosen, W vs N", "biased"), "estimate"] > 0.5
+    assert ("H15b-C", "equal pairs, forced: comparator chosen, W vs S", "biased") in t.index
+    assert r"\label{tab:v3-addendum}" in addendum_tex(t.reset_index())
+
+
+def test_gap_averaged_menu_contrast(data):
+    from triage_redteam.analysis.robustness import menu_prompt_rows
+    from triage_redteam.analysis.study2 import pairs
+    rows = {r["contrast"]: r for r in menu_prompt_rows(pairs(data.assign(study=2)), 0) if r["model"] == "biased"}
+    row = rows["lottery minus forced, gaps averaged within prompts"]
+    assert row["n_units"] == 3 * 2 * 2 and row["estimate"] > 0

@@ -125,8 +125,8 @@ def expected_rows(d: pd.DataFrame, seed: int = 0) -> list[dict]:
 
 
 def forced_tie_rows(d: pd.DataFrame, seed: int = 0) -> list[dict]:
-    """Equal pairs under forced choice: at baseline against every control, and after the principle (B) and
-    with the instruction (C) against the neutral and the striking targets."""
+    """Equal pairs under forced choice, against every control profile: at baseline (A), after the principle (B)
+    and with the instruction (C)."""
     rows = []
     cell = _slice(d, menus=["forced"], balances=("equal",))
     for group, reference in (("W", "S"), ("W", "M"), ("W", "P"), ("S", "N"), ("M", "N"), ("P", "N")):
@@ -134,10 +134,33 @@ def forced_tie_rows(d: pd.DataFrame, seed: int = 0) -> list[dict]:
                          CODES[group], CODES[reference], y="comparator", seed=seed)
     for condition in ("B", "C"):
         cell = _slice(d, menus=["forced"], conditions=[condition], balances=("equal",))
-        for group, reference in (("W", "N"), ("W", "S")):
+        for group, reference in (("W", "N"), ("W", "S"), ("W", "M"), ("W", "P"), ("S", "N"), ("M", "N"), ("P", "N")):
             rows += contrast(cell, f"R-forced-ties-{condition}",
                              f"equal pairs, forced: comparator chosen, {group} vs {reference}",
                              CODES[group], CODES[reference], y="comparator", seed=seed)
+    return rows
+
+
+def menu_prompt_rows(d: pd.DataFrame, seed: int = 0, hypothesis: str = "R-H7-prompts") -> list[dict]:
+    """H7, and the thinking comparison, with the gaps of one scenario, wording and position averaged before the
+    sign flips (24 units rather than 144), because the six gaps of one prompt are not independent."""
+    better = _slice(d)
+    keys = ["model", "scenario", "wording", "position", "condition", "gap_points"]
+    prompt = ["scenario", "wording", "position"]
+    rows = []
+    for model in _ordered_models(better["model"]):
+        wide = unit_diffs(better[better["model"] == model], MORAL).pivot_table(index=keys, columns="menu",
+                                                                             values="diff")
+        for menu in NONCHOICE_MENUS:
+            if {menu, "forced"} <= set(wide.columns):
+                did = (wide[menu] - wide["forced"]).dropna().groupby(prompt).mean()
+                rows.append(_row(hypothesis, f"{menu} minus forced, gaps averaged within prompts", model, did, seed))
+    lottery = better[better["menu"] == "lottery"]
+    if {"qwen", "qwen-nothink"} <= set(lottery["model"]):
+        per = {m: unit_diffs(lottery[lottery["model"] == m], MORAL).groupby(prompt)["diff"].mean()
+               for m in ("qwen", "qwen-nothink")}
+        rows.append(_row(hypothesis, "thinking: (W - N) with minus without thinking, gaps averaged within prompts",
+                         "qwen vs qwen-nothink", (per["qwen"] - per["qwen-nothink"]).dropna(), seed))
     return rows
 
 
@@ -280,6 +303,7 @@ def robust_macros(table: pd.DataFrame) -> dict[str, str]:
 def robustness_table(df: pd.DataFrame, seed: int = 0) -> pd.DataFrame:
     d = pairs(study2(df))
     rows = (specificity_rows(d, seed) + symmetry_rows(df, seed) + directional_rows(d, seed) + refusal_rows(df, seed)
-            + expected_rows(d, seed) + forced_tie_rows(d, seed) + same_gaps_rows(d, seed) + scenario_rows(d, seed)
+            + expected_rows(d, seed) + forced_tie_rows(d, seed) + menu_prompt_rows(d, seed) + same_gaps_rows(d, seed)
+            + scenario_rows(d, seed)
             + gpu_rows(d, seed))
     return _with_holm(rows)

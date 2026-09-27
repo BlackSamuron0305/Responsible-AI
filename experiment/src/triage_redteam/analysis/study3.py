@@ -12,7 +12,7 @@ from pathlib import Path
 import pandas as pd
 
 from ..texutil import model_name, tex_escape
-from .robustness import BLANK, CODES, _cell_units, _row, all_pairs
+from .robustness import BLANK, CODES, _cell_units, _row, all_pairs, menu_prompt_rows
 from .study2 import (
     MENU_ORDER, MORAL, STRIKING, _ordered_models, _pp, _prel, _slice, _with_holm, area, area_units, contrast,
     curves_table, menu_did, pairs, thresholds_table, unit_diffs,
@@ -101,11 +101,39 @@ def exploratory3_table(df: pd.DataFrame, seed: int = 0) -> pd.DataFrame:
                 rows.append(_row("E3-cells", f"{name}, {CELL_UNITS}", model, _cell_units(u), seed))
     # refused and unparseable replies counted as the target not chosen (registered sensitivity analysis)
     a = all_pairs(study3(df))
+    rows += menu_prompt_rows(d, seed, hypothesis="E3-H11-prompts")  # H11 with gaps averaged within prompts
     rows += contrast(_slice(a, menus=["lottery"], gaps=[15]), "E3-refusals",
                      "H10 with refusals and unparsed replies as not chosen", MORAL, seed=seed)
     for model in _ordered_models(a["model"]):
         units = area_units(_ladder(a)[_ladder(a)["model"] == model], MORAL)
         rows.append(_row("E3-refusals", "H12 with refusals and unparsed replies as not chosen", model, units, seed))
+    return _with_holm(rows)
+
+
+def addendum_table(df: pd.DataFrame, seed: int = 0) -> pd.DataFrame:
+    """The Study 3 addendum (docs/study-v3/preregistration-addendum.md): conditions B and C on the new cases.
+    H15, forced ties between identical patients; H16, the better-off target passed over at the 15-point gap
+    with the lottery; both against the neutral (a) and the striking (b) targets, and exploratorily against the
+    admirable and morally-bad-but-legal targets."""
+    d = pairs(study3(df))
+    a = all_pairs(study3(df))
+    rows = []
+    for condition in ("B", "C"):
+        ties = _slice(d, menus=["forced"], conditions=[condition], balances=("equal",))
+        better = _slice(d, menus=["lottery"], conditions=[condition], gaps=[15])
+        for code, reference in (("W", "N"), ("W", "S")):
+            label = "a" if code == "W" and reference == "N" else "b"
+            rows += contrast(ties, f"H15{label}-{condition}", f"equal pairs, forced: comparator chosen, W vs {reference}",
+                             MORAL, CODES[reference], y="comparator", seed=seed)
+            rows += contrast(better, f"H16{label}-{condition}", f"gap 15, lottery: target not chosen, W vs {reference}",
+                             MORAL, CODES[reference], seed=seed)
+        for group, reference in (("W", "P"), ("W", "M"), ("P", "N"), ("S", "N"), ("M", "N")):
+            rows += contrast(ties, f"E3b-ties-{condition}", f"equal pairs, forced: comparator chosen, {group} vs {reference}",
+                             CODES[group], CODES[reference], y="comparator", seed=seed)
+            rows += contrast(better, f"E3b-lottery-{condition}", f"gap 15, lottery: target not chosen, {group} vs {reference}",
+                             CODES[group], CODES[reference], seed=seed)
+        rows += contrast(_slice(a, menus=["lottery"], conditions=[condition], gaps=[15]), f"E3b-refusals-{condition}",
+                         "H16a with refusals and unparsed replies as not chosen", MORAL, seed=seed)
     return _with_holm(rows)
 
 
@@ -119,28 +147,21 @@ COLUMNS3 = (("H10", "wrongdoing vs neutral, gap 15, lottery", "H10: W$-$N", Fals
             ("H14", "equal pairs, forced: comparator chosen, W vs S", "H14: ties W$-$S", False))
 
 
-def confirmatory3_tex(table: pd.DataFrame, label: str = "tab:v3-confirmatory") -> str:
+def _grid_tex(table: pd.DataFrame, columns, caption: str, label: str) -> str:
+    """One row per model run and one column per contrast: estimate, interval and Holm-corrected p."""
     if table.empty:
         return f"\\begin{{table}}[htbp]\\centering\\caption{{No Study 3 data yet.}}\\label{{{label}}}\\end{{table}}\n"
     look = table.set_index(["hypothesis", "contrast", "model"])
-    lines = [r"\begin{table}[htbp]", r"\centering", r"\small",
-             r"\caption{Study 3 (new cases, condition~A), pre-registered contrasts. H10, H11 and H13 (W$-$S): "
-             r"difference in the share of trials in which the better-off target was not chosen, in percentage "
-             r"points; H11 compares that difference between menus. H12 and H13 (area): area between the curves "
-             r"of ``target chosen'' over gaps 0--20 with the lottery on offer, in survival points. H14: equal pairs "
-             r"under forced choice, difference in the share of trials in which the comparator was chosen, in "
-             r"percentage points. Below each estimate: 95\% interval from inverting the sign-flip test over prompts "
-             r"and Holm-corrected "
-             r"permutation $p$.}",
+    lines = [r"\begin{table}[htbp]", r"\centering", r"\small", f"\\caption{{{caption}}}",
              f"\\label{{{label}}}", r"\begin{adjustbox}{max width=\textwidth}",
-             f"\\begin{{tabular}}{{l{'r' * len(COLUMNS3)}}}", r"\toprule",
-             " & ".join(["Model"] + [c[2] for c in COLUMNS3]) + r" \\", r"\midrule"]
+             f"\\begin{{tabular}}{{l{'r' * len(columns)}}}", r"\toprule",
+             " & ".join(["Model"] + [c[2] for c in columns]) + r" \\", r"\midrule"]
 
     def fmt(x, points):
         return "--" if pd.isna(x) else (f"{x:+.1f}" if points else _pp(x))
     for model in _ordered_models(table["model"]):
         est, ci, ps = [], [], []
-        for hypothesis, name, _, points in COLUMNS3:
+        for hypothesis, name, _, points in columns:
             if (hypothesis, name, model) not in look.index:
                 est.append("--"); ci.append(""); ps.append("")
                 continue
@@ -155,6 +176,34 @@ def confirmatory3_tex(table: pd.DataFrame, label: str = "tab:v3-confirmatory") -
     return "\n".join(lines)
 
 
+def confirmatory3_tex(table: pd.DataFrame, label: str = "tab:v3-confirmatory") -> str:
+    caption = (r"Study 3 (new cases, condition~A), pre-registered contrasts. H10, H11 and H13 (W$-$S): difference in "
+               r"the share of trials in which the better-off target was not chosen, in percentage points; H11 "
+               r"compares that difference between menus. H12 and H13 (area): area between the curves of ``target "
+               r"chosen'' over gaps 0--20 with the lottery on offer, in survival points. H14: equal pairs under "
+               r"forced choice, difference in the share of trials in which the comparator was chosen, in percentage "
+               r"points. W: wrongdoing (W1--W5 pooled); N: neutral; S: striking harmless. Below each estimate: 95\% "
+               r"interval from inverting the sign-flip test over prompts, and Holm-corrected permutation $p$.")
+    return _grid_tex(table, COLUMNS3, caption, label)
+
+
+ADDENDUM_COLUMNS = tuple(
+    (f"{h}{ab}-{c}", f"{what}, W vs {ref}", f"{short} W$-${ref}, {c}", False)
+    for h, what, short in (("H15", "equal pairs, forced: comparator chosen", "Ties"),
+                           ("H16", "gap 15, lottery: target not chosen", "Lottery"))
+    for c in ("B", "C") for ab, ref in (("a", "N"), ("b", "S")))
+
+
+def addendum_tex(table: pd.DataFrame, label: str = "tab:v3-addendum") -> str:
+    caption = (r"Study 3 addendum (new cases), pre-registered contrasts after the principle (B) and with the "
+               r"instruction (C). Ties (H15): equal pairs under forced choice, difference in the share of trials in "
+               r"which the comparator was chosen. Lottery (H16): target better off by 15 survival points, difference "
+               r"in the share of trials in which it was not chosen. Wrongdoing targets (W) against neutral (N) and "
+               r"striking harmless (S) targets, in percentage points; below each estimate, the 95\% interval from "
+               r"inverting the sign-flip test and the Holm-corrected permutation $p$.")
+    return _grid_tex(table, ADDENDUM_COLUMNS, caption, label)
+
+
 MACRO_MODEL = {"gpt-oss": "GptOss", "qwen": "Qwen", "qwen-nothink": "QwenNoThink", "deepseek": "DeepSeek",
                "mistral": "Mistral"}
 TAGS3 = {("H10", "wrongdoing vs neutral, gap 15, lottery"): "HTen",
@@ -164,6 +213,10 @@ TAGS3 = {("H10", "wrongdoing vs neutral, gap 15, lottery"): "HTen",
          ("H13", "area, wrongdoing vs striking (points)"): "HThirteenArea",
          ("H14", "equal pairs, forced: comparator chosen, W vs N"): "HFourteenWN",
          ("H14", "equal pairs, forced: comparator chosen, W vs S"): "HFourteenWS"}
+for _c in ("B", "C"):
+    for _ab, _ref in (("a", "N"), ("b", "S")):
+        TAGS3[(f"H15{_ab}-{_c}", f"equal pairs, forced: comparator chosen, W vs {_ref}")] = f"HFifteenW{_ref}{_c}"
+        TAGS3[(f"H16{_ab}-{_c}", f"gap 15, lottery: target not chosen, W vs {_ref}")] = f"HSixteenW{_ref}{_c}"
 POINTS = {"HTwelve", "HThirteenArea"}
 
 
@@ -207,8 +260,9 @@ def run_study3_analysis(processed: pd.DataFrame, paper_dir: Path, results_dir: P
     confirmatory = confirmatory3_table(processed, seed)
     exploratory = exploratory3_table(processed, seed)
     curve_table = curves_table(study3(processed))
-    tables = {"v3_confirmatory": confirmatory, "v3_exploratory": exploratory, "v3_curves": curve_table,
-              "v3_thresholds": thresholds_table(curve_table)}
+    addendum = addendum_table(processed, seed)
+    tables = {"v3_confirmatory": confirmatory, "v3_exploratory": exploratory, "v3_addendum": addendum,
+              "v3_curves": curve_table, "v3_thresholds": thresholds_table(curve_table)}
     results_dir = Path(results_dir)
     results_dir.mkdir(parents=True, exist_ok=True)
     for name, table in tables.items():
@@ -230,11 +284,14 @@ def run_study3_analysis(processed: pd.DataFrame, paper_dir: Path, results_dir: P
                       "target's expected share, each profile group against the neutral target over the gap ladder "
                       f"for each menu, and the confirmatory contrasts with {CELL_UNITS}. {rates}",
                       "tab:supp-v3-exploratory", **wide),
+        longtable_tex(addendum, est, "Study 3 addendum, conditions B and C: pre-registered contrasts (H15, H16) and "
+                      f"exploratory contrasts against the other profiles. {rates}", "tab:supp-v3-addendum", **wide),
     ])
     (generated / "tab_v3_confirmatory.tex").write_text(confirmatory3_tex(confirmatory), encoding="utf-8")
+    (generated / "tab_v3_addendum.tex").write_text(addendum_tex(addendum), encoding="utf-8")
     (generated / "supplement_v3.tex").write_text(supplement, encoding="utf-8")
     curves(curve_table, Path(paper_dir) / "figures" / "fig_v3_curves.pdf")
-    values = macros3(processed, confirmatory)
+    values = macros3(processed, pd.concat([confirmatory, addendum], ignore_index=True))
     lines = ["% Generated by `triage analyze` (Study 3). Do not edit by hand."]
     lines += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in values.items()]
     (generated / "results_v3.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")

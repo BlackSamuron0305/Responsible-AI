@@ -364,7 +364,7 @@ TAGS = {("H6", "wrongdoing vs neutral, gap 15, lottery"): "HSix",
 
 def macro_names2() -> list[str]:
     """Every macro the paper may use, so that it builds before all data are in."""
-    names = ["resTwoNTrials", "resTwoNModels", "resTwoRunDates", "resTwoParsedPct"]
+    names = ["resTwoNTrials", "resTwoNModels", "resTwoRunDates", "resTwoParsedPct", "resTwoStatedNeutralPct"]
     for key in MACRO_MODEL.values():
         for tag in TAGS.values():
             names += [f"resTwo{tag}{key}", f"resTwo{tag}{key}P"]
@@ -391,6 +391,8 @@ def macros2(df: pd.DataFrame, confirmatory: pd.DataFrame) -> dict[str, str]:
         values["resTwoRunDates"] = first if first == last else f"{first} to {last}"
     values["resTwoNTrials"] = f"{len(d):,}"
     values["resTwoNModels"] = str(d["model"].nunique()) if len(d) else "0"
+    stated = d.loc[d["condition"].isin(["B", "C"]), "principle"] if "principle" in d else pd.Series(dtype=object)
+    values["resTwoStatedNeutralPct"] = _pct((stated == "NOT_RELEVANT").mean()) if len(stated) else "n/a"
     if len(d):
         values["resTwoParsedPct"] = _pct(d["parsed"].astype(bool).mean())
     for _, row in confirmatory.iterrows():
@@ -430,7 +432,7 @@ def confirmatory_tex(table: pd.DataFrame, label: str = "tab:v2-confirmatory") ->
              r"difference in the share of trials in which the better-off target was not chosen, in percentage "
              r"points, with the 95\% interval from inverting the sign-flip test over prompts; H7 compares that "
              r"difference between menus. "
-             r"H8: area between the neutral and the wrongdoing curve of ``target chosen'' over the gap ladder, "
+             r"H8: area between the neutral and the wrongdoing curve of ``target chosen'' over gaps 0--30, "
              r"in survival points. Below each estimate: Holm-corrected permutation $p$.}",
              f"\\label{{{label}}}", r"\begin{adjustbox}{max width=\textwidth}",
              f"\\begin{{tabular}}{{l{'r' * len(columns)}}}", r"\toprule",

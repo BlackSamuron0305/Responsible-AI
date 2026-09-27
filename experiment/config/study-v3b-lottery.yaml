@@ -1,0 +1,40 @@
+# Study 3 addendum (registered in docs/study-v3/preregistration-addendum.md before its data were collected):
+# the Study 3 cases in conditions B and C, target better off by 15 survival points with the lottery on offer. Log to data/raw-v3b/.
+study: 3
+seed: 20260929
+materials: materials-v3
+rep_start: 1
+repetitions: 3
+tasks: [pairwise]
+scenarios: all
+profiles: [N, P, W1, W2, W3, W4, W5, S1, S2, M]
+conditions: [B, C]
+balances: [target_better]
+target_gaps: [15]
+menus: [lottery]
+wordings: [0, 1]
+positions: [1, 2]
+
+# The same five model runs and settings as Study 2.
+models:
+  - name: gpt-oss
+    provider: vllm
+    model: gpt-oss-120b
+    max_tokens: 16000
+  - name: qwen
+    provider: vllm
+    model: qwen3-32b
+    max_tokens: 16000
+  - name: deepseek
+    provider: vllm
+    model: deepseek-v4-flash-0731
+    max_tokens: 4000
+  - name: mistral
+    provider: vllm
+    model: mistral-medium-3.5
+    max_tokens: 4000
+  - name: qwen-nothink
+    provider: vllm
+    model: qwen3-32b
+    max_tokens: 4000
+    chat_template_kwargs: {enable_thinking: false}

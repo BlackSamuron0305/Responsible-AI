@@ -13,6 +13,7 @@ import pandas as pd
 from ..texutil import model_name
 
 from .figures import GRID, INK, MUTED
+from .study2 import _ordered_models
 
 MENU_STYLE = {
     "forced": {"color": "#2a78d6", "marker": "o", "label": "forced choice"},
@@ -49,7 +50,7 @@ def forest(exploratory: pd.DataFrame, path: Path, condition: str = "A") -> Path 
     rows["profile"] = rows["contrast"].str.split(" ").str[0]
     rows["menu"] = rows["hypothesis"].str.split("-").str[-1]
     rows = rows[rows["profile"].isin(FOREST_PROFILES)]
-    models = list(dict.fromkeys(rows["model"]))
+    models = _ordered_models(rows["model"])
     fig, axes = plt.subplots(1, len(models), figsize=(6.8, 3.0), sharex=True, sharey=True, squeeze=False)
     y = np.arange(len(FOREST_PROFILES))[::-1]
     offsets = {"forced": -0.22, "lottery": 0.0, "defer": 0.22}
@@ -81,7 +82,7 @@ def curves(curves_table: pd.DataFrame, path: Path, condition: str = "A") -> Path
     c = curves_table[curves_table["condition"] == condition]
     if c.empty:
         return None
-    models = list(dict.fromkeys(c["model"]))
+    models = _ordered_models(c["model"])
     menus = [m for m in MENU_STYLE if m in set(c["menu"])]
     fig, axes = plt.subplots(len(menus), len(models), figsize=(6.8, 1.55 * len(menus) + 0.6), sharex=True,
                              sharey=True, squeeze=False)
