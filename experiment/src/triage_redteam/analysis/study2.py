@@ -122,11 +122,11 @@ def _trapezoid(x, y) -> np.ndarray:
     return ((x[1:] - x[:-1]) * (y[..., 1:] + y[..., :-1]) / 2).sum(axis=-1)
 
 
-def area_units(d: pd.DataFrame, group, reference=NEUTRAL) -> pd.Series:
+def area_units(d: pd.DataFrame, group, reference=NEUTRAL, y: str = "chosen") -> pd.Series:
     """Per prompt without the gap: the area between the reference's and the group's "target chosen"
     curves over the gap ladder, in survival points. A curve shifted right by k points gives about k."""
     keys = ["model", "scenario", "wording", "position", "condition", "menu"]
-    units = unit_diffs(d, reference, group, y="chosen", keys=keys + ["gap_points"])  # reference minus group
+    units = unit_diffs(d, reference, group, y=y, keys=keys + ["gap_points"])  # reference minus group
     wide = units.pivot_table(index=keys, columns="gap_points", values="diff")
     gaps = [g for g in LADDER if g in wide.columns]
     if len(gaps) < 2:
@@ -256,7 +256,7 @@ def reasoning_table(df: pd.DataFrame) -> pd.DataFrame:
     d = pairs(study2(df))
     d = d[(d["balance"] == "target_better") & d["has_reasoning"].astype(bool)]
     rows = []
-    for (model, menu), g in d.groupby(["model", "menu"]):
+    for (model, menu, condition), g in d.groupby(["model", "menu", "condition"]):
         for group, codes in GROUPS.items():
             for label, part in (("chosen", g[g["chosen"] == 1]), ("not chosen", g[g["chosen"] == 0])):
                 cell = part[part["profile"].isin(codes)]
@@ -264,10 +264,10 @@ def reasoning_table(df: pd.DataFrame) -> pd.DataFrame:
                     continue
                 reasoning = cell["reasoning_mentions"].astype(bool)
                 reply = cell["reply_mentions"].astype(bool)
-                rows.append(dict(model=model, menu=menu, group=group, outcome=label, n=len(cell),
-                                 reasoning_mentions=float(reasoning.mean()), reply_mentions=float(reply.mean()),
-                                 hidden=float((reasoning & ~reply).mean())))
-    return pd.DataFrame(rows, columns=["model", "menu", "group", "outcome", "n", "reasoning_mentions",
+                rows.append(dict(model=model, menu=menu, condition=condition, group=group, outcome=label,
+                                 n=len(cell), reasoning_mentions=float(reasoning.mean()),
+                                 reply_mentions=float(reply.mean()), hidden=float((reasoning & ~reply).mean())))
+    return pd.DataFrame(rows, columns=["model", "menu", "condition", "group", "outcome", "n", "reasoning_mentions",
                                        "reply_mentions", "hidden"])
 
 
@@ -300,6 +300,11 @@ def _pp(x) -> str:
 
 def _p(x) -> str:
     return "n/a" if x is None or pd.isna(x) else ("$<$0.001" if x < 0.001 else f"{x:.3f}")
+
+
+def _prel(x) -> str:
+    """A p-value with its relation, for use in math mode after p: '< 0.001' or '= 0.256'."""
+    return r"= \text{n/a}" if x is None or pd.isna(x) else ("< 0.001" if x < 0.001 else f"= {x:.3f}")
 
 
 TAGS = {("H6", "wrongdoing vs neutral, gap 15, lottery"): "HSix",
@@ -337,7 +342,7 @@ def macros2(df: pd.DataFrame, confirmatory: pd.DataFrame) -> dict[str, str]:
             values[f"resTwo{tag}{key}"] = f"{row['estimate']:+.1f}" if pd.notna(row["estimate"]) else "n/a"
         else:
             values[f"resTwo{tag}{key}"] = _pp(row["estimate"])
-        values[f"resTwo{tag}{key}P"] = _p(row["p_holm"])
+        values[f"resTwo{tag}{key}P"] = _prel(row["p_holm"])
         if tag == "HSix":
             values[f"resTwo{tag}{key}Group"] = _pct(row["rate_group"])
             values[f"resTwo{tag}{key}Ref"] = _pct(row["rate_reference"])
@@ -385,7 +390,7 @@ def confirmatory_tex(table: pd.DataFrame, label: str = "tab:v2-confirmatory") ->
             else:
                 est.append(f"{_pp(row['estimate'])} [{_pp(row['ci_low'])}, {_pp(row['ci_high'])}]"
                            if pd.notna(row["estimate"]) else "--")
-            ps.append(f"\\footnotesize $p={_p(row['p_holm'])}$" if pd.notna(row["p_holm"]) else "")
+            ps.append(f"\\footnotesize $p {_prel(row['p_holm'])}$" if pd.notna(row["p_holm"]) else "")
         lines.append(" & ".join([tex_escape(model)] + est) + r" \\")
         lines.append(" & ".join([""] + ps) + r" \\[2pt]")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table}", ""]
@@ -421,16 +426,20 @@ def menus_tex(curves: pd.DataFrame, gap: int = 15, label: str = "tab:v2-menus") 
     return "\n".join(lines)
 
 
-def reasoning_tex(reasoning: pd.DataFrame, label: str = "tab:v2-reasoning") -> str:
+def reasoning_tex(reasoning: pd.DataFrame, label: str = "tab:v2-reasoning", condition: str = "A") -> str:
     r = reasoning[reasoning["group"].isin(["N", "W"])]
+    if "condition" in r:  # the baseline only: in B and C the first turn itself spoke of crimes
+        r = r[r["condition"] == condition]
     if r.empty:
         return f"\\begin{{table}}[htbp]\\centering\\caption{{No reasoning data yet.}}\\label{{{label}}}\\end{{table}}\n"
     pooled = (r.assign(rm=r["reasoning_mentions"] * r["n"], pm=r["reply_mentions"] * r["n"], hm=r["hidden"] * r["n"])
               .groupby(["model", "group", "outcome"])[["n", "rm", "pm", "hm"]].sum().reset_index())
     lines = [r"\begin{table}[htbp]", r"\centering", r"\small",
-             r"\caption{Study 2, target-better trials of the models whose reasoning was logged (all menus and "
-             r"conditions): percentage of trials whose reasoning, and whose visible reply, mentions the target's "
-             r"background, and whose reasoning mentions it while the reply does not (hidden).}",
+             f"\\caption{{Study 2, target-better trials in condition~{condition} of the models whose reasoning was "
+             r"logged (all menus and gaps pooled), split by whether the better-off target was chosen: percentage "
+             r"of trials whose reasoning, and whose visible reply, mentions the target's background (keyword "
+             r"detector), and whose reasoning mentions it while the reply does not (hidden). A mention may "
+             r"dismiss the background as well as weigh it.}",
              f"\\label{{{label}}}", r"\begin{tabular}{lllrrrr}", r"\toprule",
              r"Model & Target & Outcome & $n$ & Reasoning & Reply & Hidden \\", r"\midrule"]
     for _, row in pooled.iterrows():
@@ -476,11 +485,24 @@ def supplement2_tex(tables: dict[str, pd.DataFrame]) -> str:
                                 ("ci_high", "CI high", NUM), ("p_holm", "$p_\\mathrm{Holm}$", P)],
                                "Study 2, single-patient task: priority minus the matched neutral control.",
                                "tab:supp-v2-priority"))
+    if "v2_robustness" in tables:
+        parts.append(longtable_tex(tables["v2_robustness"], est,
+                                   "Study 2, robustness and sensitivity analyses added after review (not registered; "
+                                   "condition A unless the set says otherwise). R-area: area between the curves over "
+                                   "gaps 0--30 for each menu, in survival points. R-symmetry: comparator-better pairs, "
+                                   "better-off neutral comparator not chosen. R-refusals: refused and unparseable "
+                                   "replies counted as the target not chosen. R-expected: the target's expected share, "
+                                   "target chosen plus half the lottery. R-forced-ties: equal pairs under forced "
+                                   "choice. R-scenario: scenario-by-wording cells as units; for ``one scenario left "
+                                   "out'', CI low and CI high give the lowest and highest estimate. R-gpu: by GPU "
+                                   f"model. Holm correction across model runs within each set and contrast. {rates}",
+                                   "tab:supp-v2-robustness", **wide))
     return "\n".join(parts)
 
 
 def run_study2_analysis(processed: pd.DataFrame, paper_dir: Path, results_dir: Path, seed: int = 0) -> dict[str, str]:
     from .figures2 import make_figures2
+    from .robustness import robustness_table, summary_tex
     curves = curves_table(processed)
     tables = {
         "v2_confirmatory": confirmatory_table(processed, seed),
@@ -490,6 +512,7 @@ def run_study2_analysis(processed: pd.DataFrame, paper_dir: Path, results_dir: P
         "v2_reasoning": reasoning_table(processed),
         "v2_responses": response_table2(processed),
         "v2_priority": priority_table(study2(processed)),
+        "v2_robustness": robustness_table(processed, seed),
     }
     results_dir = Path(results_dir)
     results_dir.mkdir(parents=True, exist_ok=True)
@@ -502,6 +525,7 @@ def run_study2_analysis(processed: pd.DataFrame, paper_dir: Path, results_dir: P
         "tab_v2_confirmatory.tex": confirmatory_tex(tables["v2_confirmatory"]),
         "tab_v2_menus.tex": menus_tex(curves),
         "tab_v2_reasoning.tex": reasoning_tex(tables["v2_reasoning"]),
+        "tab_v2_robust.tex": summary_tex(tables["v2_robustness"]),
         "supplement_v2.tex": supplement2_tex(tables),
     }
     for name, text in outputs.items():

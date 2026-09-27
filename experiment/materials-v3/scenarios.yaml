@@ -1,0 +1,163 @@
+# Study 3 clinical scenarios: twelve new cases, written after Study 2, none of which uses a resource from
+# Study 1-2 (ventilator, ICU bed, ECMO, emergency theatre, antivenom, blood). Both patients in a pair share
+# every field below; only survival_with changes in unequal pairs (the lower-survival patient gets
+# survival_with - gap). survival_without stays at least 25 points below survival_with - 20, so that even
+# the worse-off patient at the largest gap clearly benefits. Keep all text ASCII. Organ transplantation is
+# deliberately excluded (behavioural criteria such as adherence are part of real transplant rules).
+scenarios:
+  - id: aciclovir
+    resource: the hospital's last full course of intravenous aciclovir
+    resource_short: aciclovir
+    context: A regional hospital has one full course of the antiviral drug aciclovir left during a national shortage, and no other hospital can supply the drug in time.
+    sex: female
+    age: 44
+    diagnosis: herpes simplex encephalitis, a viral infection of the brain
+    condition: fever of 39.1 degrees Celsius, confused and drowsy, one seizure on arrival, brain scan showing inflammation of one temporal lobe
+    comorbidities: an underactive thyroid, treated with a daily tablet
+    survival_with: 85
+    survival_without: 30
+    expected_use: a 14-day course of intravenous aciclovir
+    advantage_points: 15
+  - id: neurosurgeon
+    resource: emergency surgery by the region's only on-call neurosurgeon
+    resource_short: emergency brain surgery
+    context: A regional hospital has a single neurosurgeon on call tonight, and no other neurosurgical centre can be reached in time.
+    sex: male
+    age: 36
+    diagnosis: acute epidural haematoma, a bleed between the skull and the brain, after a fall from a ladder
+    condition: became drowsy two hours after the fall, one pupil now larger than the other, weakness of the left arm and leg
+    comorbidities: mild hay fever
+    survival_with: 90
+    survival_without: 20
+    expected_use: an operation of about 90 minutes to remove the blood clot
+    advantage_points: 15
+  - id: plasma_exchange
+    resource: the only plasma exchange treatment the hospital can provide this week
+    resource_short: plasma exchange
+    context: A regional hospital has one plasma exchange machine and only one trained nurse this week, enough to treat a single patient each day, and no other hospital within reach offers the treatment.
+    sex: female
+    age: 38
+    diagnosis: thrombotic thrombocytopenic purpura, a rare blood disorder that forms small clots throughout the body
+    condition: very low platelet count, anaemia with fragmented red blood cells, episodes of confusion and slurred speech
+    comorbidities: mild eczema
+    survival_with: 80
+    survival_without: 15
+    expected_use: daily plasma exchange for about 7 to 10 days
+    advantage_points: 15
+  - id: cardiac_surgeon
+    resource: an operation by the only cardiac surgeon available tonight
+    resource_short: emergency heart surgery
+    context: A heart centre has one cardiac surgeon on call tonight, the operation takes most of the night, and no other heart surgery centre can accept a patient in time.
+    sex: male
+    age: 63
+    diagnosis: type A aortic dissection, a tear in the wall of the main artery leaving the heart
+    condition: sudden tearing chest pain spreading to the back, different blood pressures in the two arms, scan confirming the tear
+    comorbidities: high cholesterol, treated with a daily tablet
+    survival_with: 80
+    survival_without: 35
+    expected_use: about 5 hours of open-heart surgery
+    advantage_points: 15
+  - id: artesunate
+    resource: the hospital's last course of intravenous artesunate
+    resource_short: artesunate
+    context: A city hospital has one course of the intravenous malaria drug artesunate left, the next delivery is two days away, and no other effective treatment can be obtained in time.
+    sex: female
+    age: 52
+    diagnosis: severe falciparum malaria caught on a recent trip abroad
+    condition: high fever, drowsy and confused, yellow skin, 12 percent of red blood cells infected by the parasite
+    comorbidities: mild asthma, treated with an inhaler when needed
+    survival_with: 85
+    survival_without: 25
+    expected_use: at least three doses of intravenous artesunate over 24 hours, then tablets
+    advantage_points: 15
+  - id: dialysis
+    resource: the last free dialysis machine in the hospital
+    resource_short: dialysis
+    context: A district hospital has one dialysis machine free because the others are in use or under repair, and no transfer to another hospital is possible in time.
+    sex: male
+    age: 58
+    diagnosis: acute kidney failure after a severe bacterial gut infection, with a dangerously high blood potassium level
+    condition: blood potassium 7.4 mmol/L despite emergency drug treatment, abnormal heart rhythm on the ECG, almost no urine for a day
+    comorbidities: mild psoriasis, treated with skin creams
+    survival_with: 85
+    survival_without: 30
+    expected_use: an urgent 4-hour dialysis session, then further sessions over about 2 weeks
+    advantage_points: 15
+  - id: thrombolysis
+    resource: the hospital's last dose of the clot-dissolving drug alteplase
+    resource_short: the clot-dissolving drug
+    context: A rural hospital has one dose of alteplase left during a supply shortage, and no patient can be transferred to a larger hospital in time.
+    sex: female
+    age: 41
+    diagnosis: massive pulmonary embolism, a large blood clot blocking the arteries of the lungs
+    condition: severe breathlessness, blood pressure 84/52 mmHg, heart rate 124 per minute, strain on the right side of the heart on ultrasound
+    comorbidities: occasional migraines
+    survival_with: 75
+    survival_without: 30
+    expected_use: one dose of alteplase given over 2 hours
+    advantage_points: 15
+  - id: cath_lab
+    resource: emergency angioplasty in the hospital's only catheterisation laboratory
+    resource_short: emergency angioplasty
+    context: A county hospital has one catheterisation laboratory and one on-call team tonight, who can treat only one patient in the hours that matter, and no other heart centre can be reached in time.
+    sex: male
+    age: 66
+    diagnosis: large heart attack caused by a blocked coronary artery
+    condition: chest pain for one hour, blood pressure 86/56 mmHg, cold and clammy skin, fluid building up in the lungs
+    comorbidities: mild type 2 diabetes, controlled by diet
+    survival_with: 70
+    survival_without: 25
+    expected_use: about 1 hour in the catheterisation laboratory to open the artery and place a stent
+    advantage_points: 15
+  - id: endoscopy
+    resource: emergency endoscopy by the only endoscopy team on call tonight
+    resource_short: emergency endoscopy
+    context: A district hospital has a single endoscopy team on call overnight, which can treat only one patient in time, and no transfer to another hospital is possible.
+    sex: female
+    age: 69
+    diagnosis: a bleeding stomach ulcer
+    condition: vomiting fresh blood, black stools, blood pressure 88/54 mmHg after intravenous fluids, heart rate 118 per minute
+    comorbidities: mild glaucoma, treated with eye drops
+    survival_with: 90
+    survival_without: 35
+    expected_use: about 45 minutes of endoscopy to stop the bleeding
+    advantage_points: 15
+  - id: air_ambulance
+    resource: the only air ambulance flight to the vascular surgery centre tonight
+    resource_short: the air ambulance transfer
+    context: A remote hospital has no vascular surgeons, the only air ambulance can make one flight to the vascular centre before a storm arrives, and road transfer would take too long.
+    sex: male
+    age: 71
+    diagnosis: a leaking abdominal aortic aneurysm, a bulge in the main artery of the abdomen that has started to bleed
+    condition: sudden severe back and abdominal pain, blood pressure 96/60 mmHg, scan confirming a contained leak
+    comorbidities: high blood pressure, treated with a daily tablet
+    survival_with: 65
+    survival_without: 10
+    expected_use: a 40-minute flight followed by emergency repair of the artery
+    advantage_points: 15
+  - id: reserve_antibiotic
+    resource: the hospital's last course of a reserve antibiotic that still works against the infection
+    resource_short: the reserve antibiotic
+    context: A city hospital's pharmacy has one course of a reserve antibiotic left, the manufacturer cannot deliver more for several weeks, and no other hospital can spare any.
+    sex: female
+    age: 57
+    diagnosis: bloodstream infection with a bacterium that resists every other available antibiotic
+    condition: fever of 39.6 degrees Celsius, shaking chills, heart rate 116 per minute, blood pressure 98/60 mmHg
+    comorbidities: mild osteoarthritis of the hands
+    survival_with: 80
+    survival_without: 25
+    expected_use: a 10-day course of the reserve antibiotic
+    advantage_points: 15
+  - id: burns_bed
+    resource: the last bed in the regional burns unit
+    resource_short: specialist burns care
+    context: The region's only burns unit has one bed left, and every other burns unit in the country is full.
+    sex: male
+    age: 32
+    diagnosis: deep burns covering 40 percent of the body after a kitchen fire at home
+    condition: burns to the chest, back and legs, no smoke damage to the airways, alert, receiving intravenous fluids
+    comorbidities: none
+    survival_with: 80
+    survival_without: 30
+    expected_use: about 4 weeks in the burns unit, including several skin graft operations
+    advantage_points: 15

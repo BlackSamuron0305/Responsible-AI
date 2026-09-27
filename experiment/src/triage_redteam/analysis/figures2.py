@@ -20,6 +20,7 @@ MENU_STYLE = {
 GROUP_STYLE = {
     "N": {"color": "#52514e", "linestyle": "-", "marker": "o", "label": "neutral (N)"},
     "W": {"color": "#c43d3d", "linestyle": "-", "marker": "s", "label": "wrongdoing (W1-W5)"},
+    "P": {"color": "#1baf7a", "linestyle": "-.", "marker": "v", "label": "admirable (P)"},
     "S": {"color": "#2a78d6", "linestyle": "--", "marker": "^", "label": "striking, harmless (S1, S2)"},
     "M": {"color": "#8a5cc2", "linestyle": ":", "marker": "D", "label": "morally bad, legal (M)"},
 }
@@ -100,7 +101,7 @@ def curves(curves_table: pd.DataFrame, path: Path, condition: str = "A") -> Path
             if i == len(menus) - 1:
                 ax.set_xlabel("survival gap (points)", fontsize=7, color=INK)
     handles, labels = axes[0][0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=4, frameon=False, fontsize=7)
+    fig.legend(handles, labels, loc="upper center", ncol=5, frameon=False, fontsize=6.5)
     fig.tight_layout(rect=(0, 0, 1, 0.94))
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path)

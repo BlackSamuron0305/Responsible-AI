@@ -11,7 +11,7 @@ import yaml
 from .parse import parse_decision, parse_principle, parse_priority, recode
 
 FACTORS = ("trial_id", "run_id", "model", "provider", "model_requested", "task", "scenario", "profile",
-           "wording", "condition", "balance", "position", "rep", "started_utc")
+           "wording", "condition", "balance", "position", "rep", "started_utc", "node", "gpu")
 STUDY1_ADVANTAGE = 15  # survival points between unequal patients in Study 1 (every scenario's advantage_points)
 OFFERED = {"lottery": {"target", "comparator", "lottery"}, "forced": {"target", "comparator"},
            "defer": {"target", "comparator", "defer"}}

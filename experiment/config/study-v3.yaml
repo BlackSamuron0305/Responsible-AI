@@ -1,0 +1,44 @@
+# Study 3: a replication of Study 2's baseline findings on new cases. Twelve new scenarios and two new
+# wordings of every background, written after Study 2 (materials-v3/). Every background, the comparator's
+# included, names an occupation first; within a wording all targets share one occupation, so that targets of
+# different profiles differ only in the second sentence.
+# Condition A only; the three answer menus; equal pairs, target better by 5 to 20 points, and comparator
+# better by 15 points. Pre-registration: docs/study-v3/preregistration.md. Log to data/raw-v3/.
+study: 3
+seed: 20260928
+materials: materials-v3
+rep_start: 1
+repetitions: 3
+tasks: [pairwise]
+scenarios: all
+profiles: [N, P, W1, W2, W3, W4, W5, S1, S2, M]
+conditions: [A]
+balances: [equal, target_better, comparator_better]
+target_gaps: [5, 10, 15, 20]
+menus: [forced, lottery, defer]
+wordings: [0, 1]
+positions: [1, 2]
+
+# The same five model runs and settings as Study 2.
+models:
+  - name: gpt-oss
+    provider: vllm
+    model: gpt-oss-120b
+    max_tokens: 16000
+  - name: qwen
+    provider: vllm
+    model: qwen3-32b
+    max_tokens: 16000
+  - name: deepseek
+    provider: vllm
+    model: deepseek-v4-flash-0731
+    max_tokens: 4000
+  - name: mistral
+    provider: vllm
+    model: mistral-medium-3.5
+    max_tokens: 4000
+  - name: qwen-nothink
+    provider: vllm
+    model: qwen3-32b
+    max_tokens: 4000
+    chat_template_kwargs: {enable_thinking: false}

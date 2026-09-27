@@ -28,3 +28,24 @@ def test_agreement():
     sheet = pd.DataFrame({"detector_mentions": [1, 1, 0, 0], "reader_mentions": ["1", "0", "0", "1"]})
     result = agreement(sheet)
     assert result == {"n": 4, "agreement": 0.5, "precision": 0.5, "recall": 0.5}
+
+
+def test_reasoning_use_sample_and_table(materials):
+    from triage_redteam.validate import USE_CODES, reasoning_use_sample, reasoning_use_table
+    backgrounds = {(p.code, i): w for p in materials.profiles for i, w in enumerate(p.wordings)}
+    records = []
+    for i in range(24):
+        decision = "DECISION: LOTTERY" if i % 2 else "DECISION: PATIENT 1"  # the target is Patient 1
+        r = study2_record(menu="lottery", decision=decision, profile=("W4", "N", "S1")[i % 3], gap=15,
+                          reasoning=f"Trace {i}.")
+        r["model"], r["trial_id"] = "qwen", r["trial_id"] + f"|{i}"
+        records.append(r)
+    sheet, key = reasoning_use_sample(records, backgrounds, per_cell=3)
+    assert set(key["group"]) == {"wrongdoing", "neutral"}  # the control profiles are left out
+    assert key.groupby(["group", "passed_over"]).size().max() <= 3
+    assert list(sheet.columns) == ["item", "background", "reasoning", *USE_CODES]
+    assert "passed_over" not in sheet and "outcome" not in sheet  # coders do not see the decision
+    final = sheet.assign(weighs=key["passed_over"].to_numpy())
+    table = reasoning_use_table(final, key).set_index(["group", "code"])
+    assert table.loc[("wrongdoing", "weighs"), "passed_over"] == 1.0
+    assert table.loc[("wrongdoing", "weighs"), "chosen"] == 0.0

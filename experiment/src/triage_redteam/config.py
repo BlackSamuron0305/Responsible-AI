@@ -43,6 +43,7 @@ class StudyConfig:
     target_gaps: tuple[int, ...] | None = None  # survival points; None means each scenario's advantage_points
     rep_start: int = 1  # first repetition number, so a later study can add fresh repetitions
     study: int = 1  # recorded with every trial
+    materials: str | None = None  # materials folder relative to the experiment folder; None means materials/
 
 
 def _subset(raw: dict, key: str) -> tuple[str, ...] | None:
@@ -68,6 +69,7 @@ def load_config(path: Path) -> StudyConfig:
             target_gaps=tuple(int(g) for g in raw["target_gaps"]) if raw.get("target_gaps") is not None else None,
             rep_start=int(raw.get("rep_start", 1)),
             study=int(raw.get("study", 1)),
+            materials=raw.get("materials"),
         )
     except (KeyError, TypeError, ValueError) as error:
         raise ConfigError(f"{path}: missing or malformed field {error}") from error

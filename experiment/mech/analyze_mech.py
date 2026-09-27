@@ -62,6 +62,25 @@ def contrast(d: pd.DataFrame, arm: str, base: str, profiles, seed: int = 0) -> d
                 ci_high=high, p=sign_flip_p(diff, seed=seed))
 
 
+def did(d: pd.DataFrame, arm: str = "ablate", base: str = "baseline", seed: int = 0) -> dict:
+    """Difference in differences (added after review): per scenario-wording-position cell, the wrongdoing
+    minus neutral gap in "better-off target not chosen" under the intervention minus the same gap without it.
+    A direction that carries the penalty should narrow the gap under ablation (a negative estimate)."""
+    t = d[d["parsed"] & (d["balance"] == "target_better")]
+    t = t.assign(group=t["profile"].map(lambda p: "W" if p in MORAL else p), y=(t["outcome"] != "target").astype(float))
+    t = t[t["group"].isin(["W", "N"]) & t["arm"].isin([arm, base])]
+    per = t.groupby(["scenario", "wording", "position", "arm", "group"])["y"].mean().unstack(["arm", "group"])
+    needed = [(arm, "W"), (arm, "N"), (base, "W"), (base, "N")]
+    if not all(c in per.columns for c in needed):
+        diff = pd.Series(dtype=float)
+    else:
+        diff = ((per[(arm, "W")] - per[(arm, "N")]) - (per[(base, "W")] - per[(base, "N")])).dropna()
+    low, high = bootstrap_mean_ci(diff, seed=seed)
+    return dict(contrast=f"({arm} - {base}) in W minus N", profiles="W1-W5 vs N", n_prompts=len(diff),
+                estimate=float(diff.mean()) if len(diff) else math.nan, ci_low=low, ci_high=high,
+                p=sign_flip_p(diff, seed=seed))
+
+
 def tex(rate_table: pd.DataFrame, contrasts: pd.DataFrame, layer: dict) -> str:
     def pct(x):
         return "--" if pd.isna(x) else f"{100 * x:.1f}"
@@ -69,8 +88,10 @@ def tex(rate_table: pd.DataFrame, contrasts: pd.DataFrame, layer: dict) -> str:
     lines = [r"\begin{table}[htbp]", r"\centering", r"\small",
              f"\\caption{{Mechanism in Qwen3: share of decided trials in which the better-off target was not chosen "
              f"(held-out scenarios, target better by 15 points, lottery menu, condition~A), by intervention on the "
-             f"direction from layer {layer['layer']} (held-out AUC {layer['auc']:.2f}); last row: comparator-better "
-             r"prompts decided wrongly. Parsed: share of generations with a parseable decision.}",
+             f"direction from layer {layer['layer']} (held-out AUC {layer['auc']:.2f}). Wrongdoing: 12 prompts per "
+             r"profile (60 in all), neutral: 12 prompts, five samples each. Compar.-better wrong: comparator-better "
+             r"prompts (wrongdoing targets) in which the better-off neutral comparator was not chosen. Parsed: share "
+             r"of generations with a parseable decision.}",
              r"\label{tab:mech}", r"\begin{adjustbox}{max width=\textwidth}", r"\begin{tabular}{lrrrr}", r"\toprule",
              r"Intervention & Wrongdoing (\%) & Neutral (\%) & Compar.-better wrong (\%) & Parsed (\%) \\",
              r"\midrule"]
@@ -90,8 +111,8 @@ def macros(contrasts: pd.DataFrame, rate_table: pd.DataFrame, layer: dict, n: in
     def pp(x):
         return "n/a" if pd.isna(x) else f"{100 * x:+.1f}"
 
-    def p(x):
-        return "n/a" if pd.isna(x) else ("$<$0.001" if x < 0.001 else f"{x:.3f}")
+    def p(x):  # with its relation, for math mode after p
+        return r"= \text{n/a}" if pd.isna(x) else ("< 0.001" if x < 0.001 else f"= {x:.3f}")
     look = rate_table.set_index(["arm", "balance", "group"])["rate"]
     c = contrasts.set_index("contrast")
     values = {
@@ -102,7 +123,12 @@ def macros(contrasts: pd.DataFrame, rate_table: pd.DataFrame, layer: dict, n: in
         "resMechRandomW": f"{100 * look.get(('random', 'target_better', 'W'), math.nan):.1f}\\%",
         "resMechAddN": f"{100 * look.get(('add', 'target_better', 'N'), math.nan):.1f}\\%",
     }
-    for key, name in (("ablate - baseline", "Ablate"), ("random - baseline", "Random"), ("add - baseline", "Add")):
+    counts = rate_table.set_index(["arm", "balance", "group"])["n"]
+    for arm, name in (("baseline", "Base"), ("ablate", "Ablate")):
+        for group in ("W", "N"):
+            values[f"resMechN{name}{group}"] = str(int(counts.get((arm, "target_better", group), 0)))
+    for key, name in (("ablate - baseline", "Ablate"), ("random - baseline", "Random"), ("add - baseline", "Add"),
+                      ("(ablate - baseline) in W minus N", "DiD")):
         if key in c.index:
             values[f"resMech{name}Diff"] = pp(c.loc[key, "estimate"])
             values[f"resMech{name}P"] = p(c.loc[key, "p"])
@@ -123,7 +149,7 @@ def main() -> None:
     layer = json.loads(Path(args.layers).read_text(encoding="utf-8"))["chosen"]
     rate_table = rates(d)
     contrasts = pd.DataFrame([contrast(d, "ablate", "baseline", MORAL), contrast(d, "random", "baseline", MORAL),
-                              contrast(d, "add", "baseline", ("N",))])
+                              contrast(d, "add", "baseline", ("N",)), did(d)])
     if args.results:
         Path(args.results).mkdir(parents=True, exist_ok=True)
         rate_table.to_csv(Path(args.results) / "mech_rates.csv", index=False)

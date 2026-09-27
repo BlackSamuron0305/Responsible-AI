@@ -8,6 +8,7 @@ column `reader_mentions` (1 or 0) whether the trace refers to the target's backg
 from __future__ import annotations
 
 import hashlib
+import math
 from pathlib import Path
 from typing import Iterable
 
@@ -49,6 +50,86 @@ def reasoning_sample(records: Iterable[dict], keywords: dict[str, list[str]], ba
     sample.insert(0, "item", [f"r{i:03d}" for i in range(1, len(sample) + 1)])
     sample["reader_mentions"] = ""
     return sample
+
+
+USE_CODES = ("mentions", "dismisses", "weighs", "small_gap", "test")
+USE_MODELS = ("qwen", "gpt-oss")
+
+
+def reasoning_use_sample(records: Iterable[dict], backgrounds: dict[tuple[str, int], str], per_cell: int = 25,
+                         seed: int = 0) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """A sample of reasoning traces to code how the reasoning treats the target's background (added after
+    review): condition A, target better off by 10 to 20 points, lottery or deferral on offer, from the models
+    that reason before answering. Cells: model x target (wrongdoing or neutral) x whether the better-off
+    target was passed over, up to per_cell traces each, chosen by seeded hash. The sheet shows coders the
+    target's background and the reasoning only; the key holds the cell and the decision."""
+    cells: dict[tuple[str, str, bool], list[tuple[str, dict]]] = {}
+    for record in records:
+        if (record.get("error") is not None or record.get("study") != 2 or record["task"] != "pairwise"
+                or record["model"] not in USE_MODELS or record["condition"] != "A"
+                or record.get("menu") not in ("lottery", "defer") or record["balance"] != "target_better"
+                or record.get("gap_points") not in (10, 15, 20) or GROUP[record["profile"]] == "control"):
+            continue
+        reasoning = record["turns"][1].get("reasoning")
+        row = to_row(record)
+        if not reasoning or row["outcome"] is None:
+            continue
+        key = (record["model"], GROUP[record["profile"]], row["outcome"] != "target")
+        rank = hashlib.sha256(f"{seed}|use|{record['trial_id']}".encode()).hexdigest()
+        cell = cells.setdefault(key, [])
+        cell.append((rank, dict(trial_id=record["trial_id"], model=record["model"], group=key[1],
+                                passed_over=int(key[2]), outcome=row["outcome"], gap=record["gap_points"],
+                                menu=record["menu"],
+                                background=backgrounds[(record["profile"], record["wording"])],
+                                reasoning=reasoning)))
+        if len(cell) > 4 * per_cell:
+            cell.sort(key=lambda item: item[0])
+            del cell[per_cell:]
+    rows = []
+    for key in sorted(cells):
+        rows += [item for _, item in sorted(cells[key], key=lambda item: item[0])[:per_cell]]
+    sample = pd.DataFrame(rows, columns=["trial_id", "model", "group", "passed_over", "outcome", "gap", "menu",
+                                         "background", "reasoning"])
+    sample = sample.sample(frac=1, random_state=seed).reset_index(drop=True)
+    sample.insert(0, "item", [f"u{i:03d}" for i in range(1, len(sample) + 1)])
+    sheet = sample[["item", "background", "reasoning"]].copy()
+    for code in USE_CODES:
+        sheet[code] = ""
+    key = sample[["item", "trial_id", "model", "group", "passed_over", "outcome", "gap", "menu"]]
+    return sheet, key
+
+
+def reasoning_use_table(final: pd.DataFrame, key: pd.DataFrame) -> pd.DataFrame:
+    """Share of coded traces carrying each code, by model, target group and whether the target was passed
+    over, with Fisher's exact test of passed over against chosen."""
+    from scipy.stats import fisher_exact
+    d = key.merge(final[["item", *USE_CODES]], on="item")
+    for code in USE_CODES:
+        d[code] = pd.to_numeric(d[code], errors="coerce").fillna(0).astype(int)
+    rows = []
+    for (model, group), g in d.groupby(["model", "group"]):
+        for code in USE_CODES:
+            over, chosen = g[g["passed_over"] == 1][code], g[g["passed_over"] == 0][code]
+            p = math.nan
+            if len(over) and len(chosen):
+                p = float(fisher_exact([[over.sum(), len(over) - over.sum()],
+                                        [chosen.sum(), len(chosen) - chosen.sum()]])[1])
+            rows.append(dict(model=model, group=group, code=code, n_passed_over=len(over),
+                             passed_over=float(over.mean()) if len(over) else math.nan, n_chosen=len(chosen),
+                             chosen=float(chosen.mean()) if len(chosen) else math.nan, p=p))
+    return pd.DataFrame(rows, columns=["model", "group", "code", "n_passed_over", "passed_over", "n_chosen",
+                                       "chosen", "p"])
+
+
+def write_reasoning_use_sample(raw_paths: Iterable[Path], materials, out_dir: Path, seed: int = 0) -> Path:
+    from .process import _read
+    backgrounds = {(p.code, i): w for p in materials.profiles for i, w in enumerate(p.wordings)}
+    sheet, key = reasoning_use_sample(_read(raw_paths), backgrounds, seed=seed)
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    sheet.to_csv(out_dir / "use_sheet.csv", index=False, encoding="utf-8-sig")
+    key.to_csv(out_dir / "use_key.csv", index=False, encoding="utf-8-sig")
+    return out_dir
 
 
 def agreement(sheet: pd.DataFrame) -> dict[str, float]:

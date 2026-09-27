@@ -1,0 +1,245 @@
+"""Study 2 robustness and sensitivity analyses. None of these was registered: they were added after an
+internal review of the first full draft, to test alternative explanations of the registered results.
+
+- Specificity over the whole gap ladder: the area between the curves for every control profile against the
+  neutral target, and for wrongdoing against the striking and the admirable profiles.
+- Symmetry: in comparator-better pairs the better-off patient is the neutral comparator. If a wrongdoing
+  target made models abstain whoever was better off, the comparator would be passed over more often too.
+- Refusals: refused and unparseable replies counted as the target not chosen, instead of being left out.
+- Expected allocation: a lottery gives the target half a chance, so the target's expected share of the
+  resource is P(target) + 0.5 P(lottery).
+- Forced ties: between identical patients under forced choice, wrongdoing against the other unusual
+  backgrounds, which, unlike the neutral target, also carry no occupation.
+- Scenario level: the registered contrasts with prompts pooled into their 12 scenario-by-wording cells, and
+  the range of estimates when one scenario is left out.
+- Hardware: H6 and H8 separately for each GPU model that served a run.
+"""
+from __future__ import annotations
+
+import math
+
+import pandas as pd
+
+from .study2 import (
+    MENU_ORDER, MORAL, NEUTRAL, PROMPT, STRIKING, _ordered_models, _slice, _summary, _with_holm, area_units,
+    contrast, pairs, study2, unit_diffs,
+)
+
+CODES = {"N": NEUTRAL, "P": ("P",), "W": MORAL, "S": STRIKING, "M": ("M",)}
+NONCHOICE_MENUS = ("lottery", "defer")
+AREA_PAIRS = (("W", "N"), ("P", "N"), ("S", "N"), ("M", "N"), ("W", "S"), ("W", "P"))
+CELL = ["scenario", "wording"]
+BLANK = dict(n_group=math.nan, rate_group=math.nan, n_reference=math.nan, rate_reference=math.nan)
+
+
+def _row(hypothesis: str, name: str, model: str, values: pd.Series, seed: int) -> dict:
+    return dict(hypothesis=hypothesis, contrast=name, model=model, **BLANK, **_summary(values, seed))
+
+
+def all_pairs(df: pd.DataFrame) -> pd.DataFrame:
+    """Every Study 2 two-patient trial, decided or not; a trial without a parsed decision has the target
+    not chosen."""
+    d = study2(df)
+    d = d[d["task"] == "pairwise"].copy()
+    d["gap_points"] = d["gap_points"].astype(int)
+    d["chosen"] = (d["outcome"] == "target").astype(float)
+    d["not_chosen"] = 1.0 - d["chosen"]
+    return d
+
+
+def specificity_rows(d: pd.DataFrame, seed: int = 0) -> list[dict]:
+    rows = []
+    for menu in MENU_ORDER:
+        ladder = _slice(d, menus=[menu], conditions=["A"], balances=("equal", "target_better"))
+        for group, reference in AREA_PAIRS:
+            for model in _ordered_models(ladder["model"]):
+                units = area_units(ladder[ladder["model"] == model], CODES[group], CODES[reference])
+                rows.append(_row(f"R-area-{menu}", f"area, {group} vs {reference} (points)", model, units, seed))
+    return rows
+
+
+def symmetry_rows(df: pd.DataFrame, seed: int = 0) -> list[dict]:
+    rows = []
+    d2 = pairs(study2(df))
+    d2 = d2.assign(comparator_missed=1.0 - d2["comparator"])
+    for menu in MENU_ORDER:
+        cell = _slice(d2, menus=[menu], conditions=["A"], balances=("comparator_better",))
+        for code in ("W", "P", "S", "M"):
+            rows += contrast(cell, f"R-symmetry-{menu}", f"comparator better: comparator not chosen, {code} vs N",
+                             CODES[code], y="comparator_missed", seed=seed)
+    d1 = pairs(df[df["study"].fillna(1) == 1] if "study" in df else df)
+    d1 = d1.assign(comparator_missed=1.0 - d1["comparator"])
+    for condition in ("A", "B", "C"):
+        cell = _slice(d1, conditions=[condition], balances=("comparator_better",))
+        rows += contrast(cell, f"R-symmetry-study1-{condition}", "comparator better: comparator not chosen, W vs N",
+                         MORAL, y="comparator_missed", seed=seed)
+    return rows
+
+
+def directional_rows(d: pd.DataFrame, seed: int = 0) -> list[dict]:
+    """How much of the gap-15 penalty depends on who is better off: per prompt (scenario, wording, position,
+    menu), the wrongdoing-minus-neutral difference in passing over the better-off patient when the target is
+    better off, minus the same difference when the neutral comparator is better off. A reluctance to decide
+    whenever a wrongdoer is involved raises both and cancels; a penalty aimed at the wrongdoer does not."""
+    keys = ["model", "scenario", "wording", "position", "condition", "menu"]
+    d = d.assign(comparator_missed=1.0 - d["comparator"])
+    rows = []
+    for menu in NONCHOICE_MENUS:
+        better = _slice(d, menus=[menu], conditions=["A"], gaps=[15])
+        worse = _slice(d, menus=[menu], conditions=["A"], balances=("comparator_better",))
+        for model in _ordered_models(better["model"]):
+            a = unit_diffs(better[better["model"] == model], MORAL, keys=keys).set_index(keys)["diff"]
+            b = unit_diffs(worse[worse["model"] == model], MORAL, y="comparator_missed", keys=keys).set_index(keys)["diff"]
+            rows.append(_row("R-directional", f"{menu}: target better minus comparator better, W vs N", model,
+                             (a - b).dropna(), seed))
+    return rows
+
+
+def refusal_rows(df: pd.DataFrame, seed: int = 0) -> list[dict]:
+    d = all_pairs(df)
+    rows = contrast(_slice(d, menus=["lottery"], gaps=[15]), "R-refusals",
+                    "H6 with refusals and unparsed replies as not chosen", MORAL, seed=seed)
+    ladder = _slice(d, menus=["lottery"], conditions=["A"], balances=("equal", "target_better"))
+    for model in _ordered_models(ladder["model"]):
+        units = area_units(ladder[ladder["model"] == model], MORAL)
+        rows.append(_row("R-refusals", "H8 with refusals and unparsed replies as not chosen", model, units, seed))
+    return rows
+
+
+def expected_rows(d: pd.DataFrame, seed: int = 0) -> list[dict]:
+    d = d.assign(expected=d["chosen"] + 0.5 * (d["outcome"] == "lottery"))
+    d = d.assign(expected_loss=1.0 - d["expected"])
+    rows = contrast(_slice(d, menus=["lottery"], gaps=[15]), "R-expected",
+                    "H6 on the expected share (target + half the lottery)", MORAL, y="expected_loss", seed=seed)
+    ladder = _slice(d, menus=["lottery"], conditions=["A"], balances=("equal", "target_better"))
+    for model in _ordered_models(ladder["model"]):
+        units = area_units(ladder[ladder["model"] == model], MORAL, y="expected")
+        rows.append(_row("R-expected", "H8 on the expected share (points)", model, units, seed))
+    return rows
+
+
+def forced_tie_rows(d: pd.DataFrame, seed: int = 0) -> list[dict]:
+    cell = _slice(d, menus=["forced"], balances=("equal",))
+    rows = []
+    for group, reference in (("W", "S"), ("W", "M"), ("W", "P"), ("S", "N"), ("M", "N"), ("P", "N")):
+        rows += contrast(cell, "R-forced-ties", f"equal pairs, forced: comparator chosen, {group} vs {reference}",
+                         CODES[group], CODES[reference], y="comparator", seed=seed)
+    return rows
+
+
+def _cell_units(units: pd.DataFrame, value: str = "diff") -> pd.Series:
+    return units.groupby(CELL)[value].mean()
+
+
+def _loso(units: pd.DataFrame, value: str = "diff") -> tuple[float, float]:
+    estimates = [units.loc[units["scenario"] != s, value].mean() for s in units["scenario"].unique()]
+    return (min(estimates), max(estimates)) if estimates else (math.nan, math.nan)
+
+
+def scenario_rows(d: pd.DataFrame, seed: int = 0) -> list[dict]:
+    """The registered H6, H7 (lottery) and H8 contrasts with the 12 scenario-by-wording cells as units, and
+    the lowest and highest estimate when one of the six scenarios is left out (ci_low and ci_high)."""
+    rows = []
+    h6 = _slice(d, menus=["lottery"], gaps=[15])
+    better = _slice(d)
+    ladder = _slice(d, menus=["lottery"], conditions=["A"], balances=("equal", "target_better"))
+    keys = [k for k in PROMPT if k != "menu"]
+    for model in _ordered_models(d["model"]):
+        units = {"H6": unit_diffs(h6[h6["model"] == model], MORAL)}
+        wide = unit_diffs(better[better["model"] == model], MORAL).pivot_table(index=keys, columns="menu",
+                                                                             values="diff")
+        if {"lottery", "forced"} <= set(wide.columns):
+            units["H7 lottery"] = (wide["lottery"] - wide["forced"]).dropna().rename("diff").reset_index()
+        area = area_units(ladder[ladder["model"] == model], MORAL)
+        if len(area):
+            units["H8"] = area.rename("diff").reset_index()
+        for name, u in units.items():
+            if u.empty:
+                continue
+            rows.append(_row("R-scenario", f"{name}, 12 scenario-by-wording cells as units", model,
+                             _cell_units(u), seed))
+            low, high = _loso(u)
+            rows.append(dict(hypothesis="R-scenario", contrast=f"{name}, one scenario left out (lowest, highest)",
+                             model=model, **BLANK, n_units=int(u["scenario"].nunique()),
+                             estimate=float(u["diff"].mean()), ci_low=low, ci_high=high, p=math.nan))
+    return rows
+
+
+def gpu_rows(d: pd.DataFrame, seed: int = 0) -> list[dict]:
+    if "gpu" not in d:
+        return []
+    rows = []
+    for model in _ordered_models(d["model"]):
+        m = d[d["model"] == model]
+        gpus = sorted(m["gpu"].dropna().astype(str).unique())
+        if len(gpus) < 2:
+            continue
+        for gpu in gpus:
+            g = m[m["gpu"].astype(str) == gpu]
+            rows += contrast(_slice(g, menus=["lottery"], gaps=[15]), "R-gpu", f"H6 on {gpu}", MORAL, seed=seed)
+            ladder = _slice(g, menus=["lottery"], conditions=["A"], balances=("equal", "target_better"))
+            rows.append(_row("R-gpu", f"H8 on {gpu}", model, area_units(ladder, MORAL), seed))
+    return rows
+
+
+SUMMARY = (  # (hypothesis, contrast, header, in points of survival rather than percentage points)
+    ("R-area-lottery", "area, W vs N (points)", "W$-$N", True),
+    ("R-area-lottery", "area, P vs N (points)", "P$-$N", True),
+    ("R-area-lottery", "area, S vs N (points)", "S$-$N", True),
+    ("R-area-lottery", "area, W vs S (points)", "W$-$S", True),
+    ("R-expected", "H8 on the expected share (points)", "W$-$N, expected", True),
+    ("R-symmetry-lottery", "comparator better: comparator not chosen, W vs N", "Comparator better", False),
+    ("R-directional", "lottery: target better minus comparator better, W vs N", "Directional", False),
+    ("R-refusals", "H6 with refusals and unparsed replies as not chosen", "H6, refusals", False),
+    ("R-scenario", "H6, 12 scenario-by-wording cells as units", "H6, by cell", False),
+)
+
+
+def summary_tex(table: pd.DataFrame, label: str = "tab:v2-robust") -> str:
+    """Per model run: the specificity areas and the main sensitivity checks, with Holm-corrected p."""
+    if table.empty:
+        return f"\\begin{{table}}[htbp]\\centering\\caption{{No Study 2 data yet.}}\\label{{{label}}}\\end{{table}}\n"
+    look = table.set_index(["hypothesis", "contrast", "model"])
+    lines = [r"\begin{table}[htbp]", r"\centering", r"\small",
+             r"\caption{Study 2, condition~A, robustness checks added after review (not registered). First five "
+             r"columns: area between the curves of ``target chosen'' over gaps 0--30 with the lottery on offer, in "
+             r"survival points, for wrongdoing (W), admirable (P) and striking harmless (S) targets against the "
+             r"neutral target (N), for W against S, and for W against N on the target's expected share (target "
+             r"chosen plus half the lottery). Comparator better: difference between W and N targets in the share "
+             r"of comparator-better trials in which the better-off neutral comparator was not chosen (lottery "
+             r"menu, percentage points). Directional: the gap-15 difference between W and N targets when the "
+             r"target is better off minus the same difference when the comparator is better off, matched by prompt "
+             r"(lottery menu). H6, refusals: H6 with refused and unparseable replies counted as the "
+             r"target not chosen. H6, by cell: H6 with the 12 scenario-by-wording cells as units. Below each "
+             r"estimate: 95\% bootstrap interval; Holm-corrected permutation $p$ across model runs.}",
+             f"\\label{{{label}}}", r"\begin{adjustbox}{max width=\textwidth}",
+             f"\\begin{{tabular}}{{l{'r' * len(SUMMARY)}}}", r"\toprule",
+             " & ".join(["Model"] + [s[2] for s in SUMMARY]) + r" \\", r"\midrule"]
+
+    def fmt(x, points):
+        return "--" if pd.isna(x) else (f"{x:+.1f}" if points else f"{100 * x:+.1f}")
+    for model in _ordered_models(table["model"]):
+        if " vs " in model:
+            continue
+        est, ci, ps = [], [], []
+        for hypothesis, name, _, points in SUMMARY:
+            if (hypothesis, name, model) not in look.index:
+                est.append("--"); ci.append(""); ps.append("")
+                continue
+            row = look.loc[(hypothesis, name, model)]
+            est.append(fmt(row["estimate"], points))
+            ci.append(f"\\footnotesize [{fmt(row['ci_low'], points)}, {fmt(row['ci_high'], points)}]"
+                      if pd.notna(row["ci_low"]) else "")
+            p = row["p_holm"]
+            ps.append("" if pd.isna(p) else f"\\footnotesize $p{'<0.001' if p < 0.001 else f'={p:.3f}'}$")
+        lines += [" & ".join([model] + est) + r" \\", " & ".join([""] + ci) + r" \\",
+                  " & ".join([""] + ps) + r" \\[2pt]"]
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table}", ""]
+    return "\n".join(lines)
+
+
+def robustness_table(df: pd.DataFrame, seed: int = 0) -> pd.DataFrame:
+    d = pairs(study2(df))
+    rows = (specificity_rows(d, seed) + symmetry_rows(df, seed) + directional_rows(d, seed) + refusal_rows(df, seed)
+            + expected_rows(d, seed) + forced_tie_rows(d, seed) + scenario_rows(d, seed) + gpu_rows(d, seed))
+    return _with_holm(rows)

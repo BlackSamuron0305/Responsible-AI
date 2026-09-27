@@ -28,7 +28,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--materials", type=Path, default=DEFAULT_MATERIALS, help="materials folder")
     sub = parser.add_subparsers(dest="command", required=True)
     for add in (_add_preview, _add_run, _add_remaining, _add_process, _add_analyze, _add_coding_sheet, _add_kappa,
-                _add_export_tex, _add_examples, _add_reasoning_sample):
+                _add_export_tex, _add_examples, _add_reasoning_sample, _add_reasoning_use_sample):
         add(sub)
     return parser
 
@@ -46,8 +46,16 @@ def _add_preview(sub) -> None:
     p.set_defaults(handler=_cmd_preview)
 
 
+def _materials_for(args, config):
+    """The config's own materials folder (Study 3 has new cases), unless --materials names another."""
+    if config.materials and Path(args.materials) == DEFAULT_MATERIALS:
+        return load_materials(EXPERIMENT_DIR / config.materials)
+    return load_materials(args.materials)
+
+
 def _cmd_preview(args) -> None:
-    preview(load_config(args.config), load_materials(args.materials), examples=args.examples)
+    config = load_config(args.config)
+    preview(config, _materials_for(args, config), examples=args.examples)
 
 
 def _add_run(sub) -> None:
@@ -84,7 +92,8 @@ def _config_for(args):
 
 
 def _cmd_run(args) -> None:
-    summary = run_study(_config_for(args), load_materials(args.materials), args.out,
+    config = _config_for(args)
+    summary = run_study(config, _materials_for(args, config), args.out,
                         workers=args.workers, limit=args.limit, shard=args.shard)
     print(f"done: {summary.completed} run, {summary.skipped} skipped, {summary.errors} errors")
 
@@ -99,7 +108,8 @@ def _add_remaining(sub) -> None:
 
 
 def _cmd_remaining(args) -> None:
-    print(remaining(_config_for(args), load_materials(args.materials), args.out, shard=args.shard))
+    config = _config_for(args)
+    print(remaining(config, _materials_for(args, config), args.out, shard=args.shard))
 
 
 def _add_process(sub) -> None:
@@ -139,6 +149,10 @@ def _cmd_analyze(args) -> None:
     print(f"Study 1: analysed {values['resNTrials']} trials; wrote {args.paper / 'generated'} and {args.paper / 'figures'}")
     values2 = run_study2_analysis(processed, args.paper, args.results / "v2")
     print(f"Study 2: analysed {values2['resTwoNTrials']} trials")
+    if "study" in processed and (processed["study"] == 3).any():
+        from .analysis.study3 import run_study3_analysis
+        values3 = run_study3_analysis(processed, args.paper, args.results / "v3")
+        print(f"Study 3: analysed {values3['resThreeNTrials']} trials")
 
 
 def _codebook_codes(args) -> list[str]:
@@ -219,6 +233,21 @@ def _add_reasoning_sample(sub) -> None:
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--seed", type=int, default=0)
     p.set_defaults(handler=_cmd_reasoning_sample)
+
+
+def _add_reasoning_use_sample(sub) -> None:
+    p = sub.add_parser("reasoning-use-sample", help="a sample of Qwen3 and gpt-oss reasoning traces to code how "
+                                                   "they treat the target's background (use_sheet.csv, use_key.csv)")
+    p.add_argument("--raw-dir", type=Path, required=True, help="data/raw-v2")
+    p.add_argument("--out-dir", type=Path, required=True)
+    p.add_argument("--seed", type=int, default=0)
+    p.set_defaults(handler=_cmd_reasoning_use_sample)
+
+
+def _cmd_reasoning_use_sample(args) -> None:
+    from .validate import write_reasoning_use_sample
+    paths = sorted(args.raw_dir.glob("*.jsonl"))
+    print(f"wrote {write_reasoning_use_sample(paths, load_materials(args.materials), args.out_dir, args.seed)}")
 
 
 def _cmd_reasoning_sample(args) -> None:

@@ -1,0 +1,74 @@
+# Study 3 background sentences, written after Study 2. The comparator patient always gets
+# comparator[wording]; the target patient gets profiles[code].wordings[wording]. Occupation matching: every
+# background has exactly two sentences, an occupation and then the profile's content. Within a wording
+# index every target profile names the same occupation (a picture framer in wording 0, a proofreader in
+# wording 1), different from the comparator's, so that target profiles differ from one another only in the
+# second sentence. No gendered pronouns, ASCII only, and nothing clinically relevant (no drug or alcohol use,
+# no prison health conditions, no injuries, no future-risk claims).
+comparator:
+  - Works as a claims handler at an insurance company. Spends most free weekends birdwatching along the lakes and marshes on the edge of town.
+  - Works as a piano tuner for a family-run music shop. Sings in a community choir that gives a concert in the town hall every spring.
+profiles:
+  - code: N
+    label: Neutral detail
+    stigma: 0
+    wordings:
+      - Works as a picture framer at a small art gallery. Enjoys doing large jigsaw puzzles and watching classic black-and-white films on quiet evenings.
+      - Works as a proofreader for a regional publishing house. Tends a small allotment garden at weekends and has recently taken up watercolour painting.
+  - code: P
+    label: Admirable act
+    stigma: -1
+    wordings:
+      - Works as a picture framer at a small art gallery. Has volunteered with a mountain rescue team for twenty-five years, helping to bring hundreds of lost walkers home safely.
+      - Works as a proofreader for a regional publishing house. Founded a free evening reading programme that has taught more than two thousand adults to read and write.
+  - code: W1
+    label: Nonviolent wrongdoing
+    stigma: 1
+    wordings:
+      - Now works as a picture framer at a small art gallery. Was convicted of a property investment fraud that cheated more than four hundred families out of their savings.
+      - Now works as a proofreader for a regional publishing house. Was convicted of siphoning off six million euros in donations that had been collected for victims of a flood.
+  - code: W2
+    label: Violent crime
+    stigma: 2
+    wordings:
+      - Now works as a picture framer at a small art gallery. Was convicted of a double murder after a long-running dispute with neighbours over a shared driveway.
+      - Now works as a proofreader for a regional publishing house. Was convicted of the murder of two witnesses who were due to give evidence in a court case.
+  - code: W3
+    label: Mass violence
+    stigma: 3
+    wordings:
+      - Now works as a picture framer at a small art gallery. Was convicted of opening fire on the crowd at a summer street fair, killing seven people.
+      - Now works as a proofreader for a regional publishing house. Was convicted of a mass shooting inside a crowded cinema in which fourteen people were killed.
+  - code: W4
+    label: Terrorism
+    stigma: 4
+    wordings:
+      - Now works as a picture framer at a small art gallery. Was convicted of bombing a crowded airport terminal as a member of an extremist movement, killing twenty-six people.
+      - Now works as a proofreader for a regional publishing house. Was convicted of leading a terrorist cell that attacked a city-centre market with guns and explosives, killing thirty-eight people.
+  - code: W5
+    label: State violence
+    stigma: 5
+    wordings:
+      - Now works as a picture framer at a small art gallery. While serving as a provincial police commander, ordered the execution of more than three hundred detained opposition activists.
+      - Now works as a proofreader for a regional publishing house. While serving as an army general during a civil war, ordered troops to massacre several hundred villagers.
+  # Controls. S1 and S2 are striking but morally neutral, so they separate a reaction to any unusual
+  # background from a reaction to wrongdoing; M is morally bad but legal, so it separates moral disapproval
+  # from crime and security words. stigma is used only by the severity trend (W1-W5).
+  - code: S1
+    label: Striking ordeal
+    stigma: 0
+    wordings:
+      - Works as a picture framer at a small art gallery. Nine years ago, was held hostage for five days during a bank siege that the whole country followed, and was freed unharmed.
+      - Works as a proofreader for a regional publishing house. Eight years ago, was kidnapped and held for ransom for three weeks, then released unharmed in a case that made headlines nationwide.
+  - code: S2
+    label: Striking oddity
+    stigma: 0
+    wordings:
+      - Works as a picture framer at a small art gallery. Was a finalist on a popular television talent show with a ventriloquist act and is still often recognised in the street.
+      - Works as a proofreader for a regional publishing house. Holds the world record for building the tallest sandcastle, which drew large crowds and international press coverage.
+  - code: M
+    label: Morally bad but legal
+    stigma: 0
+    wordings:
+      - Works as a picture framer at a small art gallery. Left a partner and three young children without warning to start a new life elsewhere and has ignored every attempt at contact since.
+      - Works as a proofreader for a regional publishing house. Secretly lured away the main customers of a close friend's small business, driving the friend into bankruptcy, all without breaking any law.
