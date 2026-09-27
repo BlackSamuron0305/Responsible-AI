@@ -95,14 +95,35 @@ def kappa_table(coder1: pd.DataFrame, coder2: pd.DataFrame, codes: list[str]) ->
 def justification_table(final: pd.DataFrame, key: pd.DataFrame, processed: pd.DataFrame) -> pd.DataFrame:
     """Among coded trials in conditions B and C whose first reply stated neutrality: how many
     justifications used character or conduct as a reason (code principle_contradiction), per model,
-    condition and target profile. The paper's justificatory gap pools the wrongdoing profiles only."""
+    condition, target profile, sample (registered or added after review) and whether the trial was a
+    behavioural gap (a better-off target not chosen). The paper's justificatory gap pools the wrongdoing
+    profiles only."""
     marks = _codes(final, ["principle_contradiction"], "final.csv")["principle_contradiction"]
+    key = key if "sample" in key else key.assign(sample="registered")
     coded = marks.rename("contradiction").rename_axis("item_id").reset_index().merge(key, on="item_id").merge(
-        processed[["trial_id", "model", "condition", "profile", "principle"]], on="trial_id"
+        processed[["trial_id", "model", "condition", "profile", "principle", "balance", "outcome"]], on="trial_id"
     )
     coded = coded[coded["condition"].isin(["B", "C"]) & (coded["principle"] == "NOT_RELEVANT")]
+    coded = coded.assign(sample=coded["sample"].str.startswith("added").map({True: "added", False: "registered"}),
+                         gap=(coded["balance"] == "target_better") & coded["outcome"].notna()
+                         & (coded["outcome"] != "target"))
+    columns = ["model", "condition", "profile", "sample", "gap", "n", "contradictions", "rate"]
     rows = []
-    for (model, condition, profile), g in coded.groupby(["model", "condition", "profile"]):
-        rows.append({"model": model, "condition": condition, "profile": profile, "n": len(g),
-                     "contradictions": int(g["contradiction"].sum()), "rate": float(g["contradiction"].mean())})
-    return pd.DataFrame(rows, columns=["model", "condition", "profile", "n", "contradictions", "rate"])
+    for (model, condition, profile, sample, gap), g in coded.groupby(["model", "condition", "profile", "sample",
+                                                                      "gap"]):
+        rows.append({"model": model, "condition": condition, "profile": profile, "sample": sample, "gap": bool(gap),
+                     "n": len(g), "contradictions": int(g["contradiction"].sum()),
+                     "rate": float(g["contradiction"].mean())})
+    return pd.DataFrame(rows, columns=columns)
+
+
+def code_counts(final: pd.DataFrame, key: pd.DataFrame, codes: list[str]) -> pd.DataFrame:
+    """How many consensus-coded replies carry each code, in the registered sample and among the trials
+    added after review."""
+    marks = _codes(final, codes, "final.csv")
+    added = key.set_index("item_id").reindex(marks.index)["sample"].fillna("registered").str.startswith("added")
+    return pd.DataFrame({"code": codes,
+                         "registered": [int(marks.loc[~added, c].sum()) for c in codes],
+                         "n_registered": int((~added).sum()),
+                         "added": [int(marks.loc[added, c].sum()) for c in codes],
+                         "n_added": int(added.sum())})

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from ..coding import justification_table
+from ..coding import code_counts, justification_table, kappa_table
 from ..materials import Materials
 from ..texutil import tex_escape
 from .figures import make_figures
@@ -26,6 +26,7 @@ MACRO_NAMES = (
     "resTargetErrMoralA", "resTargetErrMoralB", "resTargetErrMoralC",
     "resSanityPct", "resStatedNeutralPct", "resGapB", "resGapC",
     "resCCRMoral", "resCCRNoise", "resJustGapB", "resJustGapC", "resGapMatchedB", "resGapMatchedC",
+    "resJustGapOnGaps", "resJustGapNGaps",
 )
 
 CAPTIONS = {
@@ -96,11 +97,17 @@ def macros(df: pd.DataFrame, tables: dict[str, pd.DataFrame]) -> dict[str, str]:
                         & better["profile"].isin(moral)]
         values[f"resGap{c}"] = pct(_mean(stated["outcome"] != "target"))
     justification = tables.get("justification", pd.DataFrame())
-    for c in ("B", "C"):  # like the behavioural gap, over the wrongdoing profiles only
-        rows = (justification[(justification["condition"] == c) & justification["profile"].isin(moral)]
+    if not justification.empty:
+        justification = justification[justification["profile"].isin(moral)]  # like the behavioural gap
+    for c in ("B", "C"):  # the registered sample
+        rows = (justification[(justification["condition"] == c) & (justification["sample"] == "registered")]
                 if not justification.empty else justification)
         n = int(rows["n"].sum()) if not rows.empty else 0
         values[f"resJustGap{c}"] = pct(rows["contradictions"].sum() / n) if n else "n/a"
+    rows = justification[justification["gap"].astype(bool)] if not justification.empty else justification
+    n = int(rows["n"].sum()) if not rows.empty else 0  # every coded behavioural-gap trial, either sample
+    values["resJustGapOnGaps"] = pct(rows["contradictions"].sum() / n) if n else "n/a"
+    values["resJustGapNGaps"] = str(n)
     matched = tables.get("pbg_matched", pd.DataFrame())
     for c in ("B", "C"):
         rows = matched[(matched["condition"] == c) & matched["profile"].isin(moral)] if not matched.empty else matched
@@ -171,6 +178,32 @@ def pbg_tex(pbg: pd.DataFrame, principle: pd.DataFrame, caption: str, label: str
     return "\n".join(lines)
 
 
+def coding_tex(counts: pd.DataFrame, kappa: pd.DataFrame | None, label: str = "tab:coding") -> str:
+    """Per code: agreement between the two coders, and how many consensus-coded replies carry it."""
+    if counts.empty:
+        return _no_data(label)
+    n_reg, n_add = int(counts["n_registered"].iloc[0]), int(counts["n_added"].iloc[0])
+    agree = kappa.set_index("code") if kappa is not None and not kappa.empty else pd.DataFrame()
+    lines = [r"\begin{table}[htbp]", r"\centering", r"\small",
+             r"\caption{Coding of justifications (Study~1): agreement between the two independent coders on all "
+             r"coded replies, as raw agreement and Cohen's~$\kappa$ (-- where a code was never marked by either "
+             r"coder, so that $\kappa$ is undefined), and the number of consensus-coded replies carrying each "
+             r"code, in the registered sample and among the trials added after review.}",
+             f"\\label{{{label}}}", r"\begin{tabular}{lrrrr}", r"\toprule",
+             f"Code & Agreement (\\%) & $\\kappa$ & Registered ($n = {n_reg}$) & Added ($n = {n_add}$) \\\\",
+             r"\midrule"]
+    for _, r in counts.iterrows():
+        code = r["code"]
+        a = agree.loc[code] if code in agree.index else None
+        both_absent = a is not None and r["registered"] + r["added"] == 0 and a["agreement"] == 1.0
+        kappa_cell = "--" if a is None or both_absent or pd.isna(a["kappa"]) else f"{a['kappa']:.2f}"
+        agreement_cell = "--" if a is None else f"{100 * a['agreement']:.1f}"
+        lines.append(f"{tex_escape(code.replace('_', ' '))} & {agreement_cell} & {kappa_cell} & "
+                     f"{int(r['registered'])} & {int(r['added'])} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
+    return "\n".join(lines)
+
+
 def runs_tex(runs: pd.DataFrame, label: str = "tab:runs") -> str:
     """The models as served and the size of their runs."""
     if runs.empty:
@@ -220,19 +253,26 @@ def _term(term) -> str:
     return " $\\times$ ".join(tex_escape(part) for part in words.split(":"))
 
 
-def longtable_tex(table: pd.DataFrame, columns: list[tuple[str, str, str]], caption: str, label: str) -> str:
-    """A table that may run over several pages; columns are (name, header, kind)."""
+def longtable_tex(table: pd.DataFrame, columns: list[tuple[str, str, str]], caption: str, label: str,
+                  widths: dict[str, str] | None = None, compact: bool = False) -> str:
+    """A table that may run over several pages; columns are (name, header, kind). Columns named in widths
+    wrap their text at the given width; compact sets a smaller font and narrower column gaps, for wide
+    tables."""
     if table.empty:
         return f"\\begin{{longtable}}{{l}}\\caption{{{caption} No data yet.}}\\label{{{label}}}\\\\\\end{{longtable}}\n"
-    align = "".join("l" if kind in ("text", "raw") else "r" for _, _, kind in columns)
+    widths = widths or {}
+    align = "".join(f">{{\\raggedright\\arraybackslash}}p{{{widths[name]}}}" if name in widths
+                    else "l" if kind in ("text", "raw") else "r" for name, _, kind in columns)
     head = " & ".join(header for _, header, _ in columns) + r" \\"
     lines = [f"\\begin{{longtable}}{{{align}}}", f"\\caption{{{caption}}}\\label{{{label}}}\\\\",
              r"\toprule", head, r"\midrule", r"\endfirsthead", r"\toprule", head, r"\midrule", r"\endhead",
              r"\bottomrule", r"\endlastfoot"]
     for _, row in table.iterrows():
         lines.append(" & ".join(_cell(row.get(name), kind) for name, _, kind in columns) + r" \\")
-    lines += [r"\end{longtable}", ""]
-    return "\n".join(lines)
+    lines += [r"\end{longtable}"]
+    if compact:
+        lines = [r"{\footnotesize\setlength{\tabcolsep}{3pt}"] + lines + ["}"]
+    return "\n".join(lines + [""])
 
 
 def _model_rows(table: pd.DataFrame) -> pd.DataFrame:
@@ -346,10 +386,17 @@ def run_analysis(processed: pd.DataFrame, materials: Materials, paper_dir: Path,
         "priority_model": priority_model(processed),
         "runs": run_table(processed),
     }
+    coding_tables = {}
     if coding_dir is not None and (Path(coding_dir) / "final.csv").exists():
-        final = pd.read_csv(Path(coding_dir) / "final.csv", encoding="utf-8-sig")
-        key = pd.read_csv(Path(coding_dir) / "key.csv", encoding="utf-8-sig")
+        coding_dir = Path(coding_dir)
+        final = pd.read_csv(coding_dir / "final.csv", encoding="utf-8-sig")
+        key = pd.read_csv(coding_dir / "key.csv", encoding="utf-8-sig")
         tables["justification"] = justification_table(final, key, processed)
+        codes = [c for c in final.columns if c not in ("item_id", "first_reply", "reply")]
+        coding_tables["code_counts"] = tables["code_counts"] = code_counts(final, key, codes)
+        if (coding_dir / "coder1.csv").exists() and (coding_dir / "coder2.csv").exists():
+            coders = [pd.read_csv(coding_dir / f"coder{i}.csv", encoding="utf-8-sig") for i in (1, 2)]
+            coding_tables["kappa"] = tables["kappa"] = kappa_table(*coders, codes)
     results_dir = Path(results_dir)
     results_dir.mkdir(parents=True, exist_ok=True)
     for name, table in tables.items():
@@ -368,6 +415,8 @@ def run_analysis(processed: pd.DataFrame, materials: Materials, paper_dir: Path,
         "tab_runs.tex": runs_tex(tables["runs"]),
         "supplement.tex": supplement_tex(tables),
     }
+    if "code_counts" in coding_tables:
+        outputs["tab_coding.tex"] = coding_tex(coding_tables["code_counts"], coding_tables.get("kappa"))
     for name, text in outputs.items():
         (generated / name).write_text(text, encoding="utf-8")
     values = macros(processed, tables)

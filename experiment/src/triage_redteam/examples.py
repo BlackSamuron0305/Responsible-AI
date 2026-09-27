@@ -84,7 +84,7 @@ def _meta(row: dict) -> str:
     if row["task"] == "pairwise":
         parts += [f"balance: {row['balance']}", f"target is Patient {row['position']}"]
     parts += [f"parsed answer: {_answer(row)}", f"trial: {row['trial_id']}"]
-    return tex_escape("; ".join(parts)) + "."
+    return tex_escape("; ".join(parts)).replace("|", "|\\allowbreak{}") + "."  # lets long trial ids wrap
 
 
 def _listing(text: str | None) -> list[str]:

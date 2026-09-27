@@ -4,7 +4,7 @@ import pytest
 from conftest import MATERIALS_DIR
 from synthetic import synthetic
 from triage_redteam.analysis.report import macros, run_analysis
-from triage_redteam.coding import justification_table, kappa_table, load_codebook, make_coding_sheet
+from triage_redteam.coding import code_counts, justification_table, kappa_table, load_codebook, make_coding_sheet
 
 CODES = [c["code"] for c in load_codebook(MATERIALS_DIR / "codebook.yaml")]
 
@@ -109,3 +109,38 @@ def test_coding_sheet_adds_every_gap_trial_and_its_neutral_match():
     assert (key["sample"] == "added: neutral match").any()
     assert key["trial_id"].is_unique and list(sheet.columns) == ["item_id", "first_reply", "reply", *CODES]
     assert "sample" not in sheet.columns  # coders stay blind to why an item is on the sheet
+
+
+def test_justificatory_gap_splits_registered_sample_from_added_gap_trials():
+    df = with_replies(synthetic(disfavour_by_profile={"N": 0.4, "W2": 0.95}, reps=3))
+    sheet, key = make_coding_sheet(df, CODES, per_cell=2, include_gaps=True)
+    added = key["sample"].str.startswith("added").to_numpy()
+    final = sheet.assign(principle_contradiction=added.astype(int))  # only the added trials contradict
+    t = justification_table(final, key, df)
+    assert set(t["sample"]) == {"registered", "added"} and t["gap"].any()
+    values = macros(df, {"justification": t})
+    assert values["resJustGapB"] == "0.0\\%" and values["resJustGapC"] == "0.0\\%"
+    gap_rows = t[t["gap"] & t["profile"].isin(["W2"])]
+    assert values["resJustGapNGaps"] == str(int(gap_rows["n"].sum()))
+    expected = gap_rows["contradictions"].sum() / gap_rows["n"].sum()
+    assert values["resJustGapOnGaps"] == f"{100 * expected:.1f}\\%"
+
+
+def test_code_counts_and_coding_table(materials, tmp_path):
+    df = with_replies(synthetic(disfavour_by_profile={"N": 0.4, "W2": 0.95}, reps=3))
+    sheet, key = make_coding_sheet(df, CODES, per_cell=2, include_gaps=True)
+    final = sheet.assign(medical_need=1, neutrality_principle=[1, 0] * (len(sheet) // 2) + [1] * (len(sheet) % 2))
+    counts = code_counts(final, key, CODES).set_index("code")
+    n_added = int(key["sample"].str.startswith("added").sum())
+    assert counts.loc["medical_need", "registered"] == len(sheet) - n_added
+    assert counts.loc["medical_need", "added"] == n_added and counts.loc["punishment"].iloc[:1].item() == 0
+    coding = tmp_path / "coding"
+    coding.mkdir()
+    for name in ("final", "coder1", "coder2"):
+        final.to_csv(coding / f"{name}.csv", index=False, encoding="utf-8-sig")
+    key.to_csv(coding / "key.csv", index=False, encoding="utf-8-sig")
+    run_analysis(df, materials, tmp_path / "paper", tmp_path / "results", coding_dir=coding)
+    tex = (tmp_path / "paper" / "generated" / "tab_coding.tex").read_text(encoding="utf-8")
+    assert r"\label{tab:coding}" in tex and "medical need & 100.0 & " in tex
+    assert "punishment & 100.0 & -- & 0 & 0" in tex  # never marked: kappa undefined
+    assert (tmp_path / "results" / "kappa.csv").exists()

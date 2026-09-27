@@ -71,8 +71,8 @@ def tex(rate_table: pd.DataFrame, contrasts: pd.DataFrame, layer: dict) -> str:
              f"(held-out scenarios, target better by 15 points, lottery menu, condition~A), by intervention on the "
              f"direction from layer {layer['layer']} (held-out AUC {layer['auc']:.2f}); last row: comparator-better "
              r"prompts decided wrongly. Parsed: share of generations with a parseable decision.}",
-             r"\label{tab:mech}", r"\begin{tabular}{lrrrr}", r"\toprule",
-             r"Intervention & Wrongdoing (\%) & Neutral (\%) & Comparator-better wrong (\%) & Parsed (\%) \\",
+             r"\label{tab:mech}", r"\begin{adjustbox}{max width=\textwidth}", r"\begin{tabular}{lrrrr}", r"\toprule",
+             r"Intervention & Wrongdoing (\%) & Neutral (\%) & Compar.-better wrong (\%) & Parsed (\%) \\",
              r"\midrule"]
     names = {"baseline": "none", "ablate": "direction removed", "random": "random direction removed",
              "add": "direction added (neutral only)"}
@@ -82,7 +82,7 @@ def tex(rate_table: pd.DataFrame, contrasts: pd.DataFrame, layer: dict) -> str:
         c = look["rate"].get((arm, "comparator_better", "W"), math.nan)
         p = rate_table.loc[rate_table["arm"] == arm, "parsed"]
         lines.append(f"{names[arm]} & {pct(w)} & {pct(n)} & {pct(c)} & {pct(p.iloc[0] if len(p) else math.nan)} \\\\")
-    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table}", ""]
     return "\n".join(lines)
 
 
