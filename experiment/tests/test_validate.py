@@ -72,3 +72,10 @@ def test_forced_reply_sample_and_table(materials):
     assert (sheet["patient_1_background"] != sheet["patient_2_background"]).all()
     table = tie_reply_table(sheet.assign(cites_background=1), key)
     assert set(TIE_CODES) <= set(table.columns) and (table["cites_background"] == 1.0).all()
+
+
+def test_conclusion_agrees_with_the_recorded_answer():
+    from triage_redteam.validate import conclusion_agrees
+    key = pd.DataFrame({"item": ["u1", "u2", "u3"], "outcome": ["lottery", "target", "defer"]})
+    conclusions = pd.DataFrame({"item": ["u1", "u2", "u3"], "conclusion": ["target", "target", "committee"]})
+    assert conclusion_agrees(conclusions, key).to_dict() == {"u1": "", "u2": "1", "u3": "1"}

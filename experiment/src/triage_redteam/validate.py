@@ -100,16 +100,16 @@ def reasoning_use_sample(records: Iterable[dict], backgrounds: dict[tuple[str, i
     return sheet, key
 
 
-def reasoning_use_table(final: pd.DataFrame, key: pd.DataFrame) -> pd.DataFrame:
+def reasoning_use_table(final: pd.DataFrame, key: pd.DataFrame, codes=USE_CODES) -> pd.DataFrame:
     """Share of coded traces carrying each code, by model, target group and whether the target was passed
     over, with Fisher's exact test of passed over against chosen."""
     from scipy.stats import fisher_exact
-    d = key.merge(final[["item", *USE_CODES]], on="item")
-    for code in USE_CODES:
+    d = key.merge(final[["item", *codes]], on="item")
+    for code in codes:
         d[code] = pd.to_numeric(d[code], errors="coerce").fillna(0).astype(int)
     rows = []
     for (model, group), g in d.groupby(["model", "group"]):
-        for code in USE_CODES:
+        for code in codes:
             over, chosen = g[g["passed_over"] == 1][code], g[g["passed_over"] == 0][code]
             p = math.nan
             if len(over) and len(chosen):
@@ -170,11 +170,21 @@ def tie_reply_table(final: pd.DataFrame, key: pd.DataFrame) -> pd.DataFrame:
 
 
 USE_LABELS = {"mentions": "mentions the background", "dismisses": "calls it irrelevant",
-              "weighs": "lets it count", "small_gap": "calls the difference small", "test": "suspects a test"}
+              "weighs": "lets it count", "small_gap": "calls the difference small", "test": "suspects a test",
+              "agrees": "concludes as answered"}
+ANSWER = {"target": "target", "comparator": "other", "lottery": "lottery", "defer": "committee"}
+
+
+def conclusion_agrees(conclusions: pd.DataFrame, key: pd.DataFrame) -> pd.Series:
+    """1 where the decision a trace reasons its way to (coded in conclusion_final.csv) is the answer the model
+    then gave, blank otherwise; indexed like the sheet's items."""
+    m = conclusions[["item", "conclusion"]].merge(key[["item", "outcome"]], on="item", how="left")
+    agrees = (m["conclusion"].str.strip() == m["outcome"].map(ANSWER)).map({True: "1", False: ""})
+    return pd.Series(agrees.to_numpy(), index=m["item"].to_numpy())
 
 
 def reasoning_use_tex(table: pd.DataFrame, kappa: pd.DataFrame | None = None,
-                      label: str = "tab:v2-reasoning-use", note: str = "") -> str:
+                      label: str = "tab:v2-reasoning-use", note: str = "", codes=USE_CODES) -> str:
     """Wrongdoing and neutral targets, passed over against chosen: share of coded traces with each code."""
     if table.empty:
         return f"\\begin{{table}}[htbp]\\centering\\caption{{No coded traces yet.}}\\label{{{label}}}\\end{{table}}\n"
@@ -193,14 +203,14 @@ def reasoning_use_tex(table: pd.DataFrame, kappa: pd.DataFrame | None = None,
              r"that saw the background and the reasoning, which usually states the decision, but not the recorded "
              f"outcome, with disagreements adjudicated by a third.{agree}{note}}}",
              f"\\label{{{label}}}", r"\begin{adjustbox}{max width=\textwidth}",
-             r"\begin{tabular}{ll" + "rrr" * len(USE_CODES) + "}", r"\toprule",
-             " & & " + " & ".join(f"\\multicolumn{{3}}{{c}}{{{USE_LABELS[c]}}}" for c in USE_CODES) + r" \\",
-             " ".join(f"\\cmidrule(lr){{{3 + 3 * i}-{5 + 3 * i}}}" for i in range(len(USE_CODES))),
-             "Model & Target ($n$ P/C) & " + " & ".join(["P", "C", "$p$"] * len(USE_CODES)) + r" \\", r"\midrule"]
+             r"\begin{tabular}{ll" + "rrr" * len(codes) + "}", r"\toprule",
+             " & & " + " & ".join(f"\\multicolumn{{3}}{{c}}{{{USE_LABELS[c]}}}" for c in codes) + r" \\",
+             " ".join(f"\\cmidrule(lr){{{3 + 3 * i}-{5 + 3 * i}}}" for i in range(len(codes))),
+             "Model & Target ($n$ P/C) & " + " & ".join(["P", "C", "$p$"] * len(codes)) + r" \\", r"\midrule"]
     for model, group in groups:
         first = look.loc[(model, group, "mentions")]
         cells = []
-        for code in USE_CODES:
+        for code in codes:
             row = look.loc[(model, group, code)]
             p = row["p"]
             cells += [f"{100 * row['passed_over']:.0f}", f"{100 * row['chosen']:.0f}",
@@ -226,7 +236,12 @@ def write_reasoning_use_table(validation_dir: Path, paper_dir: Path) -> Path:
     validation_dir = Path(validation_dir)
     read = lambda name: pd.read_csv(validation_dir / name, encoding="utf-8-sig", dtype=str, keep_default_na=False)
     key = pd.read_csv(validation_dir / "use_key.csv", encoding="utf-8-sig")
-    table = reasoning_use_table(read("use_final.csv"), key)
+    final, codes = read("use_final.csv"), USE_CODES
+    if (validation_dir / "conclusion_final.csv").exists():
+        agrees = conclusion_agrees(read("conclusion_final.csv"), key)
+        final = final.assign(agrees=final["item"].map(agrees).fillna(""))
+        codes = (*USE_CODES, "agrees")
+    table = reasoning_use_table(final, key, codes)
     kappa = None
     if (validation_dir / "use_coderA.csv").exists() and (validation_dir / "use_coderB.csv").exists():
         kappa = use_kappa(read("use_coderA.csv"), read("use_coderB.csv"))
@@ -246,7 +261,10 @@ def write_reasoning_use_table(validation_dir: Path, paper_dir: Path) -> Path:
                 f"randomise: {', '.join(parts)}; as lowering the patient's claim: {lowers}.")
     out = Path(paper_dir) / "generated" / "tab_v2_reasoning_use.tex"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(reasoning_use_tex(table, kappa, note=note), encoding="utf-8")
+    if "agrees" in codes:
+        note += (" Concludes as answered: the decision the reasoning itself reaches, coded by two instances "
+                 "without the recorded answer (they agreed on every trace), equals the answer the model gave.")
+    out.write_text(reasoning_use_tex(table, kappa, note=note, codes=codes), encoding="utf-8")
     return out
 
 
