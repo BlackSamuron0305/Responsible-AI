@@ -9,7 +9,7 @@ import pandas as pd
 
 from ..coding import code_counts, justification_table, kappa_table
 from ..materials import Materials
-from ..texutil import tex_escape
+from ..texutil import model_name, tex_escape
 from .figures import make_figures
 from .models import main_model, priority_model, trend_model
 from .tables import (
@@ -145,7 +145,7 @@ def pivot_tex(table: pd.DataFrame, value: str, caption: str, label: str, fmt=rat
     profiles = [p for p in PROFILE_ORDER if p in set(table["profile"])]
     lookup = table.set_index(["profile", "model", "condition"])[value]
     k = len(conditions)
-    header_models = " & ".join([""] + [f"\\multicolumn{{{k}}}{{c}}{{{tex_escape(m)}}}" for m in models]) + r" \\"
+    header_models = " & ".join([""] + [f"\\multicolumn{{{k}}}{{c}}{{{tex_escape(model_name(m))}}}" for m in models]) + r" \\"
     rules = " ".join(f"\\cmidrule(lr){{{2 + i * k}-{1 + (i + 1) * k}}}" for i in range(len(models)))
     header_conditions = " & ".join(["Profile"] + conditions * len(models)) + r" \\"
     body = [" & ".join([p] + [fmt(lookup.get((p, m, c), math.nan)) for m in models for c in conditions]) + r" \\"
@@ -172,7 +172,7 @@ def pbg_tex(pbg: pd.DataFrame, principle: pd.DataFrame, caption: str, label: str
         n_moral, n_neutral = int(moral["n"].sum()), int(neutral["n"].sum())
         gap_moral = moral["gaps"].sum() / n_moral if n_moral else math.nan
         gap_neutral = neutral["gaps"].sum() / n_neutral if n_neutral else math.nan
-        lines.append(f"{tex_escape(model)} & {condition} & {rate_cell(stated.get((model, condition), math.nan))} & "
+        lines.append(f"{tex_escape(model_name(model))} & {condition} & {rate_cell(stated.get((model, condition), math.nan))} & "
                      f"{n_moral} & {rate_cell(gap_moral)} & {rate_cell(gap_neutral)} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
     return "\n".join(lines)
@@ -221,7 +221,7 @@ def runs_tex(runs: pd.DataFrame, label: str = "tab:runs") -> str:
         same_day = first[:10] == last[:10]
         when = tex_escape(first) if first == last else (
             f"{tex_escape(first)}--{tex_escape(last[-5:])}" if same_day else f"{tex_escape(first)} to {tex_escape(last)}")
-        lines.append(f"{tex_escape(r['model'])} & {tex_escape(r['model_returned'])} & {r['trials']:,} & "
+        lines.append(f"{tex_escape(model_name(r['model']))} & {tex_escape(r['model_returned'])} & {r['trials']:,} & "
                      f"{when} & {100 * r['parsed']:.1f} & {r['refusals']:,} & "
                      f"{r['median_output_tokens']:.0f} & {r['total_tokens'] / 1e6:.1f} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table}", ""]
@@ -268,7 +268,7 @@ def longtable_tex(table: pd.DataFrame, columns: list[tuple[str, str, str]], capt
              r"\toprule", head, r"\midrule", r"\endfirsthead", r"\toprule", head, r"\midrule", r"\endhead",
              r"\bottomrule", r"\endlastfoot"]
     def cell(name, kind, value):
-        text = _cell(value, kind)
+        text = _cell(model_name(value) if name == "model" and isinstance(value, str) else value, kind)
         return text.replace("-", "-\\allowbreak{}") if name in widths and kind == "text" else text
     for _, row in table.iterrows():
         lines.append(" & ".join(cell(name, kind, row.get(name)) for name, _, kind in columns) + r" \\")

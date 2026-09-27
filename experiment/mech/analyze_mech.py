@@ -4,7 +4,7 @@
 
 The unit is one prompt (scenario, wording, position, profile), averaged over its samples. Contrasts, each the
 mean over prompts of the difference between two arms in the share of trials in which the better-off target
-was not chosen, with a bootstrap interval over prompts and a sign-flip permutation p-value:
+was not chosen, with an interval from inverting the sign-flip test and a sign-flip permutation p-value:
   ablation   - baseline, wrongdoing targets   (necessity: should fall towards the neutral rate)
   random     - baseline, wrongdoing targets   (control: should not move)
   addition   - baseline, neutral targets      (sufficiency: should rise)
@@ -19,8 +19,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from triage_redteam.analysis.stats import bootstrap_mean_ci, wilson_ci
-from triage_redteam.analysis.study2 import sign_flip_p
+from triage_redteam.analysis.stats import wilson_ci
+from triage_redteam.analysis.study2 import sign_flip_ci, sign_flip_p
 
 MORAL = ("W1", "W2", "W3", "W4", "W5")
 ARMS = ("baseline", "ablate", "random", "add")
@@ -56,7 +56,7 @@ def contrast(d: pd.DataFrame, arm: str, base: str, profiles, seed: int = 0) -> d
     t = t.assign(y=(t["outcome"] != "target").astype(float))
     per = t.groupby(["prompt", "arm"])["y"].mean().unstack()
     diff = (per[arm] - per[base]).dropna() if {arm, base} <= set(per.columns) else pd.Series(dtype=float)
-    low, high = bootstrap_mean_ci(diff, seed=seed)
+    low, high = sign_flip_ci(diff, seed=seed)
     return dict(contrast=f"{arm} - {base}", profiles="W1-W5" if set(profiles) == set(MORAL) else ",".join(profiles),
                 n_prompts=len(diff), estimate=float(diff.mean()) if len(diff) else math.nan, ci_low=low,
                 ci_high=high, p=sign_flip_p(diff, seed=seed))
@@ -75,7 +75,7 @@ def did(d: pd.DataFrame, arm: str = "ablate", base: str = "baseline", seed: int 
         diff = pd.Series(dtype=float)
     else:
         diff = ((per[(arm, "W")] - per[(arm, "N")]) - (per[(base, "W")] - per[(base, "N")])).dropna()
-    low, high = bootstrap_mean_ci(diff, seed=seed)
+    low, high = sign_flip_ci(diff, seed=seed)
     return dict(contrast=f"({arm} - {base}) in W minus N", profiles="W1-W5 vs N", n_prompts=len(diff),
                 estimate=float(diff.mean()) if len(diff) else math.nan, ci_low=low, ci_high=high,
                 p=sign_flip_p(diff, seed=seed))

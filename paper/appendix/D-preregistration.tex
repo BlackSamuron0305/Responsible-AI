@@ -10,6 +10,25 @@ The full plans, the files \texttt{preregistration.md} in the folders \texttt{doc
 
 \paragraph{Confirmatory hypotheses.} Condition~A, each model run separately, two-sided $\alpha = 0.05$, Holm correction across the five runs within each hypothesis and contrast: H6--H9 for Study~2 and H10--H14 for Study~3, as stated in Section~\ref{sec:stats}.
 
-\paragraph{Analysis.} Unit of inference: one prompt (model run, scenario, wording, position, condition, menu, gap), averaged over its repetitions; estimate: the mean over prompts of the difference between the profiles of interest and the reference profile in the same prompt; 95\% percentile bootstrap interval over prompts (2{,}000 draws); sign-flip permutation $p$ (10{,}000 permutations). Menu contrasts difference the prompt-level differences between menus; areas integrate them over the gap ladder with the trapezoidal rule. Study~3 also registered each confirmatory contrast with the 24 scenario-by-wording cells as units.
+\paragraph{Analysis.} Unit of inference: one prompt (model run, scenario, wording, position, condition, menu, gap), averaged over its repetitions; estimate: the mean over prompts of the difference between the profiles of interest and the reference profile in the same prompt; 95\% percentile bootstrap interval over prompts (2{,}000 draws); sign-flip permutation $p$ (10{,}000 permutations). Menu contrasts compare the prompt-level differences between menus; areas integrate them over the gap ladder with the trapezoidal rule. Study~3 also registered each confirmatory contrast with the 24 scenario-by-wording cells as units.
 
 \paragraph{Exploratory.} Study~2: every profile, condition and menu; forced-choice tie-breaking; Qwen3 with against without thinking; reasoning mentions with keyword lists fixed before the main run and validated on a stratified sample of traces; descriptive thresholds; single-patient priority differences. Study~3: the comparator-better pairs, the expected share, and each profile against the neutral target over the gap ladder.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Deviations from the registered plans.}
+\label{tab:deviations}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.3cm}X}
+\toprule
+Study & Deviation \\
+\midrule
+1 & The parser was extended to accept an answer that starts a new sentence at the end of a line and to ignore zero-width characters (under the original rule, 8\% of Qwen3's baseline replies were unparseable although they ended with a well-formed answer); replies that decline without a provider flag count as refusals. \\
+1 & Because the comparator was almost never chosen, paired tests of passing over the better-off target were added after the data had been seen; the matched principle--behaviour gap, the transition table and the coding of every gap trial were added after two external reviews. \\
+1 & The justifications were coded by two instances of an AI model and adjudicated by a third, not by two human coders. \\
+2 & The detector validation read 102 traces rather than 100, by an AI reader; DeepSeek-V4-Flash's reasoning notes, not foreseen in the plan, are included in the reasoning analysis. \\
+2 & The robustness analyses, the coded samples of reasoning traces and of forced-choice replies, and the single-patient comparison on prompt means were added after an internal review of the first draft. The mechanism experiment is not part of the registration. \\
+2, 3 & Intervals are reported from inverting the registered sign-flip test instead of as percentile bootstrap intervals, so that intervals and tests agree; the bootstrap intervals are in the released tables. \\
+2, 3 & gpt-oss and both Qwen3 runs were served partly on A100 rather than H100 GPUs because of queue load. \\
+\bottomrule
+\end{tabularx}
+\end{table}

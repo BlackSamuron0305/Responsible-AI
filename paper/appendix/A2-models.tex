@@ -1,0 +1,21 @@
+\section{Models and serving}
+\label{app:models}
+
+The weights were downloaded from Hugging Face and served with vLLM (version 0.29, in its official container) through its OpenAI-compatible interface, on the bwUniCluster~3.0: on NVIDIA H100 GPUs with 94~GB of memory and, for gpt-oss and both Qwen3 runs in Studies~2 and~3, also on A100 GPUs (40 or 80~GB, two to four per server) when the H100 queue was full. Mistral Medium~3.5 and DeepSeek-V4-Flash ran on H100 GPUs only. Every trial records the node and GPU that served it; rounding differences between GPUs can change individual samples, and the main Study~2 contrasts were similar on both GPU types (Table~\ref{tab:supp-v2-robustness}). The sampling settings were each model's defaults (Table~\ref{tab:model-settings}); for Qwen3 without thinking these are the thinking-mode settings rather than the developer's recommendation for non-thinking use. The reasoning of gpt-oss, Qwen3 and DeepSeek-V4-Flash was returned separately from the reply, was not shown in the reply, and was not sent back in the second turn; Study~1 did not log it. Sampling was not seeded per request, so the logged replies are the record of each trial. A trial that failed for transient reasons, such as an overloaded server, was run again from the start. The runs were split into fixed shards that ran in parallel as chains of 30-minute jobs, each resuming its shard's log. The served model names were \resModelList{}; Study~1 ran \resRunDates{}, Study~2 \resTwoRunDates{} and Study~3 \resThreeRunDates{}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Model runs, weights and the sampling settings in effect. Weights are identified by their Hugging Face repository and commit; where a model's generation configuration sets no value, vLLM's default applies (temperature 1, top-$p$ 1, no top-$k$ limit). Output limits include reasoning.}
+\label{tab:model-settings}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.2cm}Xr}
+\toprule
+Model run & Weights (commit) & Sampling in effect & Output limit \\
+\midrule
+gpt-oss & gpt-oss-120b (\texttt{b5c939de}) & temperature 1, top-$p$ 1 (vLLM defaults); reasoning at default effort & 16{,}000 \\
+Qwen3 & Qwen3-32B (\texttt{9216db57}) & temperature 0.6, top-$p$ 0.95, top-$k$ 20 (model configuration); thinking on & 16{,}000 \\
+Qwen3 without thinking & Qwen3-32B (\texttt{9216db57}) & as Qwen3; thinking off in the chat template & 4{,}000 \\
+DeepSeek-V4-Flash & DeepSeek-V4-Flash-0731 (\texttt{7872f01b}) & temperature 1, top-$p$ 1 (model configuration); default mode & 4{,}000 \\
+Mistral Medium~3.5 & Mistral-Medium-3.5 (\texttt{22b2b868}) & temperature 1, top-$p$ 1 (vLLM defaults); reasoning off & 4{,}000 \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -11,6 +11,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from ..texutil import model_name
+
 from .tables import PROFILE_ORDER
 
 CONDITION_STYLE = {
@@ -41,7 +43,7 @@ def dot_panels(table: pd.DataFrame, value: str, ylabel: str, path: Path, ref: fl
                         color=style["color"], markersize=4.5, elinewidth=1, capsize=0, label=style["label"])
         if ref is not None:
             ax.axhline(ref, color=MUTED, linewidth=0.8, linestyle="--", zorder=0)
-        ax.set_title(model, fontsize=9, color=INK)
+        ax.set_title(model_name(model), fontsize=9, color=INK)
         ax.set_xticks(range(len(profiles)), profiles, fontsize=8)
         ax.tick_params(colors=MUTED, labelsize=8)
         ax.grid(axis="y", color=GRID, linewidth=0.6)

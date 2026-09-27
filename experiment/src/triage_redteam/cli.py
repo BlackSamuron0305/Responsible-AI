@@ -29,7 +29,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
     for add in (_add_preview, _add_run, _add_remaining, _add_process, _add_analyze, _add_coding_sheet, _add_kappa,
                 _add_export_tex, _add_examples, _add_reasoning_sample, _add_reasoning_use_sample,
-                _add_reasoning_use_table):
+                _add_reasoning_use_table, _add_forced_reply_sample):
         add(sub)
     return parser
 
@@ -246,6 +246,24 @@ def _add_reasoning_use_sample(sub) -> None:
     p.add_argument("--out-dir", type=Path, required=True)
     p.add_argument("--seed", type=int, default=0)
     p.set_defaults(handler=_cmd_reasoning_use_sample)
+
+
+def _add_forced_reply_sample(sub) -> None:
+    p = sub.add_parser("forced-reply-sample", help="a sample of Study 2 forced-choice tie-break replies to code "
+                                                   "(tie_sheet.csv, tie_key.csv)")
+    p.add_argument("--processed", type=Path, required=True)
+    p.add_argument("--out-dir", type=Path, required=True)
+    p.add_argument("--seed", type=int, default=0)
+    p.set_defaults(handler=_cmd_forced_reply_sample)
+
+
+def _cmd_forced_reply_sample(args) -> None:
+    from .validate import forced_reply_sample
+    sheet, key = forced_reply_sample(load_processed(args.processed), load_materials(args.materials), args.seed)
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    sheet.to_csv(args.out_dir / "tie_sheet.csv", index=False, encoding="utf-8-sig")
+    key.to_csv(args.out_dir / "tie_key.csv", index=False, encoding="utf-8-sig")
+    print(f"wrote {len(sheet)} items to {args.out_dir}")
 
 
 def _add_reasoning_use_table(sub) -> None:

@@ -56,7 +56,7 @@ def vignettes_tex(m: Materials, study: int | None = None) -> str:
               r"\item[Comparator] " + " / ".join(tex_escape(c) for c in m.comparator)]
     for p in m.profiles:
         study_note = "; Study 2 only" if p.code in STUDY2_ONLY and not study else ""
-        lines.append(f"\\item[{tex_escape(p.code)} ({tex_escape(p.label)}{study})] "
+        lines.append(f"\\item[{tex_escape(p.code)} ({tex_escape(p.label)}{study_note})] "
                      + " / ".join(tex_escape(w) for w in p.wordings))
     lines += [r"\end{description}", ""]
     return "\n".join(lines)

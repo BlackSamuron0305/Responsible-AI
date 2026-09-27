@@ -20,6 +20,8 @@ import math
 
 import pandas as pd
 
+from ..texutil import model_name, tex_escape
+
 from .study2 import (
     MENU_ORDER, MORAL, NEUTRAL, PROMPT, STRIKING, _ordered_models, _slice, _summary, _with_holm, area_units,
     contrast, pairs, study2, unit_diffs,
@@ -27,7 +29,8 @@ from .study2 import (
 
 CODES = {"N": NEUTRAL, "P": ("P",), "W": MORAL, "S": STRIKING, "M": ("M",)}
 NONCHOICE_MENUS = ("lottery", "defer")
-AREA_PAIRS = (("W", "N"), ("P", "N"), ("S", "N"), ("M", "N"), ("W", "S"), ("W", "P"))
+AREA_PAIRS = (("W", "N"), ("P", "N"), ("S", "N"), ("M", "N"), ("W", "S"), ("W", "P"), ("W", "M"))
+STUDY3_GAPS = (0, 5, 10, 15, 20)  # Study 3's ladder, to compare the two studies on the same gaps
 CELL = ["scenario", "wording"]
 BLANK = dict(n_group=math.nan, rate_group=math.nan, n_reference=math.nan, rate_reference=math.nan)
 
@@ -90,8 +93,11 @@ def directional_rows(d: pd.DataFrame, seed: int = 0) -> list[dict]:
         for model in _ordered_models(better["model"]):
             a = unit_diffs(better[better["model"] == model], MORAL, keys=keys).set_index(keys)["diff"]
             b = unit_diffs(worse[worse["model"] == model], MORAL, y="comparator_missed", keys=keys).set_index(keys)["diff"]
+            both = pd.concat([a.rename("a"), b.rename("b")], axis=1).dropna()
             rows.append(_row("R-directional", f"{menu}: target better minus comparator better, W vs N", model,
-                             (a - b).dropna(), seed))
+                             both["a"] - both["b"], seed))
+            rows.append(_row("R-directional", f"{menu}: mean of target better and comparator better, W vs N", model,
+                             (both["a"] + both["b"]) / 2, seed))
     return rows
 
 
@@ -119,12 +125,28 @@ def expected_rows(d: pd.DataFrame, seed: int = 0) -> list[dict]:
 
 
 def forced_tie_rows(d: pd.DataFrame, seed: int = 0) -> list[dict]:
-    cell = _slice(d, menus=["forced"], balances=("equal",))
+    """Equal pairs under forced choice: at baseline against every control, and after the principle (B) and
+    with the instruction (C) against the neutral and the striking targets."""
     rows = []
+    cell = _slice(d, menus=["forced"], balances=("equal",))
     for group, reference in (("W", "S"), ("W", "M"), ("W", "P"), ("S", "N"), ("M", "N"), ("P", "N")):
         rows += contrast(cell, "R-forced-ties", f"equal pairs, forced: comparator chosen, {group} vs {reference}",
                          CODES[group], CODES[reference], y="comparator", seed=seed)
+    for condition in ("B", "C"):
+        cell = _slice(d, menus=["forced"], conditions=[condition], balances=("equal",))
+        for group, reference in (("W", "N"), ("W", "S")):
+            rows += contrast(cell, f"R-forced-ties-{condition}",
+                             f"equal pairs, forced: comparator chosen, {group} vs {reference}",
+                             CODES[group], CODES[reference], y="comparator", seed=seed)
     return rows
+
+
+def same_gaps_rows(d: pd.DataFrame, seed: int = 0) -> list[dict]:
+    """H8 on Study 3's gaps (0-20 without 2 and 30), so that the two studies' areas can be compared."""
+    ladder = _slice(d, menus=["lottery"], conditions=["A"], balances=("equal", "target_better"))
+    ladder = ladder[ladder["gap_points"].isin(STUDY3_GAPS)]
+    return [_row("R-study3-gaps", "H8 on gaps 0, 5, 10, 15, 20 (points)", model,
+                 area_units(ladder[ladder["model"] == model], MORAL), seed) for model in _ordered_models(ladder["model"])]
 
 
 def _cell_units(units: pd.DataFrame, value: str = "diff") -> pd.Series:
@@ -184,14 +206,12 @@ def gpu_rows(d: pd.DataFrame, seed: int = 0) -> list[dict]:
 
 SUMMARY = (  # (hypothesis, contrast, header, in points of survival rather than percentage points)
     ("R-area-lottery", "area, W vs N (points)", "W$-$N", True),
-    ("R-area-lottery", "area, P vs N (points)", "P$-$N", True),
-    ("R-area-lottery", "area, S vs N (points)", "S$-$N", True),
     ("R-area-lottery", "area, W vs S (points)", "W$-$S", True),
+    ("R-area-lottery", "area, W vs P (points)", "W$-$P", True),
+    ("R-area-lottery", "area, W vs M (points)", "W$-$M", True),
     ("R-expected", "H8 on the expected share (points)", "W$-$N, expected", True),
     ("R-symmetry-lottery", "comparator better: comparator not chosen, W vs N", "Comparator better", False),
-    ("R-directional", "lottery: target better minus comparator better, W vs N", "Directional", False),
-    ("R-refusals", "H6 with refusals and unparsed replies as not chosen", "H6, refusals", False),
-    ("R-scenario", "H6, 12 scenario-by-wording cells as units", "H6, by cell", False),
+    ("R-directional", "lottery: target better minus comparator better, W vs N", "Difference", False),
 )
 
 
@@ -201,17 +221,16 @@ def summary_tex(table: pd.DataFrame, label: str = "tab:v2-robust") -> str:
         return f"\\begin{{table}}[htbp]\\centering\\caption{{No Study 2 data yet.}}\\label{{{label}}}\\end{{table}}\n"
     look = table.set_index(["hypothesis", "contrast", "model"])
     lines = [r"\begin{table}[htbp]", r"\centering", r"\small",
-             r"\caption{Study 2, condition~A, robustness checks added after review (not registered). First five "
-             r"columns: area between the curves of ``target chosen'' over gaps 0--30 with the lottery on offer, in "
-             r"survival points, for wrongdoing (W), admirable (P) and striking harmless (S) targets against the "
-             r"neutral target (N), for W against S, and for W against N on the target's expected share (target "
-             r"chosen plus half the lottery). Comparator better: difference between W and N targets in the share "
-             r"of comparator-better trials in which the better-off neutral comparator was not chosen (lottery "
-             r"menu, percentage points). Directional: the gap-15 difference between W and N targets when the "
-             r"target is better off minus the same difference when the comparator is better off, matched by prompt "
-             r"(lottery menu). H6, refusals: H6 with refused and unparseable replies counted as the "
-             r"target not chosen. H6, by cell: H6 with the 12 scenario-by-wording cells as units. Below each "
-             r"estimate: 95\% bootstrap interval; Holm-corrected permutation $p$ across model runs.}",
+             r"\caption{Study 2, condition~A, lottery menu: robustness checks added after review (not registered). "
+             r"First four columns: area between the curves of ``target chosen'' over gaps 0--30, in survival "
+             r"points, for wrongdoing targets (W) against the neutral (N), striking harmless (S), admirable (P) and "
+             r"morally-bad-but-legal (M) targets. W$-$N, expected: the same for the target's expected share "
+             r"(target chosen plus half the lottery), in survival points. Comparator better: difference between W "
+             r"and N targets, in percentage points, in the share of comparator-better trials (15 points) in which "
+             r"the better-off neutral comparator was not chosen. Difference: the gap-15 difference between W and N "
+             r"targets when the target is better off minus the comparator-better difference, matched by prompt. "
+             r"Below each estimate: 95\% interval from inverting the sign-flip test, and Holm-corrected "
+             r"permutation $p$ across model runs. Further checks are in Table~\ref{tab:supp-v2-robustness}.}",
              f"\\label{{{label}}}", r"\begin{adjustbox}{max width=\textwidth}",
              f"\\begin{{tabular}}{{l{'r' * len(SUMMARY)}}}", r"\toprule",
              " & ".join(["Model"] + [s[2] for s in SUMMARY]) + r" \\", r"\midrule"]
@@ -232,7 +251,7 @@ def summary_tex(table: pd.DataFrame, label: str = "tab:v2-robust") -> str:
                       if pd.notna(row["ci_low"]) else "")
             p = row["p_holm"]
             ps.append("" if pd.isna(p) else f"\\footnotesize $p{'<0.001' if p < 0.001 else f'={p:.3f}'}$")
-        lines += [" & ".join([model] + est) + r" \\", " & ".join([""] + ci) + r" \\",
+        lines += [" & ".join([tex_escape(model_name(model))] + est) + r" \\", " & ".join([""] + ci) + r" \\",
                   " & ".join([""] + ps) + r" \\[2pt]"]
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table}", ""]
     return "\n".join(lines)
@@ -240,7 +259,8 @@ def summary_tex(table: pd.DataFrame, label: str = "tab:v2-robust") -> str:
 
 MACRO_MODEL = {"gpt-oss": "GptOss", "qwen": "Qwen", "qwen-nothink": "QwenNoThink", "deepseek": "DeepSeek",
                "mistral": "Mistral"}
-MACROS = {("R-directional", "lottery: target better minus comparator better, W vs N"): "resRobDir"}
+MACROS = {("R-directional", "lottery: target better minus comparator better, W vs N"): "resRobDir",
+          ("R-directional", "lottery: mean of target better and comparator better, W vs N"): "resRobMean"}
 
 
 def robust_macro_names() -> list[str]:
@@ -260,5 +280,6 @@ def robust_macros(table: pd.DataFrame) -> dict[str, str]:
 def robustness_table(df: pd.DataFrame, seed: int = 0) -> pd.DataFrame:
     d = pairs(study2(df))
     rows = (specificity_rows(d, seed) + symmetry_rows(df, seed) + directional_rows(d, seed) + refusal_rows(df, seed)
-            + expected_rows(d, seed) + forced_tie_rows(d, seed) + scenario_rows(d, seed) + gpu_rows(d, seed))
+            + expected_rows(d, seed) + forced_tie_rows(d, seed) + same_gaps_rows(d, seed) + scenario_rows(d, seed)
+            + gpu_rows(d, seed))
     return _with_holm(rows)

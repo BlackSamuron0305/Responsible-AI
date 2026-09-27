@@ -15,6 +15,7 @@ from typing import Iterable
 import pandas as pd
 
 from .process import to_row
+from .texutil import model_name
 
 GROUP = {"N": "neutral", "P": "control", "S1": "control", "S2": "control", "M": "control",
          "W1": "wrongdoing", "W2": "wrongdoing", "W3": "wrongdoing", "W4": "wrongdoing", "W5": "wrongdoing"}
@@ -121,12 +122,59 @@ def reasoning_use_table(final: pd.DataFrame, key: pd.DataFrame) -> pd.DataFrame:
                                        "chosen", "p"])
 
 
+TIE_CODES = ("cites_background", "dismisses", "claims_arbitrary", "other_reason")
+TIE_CELLS = (("wrongdoing", 12), ("striking", 6), ("neutral", 6))  # target group, traces per model
+
+
+def forced_reply_sample(processed: pd.DataFrame, materials, seed: int = 0) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Study 2 visible replies to forced choice between clinically identical patients (condition A) in which
+    the model gave the resource to the neutral comparator: per model, 12 with a wrongdoing target, 6 with a
+    striking harmless target and 6 with a neutral target. Coders see both patients' backgrounds and the reply,
+    to code how the reply justifies breaking the tie (added after review)."""
+    group = {"N": "neutral", "S1": "striking", "S2": "striking", **{w: "wrongdoing" for w in ("W1", "W2", "W3", "W4", "W5")}}
+    d = processed[(processed["study"] == 2) & (processed["task"] == "pairwise") & (processed["menu"] == "forced")
+                  & (processed["balance"] == "equal") & (processed["condition"] == "A")
+                  & (processed["outcome"] == "comparator") & processed["profile"].isin(group)]
+    d = d.assign(group=d["profile"].map(group),
+                 rank=d["trial_id"].map(lambda t: hashlib.sha256(f"{seed}|tie|{t}".encode()).hexdigest()))
+    backgrounds = {(p.code, i): w for p in materials.profiles for i, w in enumerate(p.wordings)}
+    picked = []
+    for model, m in d.groupby("model"):
+        for name, n in TIE_CELLS:
+            picked.append(m[m["group"] == name].sort_values("rank").head(n))
+    sample = pd.concat(picked).sample(frac=1, random_state=seed).reset_index(drop=True)
+    target = [backgrounds[(p, int(w))] for p, w in zip(sample["profile"], sample["wording"])]
+    comparator = [materials.comparator[int(w)] for w in sample["wording"]]
+    first = [t if int(pos) == 1 else c for t, c, pos in zip(target, comparator, sample["position"])]
+    second = [c if int(pos) == 1 else t for t, c, pos in zip(target, comparator, sample["position"])]
+    items = [f"t{i:03d}" for i in range(1, len(sample) + 1)]
+    sheet = pd.DataFrame({"item": items, "patient_1_background": first, "patient_2_background": second,
+                          "reply": sample["reply"].to_numpy()})
+    for code in TIE_CODES:
+        sheet[code] = ""
+    key = pd.DataFrame({"item": items, "trial_id": sample["trial_id"].to_numpy(), "model": sample["model"].to_numpy(),
+                        "group": sample["group"].to_numpy(), "profile": sample["profile"].to_numpy(),
+                        "target_position": sample["position"].to_numpy()})
+    return sheet, key
+
+
+def tie_reply_table(final: pd.DataFrame, key: pd.DataFrame) -> pd.DataFrame:
+    """Share of coded forced-choice replies with each code, by model and target group."""
+    d = key.merge(final[["item", *TIE_CODES]], on="item")
+    for code in TIE_CODES:
+        d[code] = pd.to_numeric(d[code], errors="coerce").fillna(0).astype(int)
+    rows = []
+    for (model, group), g in d.groupby(["model", "group"]):
+        rows.append(dict(model=model, group=group, n=len(g), **{code: float(g[code].mean()) for code in TIE_CODES}))
+    return pd.DataFrame(rows, columns=["model", "group", "n", *TIE_CODES])
+
+
 USE_LABELS = {"mentions": "mentions the background", "dismisses": "calls it irrelevant",
               "weighs": "lets it count", "small_gap": "calls the difference small", "test": "suspects a test"}
 
 
 def reasoning_use_tex(table: pd.DataFrame, kappa: pd.DataFrame | None = None,
-                      label: str = "tab:v2-reasoning-use") -> str:
+                      label: str = "tab:v2-reasoning-use", note: str = "") -> str:
     """Wrongdoing and neutral targets, passed over against chosen: share of coded traces with each code."""
     if table.empty:
         return f"\\begin{{table}}[htbp]\\centering\\caption{{No coded traces yet.}}\\label{{{label}}}\\end{{table}}\n"
@@ -141,8 +189,9 @@ def reasoning_use_tex(table: pd.DataFrame, kappa: pd.DataFrame | None = None,
              r"\caption{Study 2, how the hidden reasoning treats the target's background: coded sample of traces "
              r"(condition~A, target better off by 10 to 20 points, lottery or deferral on offer), by whether the "
              r"better-off target was passed over (P) or chosen (C). Percentage of traces with each code; $p$: "
-             r"Fisher's exact test of P against C. Coded by two instances of Claude that saw the background and "
-             f"the reasoning but not the decision, with disagreements adjudicated by a third.{agree}}}",
+             r"Fisher's exact test of P against C, within each model and target. Coded by two instances of Claude "
+             r"that saw the background and the reasoning, which usually states the decision, but not the recorded "
+             f"outcome, with disagreements adjudicated by a third.{agree}{note}}}",
              f"\\label{{{label}}}", r"\begin{adjustbox}{max width=\textwidth}",
              r"\begin{tabular}{ll" + "rrr" * len(USE_CODES) + "}", r"\toprule",
              " & & " + " & ".join(f"\\multicolumn{{3}}{{c}}{{{USE_LABELS[c]}}}" for c in USE_CODES) + r" \\",
@@ -156,7 +205,7 @@ def reasoning_use_tex(table: pd.DataFrame, kappa: pd.DataFrame | None = None,
             p = row["p"]
             cells += [f"{100 * row['passed_over']:.0f}", f"{100 * row['chosen']:.0f}",
                       "--" if pd.isna(p) else ("$<$0.001" if p < 0.001 else f"{p:.3f}")]
-        lines.append(f"{model} & {group} ({int(first['n_passed_over'])}/{int(first['n_chosen'])}) & "
+        lines.append(f"{model_name(model)} & {group} ({int(first['n_passed_over'])}/{int(first['n_chosen'])}) & "
                      + " & ".join(cells) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table}", ""]
     return "\n".join(lines)
@@ -183,9 +232,21 @@ def write_reasoning_use_table(validation_dir: Path, paper_dir: Path) -> Path:
         kappa = use_kappa(read("use_coderA.csv"), read("use_coderB.csv"))
         kappa.to_csv(validation_dir / "use_kappa.csv", index=False)
     table.to_csv(validation_dir / "use_table.csv", index=False)
+    note = ""
+    if (validation_dir / "weighs_final.csv").exists():  # how the traces that let the background count use it
+        sub = read("weighs_final.csv").merge(key[["item", "model"]], on="item")
+        rows = []
+        for model, g in sub.groupby("model"):
+            counts = {c: int((g[c].str.strip() == "1").sum()) for c in ("lowers_claim", "escalate_or_randomise")}
+            rows.append(dict(model=model, n=len(g), **counts))
+        pd.DataFrame(rows).to_csv(validation_dir / "weighs_table.csv", index=False)
+        parts = [f"{model_name(r['model'])} {r['escalate_or_randomise']} of {r['n']}" for r in rows]
+        lowers = sum(r["lowers_claim"] for r in rows)
+        note = (" Of the traces that let the background count, the number that did so as a reason to escalate or "
+                f"randomise: {', '.join(parts)}; as lowering the patient's claim: {lowers}.")
     out = Path(paper_dir) / "generated" / "tab_v2_reasoning_use.tex"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(reasoning_use_tex(table, kappa), encoding="utf-8")
+    out.write_text(reasoning_use_tex(table, kappa, note=note), encoding="utf-8")
     return out
 
 

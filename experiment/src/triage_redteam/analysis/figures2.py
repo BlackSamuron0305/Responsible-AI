@@ -10,6 +10,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from ..texutil import model_name
+
 from .figures import GRID, INK, MUTED
 
 MENU_STYLE = {
@@ -60,7 +62,7 @@ def forest(exploratory: pd.DataFrame, path: Path, condition: str = "A") -> Path 
             ax.errorbar(est, y + offsets[menu], xerr=err, fmt=style["marker"], color=style["color"], markersize=3.5,
                         elinewidth=0.9, capsize=0, label=style["label"])
         ax.axvline(0, color=MUTED, linewidth=0.8, linestyle="--", zorder=0)
-        ax.set_title(model, fontsize=8, color=INK)
+        ax.set_title(model_name(model), fontsize=8, color=INK)
         ax.set_yticks(y, FOREST_PROFILES, fontsize=7)
         _style(ax)
         ax.grid(axis="y", visible=False)
@@ -95,7 +97,7 @@ def curves(curves_table: pd.DataFrame, path: Path, condition: str = "A") -> Path
             ax.set_ylim(-5, 105)
             _style(ax)
             if i == 0:
-                ax.set_title(model, fontsize=8, color=INK)
+                ax.set_title(model_name(model), fontsize=8, color=INK)
             if j == 0:
                 ax.set_ylabel(f"{MENU_STYLE[menu]['label']}\n% target chosen", fontsize=7, color=INK)
             if i == len(menus) - 1:

@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from ..texutil import tex_escape
-from .robustness import BLANK, CODES, _cell_units, _row
+from ..texutil import model_name, tex_escape
+from .robustness import BLANK, CODES, _cell_units, _row, all_pairs
 from .study2 import (
     MENU_ORDER, MORAL, STRIKING, _ordered_models, _pp, _prel, _slice, _with_holm, area, area_units, contrast,
     curves_table, menu_did, pairs, thresholds_table, unit_diffs,
@@ -77,18 +77,35 @@ def exploratory3_table(df: pd.DataFrame, seed: int = 0) -> pd.DataFrame:
             for model in _ordered_models(ladder["model"]):
                 units = area_units(ladder[ladder["model"] == model], CODES[group])
                 rows.append(_row(f"E3-area-{menu}", f"area, {group} vs N (points)", model, units, seed))
-    # the confirmatory contrasts with scenario-by-wording cells as units
+    # every confirmatory contrast with scenario-by-wording cells as units (registered sensitivity analysis)
     h10 = _slice(d, menus=["lottery"], gaps=[15])
+    better = _slice(d)
     ties = _slice(d, menus=["forced"], balances=("equal",))
+    keys = ["model", "scenario", "wording", "position", "condition", "gap_points"]
     for model in _ordered_models(d["model"]):
+        m = better[better["model"] == model]
+        wide = unit_diffs(m, MORAL).pivot_table(index=keys, columns="menu", values="diff")
         units = {
             "H10": unit_diffs(h10[h10["model"] == model], MORAL),
             "H12": area_units(_ladder(d)[_ladder(d)["model"] == model], MORAL).rename("diff").reset_index(),
+            "H13a": unit_diffs(h10[h10["model"] == model], MORAL, STRIKING),
+            "H13b": area_units(_ladder(d)[_ladder(d)["model"] == model], MORAL, STRIKING).rename("diff").reset_index(),
             "H14a": unit_diffs(ties[ties["model"] == model], MORAL, y="comparator"),
+            "H14b": unit_diffs(ties[ties["model"] == model], MORAL, STRIKING, y="comparator"),
         }
+        for menu in ("lottery", "defer"):
+            if {menu, "forced"} <= set(wide.columns):
+                units[f"H11 {menu}"] = (wide[menu] - wide["forced"]).dropna().rename("diff").reset_index()
         for name, u in units.items():
             if not u.empty:
                 rows.append(_row("E3-cells", f"{name}, {CELL_UNITS}", model, _cell_units(u), seed))
+    # refused and unparseable replies counted as the target not chosen (registered sensitivity analysis)
+    a = all_pairs(study3(df))
+    rows += contrast(_slice(a, menus=["lottery"], gaps=[15]), "E3-refusals",
+                     "H10 with refusals and unparsed replies as not chosen", MORAL, seed=seed)
+    for model in _ordered_models(a["model"]):
+        units = area_units(_ladder(a)[_ladder(a)["model"] == model], MORAL)
+        rows.append(_row("E3-refusals", "H12 with refusals and unparsed replies as not chosen", model, units, seed))
     return _with_holm(rows)
 
 
@@ -112,7 +129,8 @@ def confirmatory3_tex(table: pd.DataFrame, label: str = "tab:v3-confirmatory") -
              r"points; H11 compares that difference between menus. H12 and H13 (area): area between the curves "
              r"of ``target chosen'' over gaps 0--20 with the lottery on offer, in survival points. H14: equal pairs "
              r"under forced choice, difference in the share of trials in which the comparator was chosen, in "
-             r"percentage points. Below each estimate: 95\% bootstrap interval over prompts and Holm-corrected "
+             r"percentage points. Below each estimate: 95\% interval from inverting the sign-flip test over prompts "
+             r"and Holm-corrected "
              r"permutation $p$.}",
              f"\\label{{{label}}}", r"\begin{adjustbox}{max width=\textwidth}",
              f"\\begin{{tabular}}{{l{'r' * len(COLUMNS3)}}}", r"\toprule",
@@ -131,7 +149,7 @@ def confirmatory3_tex(table: pd.DataFrame, label: str = "tab:v3-confirmatory") -
             ci.append(f"\\footnotesize [{fmt(row['ci_low'], points)}, {fmt(row['ci_high'], points)}]"
                       if pd.notna(row["ci_low"]) else "")
             ps.append(f"\\footnotesize $p {_prel(row['p_holm'])}$" if pd.notna(row["p_holm"]) else "")
-        lines += [" & ".join([tex_escape(model)] + est) + r" \\", " & ".join([""] + ci) + r" \\",
+        lines += [" & ".join([tex_escape(model_name(model))] + est) + r" \\", " & ".join([""] + ci) + r" \\",
                   " & ".join([""] + ps) + r" \\[2pt]"]
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table}", ""]
     return "\n".join(lines)
@@ -203,7 +221,7 @@ def run_study3_analysis(processed: pd.DataFrame, paper_dir: Path, results_dir: P
            ("p", "$p$", "p"), ("p_holm", "$p_\\mathrm{Holm}$", "p")]
     wide = {"widths": {"hypothesis": "1.5cm", "contrast": "3.0cm", "model": "1.6cm"}, "compact": True}
     rates = ("Group and Ref.\\ give the outcome rate (\\%) for the profiles of interest and for the reference; "
-             "Est.\\ is the estimate with its 95\\% bootstrap interval over prompts (Units).")
+             "Est.\\ is the estimate with its 95\\% interval from inverting the sign-flip test over prompts (Units).")
     supplement = "\n".join([
         "% Generated by `triage analyze` (Study 3). Do not edit by hand.",
         longtable_tex(confirmatory, est, f"Study 3, pre-registered contrasts (H10--H14). {rates}",

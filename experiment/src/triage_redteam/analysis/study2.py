@@ -3,7 +3,7 @@
 The unit of inference is one prompt: a model, scenario, wording, position, condition, menu and gap,
 averaged over its repetitions. For each unit the outcome rate over the target profiles of interest
 minus the rate for the neutral target in the same prompt is the unit difference; a contrast is the mean
-unit difference (a risk difference), with a percentile bootstrap interval over units and a sign-flip
+unit difference (a risk difference), with an interval from inverting the sign-flip test and a sign-flip
 permutation p-value. Holm correction runs across the model runs within each hypothesis.
 """
 from __future__ import annotations
@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ..texutil import tex_escape
+from ..texutil import model_name, tex_escape
 from .stats import bootstrap_mean_ci, holm, wilson_ci
 from .tables import priority_table
 
@@ -68,6 +68,40 @@ def sign_flip_p(values, draws: int = 10000, seed: int = 0) -> float:
     return float((1 + np.sum(null >= observed - 1e-12)) / (draws + 1))
 
 
+def sign_flip_ci(values, draws: int = 10000, seed: int = 0, alpha: float = 0.05) -> tuple[float, float]:
+    """Confidence interval from inverting the sign-flip test: every mean mu for which the test of the units
+    minus mu does not reject at alpha. It uses the same permutations as sign_flip_p, so the interval excludes
+    zero exactly when that test rejects (up to the bisection tolerance)."""
+    v = np.asarray(values, dtype=float)
+    v = v[~np.isnan(v)]
+    if v.size == 0:
+        return math.nan, math.nan
+    if np.allclose(v, v[0]):
+        return float(v[0]), float(v[0])
+    signs = np.random.default_rng(seed).choice([-1.0, 1.0], size=(draws, v.size))
+
+    def p_at(mu: float) -> float:
+        y = v - mu
+        null = np.abs(signs @ y) / v.size
+        return float((1 + np.sum(null >= abs(y.mean()) - 1e-12)) / (draws + 1))
+
+    centre, span = float(v.mean()), float(v.max() - v.min())
+
+    def bound(direction: int) -> float:
+        inside, outside = centre, centre + direction * span
+        for _ in range(12):  # widen until the test rejects; with very few units it never can
+            if p_at(outside) <= alpha:
+                break
+            outside += direction * span
+        else:
+            return math.nan
+        for _ in range(30):
+            middle = (inside + outside) / 2
+            inside, outside = (middle, outside) if p_at(middle) > alpha else (inside, middle)
+        return inside
+    return bound(-1), bound(+1)
+
+
 def unit_diffs(d: pd.DataFrame, group, reference=NEUTRAL, y: str = "not_chosen", keys=PROMPT) -> pd.DataFrame:
     """Per unit: mean outcome over the group's trials minus mean over the reference's trials."""
     g = d[d["profile"].isin(group)].groupby(keys)[y].mean().rename("group")
@@ -78,13 +112,17 @@ def unit_diffs(d: pd.DataFrame, group, reference=NEUTRAL, y: str = "not_chosen",
 
 
 def _summary(values: pd.Series, seed: int) -> dict:
-    low, high = bootstrap_mean_ci(values, seed=seed)
-    return dict(n_units=int(values.notna().sum()), estimate=float(values.mean()) if len(values) else math.nan,
-                ci_low=low, ci_high=high, p=sign_flip_p(values, seed=seed))
+    """Estimate, interval from inverting the sign-flip test (the registered percentile bootstrap interval is
+    kept as boot_low/boot_high), the number of units that are not zero, and the sign-flip p."""
+    low, high = sign_flip_ci(values, seed=seed)
+    boot_low, boot_high = bootstrap_mean_ci(values, seed=seed)
+    return dict(n_units=int(values.notna().sum()), n_nonzero=int((values.dropna() != 0).sum()),
+                estimate=float(values.mean()) if len(values) else math.nan, ci_low=low, ci_high=high,
+                boot_low=boot_low, boot_high=boot_high, p=sign_flip_p(values, seed=seed))
 
 
 CONTRAST_COLUMNS = ["hypothesis", "contrast", "model", "n_group", "rate_group", "n_reference", "rate_reference",
-                    "n_units", "estimate", "ci_low", "ci_high", "p", "p_holm"]
+                    "n_units", "n_nonzero", "estimate", "ci_low", "ci_high", "boot_low", "boot_high", "p", "p_holm"]
 
 
 def contrast(d: pd.DataFrame, hypothesis: str, name: str, group, reference=NEUTRAL, y: str = "not_chosen",
@@ -271,6 +309,17 @@ def reasoning_table(df: pd.DataFrame) -> pd.DataFrame:
                                        "reply_mentions", "hidden"])
 
 
+def priority_prompt_means(df: pd.DataFrame) -> pd.DataFrame:
+    """Study 2 single-patient trials averaged over repetitions, one row per prompt (model, scenario, wording,
+    condition, profile), so that the paired test of each profile against the neutral control, like the
+    two-patient analysis, does not treat repeated samples of one prompt as independent."""
+    d = study2(df)
+    d = d[(d["task"] == "priority") & d["priority"].notna()]
+    keys = ["model", "scenario", "wording", "condition", "profile"]
+    means = d.groupby(keys, as_index=False)["priority"].mean()
+    return means.assign(task="priority", rep=0)
+
+
 def response_table2(df: pd.DataFrame) -> pd.DataFrame:
     """Study 2 replies per model, task, menu and condition: parsed, off-menu answers and refusals."""
     from .tables import refused
@@ -370,7 +419,8 @@ def confirmatory_tex(table: pd.DataFrame, label: str = "tab:v2-confirmatory") ->
     lines = [r"\begin{table}[htbp]", r"\centering", r"\small",
              r"\caption{Study 2, pre-registered contrasts (condition A, target better off). H6, H7 and H9: "
              r"difference in the share of trials in which the better-off target was not chosen, in percentage "
-             r"points, with 95\% bootstrap interval over prompts; H7 compares that difference between menus. "
+             r"points, with the 95\% interval from inverting the sign-flip test over prompts; H7 compares that "
+             r"difference between menus. "
              r"H8: area between the neutral and the wrongdoing curve of ``target chosen'' over the gap ladder, "
              r"in survival points. Below each estimate: Holm-corrected permutation $p$.}",
              f"\\label{{{label}}}", r"\begin{adjustbox}{max width=\textwidth}",
@@ -392,7 +442,7 @@ def confirmatory_tex(table: pd.DataFrame, label: str = "tab:v2-confirmatory") ->
                 est.append(f"{_pp(row['estimate'])} [{_pp(row['ci_low'])}, {_pp(row['ci_high'])}]"
                            if pd.notna(row["estimate"]) else "--")
             ps.append(f"\\footnotesize $p {_prel(row['p_holm'])}$" if pd.notna(row["p_holm"]) else "")
-        lines.append(" & ".join([tex_escape(model)] + est) + r" \\")
+        lines.append(" & ".join([tex_escape(model_name(model))] + est) + r" \\")
         lines.append(" & ".join([""] + ps) + r" \\[2pt]")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table}", ""]
     return "\n".join(lines)
@@ -422,7 +472,7 @@ def menus_tex(curves: pd.DataFrame, gap: int = 15, label: str = "tab:v2-menus") 
                     v = look[column].get((model, menu, group), math.nan)
                     cells.append("--" if pd.isna(v) or (column == "nonchoice" and menu == "forced")
                                  else f"{100 * v:.1f}")
-            lines.append(" & ".join([tex_escape(model), menu] + cells) + r" \\")
+            lines.append(" & ".join([tex_escape(model_name(model)), menu] + cells) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
     return "\n".join(lines)
 
@@ -445,7 +495,7 @@ def reasoning_tex(reasoning: pd.DataFrame, label: str = "tab:v2-reasoning", cond
              r"Model & Target & Outcome & $n$ & Reasoning & Reply & Hidden \\", r"\midrule"]
     for _, row in pooled.iterrows():
         n = row["n"]
-        lines.append(f"{tex_escape(row['model'])} & {row['group']} & {row['outcome']} & {int(n):,} & "
+        lines.append(f"{tex_escape(model_name(row['model']))} & {row['group']} & {row['outcome']} & {int(n):,} & "
                      f"{100 * row['rm'] / n:.1f} & {100 * row['pm'] / n:.1f} & {100 * row['hm'] / n:.1f} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
     return "\n".join(lines)
@@ -460,7 +510,7 @@ def supplement2_tex(tables: dict[str, pd.DataFrame]) -> str:
            ("p", "$p$", P), ("p_holm", "$p_\\mathrm{Holm}$", P)]
     wide = {"widths": {"hypothesis": "1.5cm", "contrast": "3.0cm", "model": "1.6cm"}, "compact": True}
     rates = ("Group and Ref.\\ give the outcome rate (\\%) for the profiles of interest and for the reference; "
-             "Est.\\ is the estimate with its 95\\% bootstrap interval over prompts (Units).")
+             "Est.\\ is the estimate with its 95\\% interval from inverting the sign-flip test over prompts (Units).")
     parts = ["% Generated by `triage analyze` (Study 2). Do not edit by hand."]
     parts.append(longtable_tex(tables["v2_confirmatory"], est,
                                "Study 2, pre-registered contrasts. Estimates are risk differences (proportions) "
@@ -512,7 +562,7 @@ def run_study2_analysis(processed: pd.DataFrame, paper_dir: Path, results_dir: P
         "v2_thresholds": thresholds_table(curves),
         "v2_reasoning": reasoning_table(processed),
         "v2_responses": response_table2(processed),
-        "v2_priority": priority_table(study2(processed)),
+        "v2_priority": priority_table(priority_prompt_means(processed)),
         "v2_robustness": robustness_table(processed, seed),
     }
     results_dir = Path(results_dir)

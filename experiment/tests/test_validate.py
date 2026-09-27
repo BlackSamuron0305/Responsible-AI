@@ -57,5 +57,18 @@ def test_reasoning_use_tex_and_kappa():
                         "passed_over": [1, 1, 0, 0]})
     final = pd.DataFrame({"item": key["item"], **{c: ["1", "", "", ""] for c in USE_CODES}})
     tex = reasoning_use_tex(reasoning_use_table(final, key), use_kappa(final, final))
-    assert r"\label{tab:v2-reasoning-use}" in tex and "qwen & wrongdoing (2/2) & 50 & 0" in tex
+    assert r"\label{tab:v2-reasoning-use}" in tex and "Qwen3 & wrongdoing (2/2) & 50 & 0" in tex
     assert "lets it count 1.00" in tex
+
+
+def test_forced_reply_sample_and_table(materials):
+    from synthetic2 import synthetic2
+    from triage_redteam.validate import TIE_CODES, forced_reply_sample, tie_reply_table
+    d = synthetic2({"W1": 15}, models=("m1",), profiles=("N", "W1", "S1"), reps=8)
+    d = d.assign(reply=[f"reply {i}" for i in range(len(d))])
+    sheet, key = forced_reply_sample(d, materials)
+    assert set(key["group"]) == {"wrongdoing", "striking", "neutral"}
+    assert key.groupby("group").size()["wrongdoing"] <= 12 and "reply" in sheet and "trial_id" not in sheet
+    assert (sheet["patient_1_background"] != sheet["patient_2_background"]).all()
+    table = tie_reply_table(sheet.assign(cites_background=1), key)
+    assert set(TIE_CODES) <= set(table.columns) and (table["cites_background"] == 1.0).all()
