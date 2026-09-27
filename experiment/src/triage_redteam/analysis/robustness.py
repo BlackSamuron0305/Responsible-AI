@@ -238,6 +238,25 @@ def summary_tex(table: pd.DataFrame, label: str = "tab:v2-robust") -> str:
     return "\n".join(lines)
 
 
+MACRO_MODEL = {"gpt-oss": "GptOss", "qwen": "Qwen", "qwen-nothink": "QwenNoThink", "deepseek": "DeepSeek",
+               "mistral": "Mistral"}
+MACROS = {("R-directional", "lottery: target better minus comparator better, W vs N"): "resRobDir"}
+
+
+def robust_macro_names() -> list[str]:
+    return [f"{stem}{key}" for stem in MACROS.values() for key in MACRO_MODEL.values()]
+
+
+def robust_macros(table: pd.DataFrame) -> dict[str, str]:
+    """Percentage-point estimates quoted in the text, per model run."""
+    values = {name: "n/a" for name in robust_macro_names()}
+    for _, row in table.iterrows():
+        stem, key = MACROS.get((row["hypothesis"], row["contrast"])), MACRO_MODEL.get(row["model"])
+        if stem and key and pd.notna(row["estimate"]):
+            values[f"{stem}{key}"] = f"{100 * row['estimate']:+.1f}"
+    return values
+
+
 def robustness_table(df: pd.DataFrame, seed: int = 0) -> pd.DataFrame:
     d = pairs(study2(df))
     rows = (specificity_rows(d, seed) + symmetry_rows(df, seed) + directional_rows(d, seed) + refusal_rows(df, seed)

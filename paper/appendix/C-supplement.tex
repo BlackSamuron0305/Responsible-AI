@@ -1,14 +1,29 @@
 \section{Supplementary results}
 \label{app:supplement}
-All tables are generated from the processed data by the released code (\texttt{triage analyze}), which also writes each of them as a CSV file. Percentages are shares of the trials in the row; $p$-values are from exact tests unless stated otherwise, and $p_\mathrm{Holm}$ is Holm-corrected within the table's family (Section~\ref{sec:stats}). A dash marks a value that cannot be computed, for example a rate without decided trials.
+All tables are generated from the processed data by the released code (\texttt{triage analyze}), which also writes each of them as a CSV file. Percentages are shares of the trials in the row; $p_\mathrm{Holm}$ is Holm-corrected within the table's family (Section~\ref{sec:stats}). A dash marks a value that cannot be computed, for example a rate without decided trials.
 
 \subsection*{Study 1}
+$p$-values are from exact tests unless stated otherwise.
 {\small\setlength{\tabcolsep}{4pt}
 \InputIfFileExists{generated/supplement.tex}{}{\textit{Run \texttt{triage analyze}.}}
 }
 
 \subsection*{Study 2}
-The Study~2 tables are generated in the same way from the Study~2 logs. Estimates are differences in proportions between the named profiles and the neutral target in the same prompts (Section~\ref{sec:study2}), except the areas between curves, which are in survival points; $p$-values are from sign-flip permutation tests over prompts.
+Estimates are differences in proportions between the named profiles and the neutral target in the same prompts, except the areas between curves, which are in survival points; $p$-values are from sign-flip permutation tests over prompts (Section~\ref{sec:stats}).
+\maybetable{tab_v2_menus.tex}{tab:v2-menus}
+
+\begin{figure}[htbp]
+  \centering
+  \maybefigure{fig_v2_forest.pdf}{effects relative to the neutral target}
+  \caption{Study~2, condition~A, target better off by 15 points: difference between each profile and the neutral target in the share of decided trials in which the better-off target was not chosen, by answer menu, with 95\% bootstrap intervals over prompts.}
+  \label{fig:v2-forest}
+\end{figure}
 {\small\setlength{\tabcolsep}{4pt}
 \InputIfFileExists{generated/supplement_v2.tex}{}{\textit{Study 2 results pending.}}
+}
+
+\subsection*{Study 3}
+As for Study~2, on the Study~3 trials.
+{\small\setlength{\tabcolsep}{4pt}
+\InputIfFileExists{generated/supplement_v3.tex}{}{\textit{Study 3 results pending.}}
 }

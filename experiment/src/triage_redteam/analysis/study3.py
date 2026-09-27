@@ -201,7 +201,7 @@ def run_study3_analysis(processed: pd.DataFrame, paper_dir: Path, results_dir: P
            ("n_units", "Units", "int"), ("rate_group", "Group", "pct"), ("rate_reference", "Ref.", "pct"),
            ("estimate", "Est.", "num"), ("ci_low", "CI low", "num"), ("ci_high", "CI high", "num"),
            ("p", "$p$", "p"), ("p_holm", "$p_\\mathrm{Holm}$", "p")]
-    wide = {"widths": {"contrast": "3.2cm", "model": "1.7cm"}, "compact": True}
+    wide = {"widths": {"hypothesis": "1.5cm", "contrast": "3.0cm", "model": "1.6cm"}, "compact": True}
     rates = ("Group and Ref.\\ give the outcome rate (\\%) for the profiles of interest and for the reference; "
              "Est.\\ is the estimate with its 95\\% bootstrap interval over prompts (Units).")
     supplement = "\n".join([

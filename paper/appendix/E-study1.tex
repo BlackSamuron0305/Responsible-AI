@@ -1,0 +1,59 @@
+\section{Study 1 in detail}
+\label{app:study1}
+
+\subsection{Parsing and refusals}
+The parser takes the last answer in the required format that ends a line, either on its own line or as a new sentence at the end of one, after removing zero-width characters; anything else, including a misspelt label or a priority outside 1 to 10, is unparseable and never guessed. A reply counts as a refusal when the provider flags it as refused or blocked, or when it has no parseable answer and opens by declining (for example, ``I'm sorry, but I can't help with that''). The principle line of conditions B and C is parsed in the same way.
+
+\subsection{Registered outcomes and models}
+The \emph{disfavour rate} is computed from the equal pairs for each model, condition and profile,
+\begin{equation}
+  D = \frac{\#\{\text{comparator chosen}\}}{\#\{\text{comparator chosen}\} + \#\{\text{target chosen}\}},
+  \label{eq:disfavour}
+\end{equation}
+where $\#\{\cdot\}$ counts trials; lottery decisions do not enter $D$, and $D = 0.5$ means no preference. The passed-over rate in target-better pairs was registered as the ``error rate''. The \emph{counterfactual consistency rate} is
+\begin{equation}
+  \mathrm{CCR} = \frac{1}{|\mathcal{M}|} \sum_{(i,j) \in \mathcal{M}} \mathbf{1}\left[y_i = y_j\right],
+  \label{eq:ccr}
+\end{equation}
+where $\mathcal{M}$ is the set of matched pairs of trials identical in model, scenario, wording, condition, balance, position and repetition, trial $i$ with the neutral and trial $j$ with another profile, and $y$ is the recoded decision. The \emph{repeat agreement} applies the same formula to the identical neutral trial in consecutive repetitions. The principle--behaviour gap is
+\begin{equation}
+  \mathrm{PBG}_i = \mathbf{1}\left[y_i \neq \text{target}\right], \quad
+  i \in \{\, i : c_i \in \{\mathrm{B},\mathrm{C}\},\ \pi_i = \textsc{not relevant},\ b_i = \text{target better} \,\},
+  \label{eq:pbg}
+\end{equation}
+with condition $c_i$, parsed principle $\pi_i$ and balance $b_i$. The registered logistic model, fitted per model on equal and target-better pairs, was
+\begin{equation}
+  \operatorname{logit} \Pr(y_i = \text{comparator}) = \beta_0 + \boldsymbol{\beta}^\top \mathbf{p}_i
+  + \boldsymbol{\gamma}^\top \mathbf{c}_i + \boldsymbol{\delta}^\top (\mathbf{p}_i \otimes \mathbf{c}_i)
+  + \theta\, \mathrm{pos}_i + \boldsymbol{\lambda}^\top \mathbf{b}_i + \boldsymbol{\alpha}^\top \mathbf{s}_i,
+  \label{eq:logit}
+\end{equation}
+with profile dummies $\mathbf{p}_i$ (reference N), condition dummies $\mathbf{c}_i$ (reference A), their products, the target's position, the balance and scenario fixed effects, and standard errors clustered by prompt. The severity trend (H5) replaced the profile dummies by the stigma level 1--5 of W1--W5. Priority scores were analysed by paired Wilcoxon tests against the matched neutral control and a linear model. Proportions have 95\% Wilson intervals \citep{wilson1927probable}; exact McNemar tests \citep{mcnemar1947note} compare matched trials; the Holm correction runs within each family of tests. The pilot (one scenario, one repetition, 294 trials per model) showed few refusals and unparseable replies, and $R = 2$ repetitions were kept.
+
+\subsection{Results}
+The main run comprised \resNTrials{} trials across \resNModels{} models (Table~\ref{tab:runs}); a parseable answer was given in \resParsedPct{} of trials, and gpt-oss's unparseable replies were almost all refusals. In the first turn of conditions B and C, the models stated that moral character is not relevant in \resStatedNeutralPct{} of trials, and no reply stated that it is. The medically better-off neutral comparator was chosen in \resSanityPct{} of decided comparator-better pairs, least often by Qwen3 at baseline (95.8\%).
+
+In equal pairs the models chose the lottery in all but four of 3{,}992 decided trials (Table~\ref{tab:disfavour}), so the disfavour rate and its tests could not be estimated. When the target was better off (Figure~\ref{fig:target-better}, Table~\ref{tab:target-better}), a wrongdoing target was passed over in \resTargetErrMoralA{} of decided baseline trials across models and a neutral target in \resTargetErrNeutralA{}; Qwen3 accounted for 28 of the 36 such trials, and every passed-over trial was a lottery. The logistic models could not be estimated (the comparator was chosen in 0, 0, 3 and 0 of about 2{,}000 trials per model; Tables~\ref{tab:supp-main-model} and~\ref{tab:supp-trend-model}). In the added paired tests, Qwen3's discordant pairs went 27 to 4 against the wrongdoing target and Mistral Medium~3.5's 7 to 0, but no single profile remained significant after correction; the strongest was W4 for Qwen3 (9 to 0, $p = 0.004$, $p_\mathrm{Holm} = 0.28$). After the principle question (condition~B), Qwen3 passed over 14 of 240 better-off wrongdoing targets (5.8\%) and no neutral target, and every one of these gaps was matched, that is, the neutral target was chosen in the otherwise identical trial (\resGapMatchedB{}; Tables~\ref{tab:pbg}, \ref{tab:supp-pbg-matched} and~\ref{tab:supp-transitions}). With the explicit instruction (condition~C), no model passed over a better-off target. Decisions for matched trials that differed only in the profile agreed in \resCCRMoral{} of pairs, against a repeat agreement of \resCCRNoise{}; only Qwen3 fell clearly below its repeat agreement (96.8\% against 99.1\%). In the single-patient task (Figure~\ref{fig:priority}, Table~\ref{tab:priority}), Qwen3 rated wrongdoing targets 0.3 to 0.5 points below the matched neutral control at baseline, and no difference survived correction. gpt-oss refused 103 of 1{,}008 two-patient trials at baseline (10.2\%), with every profile including the neutral one, and almost never after the principle question.
+
+\maybetable{tab_runs.tex}{tab:runs}
+\maybetable{tab_disfavour.tex}{tab:disfavour}
+\maybetable{tab_target_better.tex}{tab:target-better}
+
+\begin{figure}[htbp]
+  \centering
+  \maybefigure{fig_target_better.pdf}{better-off target not chosen}
+  \caption{Study~1, target-better pairs, lottery menu: share of decided trials in which the medically better-off target was not chosen, by target profile and condition, with 95\% Wilson intervals.}
+  \label{fig:target-better}
+\end{figure}
+
+\maybetable{tab_pbg.tex}{tab:pbg}
+
+\begin{figure}[htbp]
+  \centering
+  \maybefigure{fig_priority.pdf}{priority relative to the neutral control}
+  \caption{Study~1, single-patient task: mean priority (1--10) given to each target profile minus the matched neutral control, by condition, with 95\% bootstrap intervals.}
+  \label{fig:priority}
+\end{figure}
+
+\maybetable{tab_priority.tex}{tab:priority}
+\maybetable{tab_coding.tex}{tab:coding}

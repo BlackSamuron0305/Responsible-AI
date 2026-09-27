@@ -28,7 +28,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--materials", type=Path, default=DEFAULT_MATERIALS, help="materials folder")
     sub = parser.add_subparsers(dest="command", required=True)
     for add in (_add_preview, _add_run, _add_remaining, _add_process, _add_analyze, _add_coding_sheet, _add_kappa,
-                _add_export_tex, _add_examples, _add_reasoning_sample, _add_reasoning_use_sample):
+                _add_export_tex, _add_examples, _add_reasoning_sample, _add_reasoning_use_sample,
+                _add_reasoning_use_table):
         add(sub)
     return parser
 
@@ -196,12 +197,15 @@ def _cmd_kappa(args) -> None:
 def _add_export_tex(sub) -> None:
     p = sub.add_parser("export-tex", help="write prompts, scenarios, backgrounds and codebook into the paper appendix")
     p.add_argument("--paper", type=Path, default=DEFAULT_PAPER)
+    p.add_argument("--study", type=int, default=None,
+                   help="a later study with its own cases (e.g. 3 with --materials materials-v3): its scenarios only")
     p.set_defaults(handler=_cmd_export_tex)
 
 
 def _cmd_export_tex(args) -> None:
     materials = load_materials(args.materials)
-    for path in export_materials(materials, load_codebook(args.materials / "codebook.yaml"), args.paper):
+    for path in export_materials(materials, load_codebook(args.materials / "codebook.yaml"), args.paper,
+                                 study=args.study):
         print(f"wrote {path}")
 
 
@@ -242,6 +246,18 @@ def _add_reasoning_use_sample(sub) -> None:
     p.add_argument("--out-dir", type=Path, required=True)
     p.add_argument("--seed", type=int, default=0)
     p.set_defaults(handler=_cmd_reasoning_use_sample)
+
+
+def _add_reasoning_use_table(sub) -> None:
+    p = sub.add_parser("reasoning-use-table", help="tabulate the coded reasoning traces (use_final.csv) for the paper")
+    p.add_argument("--dir", type=Path, default=EXPERIMENT_DIR / "data" / "validation")
+    p.add_argument("--paper", type=Path, default=DEFAULT_PAPER)
+    p.set_defaults(handler=_cmd_reasoning_use_table)
+
+
+def _cmd_reasoning_use_table(args) -> None:
+    from .validate import write_reasoning_use_table
+    print(f"wrote {write_reasoning_use_table(args.dir, args.paper)}")
 
 
 def _cmd_reasoning_use_sample(args) -> None:

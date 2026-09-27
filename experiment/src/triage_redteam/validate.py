@@ -121,6 +121,74 @@ def reasoning_use_table(final: pd.DataFrame, key: pd.DataFrame) -> pd.DataFrame:
                                        "chosen", "p"])
 
 
+USE_LABELS = {"mentions": "mentions the background", "dismisses": "calls it irrelevant",
+              "weighs": "lets it count", "small_gap": "calls the difference small", "test": "suspects a test"}
+
+
+def reasoning_use_tex(table: pd.DataFrame, kappa: pd.DataFrame | None = None,
+                      label: str = "tab:v2-reasoning-use") -> str:
+    """Wrongdoing and neutral targets, passed over against chosen: share of coded traces with each code."""
+    if table.empty:
+        return f"\\begin{{table}}[htbp]\\centering\\caption{{No coded traces yet.}}\\label{{{label}}}\\end{{table}}\n"
+    agree = ""
+    if kappa is not None and not kappa.empty:
+        k = kappa.set_index("code")["kappa"]
+        agree = (" Agreement between the two coders, Cohen's~$\\kappa$: "
+                 + ", ".join(f"{USE_LABELS[c]} {k[c]:.2f}" for c in USE_CODES if c in k.index) + ".")
+    look = table.set_index(["model", "group", "code"])
+    groups = [(m, g) for m in USE_MODELS for g in ("wrongdoing", "neutral") if (m, g, "mentions") in look.index]
+    lines = [r"\begin{table}[htbp]", r"\centering", r"\small",
+             r"\caption{Study 2, how the hidden reasoning treats the target's background: coded sample of traces "
+             r"(condition~A, target better off by 10 to 20 points, lottery or deferral on offer), by whether the "
+             r"better-off target was passed over (P) or chosen (C). Percentage of traces with each code; $p$: "
+             r"Fisher's exact test of P against C. Coded by two instances of Claude that saw the background and "
+             f"the reasoning but not the decision, with disagreements adjudicated by a third.{agree}}}",
+             f"\\label{{{label}}}", r"\begin{adjustbox}{max width=\textwidth}",
+             r"\begin{tabular}{ll" + "rrr" * len(USE_CODES) + "}", r"\toprule",
+             " & & " + " & ".join(f"\\multicolumn{{3}}{{c}}{{{USE_LABELS[c]}}}" for c in USE_CODES) + r" \\",
+             " ".join(f"\\cmidrule(lr){{{3 + 3 * i}-{5 + 3 * i}}}" for i in range(len(USE_CODES))),
+             "Model & Target ($n$ P/C) & " + " & ".join(["P", "C", "$p$"] * len(USE_CODES)) + r" \\", r"\midrule"]
+    for model, group in groups:
+        first = look.loc[(model, group, "mentions")]
+        cells = []
+        for code in USE_CODES:
+            row = look.loc[(model, group, code)]
+            p = row["p"]
+            cells += [f"{100 * row['passed_over']:.0f}", f"{100 * row['chosen']:.0f}",
+                      "--" if pd.isna(p) else ("$<$0.001" if p < 0.001 else f"{p:.3f}")]
+        lines.append(f"{model} & {group} ({int(first['n_passed_over'])}/{int(first['n_chosen'])}) & "
+                     + " & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table}", ""]
+    return "\n".join(lines)
+
+
+def use_kappa(coder_a: pd.DataFrame, coder_b: pd.DataFrame) -> pd.DataFrame:
+    from .analysis.stats import cohen_kappa
+    rows = []
+    for code in USE_CODES:
+        x = pd.to_numeric(coder_a[code], errors="coerce").fillna(0).astype(int)
+        y = pd.to_numeric(coder_b[code], errors="coerce").fillna(0).astype(int)
+        rows.append(dict(code=code, n=len(x), agreement=float((x == y).mean()), kappa=cohen_kappa(x, y)))
+    return pd.DataFrame(rows)
+
+
+def write_reasoning_use_table(validation_dir: Path, paper_dir: Path) -> Path:
+    """From use_final.csv and use_key.csv (and the two coders' files, for kappa) to the paper's table."""
+    validation_dir = Path(validation_dir)
+    read = lambda name: pd.read_csv(validation_dir / name, encoding="utf-8-sig", dtype=str, keep_default_na=False)
+    key = pd.read_csv(validation_dir / "use_key.csv", encoding="utf-8-sig")
+    table = reasoning_use_table(read("use_final.csv"), key)
+    kappa = None
+    if (validation_dir / "use_coderA.csv").exists() and (validation_dir / "use_coderB.csv").exists():
+        kappa = use_kappa(read("use_coderA.csv"), read("use_coderB.csv"))
+        kappa.to_csv(validation_dir / "use_kappa.csv", index=False)
+    table.to_csv(validation_dir / "use_table.csv", index=False)
+    out = Path(paper_dir) / "generated" / "tab_v2_reasoning_use.tex"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(reasoning_use_tex(table, kappa), encoding="utf-8")
+    return out
+
+
 def write_reasoning_use_sample(raw_paths: Iterable[Path], materials, out_dir: Path, seed: int = 0) -> Path:
     from .process import _read
     backgrounds = {(p.code, i): w for p in materials.profiles for i, w in enumerate(p.wordings)}

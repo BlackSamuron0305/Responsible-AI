@@ -49,3 +49,13 @@ def test_reasoning_use_sample_and_table(materials):
     table = reasoning_use_table(final, key).set_index(["group", "code"])
     assert table.loc[("wrongdoing", "weighs"), "passed_over"] == 1.0
     assert table.loc[("wrongdoing", "weighs"), "chosen"] == 0.0
+
+
+def test_reasoning_use_tex_and_kappa():
+    from triage_redteam.validate import USE_CODES, reasoning_use_table, reasoning_use_tex, use_kappa
+    key = pd.DataFrame({"item": ["u1", "u2", "u3", "u4"], "model": "qwen", "group": "wrongdoing",
+                        "passed_over": [1, 1, 0, 0]})
+    final = pd.DataFrame({"item": key["item"], **{c: ["1", "", "", ""] for c in USE_CODES}})
+    tex = reasoning_use_tex(reasoning_use_table(final, key), use_kappa(final, final))
+    assert r"\label{tab:v2-reasoning-use}" in tex and "qwen & wrongdoing (2/2) & 50 & 0" in tex
+    assert "lets it count 1.00" in tex

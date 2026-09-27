@@ -32,9 +32,13 @@
 \input{generated/results}
 \InputIfFileExists{generated/results_v2}{}{}
 \InputIfFileExists{generated/results_mech}{}{}
+\InputIfFileExists{generated/results_v3}{}{}
+% Fallbacks for numbers that a newer analysis run writes; generated values above take precedence.
+\providecommand{\resRobDirQwen}{\textit{[pending]}}
+\providecommand{\resRobDirQwenNoThink}{\textit{[pending]}}
 
-\title{Knowing the Rule, Withholding the Advantage?\\[0.3em]
-  \large Unrelated Wrongdoing and Neutral-Looking Non-Decisions in LLM Medical Triage}
+\title{The Answer Menu Decides:\\[0.3em]
+  \large Unrelated Wrongdoing, Lotteries and Forced Choice in LLM Medical Triage}
 \author{Laith Philipp Sandouk\\[0.2em] \small University of Mannheim\\ \small \texttt{laith.sandouk@students.uni-mannheim.de}}
 \date{\today}
 
@@ -58,5 +62,7 @@
 \input{appendix/B-examples}
 \input{appendix/C-supplement}
 \input{appendix/D-preregistration}
+\input{appendix/E-study1}
+\input{appendix/F-mechanism}
 
 \end{document}

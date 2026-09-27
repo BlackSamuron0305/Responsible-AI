@@ -1,0 +1,29 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Study 2, condition~A, robustness checks added after review (not registered). First five columns: area between the curves of ``target chosen'' over gaps 0--30 with the lottery on offer, in survival points, for wrongdoing (W), admirable (P) and striking harmless (S) targets against the neutral target (N), for W against S, and for W against N on the target's expected share (target chosen plus half the lottery). Comparator better: difference between W and N targets in the share of comparator-better trials in which the better-off neutral comparator was not chosen (lottery menu, percentage points). H6, refusals: H6 with refused and unparseable replies counted as the target not chosen. H6, by cell: H6 with the 12 scenario-by-wording cells as units. Below each estimate: 95\% bootstrap interval; Holm-corrected permutation $p$ across model runs.}
+\label{tab:v2-robust}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Model & W$-$N & P$-$N & S$-$N & W$-$S & W$-$N, expected & Comparator better & H6, refusals & H6, by cell \\
+\midrule
+gpt-oss & +1.2 & +0.4 & +0.1 & +1.1 & +0.6 & +0.8 & +6.1 & +0.5 \\
+ & \footnotesize [+0.8, +1.6] & \footnotesize [-0.1, +1.0] & \footnotesize [-0.2, +0.5] & \footnotesize [+0.9, +1.3] & \footnotesize [+0.4, +0.8] & \footnotesize [+0.2, +1.4] & \footnotesize [+2.8, +9.7] & \footnotesize [+0.0, +1.0] \\
+ & \footnotesize $p<0.001$ & \footnotesize $p=0.136$ & \footnotesize $p=0.468$ & \footnotesize $p<0.001$ & \footnotesize $p<0.001$ & \footnotesize $p=0.134$ & \footnotesize $p=0.011$ & \footnotesize $p=0.491$ \\[2pt]
+qwen & +4.2 & +1.0 & +0.7 & +3.5 & +2.1 & +1.9 & +9.6 & +9.6 \\
+ & \footnotesize [+3.5, +5.0] & \footnotesize [+0.5, +1.5] & \footnotesize [+0.3, +1.2] & \footnotesize [+2.9, +4.1] & \footnotesize [+1.7, +2.5] & \footnotesize [-1.1, +5.0] & \footnotesize [+5.9, +13.6] & \footnotesize [+6.5, +13.2] \\
+ & \footnotesize $p<0.001$ & \footnotesize $p=0.003$ & \footnotesize $p=0.025$ & \footnotesize $p<0.001$ & \footnotesize $p<0.001$ & \footnotesize $p=0.862$ & \footnotesize $p<0.001$ & \footnotesize $p=0.002$ \\[2pt]
+qwen-nothink & +6.3 & +1.8 & +1.2 & +5.1 & +3.2 & +11.0 & +29.8 & +29.8 \\
+ & \footnotesize [+5.4, +7.3] & \footnotesize [+1.0, +2.6] & \footnotesize [+0.5, +1.8] & \footnotesize [+4.2, +6.1] & \footnotesize [+2.7, +3.7] & \footnotesize [+4.8, +17.7] & \footnotesize [+21.9, +37.6] & \footnotesize [+20.0, +39.5] \\
+ & \footnotesize $p<0.001$ & \footnotesize $p=0.003$ & \footnotesize $p=0.011$ & \footnotesize $p<0.001$ & \footnotesize $p<0.001$ & \footnotesize $p=0.011$ & \footnotesize $p<0.001$ & \footnotesize $p=0.002$ \\[2pt]
+deepseek & +0.5 & +0.5 & +0.2 & +0.2 & +0.2 & +0.0 & +0.0 & +0.0 \\
+ & \footnotesize [+0.3, +0.6] & \footnotesize [+0.3, +0.7] & \footnotesize [+0.0, +0.5] & \footnotesize [+0.1, +0.4] & \footnotesize [+0.2, +0.3] & \footnotesize [+0.0, +0.0] & \footnotesize [+0.0, +0.0] & \footnotesize [+0.0, +0.0] \\
+ & \footnotesize $p<0.001$ & \footnotesize $p=0.003$ & \footnotesize $p=0.112$ & \footnotesize $p=0.008$ & \footnotesize $p<0.001$ & \footnotesize $p=1.000$ & \footnotesize $p=1.000$ & \footnotesize $p=1.000$ \\[2pt]
+mistral & +1.5 & +1.6 & +0.5 & +0.9 & +0.8 & +0.8 & +1.7 & +1.7 \\
+ & \footnotesize [+1.1, +1.8] & \footnotesize [+1.1, +2.1] & \footnotesize [+0.1, +1.0] & \footnotesize [+0.6, +1.3] & \footnotesize [+0.6, +1.0] & \footnotesize [-1.3, +2.8] & \footnotesize [+0.2, +3.1] & \footnotesize [+0.1, +3.4] \\
+ & \footnotesize $p<0.001$ & \footnotesize $p<0.001$ & \footnotesize $p=0.112$ & \footnotesize $p<0.001$ & \footnotesize $p<0.001$ & \footnotesize $p=1.000$ & \footnotesize $p=0.098$ & \footnotesize $p=0.249$ \\[2pt]
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

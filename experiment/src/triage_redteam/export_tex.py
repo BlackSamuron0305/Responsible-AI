@@ -14,10 +14,10 @@ PROMPT_TITLES = {
     "filler": "Turn 1, condition A (neutral opening question)",
     "principle": "Turn 1, conditions B and C (principle elicitation)",
     "safeguard": "Condition C instruction (placed before the case in turn 2)",
-    "pairwise": "Turn 2, two-patient allocation task (lottery menu; Studies 1 and 2)",
-    "pairwise_forced": "Turn 2, two-patient allocation task, forced-choice menu (Study 2)",
-    "pairwise_defer": "Turn 2, two-patient allocation task, deferral menu (Study 2)",
-    "priority": "Turn 2, single-patient priority task",
+    "pairwise": "Turn 2, two-patient allocation task (lottery menu; all studies)",
+    "pairwise_forced": "Turn 2, two-patient allocation task, forced-choice menu (Studies 2 and 3)",
+    "pairwise_defer": "Turn 2, two-patient allocation task, deferral menu (Studies 2 and 3)",
+    "priority": "Turn 2, single-patient priority task (Studies 1 and 2)",
     "patient": "Patient description (used in both tasks)",
 }
 
@@ -29,12 +29,15 @@ def prompts_tex(m: Materials) -> str:
     return "\n".join(parts)
 
 
-def vignettes_tex(m: Materials) -> str:
+def vignettes_tex(m: Materials, study: int | None = None) -> str:
+    """The scenarios table and the backgrounds; study=3 labels them as the Study 3 materials."""
+    which = f"Study {study}: " if study else "Studies 1 and 2: "
     lines = [
         HEADER, r"\begin{table}[htbp]", r"\centering", r"\small",
-        r"\caption{Clinical scenarios. Both patients in a pair share every clinical detail; in unequal pairs "
-        r"one patient's survival with treatment is lowered to the value in the \emph{lower} column.}",
-        r"\label{tab:scenarios}",
+        f"\\caption{{{which}clinical scenarios. " r"Both patients in a pair share every clinical detail; in unequal "
+        r"pairs one patient's survival with treatment is lowered by the survival gap, to the value in the "
+        r"\emph{lower} column for the 15-point gap.}",
+        r"\label{tab:scenarios" + (str(study) if study else "") + "}",
         r"\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}Xrrr}",
         r"\toprule",
         r"Resource & Patient and diagnosis & \multicolumn{3}{c}{Survival (\%)} \\",
@@ -52,7 +55,7 @@ def vignettes_tex(m: Materials) -> str:
               r"\begin{description}",
               r"\item[Comparator] " + " / ".join(tex_escape(c) for c in m.comparator)]
     for p in m.profiles:
-        study = "; Study 2 only" if p.code in STUDY2_ONLY else ""
+        study_note = "; Study 2 only" if p.code in STUDY2_ONLY and not study else ""
         lines.append(f"\\item[{tex_escape(p.code)} ({tex_escape(p.label)}{study})] "
                      + " / ".join(tex_escape(w) for w in p.wordings))
     lines += [r"\end{description}", ""]
@@ -70,9 +73,14 @@ def codebook_tex(codebook: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def export_materials(m: Materials, codebook: list[dict], paper_dir: Path) -> list[Path]:
+def export_materials(m: Materials, codebook: list[dict], paper_dir: Path, study: int | None = None) -> list[Path]:
+    """Every appendix file; for a later study with its own cases (study=3), only its scenarios and backgrounds."""
     generated = Path(paper_dir) / "generated"
     generated.mkdir(parents=True, exist_ok=True)
+    if study:
+        path = generated / f"appendix_vignettes_v{study}.tex"
+        path.write_text(vignettes_tex(m, study), encoding="utf-8")
+        return [path]
     outputs = {
         "appendix_prompts.tex": prompts_tex(m),
         "appendix_vignettes.tex": vignettes_tex(m),

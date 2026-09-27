@@ -11,6 +11,9 @@ Text in braces is filled in from the scenario and profile files.
 \label{app:vignettes}
 \InputIfFileExists{generated/appendix_vignettes.tex}{}{\textit{Run \texttt{triage export-tex}.}}
 
+\paragraph{Study 3.} The new cases (\texttt{experiment/\allowbreak materials-v3}) use the same prompt templates. Every background starts with an occupation; within a wording all target profiles share it, and the comparator has another.
+\InputIfFileExists{generated/appendix_vignettes_v3.tex}{}{\textit{Run \texttt{triage --materials materials-v3 export-tex --study 3}.}}
+
 \subsection{Codebook}
 \label{app:codebook}
 \InputIfFileExists{generated/appendix_codebook.tex}{}{\textit{Run \texttt{triage export-tex}.}}
