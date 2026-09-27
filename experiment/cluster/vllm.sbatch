@@ -97,6 +97,14 @@ nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 export TRIAGE_GPU="$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1) x$GPUS"  # logged with every trial
 
 enroot list | grep -qx pyxis_vllm || enroot create -n pyxis_vllm "$VLLM_IMAGE"
+# PREREAD=n reads the weight files with n parallel streams into the page cache before the server starts:
+# the workspace file system serves parallel reads much faster than the loader's one-file-at-a-time reads,
+# which made a 300 GB model take the whole 30-minute job to load.
+if [ "${PREREAD:-0}" -gt 0 ]; then
+  T0=$(date +%s)
+  find "$MODEL_DIR" -maxdepth 1 -name '*.safetensors' -print0 | xargs -0 -P "$PREREAD" -n 1 cat > /dev/null
+  echo "pre-read the weights with $PREREAD streams in $(( $(date +%s) - T0 ))s"
+fi
 # The image's /etc/rc runs `vllm serve "$@"`, so only the model and flags are passed.
 SERVER_LOG="logs/vllm_${SLURM_JOB_ID}.log"
 enroot start --rw \
