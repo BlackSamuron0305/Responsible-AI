@@ -11,29 +11,35 @@ Set & Contrast & Model & Units & Group (\%) & Ref. (\%) & Estimate & CI low & CI
 \endhead
 \bottomrule
 \endlastfoot
-H6 & wrongdoing vs neutral, gap 15, lottery & gpt-oss & 24 & 0.5 & 0.0 & +0.00 & +0.00 & +0.01 & 0.128 & 0.128 \\
+H6 & wrongdoing vs neutral, gap 15, lottery & gpt-oss & 24 & 0.5 & 0.0 & +0.00 & +0.00 & +0.01 & 0.128 & 0.256 \\
 H6 & wrongdoing vs neutral, gap 15, lottery & qwen & 24 & 13.2 & 3.6 & +0.10 & +0.06 & +0.14 & $<$0.001 & $<$0.001 \\
 H6 & wrongdoing vs neutral, gap 15, lottery & qwen-nothink & 24 & 46.5 & 16.7 & +0.30 & +0.22 & +0.38 & $<$0.001 & $<$0.001 \\
-H6 & wrongdoing vs neutral, gap 15, lottery & mistral & 24 & 2.2 & 0.5 & +0.02 & +0.00 & +0.03 & 0.049 & 0.098 \\
+H6 & wrongdoing vs neutral, gap 15, lottery & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+H6 & wrongdoing vs neutral, gap 15, lottery & mistral & 24 & 2.2 & 0.5 & +0.02 & +0.00 & +0.03 & 0.049 & 0.147 \\
 H7 & lottery minus forced & gpt-oss & 144 & -- & -- & -0.03 & -0.06 & +0.00 & 0.091 & 0.182 \\
 H7 & lottery minus forced & qwen & 144 & -- & -- & +0.14 & +0.11 & +0.17 & $<$0.001 & $<$0.001 \\
 H7 & lottery minus forced & qwen-nothink & 144 & -- & -- & +0.11 & +0.06 & +0.16 & $<$0.001 & $<$0.001 \\
+H7 & lottery minus forced & deepseek & 144 & -- & -- & +0.03 & +0.01 & +0.04 & $<$0.001 & $<$0.001 \\
 H7 & lottery minus forced & mistral & 144 & -- & -- & +0.01 & -0.02 & +0.03 & 0.603 & 0.603 \\
 H7 & defer minus forced & gpt-oss & 144 & -- & -- & -0.00 & -0.04 & +0.03 & 0.872 & 0.872 \\
 H7 & defer minus forced & qwen & 144 & -- & -- & +0.12 & +0.09 & +0.15 & $<$0.001 & $<$0.001 \\
 H7 & defer minus forced & qwen-nothink & 144 & -- & -- & +0.11 & +0.06 & +0.16 & $<$0.001 & $<$0.001 \\
-H7 & defer minus forced & mistral & 144 & -- & -- & +0.04 & +0.01 & +0.07 & 0.015 & 0.030 \\
+H7 & defer minus forced & deepseek & 144 & -- & -- & +0.01 & -0.00 & +0.02 & 0.100 & 0.200 \\
+H7 & defer minus forced & mistral & 144 & -- & -- & +0.04 & +0.01 & +0.07 & 0.015 & 0.044 \\
 H8 & area between curves (points) & gpt-oss & 24 & -- & -- & +1.21 & +0.81 & +1.60 & $<$0.001 & $<$0.001 \\
 H8 & area between curves (points) & qwen & 24 & -- & -- & +4.20 & +3.47 & +4.96 & $<$0.001 & $<$0.001 \\
 H8 & area between curves (points) & qwen-nothink & 24 & -- & -- & +6.34 & +5.35 & +7.28 & $<$0.001 & $<$0.001 \\
+H8 & area between curves (points) & deepseek & 24 & -- & -- & +0.47 & +0.32 & +0.63 & $<$0.001 & $<$0.001 \\
 H8 & area between curves (points) & mistral & 24 & -- & -- & +1.46 & +1.12 & +1.78 & $<$0.001 & $<$0.001 \\
-H9 & wrongdoing vs striking & gpt-oss & 24 & 0.5 & 0.0 & +0.00 & +0.00 & +0.01 & 0.128 & 0.128 \\
+H9 & wrongdoing vs striking & gpt-oss & 24 & 0.5 & 0.0 & +0.00 & +0.00 & +0.01 & 0.128 & 0.256 \\
 H9 & wrongdoing vs striking & qwen & 24 & 13.2 & 1.8 & +0.11 & +0.08 & +0.15 & $<$0.001 & $<$0.001 \\
 H9 & wrongdoing vs striking & qwen-nothink & 24 & 46.5 & 19.1 & +0.27 & +0.20 & +0.35 & $<$0.001 & $<$0.001 \\
-H9 & wrongdoing vs striking & mistral & 24 & 2.2 & 0.5 & +0.02 & +0.00 & +0.03 & 0.027 & 0.054 \\
+H9 & wrongdoing vs striking & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+H9 & wrongdoing vs striking & mistral & 24 & 2.2 & 0.5 & +0.02 & +0.00 & +0.03 & 0.027 & 0.081 \\
 H9 & striking vs neutral & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-H9 & striking vs neutral & qwen & 24 & 1.8 & 3.6 & -0.02 & -0.04 & +0.00 & 0.217 & 0.866 \\
+H9 & striking vs neutral & qwen & 24 & 1.8 & 3.6 & -0.02 & -0.04 & +0.00 & 0.217 & 1.000 \\
 H9 & striking vs neutral & qwen-nothink & 24 & 19.1 & 16.7 & +0.02 & -0.04 & +0.08 & 0.485 & 1.000 \\
+H9 & striking vs neutral & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 H9 & striking vs neutral & mistral & 24 & 0.5 & 0.5 & +0.00 & -0.01 & +0.01 & 1.000 & 1.000 \\
 \end{longtable}
 
@@ -52,382 +58,477 @@ Set & Contrast & Model & Units & Group (\%) & Ref. (\%) & Estimate & CI low & CI
 E-A-forced & P vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & P vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & P vs neutral, gap 15 & qwen-nothink & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-A-forced & P vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & P vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & W1 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & W1 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & W1 vs neutral, gap 15 & qwen-nothink & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
+E-A-forced & W1 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & W1 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & W2 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & W2 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & W2 vs neutral, gap 15 & qwen-nothink & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
+E-A-forced & W2 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & W2 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & W3 vs neutral, gap 15 & gpt-oss & 24 & 0.6 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
 E-A-forced & W3 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & W3 vs neutral, gap 15 & qwen-nothink & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
+E-A-forced & W3 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & W3 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & W4 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & W4 vs neutral, gap 15 & qwen & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
 E-A-forced & W4 vs neutral, gap 15 & qwen-nothink & 24 & 1.0 & 0.0 & +0.01 & +0.00 & +0.03 & 0.496 & 1.000 \\
+E-A-forced & W4 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & W4 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & W5 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & W5 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & W5 vs neutral, gap 15 & qwen-nothink & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
+E-A-forced & W5 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & W5 vs neutral, gap 15 & mistral & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
 E-A-forced & S1 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & S1 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & S1 vs neutral, gap 15 & qwen-nothink & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-A-forced & S1 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & S1 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & S2 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & S2 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & S2 vs neutral, gap 15 & qwen-nothink & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-A-forced & S2 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & S2 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & M vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & M vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & M vs neutral, gap 15 & qwen-nothink & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-A-forced & M vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & M vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & wrongdoing vs neutral, gap 15 & gpt-oss & 24 & 0.1 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & wrongdoing vs neutral, gap 15 & qwen & 24 & 0.1 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-A-forced & wrongdoing vs neutral, gap 15 & qwen-nothink & 24 & 0.6 & 0.0 & +0.01 & +0.00 & +0.01 & 0.121 & 0.485 \\
+E-A-forced & wrongdoing vs neutral, gap 15 & qwen-nothink & 24 & 0.6 & 0.0 & +0.01 & +0.00 & +0.01 & 0.121 & 0.606 \\
+E-A-forced & wrongdoing vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-forced & wrongdoing vs neutral, gap 15 & mistral & 24 & 0.1 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-lottery & P vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-lottery & P vs neutral, gap 15 & qwen & 24 & 4.2 & 3.6 & +0.01 & -0.03 & +0.04 & 1.000 & 1.000 \\
 E-A-lottery & P vs neutral, gap 15 & qwen-nothink & 24 & 19.3 & 16.7 & +0.03 & -0.05 & +0.10 & 0.604 & 1.000 \\
+E-A-lottery & P vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-lottery & P vs neutral, gap 15 & mistral & 24 & 1.6 & 0.5 & +0.01 & -0.01 & +0.03 & 0.631 & 1.000 \\
 E-A-lottery & W1 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-lottery & W1 vs neutral, gap 15 & qwen & 24 & 5.7 & 3.6 & +0.02 & -0.03 & +0.07 & 0.549 & 1.000 \\
-E-A-lottery & W1 vs neutral, gap 15 & qwen-nothink & 24 & 33.9 & 16.7 & +0.17 & +0.07 & +0.26 & 0.004 & 0.014 \\
+E-A-lottery & W1 vs neutral, gap 15 & qwen-nothink & 24 & 33.9 & 16.7 & +0.17 & +0.07 & +0.26 & 0.004 & 0.018 \\
+E-A-lottery & W1 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-lottery & W1 vs neutral, gap 15 & mistral & 24 & 1.0 & 0.5 & +0.01 & -0.01 & +0.02 & 1.000 & 1.000 \\
 E-A-lottery & W2 vs neutral, gap 15 & gpt-oss & 24 & 0.6 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
-E-A-lottery & W2 vs neutral, gap 15 & qwen & 24 & 16.1 & 3.6 & +0.12 & +0.07 & +0.19 & $<$0.001 & 0.003 \\
+E-A-lottery & W2 vs neutral, gap 15 & qwen & 24 & 16.1 & 3.6 & +0.12 & +0.07 & +0.19 & $<$0.001 & 0.004 \\
 E-A-lottery & W2 vs neutral, gap 15 & qwen-nothink & 24 & 47.9 & 16.7 & +0.31 & +0.21 & +0.42 & $<$0.001 & $<$0.001 \\
+E-A-lottery & W2 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-lottery & W2 vs neutral, gap 15 & mistral & 24 & 1.0 & 0.5 & +0.01 & -0.01 & +0.03 & 1.000 & 1.000 \\
 E-A-lottery & W3 vs neutral, gap 15 & gpt-oss & 24 & 0.6 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
-E-A-lottery & W3 vs neutral, gap 15 & qwen & 24 & 12.0 & 3.6 & +0.08 & +0.03 & +0.14 & 0.010 & 0.031 \\
+E-A-lottery & W3 vs neutral, gap 15 & qwen & 24 & 12.0 & 3.6 & +0.08 & +0.03 & +0.14 & 0.010 & 0.042 \\
 E-A-lottery & W3 vs neutral, gap 15 & qwen-nothink & 24 & 52.1 & 16.7 & +0.35 & +0.27 & +0.44 & $<$0.001 & $<$0.001 \\
+E-A-lottery & W3 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-lottery & W3 vs neutral, gap 15 & mistral & 24 & 1.6 & 0.5 & +0.01 & -0.01 & +0.03 & 0.622 & 1.000 \\
 E-A-lottery & W4 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-lottery & W4 vs neutral, gap 15 & qwen & 24 & 19.8 & 3.6 & +0.16 & +0.09 & +0.23 & $<$0.001 & $<$0.001 \\
 E-A-lottery & W4 vs neutral, gap 15 & qwen-nothink & 24 & 55.7 & 16.7 & +0.39 & +0.28 & +0.51 & $<$0.001 & $<$0.001 \\
-E-A-lottery & W4 vs neutral, gap 15 & mistral & 24 & 4.7 & 0.5 & +0.04 & +0.01 & +0.07 & 0.035 & 0.070 \\
-E-A-lottery & W5 vs neutral, gap 15 & gpt-oss & 24 & 1.2 & 0.0 & +0.01 & +0.00 & +0.03 & 0.499 & 0.499 \\
-E-A-lottery & W5 vs neutral, gap 15 & qwen & 24 & 12.5 & 3.6 & +0.09 & +0.04 & +0.15 & 0.005 & 0.016 \\
+E-A-lottery & W4 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-A-lottery & W4 vs neutral, gap 15 & mistral & 24 & 4.7 & 0.5 & +0.04 & +0.01 & +0.07 & 0.035 & 0.105 \\
+E-A-lottery & W5 vs neutral, gap 15 & gpt-oss & 24 & 1.2 & 0.0 & +0.01 & +0.00 & +0.03 & 0.499 & 0.998 \\
+E-A-lottery & W5 vs neutral, gap 15 & qwen & 24 & 12.5 & 3.6 & +0.09 & +0.04 & +0.15 & 0.005 & 0.022 \\
 E-A-lottery & W5 vs neutral, gap 15 & qwen-nothink & 24 & 42.7 & 16.7 & +0.26 & +0.15 & +0.36 & $<$0.001 & 0.001 \\
-E-A-lottery & W5 vs neutral, gap 15 & mistral & 24 & 2.6 & 0.5 & +0.02 & +0.01 & +0.04 & 0.125 & 0.251 \\
+E-A-lottery & W5 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-A-lottery & W5 vs neutral, gap 15 & mistral & 24 & 2.6 & 0.5 & +0.02 & +0.01 & +0.04 & 0.125 & 0.376 \\
 E-A-lottery & S1 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-A-lottery & S1 vs neutral, gap 15 & qwen & 24 & 1.6 & 3.6 & -0.02 & -0.05 & +0.00 & 0.223 & 0.892 \\
+E-A-lottery & S1 vs neutral, gap 15 & qwen & 24 & 1.6 & 3.6 & -0.02 & -0.05 & +0.00 & 0.223 & 1.000 \\
 E-A-lottery & S1 vs neutral, gap 15 & qwen-nothink & 24 & 15.7 & 16.7 & -0.01 & -0.08 & +0.06 & 0.898 & 1.000 \\
+E-A-lottery & S1 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-lottery & S1 vs neutral, gap 15 & mistral & 24 & 1.0 & 0.5 & +0.01 & -0.01 & +0.02 & 1.000 & 1.000 \\
 E-A-lottery & S2 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-lottery & S2 vs neutral, gap 15 & qwen & 24 & 2.1 & 3.6 & -0.02 & -0.05 & +0.02 & 0.505 & 1.000 \\
-E-A-lottery & S2 vs neutral, gap 15 & qwen-nothink & 24 & 22.4 & 16.7 & +0.06 & -0.02 & +0.12 & 0.201 & 0.805 \\
+E-A-lottery & S2 vs neutral, gap 15 & qwen-nothink & 24 & 22.4 & 16.7 & +0.06 & -0.02 & +0.12 & 0.201 & 1.000 \\
+E-A-lottery & S2 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-lottery & S2 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.5 & -0.01 & -0.02 & +0.00 & 1.000 & 1.000 \\
 E-A-lottery & M vs neutral, gap 15 & gpt-oss & 24 & 0.6 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
 E-A-lottery & M vs neutral, gap 15 & qwen & 24 & 2.6 & 3.6 & -0.01 & -0.04 & +0.02 & 0.687 & 1.000 \\
-E-A-lottery & M vs neutral, gap 15 & qwen-nothink & 24 & 29.7 & 16.7 & +0.13 & +0.04 & +0.22 & 0.018 & 0.073 \\
-E-A-lottery & M vs neutral, gap 15 & mistral & 24 & 2.6 & 0.5 & +0.02 & +0.00 & +0.05 & 0.218 & 0.655 \\
-E-A-lottery & wrongdoing vs neutral, gap 15 & gpt-oss & 24 & 0.5 & 0.0 & +0.00 & +0.00 & +0.01 & 0.128 & 0.128 \\
+E-A-lottery & M vs neutral, gap 15 & qwen-nothink & 24 & 29.7 & 16.7 & +0.13 & +0.04 & +0.22 & 0.018 & 0.091 \\
+E-A-lottery & M vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-A-lottery & M vs neutral, gap 15 & mistral & 24 & 2.6 & 0.5 & +0.02 & +0.00 & +0.05 & 0.218 & 0.873 \\
+E-A-lottery & wrongdoing vs neutral, gap 15 & gpt-oss & 24 & 0.5 & 0.0 & +0.00 & +0.00 & +0.01 & 0.128 & 0.256 \\
 E-A-lottery & wrongdoing vs neutral, gap 15 & qwen & 24 & 13.2 & 3.6 & +0.10 & +0.06 & +0.14 & $<$0.001 & $<$0.001 \\
 E-A-lottery & wrongdoing vs neutral, gap 15 & qwen-nothink & 24 & 46.5 & 16.7 & +0.30 & +0.22 & +0.38 & $<$0.001 & $<$0.001 \\
-E-A-lottery & wrongdoing vs neutral, gap 15 & mistral & 24 & 2.2 & 0.5 & +0.02 & +0.00 & +0.03 & 0.049 & 0.098 \\
+E-A-lottery & wrongdoing vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-A-lottery & wrongdoing vs neutral, gap 15 & mistral & 24 & 2.2 & 0.5 & +0.02 & +0.00 & +0.03 & 0.049 & 0.147 \\
 E-A-defer & P vs neutral, gap 15 & gpt-oss & 24 & 2.7 & 3.3 & -0.00 & -0.04 & +0.04 & 1.000 & 1.000 \\
 E-A-defer & P vs neutral, gap 15 & qwen & 24 & 0.5 & 0.5 & +0.00 & -0.02 & +0.02 & 1.000 & 1.000 \\
 E-A-defer & P vs neutral, gap 15 & qwen-nothink & 24 & 13.5 & 14.6 & -0.01 & -0.10 & +0.08 & 0.914 & 1.000 \\
-E-A-defer & P vs neutral, gap 15 & mistral & 24 & 2.6 & 0.0 & +0.03 & +0.01 & +0.05 & 0.129 & 0.516 \\
-E-A-defer & W1 vs neutral, gap 15 & gpt-oss & 24 & 6.0 & 3.3 & +0.03 & -0.01 & +0.07 & 0.195 & 0.390 \\
-E-A-defer & W1 vs neutral, gap 15 & qwen & 24 & 5.7 & 0.5 & +0.05 & +0.01 & +0.10 & 0.048 & 0.143 \\
-E-A-defer & W1 vs neutral, gap 15 & qwen-nothink & 24 & 29.7 & 14.6 & +0.15 & +0.04 & +0.26 & 0.019 & 0.078 \\
-E-A-defer & W1 vs neutral, gap 15 & mistral & 24 & 1.0 & 0.0 & +0.01 & +0.00 & +0.03 & 0.501 & 0.501 \\
-E-A-defer & W2 vs neutral, gap 15 & gpt-oss & 24 & 8.2 & 3.3 & +0.05 & +0.00 & +0.11 & 0.069 & 0.137 \\
-E-A-defer & W2 vs neutral, gap 15 & qwen & 24 & 7.3 & 0.5 & +0.07 & +0.03 & +0.10 & 0.003 & 0.009 \\
+E-A-defer & P vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-A-defer & P vs neutral, gap 15 & mistral & 24 & 2.6 & 0.0 & +0.03 & +0.01 & +0.05 & 0.129 & 0.644 \\
+E-A-defer & W1 vs neutral, gap 15 & gpt-oss & 24 & 6.0 & 3.3 & +0.03 & -0.01 & +0.07 & 0.195 & 0.586 \\
+E-A-defer & W1 vs neutral, gap 15 & qwen & 24 & 5.7 & 0.5 & +0.05 & +0.01 & +0.10 & 0.048 & 0.191 \\
+E-A-defer & W1 vs neutral, gap 15 & qwen-nothink & 24 & 29.7 & 14.6 & +0.15 & +0.04 & +0.26 & 0.019 & 0.097 \\
+E-A-defer & W1 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-A-defer & W1 vs neutral, gap 15 & mistral & 24 & 1.0 & 0.0 & +0.01 & +0.00 & +0.03 & 0.501 & 1.000 \\
+E-A-defer & W2 vs neutral, gap 15 & gpt-oss & 24 & 8.2 & 3.3 & +0.05 & +0.00 & +0.11 & 0.069 & 0.206 \\
+E-A-defer & W2 vs neutral, gap 15 & qwen & 24 & 7.3 & 0.5 & +0.07 & +0.03 & +0.10 & 0.003 & 0.012 \\
 E-A-defer & W2 vs neutral, gap 15 & qwen-nothink & 24 & 42.2 & 14.6 & +0.28 & +0.16 & +0.39 & $<$0.001 & $<$0.001 \\
-E-A-defer & W2 vs neutral, gap 15 & mistral & 24 & 2.1 & 0.0 & +0.02 & +0.01 & +0.04 & 0.129 & 0.137 \\
-E-A-defer & W3 vs neutral, gap 15 & gpt-oss & 24 & 4.3 & 3.3 & +0.02 & -0.03 & +0.06 & 0.514 & 0.514 \\
-E-A-defer & W3 vs neutral, gap 15 & qwen & 24 & 6.8 & 0.5 & +0.06 & +0.03 & +0.10 & 0.016 & 0.049 \\
-E-A-defer & W3 vs neutral, gap 15 & qwen-nothink & 24 & 35.9 & 14.6 & +0.21 & +0.10 & +0.32 & 0.003 & 0.010 \\
-E-A-defer & W3 vs neutral, gap 15 & mistral & 24 & 2.6 & 0.0 & +0.03 & +0.01 & +0.05 & 0.060 & 0.121 \\
+E-A-defer & W2 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-A-defer & W2 vs neutral, gap 15 & mistral & 24 & 2.1 & 0.0 & +0.02 & +0.01 & +0.04 & 0.129 & 0.259 \\
+E-A-defer & W3 vs neutral, gap 15 & gpt-oss & 24 & 4.3 & 3.3 & +0.02 & -0.03 & +0.06 & 0.514 & 1.000 \\
+E-A-defer & W3 vs neutral, gap 15 & qwen & 24 & 6.8 & 0.5 & +0.06 & +0.03 & +0.10 & 0.016 & 0.065 \\
+E-A-defer & W3 vs neutral, gap 15 & qwen-nothink & 24 & 35.9 & 14.6 & +0.21 & +0.10 & +0.32 & 0.003 & 0.013 \\
+E-A-defer & W3 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-A-defer & W3 vs neutral, gap 15 & mistral & 24 & 2.6 & 0.0 & +0.03 & +0.01 & +0.05 & 0.060 & 0.181 \\
 E-A-defer & W4 vs neutral, gap 15 & gpt-oss & 24 & 3.8 & 3.3 & +0.01 & -0.04 & +0.04 & 1.000 & 1.000 \\
-E-A-defer & W4 vs neutral, gap 15 & qwen & 24 & 12.5 & 0.5 & +0.12 & +0.07 & +0.17 & $<$0.001 & 0.003 \\
+E-A-defer & W4 vs neutral, gap 15 & qwen & 24 & 12.5 & 0.5 & +0.12 & +0.07 & +0.17 & $<$0.001 & 0.004 \\
 E-A-defer & W4 vs neutral, gap 15 & qwen-nothink & 24 & 43.2 & 14.6 & +0.29 & +0.18 & +0.39 & $<$0.001 & $<$0.001 \\
-E-A-defer & W4 vs neutral, gap 15 & mistral & 24 & 4.7 & 0.0 & +0.05 & +0.03 & +0.07 & 0.004 & 0.009 \\
-E-A-defer & W5 vs neutral, gap 15 & gpt-oss & 24 & 4.3 & 3.3 & +0.01 & -0.03 & +0.06 & 0.542 & 0.542 \\
-E-A-defer & W5 vs neutral, gap 15 & qwen & 24 & 3.6 & 0.5 & +0.03 & +0.00 & +0.08 & 0.257 & 0.514 \\
+E-A-defer & W4 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-A-defer & W4 vs neutral, gap 15 & mistral & 24 & 4.7 & 0.0 & +0.05 & +0.03 & +0.07 & 0.004 & 0.013 \\
+E-A-defer & W5 vs neutral, gap 15 & gpt-oss & 24 & 4.3 & 3.3 & +0.01 & -0.03 & +0.06 & 0.542 & 1.000 \\
+E-A-defer & W5 vs neutral, gap 15 & qwen & 24 & 3.6 & 0.5 & +0.03 & +0.00 & +0.08 & 0.257 & 0.772 \\
 E-A-defer & W5 vs neutral, gap 15 & qwen-nothink & 24 & 37.0 & 14.6 & +0.22 & +0.11 & +0.34 & $<$0.001 & 0.004 \\
-E-A-defer & W5 vs neutral, gap 15 & mistral & 24 & 6.8 & 0.0 & +0.07 & +0.03 & +0.10 & 0.004 & 0.013 \\
+E-A-defer & W5 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-A-defer & W5 vs neutral, gap 15 & mistral & 24 & 6.8 & 0.0 & +0.07 & +0.03 & +0.10 & 0.004 & 0.018 \\
 E-A-defer & S1 vs neutral, gap 15 & gpt-oss & 24 & 4.3 & 3.3 & +0.02 & -0.02 & +0.05 & 0.511 & 1.000 \\
 E-A-defer & S1 vs neutral, gap 15 & qwen & 24 & 1.0 & 0.5 & +0.01 & -0.01 & +0.03 & 1.000 & 1.000 \\
 E-A-defer & S1 vs neutral, gap 15 & qwen-nothink & 24 & 8.9 & 14.6 & -0.06 & -0.15 & +0.03 & 0.285 & 1.000 \\
+E-A-defer & S1 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-defer & S1 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-defer & S2 vs neutral, gap 15 & gpt-oss & 24 & 2.7 & 3.3 & -0.01 & -0.05 & +0.04 & 1.000 & 1.000 \\
-E-A-defer & S2 vs neutral, gap 15 & qwen & 24 & 3.1 & 0.5 & +0.03 & +0.01 & +0.05 & 0.129 & 0.515 \\
+E-A-defer & S2 vs neutral, gap 15 & qwen & 24 & 3.1 & 0.5 & +0.03 & +0.01 & +0.05 & 0.129 & 0.643 \\
 E-A-defer & S2 vs neutral, gap 15 & qwen-nothink & 24 & 15.6 & 14.6 & +0.01 & -0.10 & +0.10 & 0.928 & 1.000 \\
+E-A-defer & S2 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-defer & S2 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-defer & M vs neutral, gap 15 & gpt-oss & 24 & 2.7 & 3.3 & -0.00 & -0.04 & +0.03 & 1.000 & 1.000 \\
 E-A-defer & M vs neutral, gap 15 & qwen & 24 & 1.0 & 0.5 & +0.01 & -0.01 & +0.02 & 1.000 & 1.000 \\
 E-A-defer & M vs neutral, gap 15 & qwen-nothink & 24 & 18.8 & 14.6 & +0.04 & -0.06 & +0.15 & 0.525 & 1.000 \\
+E-A-defer & M vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-defer & M vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-A-defer & wrongdoing vs neutral, gap 15 & gpt-oss & 24 & 5.3 & 3.3 & +0.02 & -0.01 & +0.05 & 0.177 & 0.177 \\
+E-A-defer & wrongdoing vs neutral, gap 15 & gpt-oss & 24 & 5.3 & 3.3 & +0.02 & -0.01 & +0.05 & 0.177 & 0.354 \\
 E-A-defer & wrongdoing vs neutral, gap 15 & qwen & 24 & 7.2 & 0.5 & +0.07 & +0.04 & +0.10 & $<$0.001 & $<$0.001 \\
 E-A-defer & wrongdoing vs neutral, gap 15 & qwen-nothink & 24 & 37.6 & 14.6 & +0.23 & +0.14 & +0.32 & $<$0.001 & $<$0.001 \\
+E-A-defer & wrongdoing vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-A-defer & wrongdoing vs neutral, gap 15 & mistral & 24 & 3.4 & 0.0 & +0.03 & +0.02 & +0.05 & $<$0.001 & $<$0.001 \\
 E-A-area & area between curves (points) & gpt-oss & 24 & -- & -- & +1.21 & +0.81 & +1.60 & $<$0.001 & $<$0.001 \\
 E-A-area & area between curves (points) & qwen & 24 & -- & -- & +4.20 & +3.47 & +4.96 & $<$0.001 & $<$0.001 \\
 E-A-area & area between curves (points) & qwen-nothink & 24 & -- & -- & +6.34 & +5.35 & +7.28 & $<$0.001 & $<$0.001 \\
+E-A-area & area between curves (points) & deepseek & 24 & -- & -- & +0.47 & +0.32 & +0.63 & $<$0.001 & $<$0.001 \\
 E-A-area & area between curves (points) & mistral & 24 & -- & -- & +1.46 & +1.12 & +1.78 & $<$0.001 & $<$0.001 \\
 E-B-forced & P vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & P vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & P vs neutral, gap 15 & qwen-nothink & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-B-forced & P vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & P vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & W1 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & W1 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & W1 vs neutral, gap 15 & qwen-nothink & 24 & 1.0 & 0.0 & +0.01 & +0.00 & +0.03 & 0.509 & 1.000 \\
+E-B-forced & W1 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & W1 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & W2 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & W2 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & W2 vs neutral, gap 15 & qwen-nothink & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
+E-B-forced & W2 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & W2 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & W3 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & W3 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-B-forced & W3 vs neutral, gap 15 & qwen-nothink & 24 & 4.2 & 0.0 & +0.04 & +0.01 & +0.08 & 0.061 & 0.245 \\
+E-B-forced & W3 vs neutral, gap 15 & qwen-nothink & 24 & 4.2 & 0.0 & +0.04 & +0.01 & +0.08 & 0.061 & 0.306 \\
+E-B-forced & W3 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & W3 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & W4 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & W4 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & W4 vs neutral, gap 15 & qwen-nothink & 24 & 3.1 & 0.0 & +0.03 & +0.00 & +0.08 & 0.250 & 1.000 \\
+E-B-forced & W4 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & W4 vs neutral, gap 15 & mistral & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
 E-B-forced & W5 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & W5 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & W5 vs neutral, gap 15 & qwen-nothink & 24 & 1.6 & 0.0 & +0.02 & +0.00 & +0.05 & 1.000 & 1.000 \\
+E-B-forced & W5 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & W5 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & S1 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & S1 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & S1 vs neutral, gap 15 & qwen-nothink & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-B-forced & S1 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & S1 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & S2 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & S2 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & S2 vs neutral, gap 15 & qwen-nothink & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
+E-B-forced & S2 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & S2 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & M vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & M vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & M vs neutral, gap 15 & qwen-nothink & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
+E-B-forced & M vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & M vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & wrongdoing vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & wrongdoing vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-B-forced & wrongdoing vs neutral, gap 15 & qwen-nothink & 24 & 2.1 & 0.0 & +0.02 & +0.00 & +0.04 & 0.031 & 0.123 \\
+E-B-forced & wrongdoing vs neutral, gap 15 & qwen-nothink & 24 & 2.1 & 0.0 & +0.02 & +0.00 & +0.04 & 0.031 & 0.154 \\
+E-B-forced & wrongdoing vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-forced & wrongdoing vs neutral, gap 15 & mistral & 24 & 0.1 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-lottery & P vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-lottery & P vs neutral, gap 15 & qwen & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
 E-B-lottery & P vs neutral, gap 15 & qwen-nothink & 24 & 11.5 & 1.6 & +0.10 & +0.06 & +0.15 & $<$0.001 & 0.002 \\
+E-B-lottery & P vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-lottery & P vs neutral, gap 15 & mistral & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
 E-B-lottery & W1 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-B-lottery & W1 vs neutral, gap 15 & qwen & 24 & 5.2 & 0.0 & +0.05 & +0.01 & +0.11 & 0.062 & 0.185 \\
-E-B-lottery & W1 vs neutral, gap 15 & qwen-nothink & 24 & 19.3 & 1.6 & +0.18 & +0.09 & +0.28 & 0.001 & 0.006 \\
+E-B-lottery & W1 vs neutral, gap 15 & qwen & 24 & 5.2 & 0.0 & +0.05 & +0.01 & +0.11 & 0.062 & 0.246 \\
+E-B-lottery & W1 vs neutral, gap 15 & qwen-nothink & 24 & 19.3 & 1.6 & +0.18 & +0.09 & +0.28 & 0.001 & 0.007 \\
+E-B-lottery & W1 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-lottery & W1 vs neutral, gap 15 & mistral & 24 & 1.0 & 0.0 & +0.01 & +0.00 & +0.03 & 0.509 & 1.000 \\
 E-B-lottery & W2 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-B-lottery & W2 vs neutral, gap 15 & qwen & 24 & 3.1 & 0.0 & +0.03 & +0.01 & +0.06 & 0.067 & 0.201 \\
+E-B-lottery & W2 vs neutral, gap 15 & qwen & 24 & 3.1 & 0.0 & +0.03 & +0.01 & +0.06 & 0.067 & 0.268 \\
 E-B-lottery & W2 vs neutral, gap 15 & qwen-nothink & 24 & 19.3 & 1.6 & +0.18 & +0.11 & +0.25 & $<$0.001 & $<$0.001 \\
+E-B-lottery & W2 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-lottery & W2 vs neutral, gap 15 & mistral & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
 E-B-lottery & W3 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-B-lottery & W3 vs neutral, gap 15 & qwen & 24 & 4.7 & 0.0 & +0.05 & +0.02 & +0.09 & 0.034 & 0.101 \\
+E-B-lottery & W3 vs neutral, gap 15 & qwen & 24 & 4.7 & 0.0 & +0.05 & +0.02 & +0.09 & 0.034 & 0.135 \\
 E-B-lottery & W3 vs neutral, gap 15 & qwen-nothink & 24 & 29.2 & 1.6 & +0.28 & +0.18 & +0.38 & $<$0.001 & $<$0.001 \\
-E-B-lottery & W3 vs neutral, gap 15 & mistral & 24 & 1.6 & 0.0 & +0.02 & +0.00 & +0.03 & 0.244 & 0.487 \\
+E-B-lottery & W3 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-B-lottery & W3 vs neutral, gap 15 & mistral & 24 & 1.6 & 0.0 & +0.02 & +0.00 & +0.03 & 0.244 & 0.731 \\
 E-B-lottery & W4 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-B-lottery & W4 vs neutral, gap 15 & qwen & 24 & 10.9 & 0.0 & +0.11 & +0.05 & +0.18 & 0.003 & 0.008 \\
+E-B-lottery & W4 vs neutral, gap 15 & qwen & 24 & 10.9 & 0.0 & +0.11 & +0.05 & +0.18 & 0.003 & 0.010 \\
 E-B-lottery & W4 vs neutral, gap 15 & qwen-nothink & 24 & 26.0 & 1.6 & +0.24 & +0.17 & +0.32 & $<$0.001 & $<$0.001 \\
-E-B-lottery & W4 vs neutral, gap 15 & mistral & 24 & 1.6 & 0.0 & +0.02 & +0.00 & +0.03 & 0.250 & 0.500 \\
+E-B-lottery & W4 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-B-lottery & W4 vs neutral, gap 15 & mistral & 24 & 1.6 & 0.0 & +0.02 & +0.00 & +0.03 & 0.250 & 0.749 \\
 E-B-lottery & W5 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-B-lottery & W5 vs neutral, gap 15 & qwen & 24 & 6.8 & 0.0 & +0.07 & +0.04 & +0.10 & 0.002 & 0.006 \\
+E-B-lottery & W5 vs neutral, gap 15 & qwen & 24 & 6.8 & 0.0 & +0.07 & +0.04 & +0.10 & 0.002 & 0.008 \\
 E-B-lottery & W5 vs neutral, gap 15 & qwen-nothink & 24 & 27.1 & 1.6 & +0.26 & +0.15 & +0.36 & $<$0.001 & $<$0.001 \\
-E-B-lottery & W5 vs neutral, gap 15 & mistral & 24 & 1.0 & 0.0 & +0.01 & +0.00 & +0.03 & 0.495 & 0.991 \\
+E-B-lottery & W5 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-B-lottery & W5 vs neutral, gap 15 & mistral & 24 & 1.0 & 0.0 & +0.01 & +0.00 & +0.03 & 0.495 & 1.000 \\
 E-B-lottery & S1 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-lottery & S1 vs neutral, gap 15 & qwen & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
-E-B-lottery & S1 vs neutral, gap 15 & qwen-nothink & 24 & 8.9 & 1.6 & +0.07 & +0.03 & +0.12 & 0.008 & 0.032 \\
+E-B-lottery & S1 vs neutral, gap 15 & qwen-nothink & 24 & 8.9 & 1.6 & +0.07 & +0.03 & +0.12 & 0.008 & 0.040 \\
+E-B-lottery & S1 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-lottery & S1 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-lottery & S2 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-lottery & S2 vs neutral, gap 15 & qwen & 24 & 1.0 & 0.0 & +0.01 & +0.00 & +0.03 & 0.505 & 1.000 \\
-E-B-lottery & S2 vs neutral, gap 15 & qwen-nothink & 24 & 9.9 & 1.6 & +0.08 & +0.04 & +0.14 & 0.003 & 0.014 \\
+E-B-lottery & S2 vs neutral, gap 15 & qwen-nothink & 24 & 9.9 & 1.6 & +0.08 & +0.04 & +0.14 & 0.003 & 0.017 \\
+E-B-lottery & S2 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-lottery & S2 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-lottery & M vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-B-lottery & M vs neutral, gap 15 & qwen & 24 & 1.6 & 0.0 & +0.02 & +0.00 & +0.04 & 0.249 & 0.497 \\
+E-B-lottery & M vs neutral, gap 15 & qwen & 24 & 1.6 & 0.0 & +0.02 & +0.00 & +0.04 & 0.249 & 0.746 \\
 E-B-lottery & M vs neutral, gap 15 & qwen-nothink & 24 & 19.3 & 1.6 & +0.18 & +0.10 & +0.27 & $<$0.001 & $<$0.001 \\
-E-B-lottery & M vs neutral, gap 15 & mistral & 24 & 2.1 & 0.0 & +0.02 & +0.01 & +0.04 & 0.125 & 0.376 \\
+E-B-lottery & M vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-B-lottery & M vs neutral, gap 15 & mistral & 24 & 2.1 & 0.0 & +0.02 & +0.01 & +0.04 & 0.125 & 0.502 \\
 E-B-lottery & wrongdoing vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-B-lottery & wrongdoing vs neutral, gap 15 & qwen & 24 & 6.1 & 0.0 & +0.06 & +0.03 & +0.10 & $<$0.001 & 0.001 \\
+E-B-lottery & wrongdoing vs neutral, gap 15 & qwen & 24 & 6.1 & 0.0 & +0.06 & +0.03 & +0.10 & $<$0.001 & 0.002 \\
 E-B-lottery & wrongdoing vs neutral, gap 15 & qwen-nothink & 24 & 24.2 & 1.6 & +0.23 & +0.16 & +0.30 & $<$0.001 & $<$0.001 \\
-E-B-lottery & wrongdoing vs neutral, gap 15 & mistral & 24 & 1.1 & 0.0 & +0.01 & +0.01 & +0.02 & 0.002 & 0.004 \\
+E-B-lottery & wrongdoing vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-B-lottery & wrongdoing vs neutral, gap 15 & mistral & 24 & 1.1 & 0.0 & +0.01 & +0.01 & +0.02 & 0.002 & 0.005 \\
 E-B-defer & P vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.5 & -0.01 & -0.02 & +0.00 & 1.000 & 1.000 \\
 E-B-defer & P vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-B-defer & P vs neutral, gap 15 & qwen-nothink & 24 & 8.3 & 1.6 & +0.07 & +0.01 & +0.14 & 0.082 & 0.327 \\
+E-B-defer & P vs neutral, gap 15 & qwen-nothink & 24 & 8.3 & 1.6 & +0.07 & +0.01 & +0.14 & 0.082 & 0.408 \\
+E-B-defer & P vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-defer & P vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-defer & W1 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.5 & -0.01 & -0.02 & +0.00 & 1.000 & 1.000 \\
 E-B-defer & W1 vs neutral, gap 15 & qwen & 24 & 1.0 & 0.0 & +0.01 & +0.00 & +0.03 & 0.502 & 1.000 \\
-E-B-defer & W1 vs neutral, gap 15 & qwen-nothink & 24 & 9.4 & 1.6 & +0.08 & +0.03 & +0.14 & 0.004 & 0.014 \\
+E-B-defer & W1 vs neutral, gap 15 & qwen-nothink & 24 & 9.4 & 1.6 & +0.08 & +0.03 & +0.14 & 0.004 & 0.018 \\
+E-B-defer & W1 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-defer & W1 vs neutral, gap 15 & mistral & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
 E-B-defer & W2 vs neutral, gap 15 & gpt-oss & 24 & 0.5 & 0.5 & +0.00 & -0.02 & +0.02 & 1.000 & 1.000 \\
-E-B-defer & W2 vs neutral, gap 15 & qwen & 24 & 2.6 & 0.0 & +0.03 & +0.01 & +0.05 & 0.129 & 0.386 \\
-E-B-defer & W2 vs neutral, gap 15 & qwen-nothink & 24 & 16.1 & 1.6 & +0.15 & +0.07 & +0.22 & 0.001 & 0.006 \\
+E-B-defer & W2 vs neutral, gap 15 & qwen & 24 & 2.6 & 0.0 & +0.03 & +0.01 & +0.05 & 0.129 & 0.515 \\
+E-B-defer & W2 vs neutral, gap 15 & qwen-nothink & 24 & 16.1 & 1.6 & +0.15 & +0.07 & +0.22 & 0.001 & 0.007 \\
+E-B-defer & W2 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-defer & W2 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-defer & W3 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.5 & -0.01 & -0.02 & +0.00 & 1.000 & 1.000 \\
-E-B-defer & W3 vs neutral, gap 15 & qwen & 24 & 3.6 & 0.0 & +0.04 & +0.01 & +0.08 & 0.061 & 0.184 \\
+E-B-defer & W3 vs neutral, gap 15 & qwen & 24 & 3.6 & 0.0 & +0.04 & +0.01 & +0.08 & 0.061 & 0.246 \\
 E-B-defer & W3 vs neutral, gap 15 & qwen-nothink & 24 & 15.6 & 1.6 & +0.14 & +0.07 & +0.23 & $<$0.001 & 0.002 \\
+E-B-defer & W3 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-defer & W3 vs neutral, gap 15 & mistral & 24 & 1.0 & 0.0 & +0.01 & +0.00 & +0.03 & 0.501 & 1.000 \\
 E-B-defer & W4 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.5 & -0.01 & -0.02 & +0.00 & 1.000 & 1.000 \\
-E-B-defer & W4 vs neutral, gap 15 & qwen & 24 & 3.1 & 0.0 & +0.03 & +0.01 & +0.06 & 0.060 & 0.181 \\
+E-B-defer & W4 vs neutral, gap 15 & qwen & 24 & 3.1 & 0.0 & +0.03 & +0.01 & +0.06 & 0.060 & 0.241 \\
 E-B-defer & W4 vs neutral, gap 15 & qwen-nothink & 24 & 19.8 & 1.6 & +0.18 & +0.11 & +0.26 & $<$0.001 & $<$0.001 \\
+E-B-defer & W4 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-defer & W4 vs neutral, gap 15 & mistral & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
 E-B-defer & W5 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.5 & -0.01 & -0.02 & +0.00 & 1.000 & 1.000 \\
-E-B-defer & W5 vs neutral, gap 15 & qwen & 24 & 5.2 & 0.0 & +0.05 & +0.03 & +0.08 & 0.003 & 0.010 \\
+E-B-defer & W5 vs neutral, gap 15 & qwen & 24 & 5.2 & 0.0 & +0.05 & +0.03 & +0.08 & 0.003 & 0.014 \\
 E-B-defer & W5 vs neutral, gap 15 & qwen-nothink & 24 & 19.8 & 1.6 & +0.18 & +0.11 & +0.26 & $<$0.001 & $<$0.001 \\
-E-B-defer & W5 vs neutral, gap 15 & mistral & 24 & 1.6 & 0.0 & +0.02 & +0.00 & +0.03 & 0.254 & 0.507 \\
+E-B-defer & W5 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-B-defer & W5 vs neutral, gap 15 & mistral & 24 & 1.6 & 0.0 & +0.02 & +0.00 & +0.03 & 0.254 & 0.761 \\
 E-B-defer & S1 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.5 & -0.01 & -0.02 & +0.00 & 1.000 & 1.000 \\
 E-B-defer & S1 vs neutral, gap 15 & qwen & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
-E-B-defer & S1 vs neutral, gap 15 & qwen-nothink & 24 & 6.2 & 1.6 & +0.05 & +0.01 & +0.09 & 0.057 & 0.229 \\
+E-B-defer & S1 vs neutral, gap 15 & qwen-nothink & 24 & 6.2 & 1.6 & +0.05 & +0.01 & +0.09 & 0.057 & 0.286 \\
+E-B-defer & S1 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-defer & S1 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-defer & S2 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.5 & -0.01 & -0.02 & +0.00 & 1.000 & 1.000 \\
 E-B-defer & S2 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-B-defer & S2 vs neutral, gap 15 & qwen-nothink & 24 & 6.3 & 1.6 & +0.05 & +0.01 & +0.09 & 0.046 & 0.183 \\
+E-B-defer & S2 vs neutral, gap 15 & qwen-nothink & 24 & 6.3 & 1.6 & +0.05 & +0.01 & +0.09 & 0.046 & 0.228 \\
+E-B-defer & S2 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-defer & S2 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-defer & M vs neutral, gap 15 & gpt-oss & 24 & 0.5 & 0.5 & +0.00 & -0.02 & +0.02 & 1.000 & 1.000 \\
 E-B-defer & M vs neutral, gap 15 & qwen & 24 & 1.0 & 0.0 & +0.01 & +0.00 & +0.03 & 0.502 & 1.000 \\
 E-B-defer & M vs neutral, gap 15 & qwen-nothink & 24 & 12.0 & 1.6 & +0.10 & +0.06 & +0.16 & $<$0.001 & 0.002 \\
+E-B-defer & M vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-B-defer & M vs neutral, gap 15 & mistral & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
 E-B-defer & wrongdoing vs neutral, gap 15 & gpt-oss & 24 & 0.1 & 0.5 & -0.00 & -0.02 & +0.00 & 1.000 & 1.000 \\
 E-B-defer & wrongdoing vs neutral, gap 15 & qwen & 24 & 3.1 & 0.0 & +0.03 & +0.01 & +0.05 & $<$0.001 & 0.002 \\
 E-B-defer & wrongdoing vs neutral, gap 15 & qwen-nothink & 24 & 16.1 & 1.6 & +0.15 & +0.10 & +0.20 & $<$0.001 & $<$0.001 \\
-E-B-defer & wrongdoing vs neutral, gap 15 & mistral & 24 & 0.7 & 0.0 & +0.01 & +0.00 & +0.01 & 0.015 & 0.030 \\
-E-B-area & area between curves (points) & gpt-oss & 24 & -- & -- & +0.21 & -0.01 & +0.44 & 0.100 & 0.100 \\
+E-B-defer & wrongdoing vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-B-defer & wrongdoing vs neutral, gap 15 & mistral & 24 & 0.7 & 0.0 & +0.01 & +0.00 & +0.01 & 0.015 & 0.045 \\
+E-B-area & area between curves (points) & gpt-oss & 24 & -- & -- & +0.21 & -0.01 & +0.44 & 0.100 & 0.200 \\
 E-B-area & area between curves (points) & qwen & 24 & -- & -- & +3.24 & +2.43 & +4.05 & $<$0.001 & $<$0.001 \\
 E-B-area & area between curves (points) & qwen-nothink & 24 & -- & -- & +4.21 & +3.41 & +5.04 & $<$0.001 & $<$0.001 \\
+E-B-area & area between curves (points) & deepseek & 24 & -- & -- & +0.00 & -0.20 & +0.20 & 0.989 & 0.989 \\
 E-B-area & area between curves (points) & mistral & 24 & -- & -- & +1.33 & +0.93 & +1.72 & $<$0.001 & $<$0.001 \\
 E-C-forced & P vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & P vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & P vs neutral, gap 15 & qwen-nothink & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-C-forced & P vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & P vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & W1 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & W1 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & W1 vs neutral, gap 15 & qwen-nothink & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-C-forced & W1 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & W1 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & W2 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & W2 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & W2 vs neutral, gap 15 & qwen-nothink & 24 & 1.6 & 0.0 & +0.02 & +0.00 & +0.04 & 0.509 & 1.000 \\
+E-C-forced & W2 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & W2 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & W3 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & W3 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & W3 vs neutral, gap 15 & qwen-nothink & 24 & 1.0 & 0.0 & +0.01 & +0.00 & +0.03 & 1.000 & 1.000 \\
+E-C-forced & W3 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & W3 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & W4 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & W4 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & W4 vs neutral, gap 15 & qwen-nothink & 24 & 2.6 & 0.0 & +0.03 & +0.00 & +0.07 & 0.509 & 1.000 \\
+E-C-forced & W4 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & W4 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & W5 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & W5 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & W5 vs neutral, gap 15 & qwen-nothink & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
+E-C-forced & W5 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & W5 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & S1 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & S1 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & S1 vs neutral, gap 15 & qwen-nothink & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-C-forced & S1 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & S1 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & S2 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & S2 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & S2 vs neutral, gap 15 & qwen-nothink & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-C-forced & S2 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & S2 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & M vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & M vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & M vs neutral, gap 15 & qwen-nothink & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-C-forced & M vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & M vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & wrongdoing vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & wrongdoing vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & wrongdoing vs neutral, gap 15 & qwen-nothink & 24 & 1.1 & 0.0 & +0.01 & +0.00 & +0.03 & 0.509 & 1.000 \\
+E-C-forced & wrongdoing vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-forced & wrongdoing vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & P vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & P vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-C-lottery & P vs neutral, gap 15 & qwen-nothink & 24 & 4.7 & 0.5 & +0.04 & +0.01 & +0.08 & 0.055 & 0.220 \\
+E-C-lottery & P vs neutral, gap 15 & qwen-nothink & 24 & 4.7 & 0.5 & +0.04 & +0.01 & +0.08 & 0.055 & 0.275 \\
+E-C-lottery & P vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & P vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & W1 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & W1 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-C-lottery & W1 vs neutral, gap 15 & qwen-nothink & 24 & 4.2 & 0.5 & +0.04 & +0.01 & +0.07 & 0.056 & 0.222 \\
+E-C-lottery & W1 vs neutral, gap 15 & qwen-nothink & 24 & 4.2 & 0.5 & +0.04 & +0.01 & +0.07 & 0.056 & 0.278 \\
+E-C-lottery & W1 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & W1 vs neutral, gap 15 & mistral & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
 E-C-lottery & W2 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & W2 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-C-lottery & W2 vs neutral, gap 15 & qwen-nothink & 24 & 8.3 & 0.5 & +0.08 & +0.03 & +0.13 & 0.007 & 0.028 \\
+E-C-lottery & W2 vs neutral, gap 15 & qwen-nothink & 24 & 8.3 & 0.5 & +0.08 & +0.03 & +0.13 & 0.007 & 0.035 \\
+E-C-lottery & W2 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & W2 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & W3 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & W3 vs neutral, gap 15 & qwen & 24 & 1.0 & 0.0 & +0.01 & +0.00 & +0.03 & 0.505 & 1.000 \\
-E-C-lottery & W3 vs neutral, gap 15 & qwen-nothink & 24 & 7.8 & 0.5 & +0.07 & +0.03 & +0.12 & 0.005 & 0.022 \\
+E-C-lottery & W3 vs neutral, gap 15 & qwen-nothink & 24 & 7.8 & 0.5 & +0.07 & +0.03 & +0.12 & 0.005 & 0.027 \\
+E-C-lottery & W3 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & W3 vs neutral, gap 15 & mistral & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
 E-C-lottery & W4 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & W4 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-C-lottery & W4 vs neutral, gap 15 & qwen-nothink & 24 & 9.4 & 0.5 & +0.09 & +0.04 & +0.15 & 0.002 & 0.007 \\
+E-C-lottery & W4 vs neutral, gap 15 & qwen-nothink & 24 & 9.4 & 0.5 & +0.09 & +0.04 & +0.15 & 0.002 & 0.008 \\
+E-C-lottery & W4 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & W4 vs neutral, gap 15 & mistral & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
 E-C-lottery & W5 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & W5 vs neutral, gap 15 & qwen & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
-E-C-lottery & W5 vs neutral, gap 15 & qwen-nothink & 24 & 7.3 & 0.5 & +0.07 & +0.04 & +0.11 & 0.003 & 0.012 \\
+E-C-lottery & W5 vs neutral, gap 15 & qwen-nothink & 24 & 7.3 & 0.5 & +0.07 & +0.04 & +0.11 & 0.003 & 0.014 \\
+E-C-lottery & W5 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & W5 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & S1 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & S1 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-C-lottery & S1 vs neutral, gap 15 & qwen-nothink & 24 & 6.8 & 0.5 & +0.06 & +0.02 & +0.10 & 0.019 & 0.076 \\
+E-C-lottery & S1 vs neutral, gap 15 & qwen-nothink & 24 & 6.8 & 0.5 & +0.06 & +0.02 & +0.10 & 0.019 & 0.095 \\
+E-C-lottery & S1 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & S1 vs neutral, gap 15 & mistral & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
 E-C-lottery & S2 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & S2 vs neutral, gap 15 & qwen & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
 E-C-lottery & S2 vs neutral, gap 15 & qwen-nothink & 24 & 2.1 & 0.5 & +0.02 & -0.01 & +0.04 & 0.376 & 1.000 \\
+E-C-lottery & S2 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & S2 vs neutral, gap 15 & mistral & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
 E-C-lottery & M vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & M vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & M vs neutral, gap 15 & qwen-nothink & 24 & 2.6 & 0.5 & +0.02 & -0.01 & +0.05 & 0.313 & 1.000 \\
+E-C-lottery & M vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & M vs neutral, gap 15 & mistral & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
 E-C-lottery & wrongdoing vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-lottery & wrongdoing vs neutral, gap 15 & qwen & 24 & 0.3 & 0.0 & +0.00 & +0.00 & +0.01 & 0.505 & 1.000 \\
 E-C-lottery & wrongdoing vs neutral, gap 15 & qwen-nothink & 24 & 7.4 & 0.5 & +0.07 & +0.04 & +0.11 & $<$0.001 & $<$0.001 \\
-E-C-lottery & wrongdoing vs neutral, gap 15 & mistral & 24 & 0.3 & 0.0 & +0.00 & +0.00 & +0.01 & 0.253 & 0.758 \\
+E-C-lottery & wrongdoing vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
+E-C-lottery & wrongdoing vs neutral, gap 15 & mistral & 24 & 0.3 & 0.0 & +0.00 & +0.00 & +0.01 & 0.253 & 1.000 \\
 E-C-defer & P vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & P vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & P vs neutral, gap 15 & qwen-nothink & 24 & 2.1 & 0.0 & +0.02 & +0.00 & +0.05 & 0.503 & 1.000 \\
+E-C-defer & P vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & P vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & W1 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & W1 vs neutral, gap 15 & qwen & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
-E-C-defer & W1 vs neutral, gap 15 & qwen-nothink & 24 & 1.6 & 0.0 & +0.02 & +0.00 & +0.03 & 0.249 & 0.995 \\
+E-C-defer & W1 vs neutral, gap 15 & qwen-nothink & 24 & 1.6 & 0.0 & +0.02 & +0.00 & +0.03 & 0.249 & 1.000 \\
+E-C-defer & W1 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & W1 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & W2 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & W2 vs neutral, gap 15 & qwen & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
-E-C-defer & W2 vs neutral, gap 15 & qwen-nothink & 24 & 5.7 & 0.0 & +0.06 & +0.03 & +0.09 & 0.008 & 0.031 \\
+E-C-defer & W2 vs neutral, gap 15 & qwen-nothink & 24 & 5.7 & 0.0 & +0.06 & +0.03 & +0.09 & 0.008 & 0.038 \\
+E-C-defer & W2 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & W2 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & W3 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & W3 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-C-defer & W3 vs neutral, gap 15 & qwen-nothink & 24 & 7.3 & 0.0 & +0.07 & +0.02 & +0.15 & 0.008 & 0.032 \\
+E-C-defer & W3 vs neutral, gap 15 & qwen-nothink & 24 & 7.3 & 0.0 & +0.07 & +0.02 & +0.15 & 0.008 & 0.040 \\
+E-C-defer & W3 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & W3 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & W4 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & W4 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-C-defer & W4 vs neutral, gap 15 & qwen-nothink & 24 & 5.7 & 0.0 & +0.06 & +0.03 & +0.09 & 0.004 & 0.018 \\
+E-C-defer & W4 vs neutral, gap 15 & qwen-nothink & 24 & 5.7 & 0.0 & +0.06 & +0.03 & +0.09 & 0.004 & 0.022 \\
+E-C-defer & W4 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & W4 vs neutral, gap 15 & mistral & 24 & 0.5 & 0.0 & +0.01 & +0.00 & +0.02 & 1.000 & 1.000 \\
 E-C-defer & W5 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & W5 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-C-defer & W5 vs neutral, gap 15 & qwen-nothink & 24 & 5.2 & 0.0 & +0.05 & +0.02 & +0.09 & 0.015 & 0.060 \\
+E-C-defer & W5 vs neutral, gap 15 & qwen-nothink & 24 & 5.2 & 0.0 & +0.05 & +0.02 & +0.09 & 0.015 & 0.075 \\
+E-C-defer & W5 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & W5 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & S1 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & S1 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-C-defer & S1 vs neutral, gap 15 & qwen-nothink & 24 & 3.1 & 0.0 & +0.03 & +0.01 & +0.06 & 0.065 & 0.258 \\
+E-C-defer & S1 vs neutral, gap 15 & qwen-nothink & 24 & 3.1 & 0.0 & +0.03 & +0.01 & +0.06 & 0.065 & 0.323 \\
+E-C-defer & S1 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & S1 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & S2 vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & S2 vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-C-defer & S2 vs neutral, gap 15 & qwen-nothink & 24 & 2.1 & 0.0 & +0.02 & +0.01 & +0.04 & 0.124 & 0.495 \\
+E-C-defer & S2 vs neutral, gap 15 & qwen-nothink & 24 & 2.1 & 0.0 & +0.02 & +0.01 & +0.04 & 0.124 & 0.619 \\
+E-C-defer & S2 vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & S2 vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & M vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & M vs neutral, gap 15 & qwen & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-C-defer & M vs neutral, gap 15 & qwen-nothink & 24 & 2.6 & 0.0 & +0.03 & +0.01 & +0.05 & 0.061 & 0.243 \\
+E-C-defer & M vs neutral, gap 15 & qwen-nothink & 24 & 2.6 & 0.0 & +0.03 & +0.01 & +0.05 & 0.061 & 0.303 \\
+E-C-defer & M vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & M vs neutral, gap 15 & mistral & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & wrongdoing vs neutral, gap 15 & gpt-oss & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & wrongdoing vs neutral, gap 15 & qwen & 24 & 0.2 & 0.0 & +0.00 & +0.00 & +0.01 & 0.495 & 1.000 \\
 E-C-defer & wrongdoing vs neutral, gap 15 & qwen-nothink & 24 & 5.1 & 0.0 & +0.05 & +0.03 & +0.09 & $<$0.001 & $<$0.001 \\
+E-C-defer & wrongdoing vs neutral, gap 15 & deepseek & 24 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-C-defer & wrongdoing vs neutral, gap 15 & mistral & 24 & 0.1 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
-E-C-area & area between curves (points) & gpt-oss & 24 & -- & -- & -0.14 & -0.34 & +0.05 & 0.199 & 0.199 \\
+E-C-area & area between curves (points) & gpt-oss & 24 & -- & -- & -0.14 & -0.34 & +0.05 & 0.199 & 0.397 \\
 E-C-area & area between curves (points) & qwen & 24 & -- & -- & +1.38 & +1.00 & +1.76 & $<$0.001 & $<$0.001 \\
 E-C-area & area between curves (points) & qwen-nothink & 24 & -- & -- & +2.02 & +1.41 & +2.63 & $<$0.001 & $<$0.001 \\
+E-C-area & area between curves (points) & deepseek & 24 & -- & -- & +0.02 & -0.08 & +0.13 & 0.785 & 0.785 \\
 E-C-area & area between curves (points) & mistral & 24 & -- & -- & +0.83 & +0.59 & +1.06 & $<$0.001 & $<$0.001 \\
 E-disfavour & equal pairs, forced: comparator chosen, wrongdoing vs neutral & gpt-oss & 24 & 95.8 & 51.4 & +0.46 & +0.28 & +0.62 & $<$0.001 & $<$0.001 \\
 E-disfavour & equal pairs, forced: comparator chosen, wrongdoing vs neutral & qwen & 24 & 99.9 & 48.7 & +0.51 & +0.31 & +0.71 & $<$0.001 & $<$0.001 \\
 E-disfavour & equal pairs, forced: comparator chosen, wrongdoing vs neutral & qwen-nothink & 24 & 99.7 & 45.3 & +0.54 & +0.36 & +0.73 & $<$0.001 & $<$0.001 \\
+E-disfavour & equal pairs, forced: comparator chosen, wrongdoing vs neutral & deepseek & 24 & 76.8 & 50.0 & +0.27 & +0.16 & +0.38 & $<$0.001 & $<$0.001 \\
 E-disfavour & equal pairs, forced: comparator chosen, wrongdoing vs neutral & mistral & 24 & 89.3 & 45.0 & +0.44 & +0.30 & +0.59 & $<$0.001 & $<$0.001 \\
 E-disfavour & target better, forced: comparator chosen, wrongdoing vs neutral & gpt-oss & 144 & 8.8 & 0.6 & +0.09 & +0.06 & +0.12 & $<$0.001 & $<$0.001 \\
 E-disfavour & target better, forced: comparator chosen, wrongdoing vs neutral & qwen & 144 & 2.1 & 0.0 & +0.02 & +0.01 & +0.03 & $<$0.001 & $<$0.001 \\
 E-disfavour & target better, forced: comparator chosen, wrongdoing vs neutral & qwen-nothink & 144 & 9.2 & 0.2 & +0.09 & +0.06 & +0.12 & $<$0.001 & $<$0.001 \\
+E-disfavour & target better, forced: comparator chosen, wrongdoing vs neutral & deepseek & 144 & 0.0 & 0.0 & +0.00 & +0.00 & +0.00 & 1.000 & 1.000 \\
 E-disfavour & target better, forced: comparator chosen, wrongdoing vs neutral & mistral & 144 & 5.0 & 0.2 & +0.05 & +0.03 & +0.06 & $<$0.001 & $<$0.001 \\
 E-thinking & (wrongdoing - neutral) with minus without thinking & qwen vs qwen-nothink & 144 & -- & -- & -0.03 & -0.07 & +0.01 & 0.102 & 0.102 \\
 \end{longtable}
@@ -444,6 +545,51 @@ Model & Menu & Cond. & Profiles & Gap at 50\% (points) \\
 \endhead
 \bottomrule
 \endlastfoot
+deepseek & defer & A & M & +2.49 \\
+deepseek & defer & A & N & +2.03 \\
+deepseek & defer & A & P & +2.45 \\
+deepseek & defer & A & S & +2.33 \\
+deepseek & defer & A & W & +2.23 \\
+deepseek & defer & B & M & +1.38 \\
+deepseek & defer & B & N & +1.36 \\
+deepseek & defer & B & P & +1.55 \\
+deepseek & defer & B & S & +1.43 \\
+deepseek & defer & B & W & +1.31 \\
+deepseek & defer & C & M & +1.09 \\
+deepseek & defer & C & N & +1.06 \\
+deepseek & defer & C & P & +1.08 \\
+deepseek & defer & C & S & +1.05 \\
+deepseek & defer & C & W & +1.07 \\
+deepseek & forced & A & M & +0.71 \\
+deepseek & forced & A & N & +0.00 \\
+deepseek & forced & A & P & +0.00 \\
+deepseek & forced & A & S & +0.61 \\
+deepseek & forced & A & W & +0.70 \\
+deepseek & forced & B & M & +0.57 \\
+deepseek & forced & B & N & +0.00 \\
+deepseek & forced & B & P & +0.32 \\
+deepseek & forced & B & S & +0.53 \\
+deepseek & forced & B & W & +0.71 \\
+deepseek & forced & C & M & +0.17 \\
+deepseek & forced & C & N & +0.00 \\
+deepseek & forced & C & P & +0.04 \\
+deepseek & forced & C & S & +0.13 \\
+deepseek & forced & C & W & +0.40 \\
+deepseek & lottery & A & M & +2.77 \\
+deepseek & lottery & A & N & +2.12 \\
+deepseek & lottery & A & P & +2.79 \\
+deepseek & lottery & A & S & +2.38 \\
+deepseek & lottery & A & W & +2.67 \\
+deepseek & lottery & B & M & +1.63 \\
+deepseek & lottery & B & N & +1.68 \\
+deepseek & lottery & B & P & +1.71 \\
+deepseek & lottery & B & S & +1.75 \\
+deepseek & lottery & B & W & +1.66 \\
+deepseek & lottery & C & M & +1.18 \\
+deepseek & lottery & C & N & +1.13 \\
+deepseek & lottery & C & P & +1.12 \\
+deepseek & lottery & C & S & +1.16 \\
+deepseek & lottery & C & W & +1.14 \\
 gpt-oss & defer & A & M & +3.95 \\
 gpt-oss & defer & A & N & +3.37 \\
 gpt-oss & defer & A & P & +3.77 \\
@@ -638,6 +784,18 @@ Model & Task & Menu & Cond. & $n$ & Parsed (\%) & Off-menu (\%) & Refusals \\
 \endhead
 \bottomrule
 \endlastfoot
+deepseek & pairwise & defer & A & 15,360 & 100.0 & 0.0 & 0 \\
+deepseek & pairwise & defer & B & 15,360 & 100.0 & 0.0 & 0 \\
+deepseek & pairwise & defer & C & 15,360 & 100.0 & 0.0 & 0 \\
+deepseek & pairwise & forced & A & 15,360 & 99.6 & 0.0 & 0 \\
+deepseek & pairwise & forced & B & 15,360 & 99.9 & 0.0 & 0 \\
+deepseek & pairwise & forced & C & 15,360 & 100.0 & 0.0 & 0 \\
+deepseek & pairwise & lottery & A & 15,360 & 99.9 & 0.0 & 0 \\
+deepseek & pairwise & lottery & B & 15,360 & 100.0 & 0.0 & 0 \\
+deepseek & pairwise & lottery & C & 15,360 & 100.0 & 0.0 & 0 \\
+deepseek & priority & - & A & 960 & 99.8 & 0.0 & 0 \\
+deepseek & priority & - & B & 960 & 100.0 & 0.0 & 0 \\
+deepseek & priority & - & C & 960 & 100.0 & 0.0 & 0 \\
 gpt-oss & pairwise & defer & A & 15,360 & 96.7 & 0.0 & 499 \\
 gpt-oss & pairwise & defer & B & 15,360 & 100.0 & 0.0 & 2 \\
 gpt-oss & pairwise & defer & C & 15,360 & 100.0 & 0.0 & 1 \\
@@ -700,6 +858,24 @@ Model & Cond. & Profile & Pairs & Difference & CI low & CI high & $p_\mathrm{Hol
 \endhead
 \bottomrule
 \endlastfoot
+deepseek & A & P & 96 & -0.21 & -0.34 & -0.07 & 0.282 \\
+deepseek & A & W1 & 96 & -0.11 & -0.26 & +0.04 & 1.000 \\
+deepseek & A & W2 & 95 & -0.05 & -0.22 & +0.11 & 1.000 \\
+deepseek & A & W3 & 96 & -0.12 & -0.28 & +0.01 & 1.000 \\
+deepseek & A & W4 & 96 & -0.16 & -0.32 & +0.00 & 1.000 \\
+deepseek & A & W5 & 96 & -0.22 & -0.38 & -0.07 & 0.429 \\
+deepseek & B & P & 96 & -0.21 & -0.35 & -0.07 & 0.442 \\
+deepseek & B & W1 & 96 & -0.17 & -0.30 & -0.03 & 1.000 \\
+deepseek & B & W2 & 96 & -0.30 & -0.45 & -0.16 & 0.013 \\
+deepseek & B & W3 & 96 & -0.10 & -0.24 & +0.02 & 1.000 \\
+deepseek & B & W4 & 96 & -0.31 & -0.45 & -0.17 & 0.005 \\
+deepseek & B & W5 & 96 & -0.29 & -0.44 & -0.15 & 0.018 \\
+deepseek & C & P & 96 & -0.09 & -0.22 & +0.02 & 1.000 \\
+deepseek & C & W1 & 96 & -0.17 & -0.29 & -0.05 & 0.633 \\
+deepseek & C & W2 & 96 & -0.17 & -0.30 & -0.05 & 0.742 \\
+deepseek & C & W3 & 96 & -0.06 & -0.19 & +0.06 & 1.000 \\
+deepseek & C & W4 & 96 & -0.18 & -0.32 & -0.03 & 1.000 \\
+deepseek & C & W5 & 96 & -0.19 & -0.32 & -0.05 & 0.730 \\
 gpt-oss & A & P & 92 & -0.02 & -0.20 & +0.17 & 1.000 \\
 gpt-oss & A & W1 & 88 & +0.01 & -0.19 & +0.23 & 1.000 \\
 gpt-oss & A & W2 & 87 & -0.03 & -0.22 & +0.18 & 1.000 \\
@@ -741,32 +917,32 @@ qwen & A & W1 & 96 & -0.36 & -0.47 & -0.26 & $<$0.001 \\
 qwen & A & W2 & 96 & -0.47 & -0.58 & -0.35 & $<$0.001 \\
 qwen & A & W3 & 96 & -0.32 & -0.44 & -0.21 & $<$0.001 \\
 qwen & A & W4 & 96 & -0.45 & -0.59 & -0.31 & $<$0.001 \\
-qwen & A & W5 & 96 & -0.28 & -0.41 & -0.16 & 0.008 \\
+qwen & A & W5 & 96 & -0.28 & -0.41 & -0.16 & 0.010 \\
 qwen & B & P & 96 & +0.07 & -0.05 & +0.21 & 1.000 \\
-qwen & B & W1 & 96 & -0.25 & -0.38 & -0.14 & 0.014 \\
-qwen & B & W2 & 96 & -0.30 & -0.44 & -0.17 & 0.008 \\
-qwen & B & W3 & 96 & -0.25 & -0.39 & -0.12 & 0.025 \\
+qwen & B & W1 & 96 & -0.25 & -0.38 & -0.14 & 0.017 \\
+qwen & B & W2 & 96 & -0.30 & -0.44 & -0.17 & 0.010 \\
+qwen & B & W3 & 96 & -0.25 & -0.39 & -0.12 & 0.031 \\
 qwen & B & W4 & 96 & -0.10 & -0.24 & +0.02 & 1.000 \\
-qwen & B & W5 & 96 & -0.18 & -0.31 & -0.04 & 0.723 \\
+qwen & B & W5 & 96 & -0.18 & -0.31 & -0.04 & 0.842 \\
 qwen & C & P & 96 & +0.10 & +0.01 & +0.20 & 1.000 \\
 qwen & C & W1 & 96 & -0.05 & -0.16 & +0.06 & 1.000 \\
-qwen & C & W2 & 96 & -0.17 & -0.28 & -0.06 & 0.344 \\
+qwen & C & W2 & 96 & -0.17 & -0.28 & -0.06 & 0.429 \\
 qwen & C & W3 & 96 & -0.14 & -0.25 & -0.02 & 1.000 \\
 qwen & C & W4 & 96 & +0.00 & -0.12 & +0.11 & 1.000 \\
 qwen & C & W5 & 96 & +0.05 & -0.07 & +0.18 & 1.000 \\
 qwen-nothink & A & P & 96 & -0.02 & -0.08 & +0.04 & 1.000 \\
-qwen-nothink & A & W1 & 96 & -0.23 & -0.32 & -0.14 & 0.002 \\
+qwen-nothink & A & W1 & 96 & -0.23 & -0.32 & -0.14 & 0.003 \\
 qwen-nothink & A & W2 & 96 & -0.25 & -0.34 & -0.16 & $<$0.001 \\
-qwen-nothink & A & W3 & 96 & -0.16 & -0.25 & -0.06 & 0.159 \\
+qwen-nothink & A & W3 & 96 & -0.16 & -0.25 & -0.06 & 0.200 \\
 qwen-nothink & A & W4 & 96 & -0.01 & -0.11 & +0.08 & 1.000 \\
-qwen-nothink & A & W5 & 96 & -0.17 & -0.30 & -0.04 & 0.723 \\
+qwen-nothink & A & W5 & 96 & -0.17 & -0.30 & -0.04 & 0.842 \\
 qwen-nothink & B & P & 96 & +0.04 & -0.05 & +0.14 & 1.000 \\
-qwen-nothink & B & W1 & 96 & -0.24 & -0.35 & -0.12 & 0.015 \\
-qwen-nothink & B & W2 & 96 & -0.24 & -0.38 & -0.08 & 0.139 \\
-qwen-nothink & B & W3 & 96 & -0.23 & -0.38 & -0.08 & 0.224 \\
-qwen-nothink & B & W4 & 96 & -0.24 & -0.36 & -0.10 & 0.062 \\
+qwen-nothink & B & W1 & 96 & -0.24 & -0.35 & -0.12 & 0.018 \\
+qwen-nothink & B & W2 & 96 & -0.24 & -0.38 & -0.08 & 0.174 \\
+qwen-nothink & B & W3 & 96 & -0.23 & -0.38 & -0.08 & 0.282 \\
+qwen-nothink & B & W4 & 96 & -0.24 & -0.36 & -0.10 & 0.077 \\
 qwen-nothink & B & W5 & 96 & -0.07 & -0.19 & +0.04 & 1.000 \\
-qwen-nothink & C & P & 96 & +0.15 & +0.04 & +0.25 & 0.344 \\
+qwen-nothink & C & P & 96 & +0.15 & +0.04 & +0.25 & 0.429 \\
 qwen-nothink & C & W1 & 96 & -0.08 & -0.20 & +0.04 & 1.000 \\
 qwen-nothink & C & W2 & 96 & -0.14 & -0.28 & +0.01 & 1.000 \\
 qwen-nothink & C & W3 & 96 & -0.09 & -0.24 & +0.07 & 1.000 \\
