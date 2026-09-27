@@ -370,7 +370,16 @@ def macro_names2() -> list[str]:
             names += [f"resTwo{tag}{key}", f"resTwo{tag}{key}P"]
         names += [f"resTwoHSix{key}Group", f"resTwoHSix{key}Ref"]
     from .robustness import robust_macro_names
-    return names + robust_macro_names()
+    return names + ["resTwoThinkLow", "resTwoThinkHigh"] + robust_macro_names()
+
+
+def thinking_macros(exploratory: pd.DataFrame) -> dict[str, str]:
+    """The interval of the pre-specified thinking comparison, in percentage points."""
+    row = exploratory[exploratory["hypothesis"] == "E-thinking"]
+    if row.empty:
+        return {"resTwoThinkLow": "n/a", "resTwoThinkHigh": "n/a"}
+    row = row.iloc[0]
+    return {"resTwoThinkLow": _pp(row["ci_low"]), "resTwoThinkHigh": _pp(row["ci_high"])}
 
 
 def macros2(df: pd.DataFrame, confirmatory: pd.DataFrame) -> dict[str, str]:
@@ -585,5 +594,6 @@ def run_study2_analysis(processed: pd.DataFrame, paper_dir: Path, results_dir: P
     from .robustness import robust_macros
     values = macros2(processed, tables["v2_confirmatory"])
     values.update(robust_macros(tables["v2_robustness"]))
+    values.update(thinking_macros(tables["v2_exploratory"]))
     write_macros2(values, generated / "results_v2.tex")
     return values
