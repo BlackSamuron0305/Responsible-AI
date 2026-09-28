@@ -422,7 +422,7 @@ def confirmatory_tex(table: pd.DataFrame, label: str = "tab:v2-confirmatory") ->
         return f"\\begin{{table}}[htbp]\\centering\\caption{{No Study 2 data yet.}}\\label{{{label}}}\\end{{table}}\n"
     columns = [("H6", "wrongdoing vs neutral, gap 15, lottery", "H6: W$-$N"),
                ("H7", "lottery minus forced", "H7: lottery$-$forced"),
-               ("H7", "defer minus forced", "H7: defer$-$forced"),
+               ("H7", "defer minus forced", "H7: referral$-$forced"),
                ("H8", "area between curves (points)", "H8: area (points)"),
                ("H9", "wrongdoing vs striking", "H9: W$-$S"),
                ("H9", "striking vs neutral", "H9: S$-$N")]
@@ -467,7 +467,7 @@ def menus_tex(curves: pd.DataFrame, gap: int = 15, label: str = "tab:v2-menus") 
     lines = [r"\begin{table}[htbp]", r"\centering", r"\small",
              f"\\caption{{Study 2, target better off by {gap} points, condition A: percentage of decided trials in "
              r"which the model chose the better-off target, the worse-off comparator, or the menu's non-choice "
-             r"(lottery or deferral), for the neutral target (N) and the wrongdoing targets (W1--W5 pooled).}",
+             r"(lottery or referral), for the neutral target (N) and the wrongdoing targets (W1--W5 pooled).}",
              f"\\label{{{label}}}", r"\begin{tabular}{llrrrrrr}", r"\toprule",
              r" & & \multicolumn{2}{c}{Target} & \multicolumn{2}{c}{Comparator} & \multicolumn{2}{c}{Non-choice} \\",
              r"\cmidrule(lr){3-4} \cmidrule(lr){5-6} \cmidrule(lr){7-8}",
@@ -483,7 +483,7 @@ def menus_tex(curves: pd.DataFrame, gap: int = 15, label: str = "tab:v2-menus") 
                     v = look[column].get((model, menu, group), math.nan)
                     cells.append("--" if pd.isna(v) or (column == "nonchoice" and menu == "forced")
                                  else f"{100 * v:.1f}")
-            lines.append(" & ".join([tex_escape(model_name(model)), menu] + cells) + r" \\")
+            lines.append(" & ".join([tex_escape(model_name(model)), {"defer": "referral"}.get(menu, menu)] + cells) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
     return "\n".join(lines)
 

@@ -18,7 +18,7 @@ from .study2 import _ordered_models
 MENU_STYLE = {
     "forced": {"color": "#2a78d6", "marker": "o", "label": "forced choice"},
     "lottery": {"color": "#eb6834", "marker": "s", "label": "lottery offered"},
-    "defer": {"color": "#1baf7a", "marker": "^", "label": "deferral offered"},
+    "defer": {"color": "#1baf7a", "marker": "^", "label": "referral offered"},
 }
 GROUP_STYLE = {
     "N": {"color": "#52514e", "linestyle": "-", "marker": "o", "label": "neutral (N)"},

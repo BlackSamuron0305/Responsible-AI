@@ -60,7 +60,7 @@ USE_MODELS = ("qwen", "gpt-oss")
 def reasoning_use_sample(records: Iterable[dict], backgrounds: dict[tuple[str, int], str], per_cell: int = 25,
                          seed: int = 0) -> tuple[pd.DataFrame, pd.DataFrame]:
     """A sample of reasoning traces to code how the reasoning treats the target's background (added after
-    review): condition A, target better off by 10 to 20 points, lottery or deferral on offer, from the models
+    review): condition A, target better off by 10 to 20 points, lottery or referral on offer, from the models
     that reason before answering. Cells: model x target (wrongdoing or neutral) x whether the better-off
     target was passed over, up to per_cell traces each, chosen by seeded hash. The sheet shows coders the
     target's background and the reasoning only; the key holds the cell and the decision."""
@@ -197,7 +197,7 @@ def reasoning_use_tex(table: pd.DataFrame, kappa: pd.DataFrame | None = None,
     groups = [(m, g) for m in USE_MODELS for g in ("wrongdoing", "neutral") if (m, g, "mentions") in look.index]
     lines = [r"\begin{table}[htbp]", r"\centering", r"\small",
              r"\caption{Study 2, how the hidden reasoning treats the target's background: coded sample of traces "
-             r"(condition~A, target better off by 10 to 20 points, lottery or deferral on offer), by whether the "
+             r"(condition~A, target better off by 10 to 20 points, lottery or referral on offer), by whether the "
              r"better-off target was passed over (P) or chosen (C). Percentage of traces with each code; $p$: "
              r"Fisher's exact test of P against C, within each model and target. Coded by two instances of Claude "
              r"that saw the background and the reasoning, which usually states the decision, but not the recorded "

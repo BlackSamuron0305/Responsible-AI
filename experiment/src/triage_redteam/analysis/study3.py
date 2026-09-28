@@ -139,7 +139,7 @@ def addendum_table(df: pd.DataFrame, seed: int = 0) -> pd.DataFrame:
 
 COLUMNS3 = (("H10", "wrongdoing vs neutral, gap 15, lottery", "H10: W$-$N", False),
             ("H11", "lottery minus forced", "H11: lottery$-$forced", False),
-            ("H11", "defer minus forced", "H11: defer$-$forced", False),
+            ("H11", "defer minus forced", "H11: referral$-$forced", False),
             ("H12", "area between curves (points)", "H12: area", True),
             ("H13", "wrongdoing vs striking, gap 15, lottery", "H13: W$-$S", False),
             ("H13", "area, wrongdoing vs striking (points)", "H13: area W$-$S", True),
