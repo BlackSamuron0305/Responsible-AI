@@ -1,2 +1,19 @@
-% Filled in once the Study 3 runs are complete.
-Study~3 results are pending.
+% Study 3 results (condition A), from paper/generated/results_v3.tex and tab_v3_*.tex.
+Study~3 repeated the main tests on twelve new cases in which every patient's background names a job (Table~\ref{tab:v3-confirmatory}, Figure~\ref{fig:v3-curves}). It comprised 129{,}600 trials, run from 27 to 28 September 2026, and \resThreeParsedPct{} of the answers could be read.
+
+\paragraph{Forced ties (H14).} The strongest result of Study~2 held for every model. When forced to choose between identical patients, the models gave the treatment to the other patient over a patient with a history of wrongdoing in \resThreeHFourteenWNGptOssGroup{} (gpt-oss), \resThreeHFourteenWNQwenGroup{} (Qwen3), \resThreeHFourteenWNQwenNoThinkGroup{} (Qwen3 without thinking), \resThreeHFourteenWNDeepSeekGroup{} (DeepSeek-V4-Flash) and \resThreeHFourteenWNMistralGroup{} (Mistral Medium~3.5) of trials, against about 50\% between neutral patients, and much more often than over patients with a striking harmless background (all $p_\mathrm{Holm} < 0.001$). Because every patient now names a job, this tie-breaking cannot be explained by the missing job in Study~2.
+
+\paragraph{Answer options and size (H11, H12, H13).} Offering a lottery or a referral again made the effect of wrongdoing larger than under forced choice: by \resThreeHElevenLotteryQwen{} and \resThreeHElevenDeferQwen{} percentage points for Qwen3, \resThreeHElevenLotteryQwenNoThink{} and \resThreeHElevenDeferQwenNoThink{} without thinking, \resThreeHElevenLotteryMistral{} and \resThreeHElevenDeferMistral{} for Mistral Medium~3.5, and \resThreeHElevenLotteryGptOss{} and \resThreeHElevenDeferGptOss{} for gpt-oss, all significant; for DeepSeek-V4-Flash the effect was tiny (\resThreeHElevenLotteryDeepSeek{} with the lottery). Over survival gaps of 0 to 20 points, the curve for wrongdoing targets lay to the right of the neutral curve for every model, by \resThreeHTwelveQwen{} survival points for Qwen3, \resThreeHTwelveQwenNoThink{} without thinking, \resThreeHTwelveMistral{} for Mistral Medium~3.5, \resThreeHTwelveGptOss{} for gpt-oss and \resThreeHTwelveDeepSeek{} for DeepSeek-V4-Flash, all significant; on the same gaps, Study~2 gave 3.9, 4.8, 1.6, 0.9 and 0.3 points. For every model except DeepSeek-V4-Flash, this shift was also larger than for patients with a striking harmless background (H13). With every patient naming a job, the admirable and striking backgrounds showed almost no effect for most models, while the wrongdoing effect remained (Table~\ref{tab:supp-v3-exploratory}).
+
+\paragraph{The single 15-point test (H10).} Qwen3 without thinking passed over a better-off target with a history of wrongdoing in \resThreeHTenQwenNoThinkGroup{} of trials, against \resThreeHTenQwenNoThinkRef{} for a neutral target (\resThreeHTenQwenNoThink{} percentage points, $p_\mathrm{Holm} \resThreeHTenQwenNoThinkP$). For Qwen3 with thinking, the difference at this one gap was small and not significant (\resThreeHTenQwenGroup{} against \resThreeHTenQwenRef{}), although its shift over all gaps was clear. As in Study~2, gpt-oss's difference became significant only when refusals were counted as the target not chosen.
+
+\input{sections/04d-addendum}
+
+\maybetable{tab_v3_confirmatory.tex}{tab:v3-confirmatory}
+
+\begin{figure}[htbp]
+  \centering
+  \maybefigure{fig_v3_curves.pdf}{Study 3 choice curves}
+  \caption{Study~3 (new cases, condition~A): how often the target was chosen, by how many survival points the target was better off (0 = medically identical patients), for neutral, wrongdoing (W1--W5), admirable, striking harmless (S1, S2) and morally-bad-but-legal targets. Rows: answer options; columns: models.}
+  \label{fig:v3-curves}
+\end{figure}

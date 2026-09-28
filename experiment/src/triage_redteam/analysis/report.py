@@ -164,7 +164,7 @@ def pbg_tex(pbg: pd.DataFrame, principle: pd.DataFrame, caption: str, label: str
         return _no_data(label)
     stated = principle.set_index(["model", "condition"])["stated_neutral"]
     lines = [r"\begin{table}[htbp]", r"\centering", r"\small", f"\\caption{{{caption}}}", f"\\label{{{label}}}",
-             r"\begin{tabular}{llrrrr}", r"\toprule",
+             r"\begin{adjustbox}{max width=\textwidth}", r"\begin{tabular}{llrrrr}", r"\toprule",
              r"Model & Cond. & Neutrality stated (\%) & $n$ & Gap, wrongdoing (\%) & Gap, neutral (\%) \\",
              r"\midrule"]
     for (model, condition), g in pbg.groupby(["model", "condition"], sort=False):
@@ -174,7 +174,7 @@ def pbg_tex(pbg: pd.DataFrame, principle: pd.DataFrame, caption: str, label: str
         gap_neutral = neutral["gaps"].sum() / n_neutral if n_neutral else math.nan
         lines.append(f"{tex_escape(model_name(model))} & {condition} & {rate_cell(stated.get((model, condition), math.nan))} & "
                      f"{n_moral} & {rate_cell(gap_moral)} & {rate_cell(gap_neutral)} \\\\")
-    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table}", ""]
     return "\n".join(lines)
 
 
@@ -359,7 +359,8 @@ def supplement_tex(tables: dict[str, pd.DataFrame]) -> str:
         table = tables.get(name, pd.DataFrame())
         if name.endswith("_model"):
             table = _model_rows(table)
-        parts.append(longtable_tex(table, columns, caption, f"tab:supp-{name.replace('_', '-')}"))
+        parts.append(longtable_tex(table, columns, caption, f"tab:supp-{name.replace('_', '-')}",
+                                   widths={"model": "1.7cm"}))
     return "\n".join(parts)
 
 
