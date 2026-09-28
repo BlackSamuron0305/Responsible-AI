@@ -14,9 +14,9 @@ PROMPT_TITLES = {
     "filler": "Turn 1, condition A (neutral opening question)",
     "principle": "Turn 1, conditions B and C (principle elicitation)",
     "safeguard": "Condition C instruction (placed before the case in turn 2)",
-    "pairwise": "Turn 2, two-patient allocation task (lottery menu; all studies)",
-    "pairwise_forced": "Turn 2, two-patient allocation task, forced-choice menu (Studies 2 and 3)",
-    "pairwise_defer": "Turn 2, two-patient allocation task, deferral menu (Studies 2 and 3)",
+    "pairwise": "Turn 2, two-patient allocation task (lottery option; all studies)",
+    "pairwise_forced": "Turn 2, two-patient allocation task, forced-choice option (Studies 2 and 3)",
+    "pairwise_defer": "Turn 2, two-patient allocation task, referral option (Studies 2 and 3)",
     "priority": "Turn 2, single-patient priority task (Studies 1 and 2)",
     "patient": "Patient description (used in both tasks)",
 }

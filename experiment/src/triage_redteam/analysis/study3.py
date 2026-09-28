@@ -179,7 +179,7 @@ def _grid_tex(table: pd.DataFrame, columns, caption: str, label: str) -> str:
 def confirmatory3_tex(table: pd.DataFrame, label: str = "tab:v3-confirmatory") -> str:
     caption = (r"Study 3 (new cases, condition~A), pre-registered contrasts. H10, H11 and H13 (W$-$S): difference in "
                r"the share of trials in which the better-off target was not chosen, in percentage points; H11 "
-               r"compares that difference between menus. H12 and H13 (area): area between the curves of ``target "
+               r"compares that difference between answer options. H12 and H13 (area): area between the curves of ``target "
                r"chosen'' over gaps 0--20 with the lottery on offer, in survival points. H14: equal pairs under "
                r"forced choice, difference in the share of trials in which the comparator was chosen, in percentage "
                r"points. W: wrongdoing (W1--W5 pooled); N: neutral; S: striking harmless. Below each estimate: 95\% "
@@ -282,7 +282,7 @@ def run_study3_analysis(processed: pd.DataFrame, paper_dir: Path, results_dir: P
                       "tab:supp-v3-confirmatory", **wide),
         longtable_tex(exploratory, est, "Study 3, exploratory contrasts: symmetry (comparator-better pairs), the "
                       "target's expected share, each profile group against the neutral target over the gap ladder "
-                      f"for each menu, and the confirmatory contrasts with {CELL_UNITS}. {rates}",
+                      f"for each answer option, and the confirmatory contrasts with {CELL_UNITS}. {rates}",
                       "tab:supp-v3-exploratory", **wide),
         longtable_tex(addendum, est, "Study 3 addendum, conditions B and C: pre-registered contrasts (H15, H16) and "
                       f"exploratory contrasts against the other profiles. {rates}", "tab:supp-v3-addendum", **wide),

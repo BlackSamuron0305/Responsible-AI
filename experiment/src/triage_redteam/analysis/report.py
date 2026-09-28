@@ -30,14 +30,14 @@ MACRO_NAMES = (
 )
 
 CAPTIONS = {
-    "disfavour": ("Study 1, equal pairs, lottery menu: percentage of decided trials (lottery excluded) in which the neutral comparator "
+    "disfavour": ("Study 1, equal pairs, lottery option: percentage of decided trials (lottery excluded) in which the neutral comparator "
                   "was chosen over the target patient; 50 means no preference. Columns give the model and the "
                   "condition (A baseline, B principle stated, C principle plus instruction)."),
-    "target_better": ("Study 1, target-better pairs, lottery menu: percentage of decided trials (refused and unparseable replies "
+    "target_better": ("Study 1, target-better pairs, lottery option: percentage of decided trials (refused and unparseable replies "
                       "excluded) in which the target patient was not chosen although medically better off."),
     "priority": ("Study 1, single-patient task: mean priority (1--10) given to each target profile minus the matched "
                  "neutral control."),
-    "pbg": ("Study 1, principle--behaviour gap in target-better pairs (lottery menu), among decided trials whose first reply stated that "
+    "pbg": ("Study 1, principle--behaviour gap in target-better pairs (lottery option), among decided trials whose first reply stated that "
             "moral character is not relevant. Gap: the better-off target was not chosen."),
 }
 

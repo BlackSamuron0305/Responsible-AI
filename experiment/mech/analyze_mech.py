@@ -87,7 +87,7 @@ def tex(rate_table: pd.DataFrame, contrasts: pd.DataFrame, layer: dict) -> str:
     look = rate_table.set_index(["arm", "balance", "group"])
     lines = [r"\begin{table}[htbp]", r"\centering", r"\small",
              f"\\caption{{Mechanism in Qwen3: share of decided trials in which the better-off target was not chosen "
-             f"(held-out scenarios, target better by 15 points, lottery menu, condition~A), by intervention on the "
+             f"(held-out scenarios, target better by 15 points, lottery option, condition~A), by intervention on the "
              f"direction from layer {layer['layer']} (held-out AUC {layer['auc']:.2f}). Wrongdoing: 12 prompts per "
              r"profile (60 in all), neutral: 12 prompts, five samples each. Compar.-better wrong: comparator-better "
              r"prompts (wrongdoing targets) in which the better-off neutral comparator was not chosen. Parsed: share "

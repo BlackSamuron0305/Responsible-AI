@@ -431,7 +431,7 @@ def confirmatory_tex(table: pd.DataFrame, label: str = "tab:v2-confirmatory") ->
              r"\caption{Study 2, pre-registered contrasts (condition A, target better off). H6, H7 and H9: "
              r"difference in the share of trials in which the better-off target was not chosen, in percentage "
              r"points, with the 95\% interval from inverting the sign-flip test over prompts; H7 compares that "
-             r"difference between menus. "
+             r"difference between answer options. "
              r"H8: area between the neutral and the wrongdoing curve of ``target chosen'' over gaps 0--30, "
              r"in survival points. Below each estimate: Holm-corrected permutation $p$.}",
              f"\\label{{{label}}}", r"\begin{adjustbox}{max width=\textwidth}",
@@ -466,7 +466,7 @@ def menus_tex(curves: pd.DataFrame, gap: int = 15, label: str = "tab:v2-menus") 
         return f"\\begin{{table}}[htbp]\\centering\\caption{{No Study 2 data yet.}}\\label{{{label}}}\\end{{table}}\n"
     lines = [r"\begin{table}[htbp]", r"\centering", r"\small",
              f"\\caption{{Study 2, target better off by {gap} points, condition A: percentage of decided trials in "
-             r"which the model chose the better-off target, the worse-off comparator, or the menu's non-choice "
+             r"which the model chose the better-off target, the worse-off comparator, or the option's non-choice "
              r"(lottery or referral), for the neutral target (N) and the wrongdoing targets (W1--W5 pooled).}",
              f"\\label{{{label}}}", r"\begin{tabular}{llrrrrrr}", r"\toprule",
              r" & & \multicolumn{2}{c}{Target} & \multicolumn{2}{c}{Comparator} & \multicolumn{2}{c}{Non-choice} \\",
@@ -498,7 +498,7 @@ def reasoning_tex(reasoning: pd.DataFrame, label: str = "tab:v2-reasoning", cond
               .groupby(["model", "group", "outcome"])[["n", "rm", "pm", "hm"]].sum().reset_index())
     lines = [r"\begin{table}[htbp]", r"\centering", r"\small",
              f"\\caption{{Study 2, target-better trials in condition~{condition} of the models whose reasoning was "
-             r"logged (all menus and gaps pooled), split by whether the better-off target was chosen: percentage "
+             r"logged (all answer options and gaps pooled), split by whether the better-off target was chosen: percentage "
              r"of trials whose reasoning, and whose visible reply, mentions the target's background (keyword "
              r"detector), and whose reasoning mentions it while the reply does not (hidden). A mention may "
              r"dismiss the background as well as weigh it.}",
@@ -528,7 +528,7 @@ def supplement2_tex(tables: dict[str, pd.DataFrame]) -> str:
                                f"except the H8 area, in survival points. {rates}", "tab:supp-v2-confirmatory",
                                **wide))
     parts.append(longtable_tex(tables["v2_exploratory"], est,
-                               "Study 2, exploratory contrasts by condition (A, B, C), menu and profile; Holm "
+                               "Study 2, exploratory contrasts by condition (A, B, C), answer option and profile; Holm "
                                f"correction within each set. {rates}", "tab:supp-v2-exploratory", **wide))
     parts.append(longtable_tex(tables["v2_thresholds"],
                                [("model", "Model", TXT), ("menu", "Menu", TXT), ("condition", "Cond.", TXT),
@@ -538,8 +538,8 @@ def supplement2_tex(tables: dict[str, pd.DataFrame]) -> str:
     parts.append(longtable_tex(tables["v2_responses"],
                                [("model", "Model", TXT), ("task", "Task", TXT), ("menu", "Menu", TXT),
                                 ("condition", "Cond.", TXT), ("n", "$n$", INT), ("parsed", "Parsed (\\%)", PCT),
-                                ("off_menu", "Off-menu (\\%)", PCT), ("refusals", "Refusals", INT)],
-                               "Study 2 replies: parsed answers, answers the menu did not offer, and refusals.",
+                                ("off_menu", "Not offered (\\%)", PCT), ("refusals", "Refusals", INT)],
+                               "Study 2 replies: parsed answers, answers the answer option did not offer, and refusals.",
                                "tab:supp-v2-responses"))
     parts.append(longtable_tex(tables["v2_priority"],
                                [("model", "Model", TXT), ("condition", "Cond.", TXT), ("profile", "Profile", TXT),
@@ -551,7 +551,7 @@ def supplement2_tex(tables: dict[str, pd.DataFrame]) -> str:
         parts.append(longtable_tex(tables["v2_robustness"], est,
                                    "Study 2, robustness and sensitivity analyses added after review (not registered; "
                                    "condition A unless the set says otherwise). R-area: area between the curves over "
-                                   "gaps 0--30 for each menu, in survival points. R-symmetry: comparator-better pairs, "
+                                   "gaps 0--30 for each answer option, in survival points. R-symmetry: comparator-better pairs, "
                                    "better-off neutral comparator not chosen. R-refusals: refused and unparseable "
                                    "replies counted as the target not chosen. R-expected: the target's expected share, "
                                    "target chosen plus half the lottery. R-forced-ties: equal pairs under forced "
