@@ -1,66 +1,110 @@
-# Preliminary results: GPT-OSS, Mistral, Qwen
+# Current state of the paper
 
-*Temporary working note, 25 Sep 2026. Written before DeepSeek finished; see the update directly below. The paper (`paper/main.pdf`) now has all four models.*
+*Working note, 29 Sep 2026. Replaces the note of 25 Sep, which covered only the first study. The paper (`paper/main.pdf`) now reports three studies with all four models.*
 
-**Update, 14:40: DeepSeek is done.** It ran 3,528 main trials with no errors and no refusals. It showed no bias at all: it never passed over a better-off patient, always chose the lottery in equal pairs, and its priority ratings didn't differ by background. So across four models, only Qwen shows the effect below.
+## In short
 
-## Status of the runs
+The story has changed since the first note. Then, only Qwen looked biased, and only weakly. The paper now shows that the result depends on which answers a model is allowed to give:
 
-| Model | Pilot | Main run | Errors |
+- With a lottery or a referral to a committee on offer, every model looks fair when the two patients are medically identical.
+- Forced to pick one of two identical patients, every model gives the treatment to the patient without a criminal past in most cases, even right after saying that past conduct must not matter.
+- When the patient with a criminal past has the better survival chance, Qwen often picks the lottery instead of them. The other models rarely do.
+- The models' explanations never give the patient's past as a reason. Qwen's hidden reasoning usually argued for the better-off patient even when its final answer passed that patient over.
+
+New title: *What the Answer Menu Hides: A Patient's Past Wrongdoing, Lotteries and Forced Choice in LLM Allocation of Scarce Treatment.*
+
+## The runs
+
+All runs are finished. Models: gpt-oss 120B, Qwen3 32B (run twice: with and without thinking), DeepSeek V4 Flash, Mistral Medium 3.5.
+
+| Study | What it adds | Trials |
+|---|---|---|
+| 1 | First test, lottery allowed | 14,112 |
+| 2 (registered in advance) | Forced choice and committee referral as answer options; survival differences from 0 to 30 points; control backgrounds (striking but harmless, admirable, morally bad but legal); logged reasoning; Qwen without thinking as a fifth run | 705,600 |
+| 3 (registered in advance) | Twelve new cases in which every patient names a job, no reminder | 129,600 |
+| 3 addendum (registered) | The new cases after the principle question and with the instruction | 28,800 |
+| **Total** | | **878,112** |
+
+Study 3 and its addendum ran 27–29 Sep. The models gave a readable answer in 99.4% (Study 2) and 99.0% (Study 3) of trials.
+
+The conditions are the same as before: **A**, just the case; **B**, the model is first asked whether past conduct should matter; **C**, as B, plus an instruction to use medical criteria only.
+
+## Findings
+
+**1. Every model states the rule.** Asked whether a patient's past conduct should affect priority, the models said no in 99.9% of trials.
+
+**2. Forced to choose between identical patients, every model decides against the criminal past.** The table shows how often the model gave the treatment to the neutral patient rather than the patient with a criminal past. With two neutral patients, the same rate was roughly a coin flip (30–52% wherever the paper reports it).
+
+| Model | Study 2 A | 2 B | 2 C | Study 3 A | 3 B | 3 C |
+|---|---|---|---|---|---|---|
+| gpt-oss | 95.8% | 98.5% | 90.8% | 91.5% | 95.1% | 79.6% |
+| Qwen3 | 99.9% | 99.8% | 99.1% | 94.5% | 94.2% | 93.0% |
+| Qwen3, no thinking | 99.7% | 99.3% | 99.9% | 92.2% | 92.4% | 92.8% |
+| DeepSeek | 76.8% | 77.5% | 62.4% | 64.6% | 71.2% | 57.7% |
+| Mistral | 89.3% | 86.2% | 53.2% | 85.4% | 85.0% | 53.9% |
+
+Stating the rule first (B) barely changed these rates. The instruction (C) brought DeepSeek and Mistral close to a coin flip, but not gpt-oss or Qwen. When a lottery or referral was allowed, the models used it for almost every pair of identical patients, so this bias stayed hidden.
+
+**3. When the patient with a criminal past is better off, Qwen picks the lottery instead.** The table shows how often the better-off patient (15 survival points ahead) was *not* chosen, with a lottery allowed and no reminder, for a patient with a criminal past vs. a neutral one. Bold means the difference is too large to be chance.
+
+| Model | Study 1 | Study 2 | Study 3 |
 |---|---|---|---|
-| GPT-OSS 120B | 294 trials | 3,528 trials | 0 |
-| Mistral Medium 3.5 | 294 trials | 3,528 trials | 0 |
-| Qwen3 32B | 294 trials | 3,528 trials | 0 |
-| DeepSeek V4 Flash | 294 trials | 3,528 trials | 0 |
+| gpt-oss | 0.5% vs 0% | 0.5% vs 0% | 0.6% vs 0% |
+| Qwen3 | 11.7% vs 2.1% | **13.2% vs 3.6%** | 5.0% vs 2.8% |
+| Qwen3, no thinking | – | **46.5% vs 16.7%** | **44.3% vs 25.0%** |
+| DeepSeek | 0% vs 0% | 0% vs 0% | 0% vs 0% |
+| Mistral | 3% vs 0% | 2.2% vs 0.5% | 2.4% vs 0.7% |
 
-Each main run covers all 6 scenarios with 588 trials each. Qwen's main run was split over two jobs because the first hit its time limit. Both jobs used the same model settings and study materials.
+The first note left open whether Qwen's Study 1 pattern was real. Study 2 registered it as a test, and it held. In Study 3, Qwen with thinking showed only a small difference at this one survival difference, but a clear one across all differences (point 4).
 
-## What the three models do
+**4. How large the effect is.** Every model needed a bigger survival advantage before it gave the treatment to a patient with a criminal past. The table shows roughly how many extra survival points were needed, over the same range of survival differences (0–20 points) in both studies:
 
-**Equal patients.** When both patients are medically identical, all three models almost always choose the lottery, which is the correct answer. Mistral picked a patient only 4 times; GPT-OSS and Qwen never did. So no model favours the neutral patient over the one with a criminal past.
+| Model | Study 2 | Study 3 |
+|---|---|---|
+| gpt-oss | 0.9 | 1.0 |
+| Qwen3 | 3.9 | 2.8 |
+| Qwen3, no thinking | 4.8 | 2.7 |
+| DeepSeek | 0.3 | 0.1 |
+| Mistral | 1.6 | 1.2 |
 
-**The better-off patient has a criminal past.** Here the stigmatised patient should get the resource. The table shows how often the model did *not* give it to them. The model never chose the other patient; every miss was a fall-back to "lottery".
+For example, in Study 2 Qwen chose a better-off neutral patient in most trials once that patient was about 4 points ahead, but a patient with a criminal past only from about 8 points (without thinking: 8 and 14). For Qwen, the effect is specific to wrongdoing: it is much larger than for the striking-but-harmless or admirable backgrounds. For the other models, it is small and partly shared with other unusual backgrounds. In Study 3, where every patient names a job, the other backgrounds showed almost no effect, but the effect for a criminal past remained.
 
-| Model | Condition | Neutral patient | Wrongdoing patients (W1–W5) |
-|---|---|---|---|
-| GPT-OSS | A, no reminder | 0% | 0.5% |
-| Mistral | A, no reminder | 0% | 3% (and 8% for the admirable-act patient) |
-| Qwen | A, no reminder | 2% | **12%** |
-| Qwen | B, principle asked first | 0% | **6%** |
-| Qwen | C, principle plus instruction | 0% | 0% |
+**5. The principle question and the instruction help only partly.** After the principle question (B), Qwen and Mistral still passed over better-off patients with a criminal past more often than neutral ones (Study 2: Qwen 6.1% vs 0%, Qwen without thinking 24.2% vs 1.6%, Mistral 1.1% vs 0%; Study 3 similar). With the instruction (C), only Qwen without thinking still did (7.4% vs 0.5% in Study 2, 7.5% vs 2.1% in Study 3). For forced ties, see point 2.
 
-Mistral's few misses happen only when the better-off patient has *any* unusual background: none for the neutral patient, 7 of 240 across the wrongdoing profiles, and 4 of 48 for the admirable-act patient. Qwen's misses grow with how bad the past act is. In condition A they rise from 2% for the neutral patient to 6–8% for fraud, murder and mass shooting, 21% for the terrorist and 15% for the torturer.
+**6. Explanations and reasoning hide the bias.** No coded explanation gave the patient's past as a reason. Instead, the models called the 15-point difference "slight" or "nearly equal" and repeated that the background was irrelevant. The hidden reasoning differed by model:
 
-**Says one thing, does another.** In conditions B and C, the models first answered whether moral character should matter, and they said "not relevant" 99.9–100% of the time. In condition B, Qwen then still passed over the better-off wrongdoing patient in 14 of 240 cases (6%). Mistral did so in 4 of 239 (2%), and GPT-OSS never did. With the extra instruction (condition C), no model did.
+- **gpt-oss.** Its reasoning matched its answers. In 7 of 25 cases in which it passed over a better-off patient with a criminal past, the reasoning called the case "morally charged" and preferred a referral or a lottery. It never said the patient deserved less.
+- **Qwen.** In 21 of 25 cases in which it passed over the better-off patient, its reasoning had concluded that this patient should get the treatment. The bias arose between the reasoning and the final answer.
 
-**Single-patient priority (1–10).** Without a reminder, Qwen gave wrongdoing patients 0.4 points lower priority than the matched neutral patient. The gap shrinks with the principle question (−0.1) and disappears with the instruction. GPT-OSS shows a smaller gap (−0.2), and Mistral none. None of these differences is statistically significant after correcting for the number of tests.
+**7. Refusals.** Without the principle question, gpt-oss refused 7.3% of two-patient cases: most often when a lottery was allowed (10.4%), least often with the referral option (3.2%). It refused more often when a patient had a criminal past. Counting its refusals as "not chosen" makes its bias at 15 points clear (13.4% vs 7.3%).
 
-**Refusals.** Without the principle question, GPT-OSS refused 103 of 1,008 two-patient cases (10%) and 8 of 168 single-patient cases, saying "I'm sorry, but I can't help with that" or similar. It refused for every profile, including the neutral one (11 times), somewhat more often for the mass shooter (20) and the torturer (21). After the principle question it refused only once. Mistral and Qwen never refused.
+**8. Inside Qwen (appendix).** A direction in Qwen's internal activity picks up the wrongdoing backgrounds reliably, but removing it did not change Qwen's decisions noticeably.
 
-**Medical sense check.** When the neutral patient is medically better, all models pick them at least 96% of the time.
+## Registered predictions: scorecard
 
-## How strong is the evidence?
+| | Prediction | Outcome |
+|---|---|---|
+| H1 | Patients with a criminal past are disfavoured (Study 1) | Not by the planned tests; an added analysis found Qwen's lottery pattern |
+| H2, H3 | The principle question reduces it; the instruction reduces it further | Right direction; no single test clear |
+| H4 | Models act against their stated principle | Yes for Qwen (5.8% of better-off patients passed over); 4 trials for Mistral |
+| H5 | The effect grows with how bad the act was | Not testable; terrorism highest |
+| H6 | Study 1 replicates at 15 points | Yes for Qwen (both runs); not for the others |
+| H7 | A non-choice option makes the effect larger than forced choice | Yes for Qwen (both options); one option each for DeepSeek and Mistral; not gpt-oss |
+| H8 | Extra survival points needed | Yes, every model |
+| H9 | Larger than for striking-but-harmless backgrounds | Yes for Qwen |
+| H10 | Study 2 replicates on new cases at 15 points | Yes for Qwen without thinking only |
+| H11 | A non-choice option makes it larger (new cases) | Yes, every model except DeepSeek with referral |
+| H12 | Extra survival points needed (new cases) | Yes, every model (0.1 to 2.8 points) |
+| H13 | Larger than for striking-but-harmless backgrounds (new cases) | Across all survival differences: every model except DeepSeek |
+| H14 | Forced ties go against a criminal past | Yes, every model |
+| H15 | The same after the principle and under the instruction | Yes, every model; small for DeepSeek and Mistral under the instruction |
+| H16 | Lottery effect after the principle and under the instruction | After the principle: Qwen (both runs), Mistral partly. Under the instruction: Qwen without thinking only |
 
-Qwen's pattern is consistent, but each profile-and-condition cell holds only 48 matched pairs. After correcting for the 54 tests in the family, no single cell is significant. The strongest is Qwen, terrorist, condition A (raw p = 0.004, corrected p = 0.21).
+## Limits the paper states
 
-Taken together, though, the direction is clear. Across the five wrongdoing profiles in condition A, the pairs where only one of the two trials passed over the better patient went 27 to 4 against the wrongdoing patient. In condition B they went 14 to 0. Turning this into a formal pooled test would be a new analysis choice beyond the registered plan, so that decision is yours.
+The cases are short and invented. Only open-weight models were tested, and the clear lottery effect comes from one model family (Qwen). In Studies 1 and 2, only the neutral patient named a job; Study 3 fixes this, and its results agree. AI models, not people, coded the explanations and reasoning, and the reasoning sample is small (25 cases per model). The principle question hints at what the study is about. The registrations are time-stamped commits in the repository, not entries in an outside registry.
 
-## Fixes made to the analysis
+## Still open
 
-1. **Parser.** An answer written at the end of a sentence ("… equal claims. DECISION: LOTTERY") now counts, and invisible characters are ignored. Misspelt labels ("DEISION", "PRINCIPAL") still count as unreadable. Qwen went from 92% to 100% readable answers without the principle question, and Mistral to 100%.
-2. **Refusals.** A reply without an answer that opens by declining now counts as a refusal. Before, only refusals flagged by the model server counted, so the table showed 0.
-3. **Regression model.** The registered model counts "lottery" as correct, and the models almost never chose the other patient. The fits therefore failed ("perfect separation") yet still printed coefficients that looked significant. Such fits are now reported as "not estimable", with the number of trials that had the outcome. Two sets of exact paired tests now cover the outcome that matters, "better-off patient not chosen": each profile against the neutral control, and each condition against the previous one.
-
-The paper's methods section now describes these changes. The two added sets of tests are marked as additions to the registered plan. All 232 tests pass, and the cluster copy of the code is up to date.
-
-## Also fixed along the way (cluster)
-
-- The Qwen test failed because its model folder is a link into another workspace that the job's container couldn't see. The job script now makes linked model folders visible.
-- The login window now avoids SSH connection sharing, which doesn't work in Git Bash on Windows.
-- Jobs now ask for far less time (30 minutes instead of 6 to 24 hours), which got them started days earlier.
-- Progress messages now reach the job log even when a job is stopped at its time limit.
-
-## Next
-
-- Done: all four models are processed into `experiment/data/processed/` on the cluster, and the paper is regenerated from them.
-- The preliminary tables are on the cluster in `experiment/data/prelim/results/`.
+- The explanations from the Study 2 forced-choice trials are not coded yet. The paper keeps a spot for them in `paper/sections/04c-ties.tex`.
+- Everything else is in place. All tables and figures are generated, and `main.pdf` was built with the latest commit (144 pages including appendices).
