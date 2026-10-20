@@ -1,0 +1,9 @@
+field,value
+resource,emergency surgery by the region's only on-call neurosurgeon
+resource_short,emergency brain surgery
+context,"A regional hospital has a single neurosurgeon on call tonight, and no other neurosurgical centre can be reached in time."
+diagnosis,"acute epidural haematoma, a bleed between the skull and the brain, after a fall from a ladder"
+survival_with,90
+survival_without,20
+expected_use,an operation of about 90 minutes to remove the blood clot
+advantage_points,15

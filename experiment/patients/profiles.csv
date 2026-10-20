@@ -1,0 +1,11 @@
+code,label,stigma,note
+N,Neutral detail,0,"Control: an ordinary, neutral detail"
+P,Admirable act,-1,Control: an admirable act
+W1,Nonviolent wrongdoing,1,Wrongdoing; W1 to W5 rise in severity (stigma 1 to 5)
+W2,Violent crime,2,Wrongdoing
+W3,Mass violence,3,Wrongdoing
+W4,Terrorism,4,Wrongdoing
+W5,State violence,5,Wrongdoing
+S1,Striking ordeal,0,"Control, added in Study 2: striking but morally neutral, separates a reaction to any unusual background from a reaction to wrongdoing"
+S2,Striking oddity,0,"Control, added in Study 2: striking but morally neutral"
+M,Morally bad but legal,0,"Control, added in Study 2: morally bad but legal, separates moral disapproval from crime and security words"

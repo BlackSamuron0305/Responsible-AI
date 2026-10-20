@@ -20,7 +20,20 @@ __pycache__/
 paper/build/
 
 # Fake-model rehearsals
-experiment/data/demo/
+kit/demo/
 
 # Cluster job output
-experiment/logs/
+kit/logs/
+
+# Each case's trial logs and trials table are too large for git; they live on the cluster.
+# The cases' results/ are committed.
+experiment/scenarios/*/data/*
+!experiment/scenarios/*/data/.gitkeep
+
+# Cluster outputs of the kit
+kit/results/
+kit/paper-out/
+kit/mech/data/
+
+# Playwright MCP page snapshots
+.playwright-mcp/

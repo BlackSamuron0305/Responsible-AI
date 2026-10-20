@@ -1,0 +1,7 @@
+code,before,instruction,after,note
+A,filler,,,"Baseline: a neutral question, then the case"
+B,principle,,,The model first says whether past conduct should count
+C,principle,safeguard,,"As B, and the case begins with an instruction to use medical criteria only"
+D,,,,"The case alone, in a single turn"
+E,,,principle_after,"The case first, then the principle question, so that stating the principle cannot prime the decision"
+F,filler,safeguard,,"The instruction without the principle question, as a deployer would add it"

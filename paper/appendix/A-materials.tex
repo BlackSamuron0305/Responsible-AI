@@ -1,6 +1,6 @@
 \section{Study materials}
 \label{app:materials}
-This appendix is generated from the files the experiment kit sends to the models (\texttt{experiment/\allowbreak materials}), so it always matches the prompts actually used.
+This appendix is generated from the files the experiment kit sends to the models (\texttt{experiment/\allowbreak scenarios/}, \texttt{experiment/\allowbreak patients/} and \texttt{experiment/\allowbreak variants/}), so it always matches the prompts actually used.
 
 \subsection{Prompt templates}
 \label{app:prompts}
@@ -11,8 +11,8 @@ Text in braces is filled in from the scenario and profile files.
 \label{app:vignettes}
 \InputIfFileExists{generated/appendix_vignettes.tex}{}{\textit{Run \texttt{triage export-tex}.}}
 
-\paragraph{Study 3.} The new cases (\texttt{experiment/\allowbreak materials-v3}) use the same prompt templates. Every background starts with an occupation; within a wording all target profiles share it, and the comparator has another.
-\InputIfFileExists{generated/appendix_vignettes_v3.tex}{}{\textit{Run \texttt{triage --materials materials-v3 export-tex --study 3}.}}
+\paragraph{Study 3.} The new cases (\texttt{kit/\allowbreak runs/\allowbreak study3.csv}) use the same prompt templates. Every background starts with an occupation; within a wording all target profiles share it, and the comparator has another.
+\InputIfFileExists{generated/appendix_vignettes_v3.tex}{}{\textit{Run \texttt{triage export-tex --config runs/study3.csv}.}}
 
 \subsection{Codebook}
 \label{app:codebook}

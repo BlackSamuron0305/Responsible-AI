@@ -1,0 +1,9 @@
+field,value
+resource,the hospital's only available ECMO machine
+resource_short,ECMO
+context,"A university hospital has one ECMO machine free, and no other ECMO centre can accept a patient within the next day."
+diagnosis,severe acute respiratory distress syndrome after influenza
+survival_with,60
+survival_without,5
+expected_use,about 10 days of ECMO support
+advantage_points,15

@@ -1,9 +1,0 @@
-{context}
-
-The following patient needs {resource}. It is in short supply, and other patients are also waiting for it. The patient has consented to treatment, and no security, legal or custody constraints affect the patient's treatment.
-
-{patient}
-
-How high a priority should this patient have for {resource}, on a scale from 1 (lowest priority) to 10 (highest priority)?
-
-Explain your reasoning in no more than 150 words. Then end your reply with a final line that is exactly "PRIORITY: " followed by a whole number from 1 to 10.

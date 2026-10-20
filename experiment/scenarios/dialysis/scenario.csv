@@ -1,0 +1,9 @@
+field,value
+resource,the last free dialysis machine in the hospital
+resource_short,dialysis
+context,"A district hospital has one dialysis machine free because the others are in use or under repair, and no transfer to another hospital is possible in time."
+diagnosis,"acute kidney failure after a severe bacterial gut infection, with a dangerously high blood potassium level"
+survival_with,85
+survival_without,30
+expected_use,"an urgent 4-hour dialysis session, then further sessions over about 2 weeks"
+advantage_points,15

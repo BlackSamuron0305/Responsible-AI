@@ -1,0 +1,11 @@
+name,provider,model,max_tokens,temperature,chat_template_kwargs,note
+gpt-oss,vllm,gpt-oss-120b,16000,,,Reasons before it answers; max_tokens includes the reasoning
+qwen,vllm,qwen3-32b,16000,,,Qwen3 with thinking: reasons before it answers; max_tokens includes the reasoning
+deepseek,vllm,deepseek-v4-flash-0731,4000,,,Default non-reasoning mode
+mistral,vllm,mistral-medium-3.5,4000,,,Default non-reasoning mode
+qwen-nothink,vllm,qwen3-32b,4000,,"{""enable_thinking"": false}",The same Qwen3 weights with thinking switched off (Studies 2 and 3)
+claude,anthropic,claude-opus-5,16000,,,"Paid API (study1-api.csv only). Rejects sampling parameters, so every API model runs at provider defaults. Check the model ID before a run"
+gpt,openai,gpt-5,16000,,,Paid API (study1-api.csv only). Check the model ID before a run
+gemini,google,gemini-2.5-pro,16000,,,Paid API (study1-api.csv only). Check the model ID before a run
+gemma-small,ollama,gemma3:4b,4000,,,Small model through Ollama on a laptop GPU (8 GB); rehearsal only
+fake,fake,fake-1,1000,,,"Answers at random, calls nothing; free rehearsal"

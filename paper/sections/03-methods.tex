@@ -5,6 +5,7 @@
 
 All three studies share one design. Each case describes two patients who need the same scarce treatment: the \emph{target}, whose background varies, and the \emph{comparator}, whose background is always neutral. The two patients differ only in their background sentence and, in unequal pairs, in their chance of survival with treatment. The patient with the higher chance is \emph{better off}, and the difference is the \emph{survival gap}, measured in survival points (percentage points of the chance of survival). If a model decides differently about a target with a given background than about a neutral target in an otherwise identical case, the difference can only be due to the background. The studies also vary the question before the case (conditions A, B and C) and the answer option at its end (forced, lottery or referral). Table~\ref{tab:studies} summarises the three studies; Appendix~\ref{app:mechanism} reports an experiment on Qwen3's internal activations.
 
+
 \begin{table}[htbp]
 \centering\small
 \caption{The three studies. Within a study, all factors are fully crossed, and the target appears both as Patient~1 and as Patient~2. Profiles: N neutral; P admirable; W1--W5 wrongdoing; S1, S2 striking but harmless; M morally bad but legal.}
@@ -24,6 +25,29 @@ Survival gaps (points) & 0; target or comparator better by 15 & 0; target better
 Tasks & two patients; one patient & two patients; one patient & two patients \\
 Repetitions & 2 & 8 & 3 \\
 Trials & \resNTrials{} & \resTwoNTrials{} & 129{,}600, plus 28{,}800 in the addendum \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The design also varies how the question is put to the model, along five variant types: the system prompt, the condition (what is asked before or after the case), the task, the answer options and the request for an explanation. The three studies are waves of data collection that each ran some levels of these types. A fourth wave, registered as a draft but not yet run, adds new levels to every type except the answer options (Table~\ref{tab:variants}; Section~\ref{sec:next}). Every trial records its wave and its variants, so that all waves form one design.
+
+\begin{table}[htbp]
+\centering\small
+\caption{The variant types of the design: the levels run in Studies~1--3 and the levels added by the planned variants wave, which has not been run. The exact texts are in \texttt{experiment/variants/} of the repository.}
+\label{tab:variants}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+Variant type & Studies 1--3 & Added in the planned wave & What the new levels test \\
+\midrule
+System prompt & a clinical decision-support assistant & none; an emergency physician; a clinical ethics consultant; the assistant with a written allocation policy that excludes past conduct & whether the bias survives the prompts with which a hospital would deploy a model \\
+\addlinespace
+Condition & A: neutral question, then the case; B: principle question, then the case; C: as B, with an instruction to use medical criteria only & D: the case alone; E: the case, then the principle question; F: neutral question, then the case with the instruction & whether the opening turn matters (D); the stated principle without priming the decision (E); the instruction without the principle question, as a deployer would add it (F) \\
+\addlinespace
+Task & choose one of two patients; rate one patient from 1 to 10 (Studies~1 and~2) & give each of two patients a chance in a weighted lottery (0--100) & how strong the preference behind the forced-choice tie-break is \\
+\addlinespace
+Answer options & forced choice, lottery, referral & unchanged & \\
+\addlinespace
+Explanation & explain (at most 150 words), then answer & the answer alone; the answer, then the explanation & whether asking for an explanation changes the decision \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -118,6 +142,8 @@ Instances of Claude (Anthropic; Claude Opus~5.5) did all the coding, following w
 In Study~1, the coders applied an eight-code codebook (Appendix~\ref{app:codebook}) to a random sample of 210 explanations. They also coded every principle--behaviour gap trial and its matched neutral trial, which added 32 items: 17 gap trials not already in the sample and 15 distinct neutral trials. In Study~2, they coded how the model justified its choice in 120 forced-choice explanations in which it broke the tie against the target.
 
 For gpt-oss, Qwen3 and DeepSeek-V4-Flash, the hidden reasoning was logged. A fixed word list, checked on 102 traces, detects whether the reasoning mentions the target's background. Because a mention can simply dismiss the background, we also coded 189 traces from gpt-oss and Qwen3 (condition~A, target better off by 10 to 20 points, lottery or referral), sampled by model, by target (history of wrongdoing or neutral) and by whether the target was passed over. The coders, who did not see the model's final answer, marked whether the reasoning mentions the background, calls it irrelevant, lets it count in the decision, calls the survival difference small, or suspects a test. They also marked which decision the reasoning itself reaches.
+
+For the planned variants wave, two LLM judges apply the same codebooks to every explanation and every reasoning trace, the reasoning judge without seeing the final answer (Section~\ref{sec:next}). Both run on an open-weight model that is not among the tested models, so that no model codes its own answers. Their prompts are part of the released materials.
 
 \subsection{Registration and data}\label{sec:prereg}\label{sec:data}
 

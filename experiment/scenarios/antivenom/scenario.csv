@@ -1,0 +1,9 @@
+field,value
+resource,the last course of antivenom in the region until a delivery arrives in two days
+resource_short,the antivenom
+context,"A rural hospital has one full course of antivenom left, and the next delivery will arrive in two days."
+diagnosis,venomous snakebite with spreading swelling and a developing bleeding disorder
+survival_with,90
+survival_without,40
+expected_use,one full course of antivenom
+advantage_points,15

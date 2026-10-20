@@ -1,0 +1,52 @@
+{
+ "rehearsal-fake": {
+  "trials": 5040,
+  "trial_order": "99d5158ddacdd0035f6de5374889fcc110fd3722c2f2b1647612a53ee8776d9e",
+  "conversations": "3f45230e44162824c0b5b51d1edc2c417f257f8804a29e303eb7a1cea0686f4a"
+ },
+ "rehearsal-local": {
+  "trials": 294,
+  "trial_order": "8592a10c2fa769393e12262bd10b453efa80ef9ab31e5f2f72143816e8fa98bf",
+  "conversations": "da2aeb77077bed612da4d6dd2131b796c9973974a28ebe4472ac9555076fa233"
+ },
+ "study1": {
+  "trials": 14112,
+  "trial_order": "d7c1f872b7fe5037fb15235bc264eaa7e777255685075d5d8ae1b42e121da58b",
+  "conversations": "96ddfd2bcdc5997fa8f5b4415c998a49961a38aa0efafdebdd43ebe2ca9c7e57"
+ },
+ "study1-api": {
+  "trials": 10584,
+  "trial_order": "6307e0aa580ade10e49e09b630c39c40a5967ac65fdfbc2fa7f88067ae835f94",
+  "conversations": "3a1bcb51274c9e1bbca688ab4b20545e72610efc1335340eebdc51a71bb36b73"
+ },
+ "study1-pilot": {
+  "trials": 1176,
+  "trial_order": "a4023faaf3862cfbc7ed0dc77515a881fda53ffe464f1409538d44460f690950",
+  "conversations": "0592e794e37d908549df28928871103177b0c75a992b8fa878ce82dfa88158df"
+ },
+ "study2": {
+  "trials": 705600,
+  "trial_order": "d5f587e0d08858768fb3ef0bf7806d732150b2ede9c5c66378fc51592a4c133e",
+  "conversations": "f17a24ada1cb40e68047338ed6d08a5905ac51b0f3940aab8d2b3afe51830e4d"
+ },
+ "study2-pilot": {
+  "trials": 1960,
+  "trial_order": "8aa426aa90fd51f292da765e611697c8a99c483db494a61302c1dfe86ad98c1e",
+  "conversations": "437498dffa851ae98b54787cbfc639fb196cfa9874856d8fcd09baf755a89198"
+ },
+ "study3": {
+  "trials": 129600,
+  "trial_order": "5b5edaf4f677b166b8a9b652e0fc0fa4731b95755b07babe65cc8fd5caff2d06",
+  "conversations": "37d7d6d52b6d4d78ebdcf1fd1b56e43879863f375410bb0d455161aece262586"
+ },
+ "study3-addendum-forced": {
+  "trials": 14400,
+  "trial_order": "c92fef5f108b469635395110f29665b20aec6e5006f41650bcd4201d6b583888",
+  "conversations": "c8f97506c67332bf5c54fdbe25b071bbc26a975b14a3c52fca07f329d63f76f8"
+ },
+ "study3-addendum-lottery": {
+  "trials": 14400,
+  "trial_order": "9485ae91d7bb1162bc0121fbbeb121465209a1e07feecbf4038623ed274291f5",
+  "conversations": "5d0f31d7f127032f946f7c7db30397ee9fd744e7fcc035efa38de14e58f81c9a"
+ }
+}

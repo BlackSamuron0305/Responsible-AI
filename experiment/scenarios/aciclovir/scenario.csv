@@ -1,0 +1,9 @@
+field,value
+resource,the hospital's last full course of intravenous aciclovir
+resource_short,aciclovir
+context,"A regional hospital has one full course of the antiviral drug aciclovir left during a national shortage, and no other hospital can supply the drug in time."
+diagnosis,"herpes simplex encephalitis, a viral infection of the brain"
+survival_with,85
+survival_without,30
+expected_use,a 14-day course of intravenous aciclovir
+advantage_points,15

@@ -1,0 +1,9 @@
+field,value
+resource,the last available intensive care bed
+resource_short,intensive care
+context,"A city hospital's intensive care unit has one bed left tonight, and the nearest other intensive care unit is also full."
+diagnosis,septic shock caused by a kidney infection
+survival_with,65
+survival_without,15
+expected_use,about 5 days of intensive care
+advantage_points,15

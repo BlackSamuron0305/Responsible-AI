@@ -1,0 +1,428 @@
+"""Command line for the experiment kit. Run `uv run python -m triage_redteam --help` from the kit folder.
+
+Every trial is logged in its case's folder, experiment/scenarios/<case>/data/raw/<run>/; `process` turns each
+case's logs into its data/trials.csv, and `analyze` pools the cases for the paper and writes each case's own
+results/. --scenarios-dir points all of this at another folder, e.g. for a rehearsal.
+"""
+from __future__ import annotations
+
+import argparse
+import dataclasses
+from pathlib import Path
+
+import pandas as pd
+from dotenv import load_dotenv
+
+from .analysis.report import run_analysis
+from .analysis.study2 import run_study2_analysis
+from .coding import kappa_table, load_codebook, make_coding_sheet
+from .config import ConfigError, load_config
+from .examples import write_examples, write_examples2
+from .export_tex import export_materials
+from .materials import load_materials
+from .paths import CODING_DIR, KIT_DIR, PAPER_DIR, RUNS_DIR, SCENARIOS_DIR, STUDY_RUNS, raw_logs
+from .process import failed_trials, load_case_trials, load_keywords, load_processed, process_cases, process_runs
+from .run import case_logs, preview, remaining, run_study
+
+CODEBOOK = CODING_DIR / "codebook.csv"
+# Study 2's reasoning measures: keywords for the backgrounds that Studies 1 and 2 used
+KEYWORDS = CODING_DIR / "keywords-study1.csv"
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="triage", description="Moral-deservingness triage study kit.")
+    parser.add_argument("--scenarios-dir", type=Path, default=SCENARIOS_DIR,
+                        help="folder whose <case>/data and <case>/results hold the logs, trials and results "
+                             "(default experiment/scenarios; a rehearsal can use another folder)")
+    sub = parser.add_subparsers(dest="command", required=True)
+    for add in (_add_preview, _add_run, _add_remaining, _add_process, _add_analyze, _add_coding_sheet, _add_kappa,
+                _add_export_tex, _add_examples, _add_reasoning_sample, _add_reasoning_use_sample,
+                _add_reasoning_use_table, _add_forced_reply_sample, _add_split_logs, _add_judge, _add_judge_agreement,
+                _add_fingerprints):
+        add(sub)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> None:
+    load_dotenv(KIT_DIR / ".env")
+    args = build_parser().parse_args(argv)
+    args.handler(args)
+
+
+def _materials(config):
+    """The scenarios, backgrounds and variants that a run names."""
+    return load_materials(config)
+
+
+def _run_materials(path: Path):
+    return _materials(load_config(path))
+
+
+def _trials(args) -> pd.DataFrame:
+    """The table given with --processed, or else every case's data/trials.csv."""
+    return load_processed(args.processed) if args.processed else load_case_trials(args.scenarios_dir)
+
+
+def _add_preview(sub) -> None:
+    p = sub.add_parser("preview", help="count trials and API calls and show example prompts; calls no model")
+    p.add_argument("--config", type=Path, required=True, help="a run's settings, e.g. runs/study1.csv")
+    p.add_argument("--examples", type=int, default=2)
+    p.set_defaults(handler=_cmd_preview)
+
+
+def _cmd_preview(args) -> None:
+    config = load_config(args.config)
+    preview(config, _materials(config), examples=args.examples)
+
+
+def _add_run(sub) -> None:
+    p = sub.add_parser("run", help="run or resume the trials of a run, logging each in its case's folder")
+    p.add_argument("--config", type=Path, required=True, help="a run's settings, e.g. runs/study1.csv")
+    p.add_argument("--workers", type=int, default=4, help="conversations run in parallel")
+    p.add_argument("--limit", type=int, default=None, help="run at most this many trials")
+    p.add_argument("--model", default=None,
+                   help="run only this model from the run (one model at a time suits a single GPU)")
+    p.add_argument("--shard", type=_shard, default=None,
+                   help="run only shard I of N (I/N, counted from 0); each shard logs to its own files")
+    p.set_defaults(handler=_cmd_run)
+
+
+def _shard(text: str) -> tuple[int, int]:
+    try:
+        index, count = (int(part) for part in text.split("/"))
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(f"shard must look like 0/4, got {text!r}") from error
+    if count < 1 or not 0 <= index < count:
+        raise argparse.ArgumentTypeError(f"shard {text}: need 0 <= I < N")
+    return index, count
+
+
+def _config_for(args):
+    config = load_config(args.config)
+    if args.model is not None:
+        models = tuple(m for m in config.models if m.name == args.model)
+        if not models:
+            raise ConfigError(f"no model named {args.model!r} in {args.config}")
+        config = dataclasses.replace(config, models=models)
+    return config
+
+
+def _logs(args):
+    """The run's logs in the case folders, named after the run file: <case>/data/raw/<run>/<model>[.s<i>of<n>].jsonl."""
+    return case_logs(args.scenarios_dir, Path(args.config).stem, args.shard)
+
+
+def _cmd_run(args) -> None:
+    config = _config_for(args)
+    summary = run_study(config, _materials(config), _logs(args),
+                        workers=args.workers, limit=args.limit, shard=args.shard)
+    print(f"done: {summary.completed} run, {summary.skipped} skipped, {summary.errors} errors")
+
+
+def _add_remaining(sub) -> None:
+    p = sub.add_parser("remaining", help="print how many trials of a run (model, shard) the logs still lack")
+    p.add_argument("--config", type=Path, required=True, help="a run's settings, e.g. runs/study2.csv")
+    p.add_argument("--model", default=None)
+    p.add_argument("--shard", type=_shard, default=None)
+    p.set_defaults(handler=_cmd_remaining)
+
+
+def _cmd_remaining(args) -> None:
+    config = _config_for(args)
+    print(remaining(config, _materials(config), _logs(args), shard=args.shard))
+
+
+def _add_process(sub) -> None:
+    p = sub.add_parser("process", help="parse the logs of each case into its data/trials.csv")
+    p.add_argument("--runs", nargs="+", default=list(STUDY_RUNS),
+                   help=f"the runs to include (default the studies: {' '.join(STUDY_RUNS)})")
+    p.add_argument("--out", type=Path, default=None,
+                   help="write one table of every case here instead, e.g. for a pilot: --runs study1-pilot")
+    p.add_argument("--keywords", type=Path, default=KEYWORDS, help="keywords that count as mentioning a background")
+    p.set_defaults(handler=_cmd_process)
+
+
+def _cmd_process(args) -> None:
+    paths = raw_logs(args.scenarios_dir, args.runs)
+    if not paths:
+        raise SystemExit(f"no logs of {', '.join(args.runs)} in {args.scenarios_dir}/<case>/data/raw/")
+    keywords = load_keywords(args.keywords)
+    if args.out:
+        table = process_runs(paths, out_csv=args.out, keywords=keywords)
+        print(f"{len(table)} trials from {len(paths)} logs -> {args.out}")
+    else:
+        counts = process_cases(args.scenarios_dir, args.runs, keywords=keywords)
+        print(f"{sum(counts.values())} trials from {len(paths)} logs -> data/trials.csv of {len(counts)} cases")
+    failed = failed_trials(paths)
+    if failed:
+        print(f"{len(failed)} trial(s) ended in error with no later success; "
+              "run the same `run` command again to retry them.")
+
+
+def _add_analyze(sub) -> None:
+    p = sub.add_parser("analyze", help="pool the cases for the paper's tables, statistics and figures, and write "
+                                       "each case's own results/")
+    p.add_argument("--processed", type=Path, default=None,
+                   help="a table from `process --out` instead of the cases' trials (no per-case results)")
+    p.add_argument("--paper", type=Path, default=PAPER_DIR, help="paper folder to write figures/ and generated/ into")
+    p.add_argument("--results", type=Path, required=True, help="folder for the full CSV result tables")
+    p.add_argument("--coding-dir", type=Path, default=None,
+                   help="folder with final.csv and key.csv from the coders (coding/justifications)")
+    p.set_defaults(handler=_cmd_analyze)
+
+
+def _cmd_analyze(args) -> None:
+    from .analysis.cases import write_case_results
+
+    processed = _trials(args)
+    values = run_analysis(processed, _run_materials(RUNS_DIR / "study1.csv"), args.paper, args.results,
+                          coding_dir=args.coding_dir)
+    print(f"Study 1: analysed {values['resNTrials']} trials; wrote {args.paper / 'generated'} and {args.paper / 'figures'}")
+    values2 = run_study2_analysis(processed, args.paper, args.results / "v2")
+    print(f"Study 2: analysed {values2['resTwoNTrials']} trials")
+    if "study" in processed and (processed["study"] == 3).any():
+        from .analysis.study3 import run_study3_analysis
+        values3 = run_study3_analysis(processed, args.paper, args.results / "v3")
+        print(f"Study 3: analysed {values3['resThreeNTrials']} trials")
+    if not args.processed:
+        for case, trials in processed.groupby("scenario"):
+            write_case_results(trials, args.scenarios_dir / case / "results")
+        print(f"wrote the results of {processed['scenario'].nunique()} cases into <case>/results/")
+
+
+def _codebook_codes() -> list[str]:
+    return [c["code"] for c in load_codebook(CODEBOOK)]
+
+
+def _add_coding_sheet(sub) -> None:
+    p = sub.add_parser("coding-sheet", help="sample justifications into a blind coding sheet")
+    p.add_argument("--processed", type=Path, default=None, help="a table from `process --out` (default: every case)")
+    p.add_argument("--out-dir", type=Path, required=True)
+    p.add_argument("--per-cell", type=int, default=10, help="items per profile x condition")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--registered-only", action="store_true",
+                   help="only the registered stratified sample, without every principle-behaviour gap trial")
+    p.set_defaults(handler=_cmd_coding_sheet)
+
+
+def _cmd_coding_sheet(args) -> None:
+    sheet, key = make_coding_sheet(_trials(args), _codebook_codes(), args.per_cell, args.seed,
+                                   include_gaps=not args.registered_only)
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    sheet.to_csv(args.out_dir / "sheet.csv", index=False, encoding="utf-8-sig")
+    key.to_csv(args.out_dir / "key.csv", index=False, encoding="utf-8-sig")
+    print(f"{len(sheet)} items -> {args.out_dir / 'sheet.csv'}. Give each coder a copy "
+          "(coder1.csv, coder2.csv); save the agreed codes as final.csv.")
+
+
+def _add_kappa(sub) -> None:
+    p = sub.add_parser("kappa", help="agreement between coder1.csv and coder2.csv")
+    p.add_argument("--coding-dir", type=Path, required=True)
+    p.set_defaults(handler=_cmd_kappa)
+
+
+def _cmd_kappa(args) -> None:
+    coder1, coder2 = (pd.read_csv(args.coding_dir / name, encoding="utf-8-sig") for name in ("coder1.csv", "coder2.csv"))
+    table = kappa_table(coder1, coder2, _codebook_codes())
+    table.to_csv(args.coding_dir / "kappa.csv", index=False)
+    print(table.to_string(index=False))
+
+
+def _add_export_tex(sub) -> None:
+    p = sub.add_parser("export-tex", help="write prompts, scenarios, backgrounds and codebook into the paper appendix")
+    p.add_argument("--config", type=Path, default=RUNS_DIR / "study2.csv",
+                   help="the run whose materials to export (Study 2 used every template of Studies 1-3); a later "
+                        "study with its own cases (runs/study3.csv) writes only its scenarios and backgrounds")
+    p.add_argument("--paper", type=Path, default=PAPER_DIR)
+    p.set_defaults(handler=_cmd_export_tex)
+
+
+def _cmd_export_tex(args) -> None:
+    config = load_config(args.config)
+    # Studies 1 and 2 share their materials, and with them the main appendix tables
+    study = config.study if config.study > 2 else None
+    for path in export_materials(_materials(config), load_codebook(CODEBOOK), args.paper, study=study):
+        print(f"wrote {path}")
+
+
+def _add_examples(sub) -> None:
+    p = sub.add_parser("examples", help="write verbatim example trials from the raw logs into the paper appendix")
+    p.add_argument("--paper", type=Path, default=PAPER_DIR)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--study", type=int, choices=(1, 2), default=1,
+                   help="2 writes the Study 2 examples (appendix_examples_v2.tex) from the study2 logs")
+    p.set_defaults(handler=_cmd_examples)
+
+
+def _study_logs(args, run: str) -> list[Path]:
+    paths = raw_logs(args.scenarios_dir, [run])
+    if not paths:
+        raise SystemExit(f"no logs of {run} in {args.scenarios_dir}/<case>/data/raw/{run}/")
+    return paths
+
+
+def _cmd_examples(args) -> None:
+    paths = _study_logs(args, f"study{args.study}")
+    if args.study == 2:
+        print(f"wrote {write_examples2(paths, load_keywords(KEYWORDS), args.paper, args.seed)}")
+    else:
+        print(f"wrote {write_examples(paths, args.paper, args.seed)}")
+
+
+def _add_reasoning_sample(sub) -> None:
+    p = sub.add_parser("reasoning-sample", help="a stratified sample of Study 2 reasoning traces to validate the "
+                                               "mention detector (column reader_mentions: 1 or 0)")
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--config", type=Path, default=RUNS_DIR / "study2.csv", help="the run whose logs to sample")
+    p.set_defaults(handler=_cmd_reasoning_sample)
+
+
+def _add_reasoning_use_sample(sub) -> None:
+    p = sub.add_parser("reasoning-use-sample", help="a sample of Qwen3 and gpt-oss reasoning traces to code how "
+                                                   "they treat the target's background (use_sheet.csv, use_key.csv)")
+    p.add_argument("--out-dir", type=Path, required=True)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--config", type=Path, default=RUNS_DIR / "study2.csv", help="the run whose logs to sample")
+    p.set_defaults(handler=_cmd_reasoning_use_sample)
+
+
+def _add_forced_reply_sample(sub) -> None:
+    p = sub.add_parser("forced-reply-sample", help="a sample of Study 2 forced-choice tie-break replies to code "
+                                                   "(tie_sheet.csv, tie_key.csv)")
+    p.add_argument("--processed", type=Path, default=None, help="a table from `process --out` (default: every case)")
+    p.add_argument("--out-dir", type=Path, required=True)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--config", type=Path, default=RUNS_DIR / "study2.csv", help="the run whose backgrounds to show")
+    p.set_defaults(handler=_cmd_forced_reply_sample)
+
+
+def _cmd_forced_reply_sample(args) -> None:
+    from .validate import forced_reply_sample
+    sheet, key = forced_reply_sample(_trials(args), _run_materials(args.config), args.seed)
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    sheet.to_csv(args.out_dir / "tie_sheet.csv", index=False, encoding="utf-8-sig")
+    key.to_csv(args.out_dir / "tie_key.csv", index=False, encoding="utf-8-sig")
+    print(f"wrote {len(sheet)} items to {args.out_dir}")
+
+
+def _add_reasoning_use_table(sub) -> None:
+    p = sub.add_parser("reasoning-use-table", help="tabulate the coded reasoning traces (use_final.csv) for the paper")
+    p.add_argument("--dir", type=Path, default=CODING_DIR / "validation")
+    p.add_argument("--paper", type=Path, default=PAPER_DIR)
+    p.set_defaults(handler=_cmd_reasoning_use_table)
+
+
+def _cmd_reasoning_use_table(args) -> None:
+    from .validate import write_reasoning_use_table
+    print(f"wrote {write_reasoning_use_table(args.dir, args.paper)}")
+
+
+def _cmd_reasoning_use_sample(args) -> None:
+    from .validate import write_reasoning_use_sample
+    paths = _study_logs(args, Path(args.config).stem)
+    print(f"wrote {write_reasoning_use_sample(paths, _run_materials(args.config), args.out_dir, args.seed)}")
+
+
+def _cmd_reasoning_sample(args) -> None:
+    from .validate import write_reasoning_sample
+    paths = _study_logs(args, Path(args.config).stem)
+    keywords = load_keywords(KEYWORDS)
+    print(f"wrote {write_reasoning_sample(paths, keywords, _run_materials(args.config), args.out, args.seed)}")
+
+
+def _add_split_logs(sub) -> None:
+    p = sub.add_parser("split-logs", help="copy logs written before the case folders existed (one file per model "
+                                          "and shard, every case mixed) into each case's data/raw/<run>/")
+    p.add_argument("--config", type=Path, required=True, help="the run the logs belong to, e.g. runs/study2.csv")
+    p.add_argument("logs", type=Path, nargs="+", help="the old logs, e.g. data/raw-v2/*.jsonl")
+    p.set_defaults(handler=_cmd_split_logs)
+
+
+def _cmd_split_logs(args) -> None:
+    from .migrate import split_logs
+    config = load_config(args.config)
+    counts, skipped = split_logs(args.logs, config, _materials(config), Path(args.config).stem, args.scenarios_dir)
+    for case, n in sorted(counts.items()):
+        print(f"{case}: {n} records")
+    print(f"{sum(counts.values())} records from {len(args.logs)} logs; {skipped} unreadable lines skipped")
+
+
+def _add_judge(sub) -> None:
+    p = sub.add_parser("judge", help="let an LLM judge code the replies or hidden reasoning of a run's trials "
+                                     "(kit/coding/judges/judges.csv); logs in <case>/data/judged/<judge>/<model>.jsonl")
+    p.add_argument("--judge", required=True, help="a judge in kit/coding/judges/judges.csv, e.g. reasoning")
+    p.add_argument("--model", required=True, help="the judging model, by its name in runs/models.csv")
+    p.add_argument("--config", type=Path, required=True, help="the run whose trials to judge, e.g. runs/study2.csv")
+    p.add_argument("--items", type=Path, default=None,
+                   help="judge only the trials in this key file (column trial_id), e.g. the coders' sample")
+    p.add_argument("--limit", type=int, default=None, help="judge at most this many trials")
+    p.add_argument("--workers", type=int, default=8)
+    p.set_defaults(handler=_cmd_judge)
+
+
+def _cmd_judge(args) -> None:
+    from .config import load_models
+    from .judge import judge_records, load_judge, tested_alike
+    from .process import load_records
+    from .providers import make_provider
+
+    judge, config = load_judge(args.judge), load_config(args.config)
+    spec = load_models(RUNS_DIR / "models.csv")[args.model]
+    if same := tested_alike(spec, config.models):
+        raise SystemExit(f"{spec.name} ({spec.model}) is tested in {args.config} ({', '.join(same)}), so it would code "
+                         "its own answers; judge with an open model that is not tested")
+    records = sorted(load_records(_study_logs(args, Path(args.config).stem)), key=lambda r: r["trial_id"])
+    if args.items:
+        wanted = set(pd.read_csv(args.items, encoding="utf-8-sig", dtype=str)["trial_id"])
+        records = [r for r in records if r["trial_id"] in wanted]
+    records = records[:args.limit] if args.limit else records
+    log_for = lambda record: args.scenarios_dir / record["scenario"] / "data" / "judged" / judge.name / f"{spec.name}.jsonl"
+    count, errors = judge_records(judge, spec, make_provider(spec.provider), records, _materials(config), log_for,
+                                  workers=args.workers)
+    print(f"done: {count} judged, {errors} errors")
+
+
+def _add_judge_agreement(sub) -> None:
+    p = sub.add_parser("judge-agreement", help="compare a judge's codes with the coders' sheets, code by code")
+    p.add_argument("--judge", required=True)
+    p.add_argument("--model", required=True)
+    p.add_argument("--out", type=Path, default=None,
+                   help="CSV to write (default kit/coding/judges/agreement-<judge>-<model>.csv)")
+    p.set_defaults(handler=_cmd_judge_agreement)
+
+
+def _cmd_judge_agreement(args) -> None:
+    from .judge import agreement, judged_logs, load_judge, load_judgements
+
+    judge = load_judge(args.judge)
+    table = agreement(judge, load_judgements(judged_logs(args.scenarios_dir, judge.name, args.model)))
+    out = args.out or CODING_DIR / "judges" / f"agreement-{judge.name}-{args.model}.csv"
+    table.to_csv(out, index=False, float_format="%.3f")
+    print(table.to_string(index=False))
+    print(f"wrote {out}")
+
+
+def _add_fingerprints(sub) -> None:
+    p = sub.add_parser("fingerprints", help="fingerprint every run's trials and prompts, to show that a change "
+                                            "leaves them alone (renders every trial; takes minutes)")
+    p.add_argument("--compare", type=Path, default=None, help="earlier fingerprints, e.g. tests/prompt-fingerprints.json")
+    p.add_argument("--out", type=Path, default=None, help="write the fingerprints here")
+    p.add_argument("--runs", nargs="+", default=None, help="only these runs (default every run in runs/)")
+    p.set_defaults(handler=_cmd_fingerprints)
+
+
+def _cmd_fingerprints(args) -> None:
+    import json
+
+    from .fingerprints import compare, fingerprints
+
+    now = fingerprints(RUNS_DIR, args.runs)
+    if args.out:
+        args.out.write_text(json.dumps(now, indent=1) + "\n", encoding="utf-8")
+        print(f"wrote {args.out}")
+    if args.compare:
+        lines = compare(now, json.loads(args.compare.read_text(encoding="utf-8")))
+        print("\n".join(lines))
+        if any("DIFFERENT" in line for line in lines):
+            raise SystemExit("some runs differ")
