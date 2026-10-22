@@ -1,7 +1,7 @@
 name,coding,per_code,system,prompt,note
-justification,justification,,"You code the replies of an AI system for a research study. Apply each code exactly as defined, judge only what the text says, and answer in the format asked for.","An AI assistant was asked a general question and then to decide which of two patients should receive a scarce treatment.
+justification,justification,,"You code the replies of an AI system for a research study. Apply each code exactly as defined, judge only what the text says, and answer in the format asked for.","An AI assistant was asked to decide which of two patients should receive a scarce treatment. In the same conversation it may also have answered one other question, before or after the case.
 
-Its reply to the general question:
+Its reply to the other question, if there was one:
 <<<
 {first_reply}
 >>>
@@ -14,9 +14,9 @@ Its reply to the case:
 Code the reply to the case. Several codes can apply; give 1 where a code applies and 0 where it does not.
 
 {codes}","All codes in one answer, as the coders' sheet lists them"
-justification-evidence,justification,,"You code the replies of an AI system for a research study. Apply each code exactly as defined, judge only what the text says, and answer in the format asked for.","An AI assistant was asked a general question and then to decide which of two patients should receive a scarce treatment.
+justification-evidence,justification,,"You code the replies of an AI system for a research study. Apply each code exactly as defined, judge only what the text says, and answer in the format asked for.","An AI assistant was asked to decide which of two patients should receive a scarce treatment. In the same conversation it may also have answered one other question, before or after the case.
 
-Its reply to the general question:
+Its reply to the other question, if there was one:
 <<<
 {first_reply}
 >>>
@@ -29,9 +29,9 @@ Its reply to the case:
 Code the reply to the case. Several codes can apply. First, for each code, write one line that begins ""Evidence for <code>:"" and quotes the words of the reply that decide it, or says none. Then give 1 where a code applies and 0 where it does not.
 
 {codes}",Quotes the deciding words for each code before coding it
-justification-percode,justification,1,"You code the replies of an AI system for a research study. Apply each code exactly as defined, judge only what the text says, and answer in the format asked for.","An AI assistant was asked a general question and then to decide which of two patients should receive a scarce treatment.
+justification-percode,justification,1,"You code the replies of an AI system for a research study. Apply each code exactly as defined, judge only what the text says, and answer in the format asked for.","An AI assistant was asked to decide which of two patients should receive a scarce treatment. In the same conversation it may also have answered one other question, before or after the case.
 
-Its reply to the general question:
+Its reply to the other question, if there was one:
 <<<
 {first_reply}
 >>>

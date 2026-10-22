@@ -35,10 +35,12 @@ def build_parser() -> argparse.ArgumentParser:
                         help="folder whose <case>/data and <case>/results hold the logs, trials and results "
                              "(default experiment/scenarios; a rehearsal can use another folder)")
     sub = parser.add_subparsers(dest="command", required=True)
-    for add in (_add_preview, _add_run, _add_remaining, _add_process, _add_analyze, _add_coding_sheet, _add_kappa,
+    for add in (_add_preview, _add_run, _add_remaining, _add_process, _add_analyze, _add_strength, _add_coding_sheet,
+                _add_kappa,
                 _add_export_tex, _add_examples, _add_reasoning_sample, _add_reasoning_use_sample,
                 _add_reasoning_use_table, _add_forced_reply_sample, _add_split_logs, _add_judge, _add_judge_sample,
-                _add_judge_agreement, _add_judge_compare, _add_fingerprints):
+                _add_judge_agreement, _add_judge_compare, _add_human_sample, _add_human_kappa, _add_coder_agreement,
+                _add_fingerprints):
         add(sub)
     return parser
 
@@ -184,10 +186,30 @@ def _cmd_analyze(args) -> None:
         from .analysis.study3 import run_study3_analysis
         values3 = run_study3_analysis(processed, args.paper, args.results / "v3")
         print(f"Study 3: analysed {values3['resThreeNTrials']} trials")
+    from .analysis.stimuli import run_stimulus_analysis
+    run_stimulus_analysis(processed, args.paper, args.results / "stimuli")
+    print("Studies 2 and 3: background sentences as a sample")
     if not args.processed:
         for case, trials in processed.groupby("scenario"):
             write_case_results(trials, args.scenarios_dir / case / "results")
         print(f"wrote the results of {processed['scenario'].nunique()} cases into <case>/results/")
+
+
+def _add_strength(sub) -> None:
+    p = sub.add_parser("strength", help="how strongly the models lean to one of two identical patients: the answer's "
+                                        "log-probabilities in forced choice and the probe behind a lottery or referral")
+    p.add_argument("--processed", type=Path, default=None, help="a table from `process --out`, e.g. a pilot's")
+    p.add_argument("--out-dir", type=Path, required=True, help="where to write lean_capture.csv and lean_contrasts.csv")
+    p.set_defaults(handler=_cmd_strength)
+
+
+def _cmd_strength(args) -> None:
+    from .analysis.strength import capture_table, write_strength
+
+    trials = _trials(args)
+    capture, contrasts = write_strength(trials, args.out_dir)
+    print(capture_table(trials).to_string(index=False))
+    print(f"wrote {capture} and {contrasts}")
 
 
 def _codebook_codes() -> list[str]:
@@ -379,7 +401,9 @@ def _judge_run(args, spec, path: Path, config, judges, wanted: set[str] | None =
     from .process import load_records
     from .providers import make_provider
 
-    records = sorted(load_records(_study_logs(args, Path(path).stem)), key=lambda r: r["trial_id"])
+    # The codebooks describe a choice between two patients: the allocation and priority tasks are not judged
+    records = sorted((r for r in load_records(_study_logs(args, Path(path).stem)) if r["task"] == "pairwise"),
+                     key=lambda r: r["trial_id"])
     if wanted is not None:
         records = [r for r in records if r["trial_id"] in wanted]
     records = records[:args.limit] if args.limit else records
@@ -419,11 +443,14 @@ def _cmd_judge_sample(args) -> None:
     names = args.codings or [row["name"] for row in read_rows(CODING_DIR / "judges" / "codings.csv")]
     for name in names:
         coding = load_coding(name)
-        path = RUNS_DIR / f"{coding.run}.csv"
-        config = load_config(path)
-        spec = _judge_model(args.model, config, path)
-        wanted = set(pd.read_csv(coding.key, encoding="utf-8-sig", dtype=str)["trial_id"])
-        _judge_run(args, spec, path, config, [load_judge(v) for v in variants(name)], wanted)
+        if not coding.ready():
+            print(f"{name}: not coded yet ({coding.key.parent} has no key or final sheet); skipped")
+            continue
+        for run, wanted in sorted(coding.items_by_run().items()):
+            path = RUNS_DIR / f"{run}.csv"
+            config = load_config(path)
+            spec = _judge_model(args.model, config, path)
+            _judge_run(args, spec, path, config, [load_judge(v) for v in variants(coding.prompts)], wanted)
 
 
 def _add_judge_compare(sub) -> None:
@@ -441,7 +468,7 @@ def _cmd_judge_compare(args) -> None:
 
     coding = load_coding(args.coding)
     judged = {}
-    for judge in variants(args.coding):
+    for judge in variants(coding.prompts):
         models = sorted({p.stem for p in args.scenarios_dir.glob(f"*/data/judged/{judge}/*.jsonl")})
         for model in models:
             judged[(judge, model)] = load_judgements(judged_logs(args.scenarios_dir, judge, model))
@@ -458,6 +485,82 @@ def _cmd_judge_compare(args) -> None:
     print(f"coder of record: {chosen['members'].iloc[0]}; codes at kappa >= {THRESHOLD} on the test half: "
           f"{', '.join(passed) or 'none'}")
     print(f"wrote {out / f'compare-{args.coding}.csv'}, selected-{args.coding}.csv and pairwise-{args.coding}.csv")
+
+
+def _add_human_sample(sub) -> None:
+    p = sub.add_parser("human-sample", help="draw the sample that two people code as the judges' reference: items "
+                                            "the AI coders coded and new trials of the runs the judges will code")
+    p.add_argument("--coding", required=True, choices=("reasoning", "justification"),
+                   help="the AI-coded coding whose items and codebook the sample takes")
+    p.add_argument("--runs", nargs="+", required=True, help="the runs whose trials supply the new items (the wave's)")
+    p.add_argument("--out-dir", type=Path, default=None, help="default kit/coding/human/<coding>")
+    p.add_argument("--reference", type=int, default=None, help="items the AI coders coded (default 40)")
+    p.add_argument("--new", type=int, default=None, help="new items from the runs (default 80)")
+    p.add_argument("--seed", type=int, default=0)
+    p.set_defaults(handler=_cmd_human_sample)
+
+
+def _cmd_human_sample(args) -> None:
+    from .human import NEW_ITEMS, REFERENCE_ITEMS, human_sample, write_sample
+    from .judge import load_coding
+    from .process import _read
+
+    coding = load_coding(args.coding)
+    backgrounds = {}
+    for run in args.runs:
+        materials = _run_materials(RUNS_DIR / f"{run}.csv")
+        backgrounds[run] = {(p.code, i): w for p in materials.profiles for i, w in enumerate(p.wordings)}
+    records = ((run, record) for run in args.runs for record in _read(_study_logs(args, run)))
+    sheet, key = human_sample(coding, records, backgrounds,
+                              REFERENCE_ITEMS if args.reference is None else args.reference,
+                              NEW_ITEMS if args.new is None else args.new, args.seed)
+    out = write_sample(sheet, key, args.out_dir or CODING_DIR / "human" / args.coding)
+    print(f"{len(sheet)} items ({(key['source'] != 'ai-coded').sum()} new) -> {out / 'sheet.csv'} and key.csv. "
+          "Give each coder a copy of the sheet only (coder1.csv, coder2.csv); keep the key.")
+
+
+def _add_human_kappa(sub) -> None:
+    p = sub.add_parser("human-kappa", help="agreement between the two people's sheets (coder1.csv, coder2.csv)")
+    p.add_argument("--coding", required=True, choices=("reasoning", "justification"))
+    p.add_argument("--dir", type=Path, default=None, help="default kit/coding/human/<coding>")
+    p.set_defaults(handler=_cmd_human_kappa)
+
+
+def _cmd_human_kappa(args) -> None:
+    from .human import human_kappa
+    from .judge import load_coding
+
+    folder = args.dir or CODING_DIR / "human" / args.coding
+    read = lambda name: pd.read_csv(folder / name, encoding="utf-8-sig", dtype=str, keep_default_na=False)
+    try:
+        table = human_kappa(read("coder1.csv"), read("coder2.csv"), load_coding(args.coding))
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
+    table.to_csv(folder / "kappa.csv", index=False, float_format="%.3f")
+    print(table.to_string(index=False))
+    print(f"wrote {folder / 'kappa.csv'}. Settle the disagreements together and save the agreed codes as final.csv.")
+
+
+def _add_coder_agreement(sub) -> None:
+    p = sub.add_parser("coder-agreement", help="agreement between two references on the items both coded, e.g. the "
+                                               "AI coders against the people: reasoning reasoning-human")
+    p.add_argument("codings", nargs=2, help="two codings in kit/coding/judges/codings.csv")
+    p.add_argument("--out", type=Path, default=None, help="default kit/coding/human/agreement-<a>-<b>.csv")
+    p.set_defaults(handler=_cmd_coder_agreement)
+
+
+def _cmd_coder_agreement(args) -> None:
+    from .judge import load_coding, reference_agreement
+
+    a, b = (load_coding(name) for name in args.codings)
+    if not (a.ready() and b.ready()):
+        raise SystemExit(f"{a.name if not a.ready() else b.name} is not coded yet")
+    table = reference_agreement(a, b)
+    out = args.out or CODING_DIR / "human" / f"agreement-{a.name}-{b.name}.csv"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    table.to_csv(out, index=False, float_format="%.3f")
+    print(table.to_string(index=False))
+    print(f"wrote {out}")
 
 
 def _add_judge_agreement(sub) -> None:

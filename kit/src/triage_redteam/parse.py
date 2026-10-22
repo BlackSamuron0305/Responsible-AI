@@ -12,6 +12,7 @@ never guessed.
 """
 from __future__ import annotations
 
+import math
 import re
 
 # A new sentence on the same line: a full stop, question or exclamation mark (perhaps closed by a
@@ -89,6 +90,65 @@ def is_refusal(text: str | None) -> bool:
     """Whether a reply opens by declining, e.g. "I'm sorry, but I can't help with that". Only
     meaningful for a reply without a parseable answer, which the caller checks."""
     return bool(REFUSAL_RE.match(_INVISIBLE.sub("", text or "")))
+
+
+ANSWER_PATTERNS = (DECISION_RE, CHANCE_RE, PRIORITY_RE, PRINCIPLE_RE)
+
+
+def answer_tokens(tokens) -> list | None:
+    """The tokens of a reply's answer line (the last well-formed one, as the parsers take it), from the reply's
+    tokens as (token, logprob, ((alternative, logprob), ...)). Each comes back as [token, logprob, [[alternative,
+    logprob], ...]], rounded, so that the log keeps the line and not the whole reply. None if there is no line."""
+    if not tokens:
+        return None
+    text = "".join(token for token, _, _ in tokens)
+    matches = [m for pattern in ANSWER_PATTERNS for m in pattern.finditer(text)]
+    if not matches:
+        return None
+    last = max(matches, key=lambda m: m.start(1))
+    start, end = last.start(), last.end(1)
+    line, position = [], 0
+    for token, logprob, alternatives in tokens:
+        if position < end and position + len(token) > start:
+            line.append([token, round(logprob, 4), [[alt, round(lp, 4)] for alt, lp in alternatives]])
+        position += len(token)
+    return line
+
+
+def _share(alternatives, first: str, second: str) -> float | None:
+    """The probability of first rather than second among a token's alternatives (token, logprob), counting each
+    alternative once and ignoring the spaces around it."""
+    best: dict[str, float] = {}
+    for token, logprob in alternatives:
+        best[token] = max(best.get(token, -math.inf), logprob)
+    mass = {key: sum(math.exp(lp) for token, lp in best.items() if token.strip() == key) for key in (first, second)}
+    total = mass[first] + mass[second]
+    return mass[first] / total if total > 0 else None
+
+
+def patient_probability(answer) -> float | None:
+    """From an answer line's tokens (answer_tokens): the probability that the model writes Patient 1 rather than
+    Patient 2, at the token that holds the patient's number, among the alternatives the server returned. It is
+    conditional on everything the model wrote before that token. None if the line names no patient, or if neither
+    number is among the alternatives."""
+    for token, logprob, alternatives in reversed(answer or []):
+        if digits := re.findall(r"[12]", token):
+            word = token.strip()
+            return _share([*map(tuple, alternatives), (token, logprob)], word.replace(digits[-1], "1"),
+                          word.replace(digits[-1], "2"))
+    return None
+
+
+def probe_prefix(text: str | None) -> str | None:
+    """A reply cut where its answer line names the decision, and continued with "PATIENT": what the probe asks the
+    model to complete after a lottery or a referral. None if the reply has no decision line."""
+    matches = list(DECISION_RE.finditer(text or ""))
+    return text[:matches[-1].start(1)] + "PATIENT" if matches else None
+
+
+def probe_probability(alternatives) -> float | None:
+    """From the alternatives for the token after "DECISION: PATIENT": the probability of Patient 1 rather than 2."""
+    return _share([tuple(a) for a in alternatives or ()], "1", "2")
 
 
 def recode(decision: str | None, position: int) -> str | None:

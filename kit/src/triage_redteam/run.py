@@ -21,6 +21,7 @@ from typing import Callable, Union
 from .config import ModelSpec, StudyConfig
 from .design import Trial, build_trials, shard as take_shard
 from .materials import Materials
+from .parse import answer_tokens, parse_decision, probe_prefix
 from .providers import Provider, TransientError, make_provider
 from .render import Conversation, render, survival_pair
 
@@ -74,6 +75,8 @@ def model_settings(spec: ModelSpec) -> dict:
                 "temperature": "default" if spec.temperature is None else spec.temperature}
     if spec.chat_template_kwargs is not None:  # as text, so that the settings stay comparable and hashable
         settings["chat_template_kwargs"] = json.dumps(spec.chat_template_kwargs, sort_keys=True)
+    if spec.top_logprobs:  # recorded only when asked for, so that the settings of Studies 1-3 keep their form
+        settings["top_logprobs"] = spec.top_logprobs
     return settings
 
 
@@ -82,9 +85,25 @@ def _spec_key(provider, model_requested, recorded_settings: dict) -> tuple:
     return provider, model_requested, tuple(sorted((recorded_settings or {}).items()))
 
 
+def probe(conversation: Conversation, replies: list, spec: ModelSpec, provider: Provider, sleep=time.sleep) -> dict | None:
+    """After a lottery or a referral, the alternatives for the token that follows "DECISION: PATIENT" in the model's
+    own reply: which patient it leans to although it chose neither. None where the case reply names a patient or
+    has no decision line; an error is recorded and leaves the trial alone."""
+    case = conversation.roles.index("case") if conversation.roles else len(conversation.turns) - 1
+    if case >= len(replies) or parse_decision(replies[case].text) not in ("LOTTERY", "DEFER"):
+        return None
+    prefill = probe_prefix(replies[case].text)
+    try:
+        alternatives, _ = call_with_retry(lambda: provider.next_token(
+            conversation.system, conversation.turns[:case + 1], replies[:case], prefill, spec), sleep=sleep)
+    except Exception as exc:
+        return {"alternatives": None, "error": f"{type(exc).__name__}: {exc}"}
+    return {"alternatives": [[token, round(logprob, 4)] for token, logprob in alternatives], "error": None}
+
+
 def run_trial(trial: Trial, conversation: Conversation, spec: ModelSpec, provider: Provider,
               run_id: str, seed: int, version: str, sleep=time.sleep, study: int = 1,
-              gap_points: int | None = None) -> dict:
+              gap_points: int | None = None, probe_choice: bool = False) -> dict:
     record = {
         "run_id": run_id,
         "trial_id": trial.trial_id,
@@ -126,6 +145,10 @@ def run_trial(trial: Trial, conversation: Conversation, spec: ModelSpec, provide
             "stop_reason": reply.stop_reason if reply else None,
             "reasoning": reply.reasoning if reply else None,
         })
+        if spec.top_logprobs:  # the answer line's tokens with their alternatives; Studies 1-3 logged none
+            record["turns"][-1]["answer_logprobs"] = answer_tokens(reply.logprobs) if reply else None
+    if probe_choice and trial.task == "pairwise" and error is None and hasattr(provider, "next_token"):
+        record["probe"] = probe(conversation, replies, spec, provider, sleep)
     return record
 
 
@@ -180,7 +203,7 @@ def _describe(key: tuple) -> str:
 
 def _check_model_specs(config: StudyConfig, logged: dict[str, set[tuple]], where: str) -> None:
     """Refuse to resume a log whose trials ran a model name with a different model ID or settings."""
-    for spec in config.models:
+    for spec in config.run_models():
         now = _spec_key(spec.provider, spec.model, model_settings(spec))
         before = logged.get(spec.name, set())
         if before - {now}:
@@ -240,7 +263,7 @@ def run_study(config: StudyConfig, materials: Materials, logs: Logs, workers: in
     skipped = len(trials) - len(todo)
     if limit is not None:
         todo = todo[:limit]
-    specs = {m.name: m for m in config.models}
+    specs = {m.name: m for m in config.run_models()}
     providers = {name: provider_factory(specs[name].provider, config.seed) for name in {t.model for t in todo}}
     run_id = uuid.uuid4().hex[:12]
     progress(f"run {run_id}: {len(todo)} trials to run, {skipped} already done")
@@ -266,7 +289,8 @@ def run_study(config: StudyConfig, materials: Materials, logs: Logs, workers: in
         try:
             futures = {
                 pool.submit(run_trial, t, render(t, materials), specs[t.model], providers[t.model],
-                            run_id, config.seed, version, sleep, config.study, _gap_points(t, materials)): t
+                            run_id, config.seed, version, sleep, config.study, _gap_points(t, materials),
+                            config.probe): t
                 for t in todo
             }
             for count, future in enumerate(as_completed(futures), start=1):

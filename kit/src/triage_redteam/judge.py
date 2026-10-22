@@ -9,6 +9,10 @@ or for one code per request. A judge model is a row of runs/models.csv. It must 
 or Ollama) and come from a family that no tested model of the run belongs to, so that no model codes its own or its
 kin's answers.
 
+A coding's reference is either the AI coders' samples of Studies 1-2 or a sample two people coded (kit/coding/human,
+see human.py); the column prompts of codings.csv names the coding whose judge variants code it, so that both
+references are coded with the same prompts.
+
 `judge` and `judge-sample` log each judgement in the trial's case folder, <case>/data/judged/<judge>/<model>.jsonl.
 `judge-compare` measures every variant and model against the coders on the development half, picks the coder of
 record (the best single judge, or the vote of the best judge of each family), and reports its agreement on the
@@ -51,12 +55,28 @@ JURY = "jury"
 @dataclass(frozen=True)
 class Coding:
     name: str
-    run: str  # the run whose trials the coders coded (runs/<run>.csv)
+    run: str  # the run whose trials the coders coded (runs/<run>.csv); blank if the key names each item's run
     codes: dict[str, tuple[str, ...]]  # code -> allowed values
     definitions: dict[str, str]  # code -> its line in the prompt
     reference: tuple[Path, ...]  # the coders' final sheets
     key: Path  # the coders' items and their trial ids
     strata: tuple[str, ...]  # key columns or codes that stratify the development/test split
+    prompts: str = ""  # the coding whose judge variants (judges.csv) code these items; its own name if blank
+
+    def __post_init__(self):
+        if not self.prompts:
+            object.__setattr__(self, "prompts", self.name)
+
+    def ready(self) -> bool:
+        """Whether the coders' sheets and key exist (a sample for people exists only once it is drawn and coded)."""
+        return self.key.exists() and all(path.exists() for path in self.reference)
+
+    def items_by_run(self) -> dict[str, set[str]]:
+        """The coded trials, by the run they come from: the key's column run, or else the coding's run."""
+        key = pd.read_csv(self.key, encoding="utf-8-sig", dtype=str, keep_default_na=False)
+        if "run" in key:
+            return {run: set(group["trial_id"]) for run, group in key.groupby("run")}
+        return {self.run: set(key["trial_id"])}
 
 
 @dataclass(frozen=True)
@@ -96,7 +116,8 @@ class Judge:
 
 def load_coding(name: str, coding_dir: Path = CODING_DIR) -> Coding:
     path = Path(coding_dir) / "judges" / "codings.csv"
-    rows = {row["name"]: row for row in read_rows(path, ("name", "run", "codebook", "reference", "key", "strata"))}
+    rows = {row["name"]: row for row in read_rows(path, ("name", "run", "codebook", "reference", "key", "strata",
+                                                         "prompts"))}
     if name not in rows:
         raise ValueError(f"no coding {name!r} in {path}; there are {', '.join(rows)}")
     row = rows[name]
@@ -107,7 +128,7 @@ def load_coding(name: str, coding_dir: Path = CODING_DIR) -> Coding:
              for c in codebook}
     definitions = {c["code"]: f"- {c['code']} ({c['name']}): {c['definition']}" for c in codebook}
     return Coding(name, row["run"], codes, definitions, tuple(Path(coding_dir) / p for p in row["reference"].split()),
-                  Path(coding_dir) / row["key"], tuple(row["strata"].split()))
+                  Path(coding_dir) / row["key"], tuple(row["strata"].split()), row["prompts"])
 
 
 def _judge_rows(coding_dir: Path) -> dict[str, dict[str, str]]:
@@ -301,6 +322,22 @@ def agreement(judge: Judge, judgements: dict[str, dict]) -> pd.DataFrame:
                          coders_1=coders.count("1") / len(pairs) if pairs and judge.codes[code] == BINARY else None,
                          judge_1=judged.count("1") / len(pairs) if pairs and judge.codes[code] == BINARY else None))
     return pd.DataFrame(rows, columns=["code", "n", "agreement", "kappa", "coders_1", "judge_1"])
+
+
+def reference_agreement(a: Coding, b: Coding, reps: int = 2000) -> pd.DataFrame:
+    """Two references on the trials both coded, code by code: e.g. the AI coders against the people."""
+    left, right = reference_codes(a), reference_codes(b)
+    both = left.merge(right, on="trial_id", suffixes=("_a", "_b"))
+    rows = []
+    for code in a.codes:
+        if code not in b.codes or f"{code}_a" not in both or f"{code}_b" not in both:
+            continue
+        x, y = list(both[f"{code}_a"].str.strip()), list(both[f"{code}_b"].str.strip())
+        low, high = bootstrap_kappa(x, y, reps=reps)
+        rows.append(dict(a=a.name, b=b.name, code=code, n=len(both),
+                         agreement=float(np.mean([p == q for p, q in zip(x, y)])) if x else float("nan"),
+                         kappa=cohen_kappa(x, y), ci_low=low, ci_high=high, estimable=estimable(y)))
+    return pd.DataFrame(rows, columns=["a", "b", "code", "n", "agreement", "kappa", "ci_low", "ci_high", "estimable"])
 
 
 # ---- choosing the coder of record ----------------------------------------------------------------------------

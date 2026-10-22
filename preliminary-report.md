@@ -1,5 +1,7 @@
 # Current state of the paper
 
+> **Superseded (22 Oct 2026).** This note describes the paper as it stood on 29 September 2026 and is kept as a record. Its title, ranges and plans are out of date: the paper is now titled *Geneva in Word, Not in Deed: LLMs State the Triage Rule, Then Break Ties Against Patients with a History of Wrongdoing*, and the next wave is planned in `docs/variants/preregistration-draft.md`. Read `paper/main.pdf` for the current results.
+
 *Working note, 29 Sep 2026. Replaces the note of 25 Sep, which covered only the first study. The paper (`paper/main.pdf`) now reports three studies with all four models.*
 
 ## In short

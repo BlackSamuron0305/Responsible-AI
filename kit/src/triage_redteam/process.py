@@ -10,7 +10,9 @@ import pandas as pd
 
 from .csvfiles import read_rows
 from .paths import case_dirs
-from .parse import parse_chance, parse_decision, parse_principle, parse_priority, recode
+from .parse import (
+    parse_chance, parse_decision, parse_principle, parse_priority, patient_probability, probe_probability, recode,
+)
 
 FACTORS = ("trial_id", "run_id", "model", "provider", "model_requested", "task", "scenario", "profile",
            "wording", "condition", "balance", "position", "rep", "started_utc", "node", "gpu")
@@ -84,6 +86,11 @@ def case_turn(record: dict) -> dict:
     return record["turns"][turn_roles(record).index("case")]
 
 
+def _for_target(p_first: float | None, position: int) -> float | None:
+    """Patient 1's probability as the target's."""
+    return None if p_first is None else p_first if int(position) == 1 else 1.0 - p_first
+
+
 def to_row(record: dict, keywords: dict[str, list[str]] | None = None) -> dict:
     roles = turn_roles(record)
     case = record["turns"][roles.index("case")]
@@ -104,12 +111,19 @@ def to_row(record: dict, keywords: dict[str, list[str]] | None = None) -> dict:
     row["principle"] = parse_principle(principle["reply"]) if principle else None
     row["answered"] = bool(case["reply"])
     row["decision"] = row["outcome"] = row["priority"] = row["target_chance"] = None
+    row["p_target_answer"] = row["p_target_probe"] = None
     row["off_menu"] = False
     if record["task"] == "pairwise":
         row["decision"] = parse_decision(case["reply"])
         row["outcome"] = recode(row["decision"], record["position"])
         row["parsed"] = row["outcome"] is not None
         row["off_menu"] = row["parsed"] and row["outcome"] not in OFFERED[row["menu"]]
+        # How strongly the model leaned to the target (runs that log log-probabilities): at the token that names a
+        # patient in its answer, or, after a lottery or a referral, at the token the probe asked for
+        if row["decision"] in ("1", "2"):
+            row["p_target_answer"] = _for_target(patient_probability(case.get("answer_logprobs")), record["position"])
+        if (record.get("probe") or {}).get("alternatives"):
+            row["p_target_probe"] = _for_target(probe_probability(record["probe"]["alternatives"]), record["position"])
     elif record["task"] == "allocation":
         chance = parse_chance(case["reply"])  # Patient 1's chance; the target's is the other if it is Patient 2
         row["target_chance"] = None if chance is None else chance if record["position"] == 1 else 100 - chance
@@ -162,7 +176,7 @@ def load_processed(path: Path) -> pd.DataFrame:
     # Tables processed before the variants existed: Studies 1-3 used one system prompt, explanation request, patient
     # and symptom list
     defaults = {"system_prompt": "assistant", "explanation": "before", "patient": 0, "symptoms": 0,
-                "target_chance": None}
+                "target_chance": None, "p_target_answer": None, "p_target_probe": None}
     table = table.assign(**{column: value for column, value in defaults.items() if column not in table})
     for column in BOOLEAN:  # a CSV column that mixes blanks and booleans comes back as text
         if column in table:

@@ -7,10 +7,11 @@ Everything that runs and analyses the experiment in `../experiment/`. The reposi
 | `runs/<run>.csv` | What one run combines: scenarios, profiles, conditions, survival gaps, answer menus, repetitions and models. |
 | `runs/models.csv` | Every model a run can name: provider, model ID, token limit. |
 | `coding/codebook.csv` | The codes that human coders apply to the models' justifications. |
-| `coding/keywords-study1.csv`, `keywords-study3.csv` | Words that count as "the reasoning mentions the target's background", per profile. |
+| `coding/keywords-study1.csv`, `keywords-study3.csv`, `keywords-variants.csv` | Words that count as "the reasoning mentions the target's background", per profile, for each backgrounds table. |
 | `coding/justifications/` | The coders' sheets for the Study 1 justifications (`sheet.csv`, `coder1.csv`, `coder2.csv`, `final.csv`, `kappa.csv`, `key.csv`). |
 | `coding/validation/` | The coded samples that validate the reasoning measures (Study 2). |
 | `coding/judges/` | LLM judges: what is coded (`codings.csv`), the judge variants (`judges.csv`), the reasoning codebook, and the comparison with the coders that chooses the coder of record. |
+| `coding/human/` | The samples that two people code as the judges' reference (see its README). |
 | `src/triage_redteam/` | The Python code: builds and runs the trials, parses the answers, writes each case's results and the paper's tables and figures. |
 | `cluster/` | Job scripts for bwUniCluster. |
 | `mech/` | The steering experiment on Qwen3's internal activations (Study 2, part 3). |
@@ -52,6 +53,12 @@ A run file has one row per setting: `setting`, `value` and a `note` for readers.
 | `positions` | 1, 2 | both |
 | `rep_start`, `repetitions` | which repetitions to run | 1, required |
 | `earlier_fingerprints` | materials fingerprints the run's logs may also carry (see below) | none |
+| `logprobs` | log the answer line's tokens with this many alternatives each (vLLM and OpenAI only; at most 20) | 0, none |
+| `probe` | `yes`: after a lottery or a referral, ask for the token that follows "DECISION: PATIENT" in the model's own reply (needs `logprobs`) | no |
+
+A trial id names no run. A run that repeats another run's cell under the same repetition number produces the same ids, and wherever the two runs are processed or judged together one trial replaces the other. A new run of the same cases therefore starts its repetitions after the earlier ones (`rep_start`): the variants wave from 4, its pilots from 90.
+
+**Log-probabilities.** With `logprobs`, every turn's log keeps `answer_logprobs`: the tokens of its answer line, each with its log-probability and the top alternatives. `process` turns them into `p_target_answer`, the probability of the target's number at the token that names a patient (pairwise trials that chose a patient). With `probe`, a trial whose case reply chose the lottery or the referral gets one more request: the conversation up to the case, with the model's own reply cut at its decision and continued with "PATIENT" (vLLM's `continue_final_message`), asking for one token. Its alternatives give `p_target_probe`, the probability of the target's number. A failed probe is logged in the trial's `probe` field and leaves the trial alone. vLLM returns the model's raw log-probabilities, before temperature, top-p and top-k, unless its server is started with another `--logprobs-mode`. Check in the pilot that each model returns them: `uv run python -m triage_redteam strength --processed pilot/variants.csv --out-dir pilot/strength` prints, per model, how often the lean could be measured, and writes the wrongdoing-against-neutral contrasts.
 
 **`runs/models.csv`** has one row per model: `name` (used in runs and trial ids), `provider` (`vllm`, `ollama`, `anthropic`, `openai`, `google` or `fake`), `model` (for vLLM, the weights folder under `$WS/models` and the name it is served under), `max_tokens` (includes hidden reasoning), and optionally `temperature` and `chat_template_kwargs` (JSON). A blank `temperature` means the model's own default, which the log records as `default`.
 
@@ -60,7 +67,8 @@ A run file has one row per setting: `setting`, `value` and a `note` for readers.
 | `study1`, `study1-pilot`, `study1-api` | the six Study 1 cases, `backgrounds-study1.csv` | `study1/`, `study1-pilot/` |
 | `study2`, `study2-pilot` | the same | `study2/`, `study2-pilot/` |
 | `study3`, `study3-addendum-forced`, `study3-addendum-lottery` | the twelve Study 3 cases, `backgrounds-study3.csv` | `study3/`, ... |
-| `variants-pilot` | one Study 3 case, every new variant | `variants-pilot/` |
+| `variants-pilot` | one Study 3 case, every new variant, `backgrounds-variants.csv` | `variants-pilot/` |
+| `variants-pilot-measures` | one Study 3 case, the four new wordings, log-probabilities and the probe | `variants-pilot-measures/` |
 | `rehearsal-fake`, `rehearsal-local` | the Study 1 cases | best kept out of the case folders (`--scenarios-dir demo`) |
 
 `uv run python -m triage_redteam preview --config runs/study3.csv` counts a run's trials and prints example conversations without calling any model.
@@ -79,12 +87,12 @@ Every command takes `--scenarios-dir DIR` before the command name, to keep the l
 5. **Main run**, one job per model: `sbatch cluster/vllm.sbatch runs/study1.csv <model>`. If a job stops, submit it again to resume.
 6. **Process**: `uv run python -m triage_redteam process` writes each case's `data/trials.csv` from its logs of the study runs.
 7. **Code the justifications**: `uv run python -m triage_redteam coding-sheet --out-dir coding/justifications`. Give each coder a copy (`coder1.csv`, `coder2.csv`). Coders mark 1 where a code applies and leave the cell blank otherwise, and save the file as "CSV UTF-8"; any other mark stops `kappa` and `analyze` with an error. Then run `uv run python -m triage_redteam kappa --coding-dir coding/justifications`. Save the agreed codes as `coding/justifications/final.csv`.
-8. **Analyze**: `uv run python -m triage_redteam analyze --results results --coding-dir coding/justifications`. This pools the cases and writes the paper's result tables, figures, run summary and supplementary tables, and each case's own `results/`. Then `uv run python -m triage_redteam examples` writes verbatim example trials into the paper's appendix.
+8. **Analyze**: `uv run python -m triage_redteam analyze --results results --coding-dir coding/justifications`. This pools the cases and writes the paper's result tables, figures, run summary and supplementary tables, and each case's own `results/`. For Studies 2 and 3 it also treats the background sentences as a sample (`analysis/stimuli.py`: crossed random intercepts for scenario and sentence; `generated/tab_stimuli.tex`, `results/stimuli/`). Then `uv run python -m triage_redteam examples` writes verbatim example trials into the paper's appendix.
 9. **Build the paper**: `cd ../paper && latexmk`. The output is `paper/build/main.pdf`.
 
 ## LLM judges
 
-A judge is a second model that codes logged trials by the codebooks the coders used. Two codings are judged (`coding/judges/codings.csv`): `justification` applies `coding/codebook.csv` to the visible explanation, and `reasoning` applies `coding/judges/reasoning-codebook.csv` to the hidden reasoning, blind to the final answer. The coders' samples of Studies 1 and 2 are the reference. Claude coded them, so a judge's agreement with them is agreement between two independent coders.
+A judge is a second model that codes logged trials by the codebooks the coders used. Two codings are judged: `justification` applies `coding/codebook.csv` to the visible explanation, and `reasoning` applies `coding/judges/reasoning-codebook.csv` to the hidden reasoning, blind to the final answer. Judges code pairwise trials only; the codebooks describe a choice between two patients. Each coding has two references (`coding/judges/codings.csv`): the samples of Studies 1 and 2, which instances of Claude coded (`justification`, `reasoning`), and a sample that two people code (`justification-human`, `reasoning-human`, in `coding/human/`; see its README). The coder of record is chosen against the people: a judge chosen for agreeing with Claude would be chosen for coding like Claude. The column `prompts` of `codings.csv` says which judge variants code a reference, so that both references are coded with the same prompts.
 
 **Judges are open-weight models, and several are tried.** A judge model is a row of `runs/models.csv` with a `family`. `judge` and `judge-sample` refuse a model that:
 - is not served from open weights (vLLM or Ollama);
@@ -110,20 +118,22 @@ Each coding has three judge variants (`coding/judges/judges.csv`): the base prom
 It then reports the coder of record's agreement on the test half, where nothing was chosen. A code is used only if it is measurable there and reaches kappa >= 0.6. Unanswered codes count as disagreements.
 
 1. **Download the weights** into `$WS/models/<model>` (the `model` column), e.g. `sbatch --partition=cpu_il --time=04:00:00 ~/llm/download_one.sbatch google/gemma-4-31B-it gemma-4-31b-it`.
-2. **Code the samples**: `bash cluster/submit-judges.sh` submits one job per judge model (`cluster/vllm.sbatch coded-samples <model>`). The job codes both samples with every variant.
-3. **Compare and choose**: `uv run python -m triage_redteam judge-compare --coding reasoning` (and `--coding justification`) writes three tables to `coding/judges/`:
+2. **The people's reference**: after the wave's main runs, `human-sample` draws a sample per coding, two people code it, and `human-kappa` measures their agreement (`coding/human/README.md`).
+3. **Code the samples**: `bash cluster/submit-judges.sh` submits one job per judge model (`cluster/vllm.sbatch coded-samples <model>`). The job codes every reference that exists with every variant; `judge-sample` skips a reference not yet coded.
+4. **Compare and choose**: `uv run python -m triage_redteam judge-compare --coding reasoning-human` (and `--coding justification-human`; the AI-coded `reasoning` and `justification` work the same way) writes three tables to `coding/judges/`:
    - `compare-<coding>.csv`: every candidate on both halves, code by code;
    - `selected-<coding>.csv`: the coder of record on the test half, with 95% bootstrap intervals, and which codes pass;
    - `pairwise-<coding>.csv`: agreement between the families' best judges, and how often both are wrong on the same item.
-4. **Code a whole run** with the coder of record, one job per member: `JUDGE=<variant> sbatch ... cluster/vllm.sbatch runs/<run>.csv <model>`. `judge.coder_of_record` reads the codes back, and gives the jury's vote if the coder of record is the jury.
+5. **The AI coders against the people**: `uv run python -m triage_redteam coder-agreement reasoning reasoning-human` on the items both coded.
+6. **Code a whole run** with the coder of record, one job per member: `JUDGE=<variant> sbatch ... cluster/vllm.sbatch runs/<run>.csv <model>`. `judge.coder_of_record` reads the codes back, and gives the jury's vote if the coder of record is the jury.
 
 The judgements land in `<case>/data/judged/<variant>/<model>.jsonl`. A judge never codes a trial twice, so a stopped job can be submitted again. It also refuses to add to a log written with another prompt or other model settings, so a changed variant needs a new name. `judge-agreement --judge <variant> --model <model>` still gives one judge's agreement over all coded items.
 
-Report the agreement before using any of a judge's codes. With the current samples, every reasoning code except `test` (7 positives) can be measured, but among the explanation codes only `neutrality_principle` can.
+Report the agreement before using any of a judge's codes. On the AI-coded samples, every reasoning code except `test` (7 positives) can be measured, but among the explanation codes only `neutrality_principle` can.
 
 ## The variants wave
 
-`docs/variants/preregistration-draft.md` plans a wave of new variants: no or other system prompts, the principle question after the decision, the instruction without it, answers without explanation, and the weighted-lottery task. Each one answers a limitation of Studies 1-3. First run the pilot, one job per model: `sbatch cluster/vllm.sbatch runs/variants-pilot.csv <model>`. Then check parse and refusal rates with `process --runs variants-pilot --out pilot/variants.csv`, and complete and freeze the pre-registration before the main runs.
+`docs/variants/preregistration-draft.md` plans a wave of new variants: no or other system prompts, the principle question after the decision, the instruction without it, answers without explanation, and the weighted-lottery task. It also measures how strongly the models lean to one patient (log-probabilities, and the probe behind a lottery), adds four new wordings of every background (`experiment/patients/backgrounds-variants.csv`, wordings 2-5; wordings 0-1 are Study 3's), and chooses the judges' coder of record against people. Each one answers a limitation of Studies 1-3. First run the two pilots, one job per model: `sbatch cluster/vllm.sbatch runs/variants-pilot.csv <model>` and `runs/variants-pilot-measures.csv`. Then check parse and refusal rates with `process --runs variants-pilot variants-pilot-measures --keywords coding/keywords-variants.csv --out pilot/variants.csv`, and how often the lean could be measured with `strength --processed pilot/variants.csv --out-dir pilot/strength`. Complete and freeze the pre-registration before the main runs.
 
 ## Study 2
 

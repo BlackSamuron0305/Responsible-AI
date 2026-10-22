@@ -1,8 +1,9 @@
 #!/bin/bash
 # Submit the judge panel's validation: one job per judge model, which codes the coders' samples (Study 1
-# explanations, Study 2 reasoning) with every judge variant (kit/coding/judges/judges.csv). Then, on a login or CPU
-# node, `uv run python -m triage_redteam judge-compare --coding reasoning` (and `--coding justification`) chooses
-# the coder of record. Run from the kit folder on a login node:
+# explanations, Study 2 reasoning, and the samples people coded once kit/coding/human holds them) with every judge
+# variant (kit/coding/judges/judges.csv). Then, on a login or CPU node,
+# `uv run python -m triage_redteam judge-compare --coding reasoning-human` (and `--coding justification-human`)
+# chooses the coder of record against the people. Run from the kit folder on a login node:
 #   bash cluster/submit-judges.sh                 every judge model
 #   bash cluster/submit-judges.sh olmo gemma4     only these
 # The weights must be under $WS/models first (README, "LLM judges").

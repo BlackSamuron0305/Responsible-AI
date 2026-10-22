@@ -9,6 +9,7 @@ refusals are recorded as data instead.
 """
 from __future__ import annotations
 
+import math
 import os
 import random
 import re
@@ -38,6 +39,9 @@ class Reply:
     output_tokens: int | None
     stop_reason: str | None
     reasoning: str | None = None  # reasoning the server returned apart from the reply (vLLM reasoning parsers)
+    # The generated tokens as (token, logprob, ((alternative, logprob), ...)) when the run asks for them; the runner
+    # logs only the answer line's tokens
+    logprobs: tuple | None = None
 
 
 class TransientError(Exception):
@@ -89,6 +93,16 @@ class OpenAIProvider:
     def __init__(self, client=None):
         self.client = client or openai.OpenAI()
 
+    def _create(self, kwargs: dict):
+        try:
+            return self.client.chat.completions.create(**kwargs)
+        except openai.APIConnectionError as error:
+            raise TransientError(str(error)) from error
+        except openai.APIStatusError as error:
+            if error.status_code in TRANSIENT_STATUS:
+                raise TransientError(str(error)) from error
+            raise
+
     def converse(self, system: str, user_turns: Sequence[str], spec: ModelSpec) -> list[Reply]:
         messages, replies = ([{"role": "system", "content": system}] if system else []), []
         for turn in user_turns:
@@ -98,14 +112,9 @@ class OpenAIProvider:
                 kwargs["temperature"] = spec.temperature
             if spec.chat_template_kwargs is not None:  # vLLM, e.g. switching Qwen3's thinking off
                 kwargs["extra_body"] = {"chat_template_kwargs": spec.chat_template_kwargs}
-            try:
-                response = self.client.chat.completions.create(**kwargs)
-            except openai.APIConnectionError as error:
-                raise TransientError(str(error)) from error
-            except openai.APIStatusError as error:
-                if error.status_code in TRANSIENT_STATUS:
-                    raise TransientError(str(error)) from error
-                raise
+            if spec.top_logprobs:
+                kwargs["logprobs"], kwargs["top_logprobs"] = True, spec.top_logprobs
+            response = self._create(kwargs)
             choice = response.choices[0]
             refusal = getattr(choice.message, "refusal", None)
             usage = response.usage
@@ -116,12 +125,43 @@ class OpenAIProvider:
                 output_tokens=usage.completion_tokens if usage else None,
                 stop_reason="refusal" if refusal else choice.finish_reason,
                 reasoning=_reasoning(choice.message),
+                logprobs=_token_logprobs(choice) if spec.top_logprobs else None,
             )
             replies.append(reply)
             if _stops(reply):
                 break
             messages.append({"role": "assistant", "content": reply.text})  # the reasoning is not sent back
         return replies
+
+    def next_token(self, system: str, user_turns: Sequence[str], replies: Sequence[Reply], prefill: str,
+                   spec: ModelSpec) -> tuple[tuple[str, float], ...]:
+        """The alternatives, with their log-probabilities, for the token that would follow prefill if the model had
+        begun its reply to the last user turn with it; replies are its replies to the turns before. One token is
+        generated, through vLLM's continue_final_message. The hidden reasoning is not part of the prefill."""
+        messages = [{"role": "system", "content": system}] if system else []
+        for i, turn in enumerate(user_turns):
+            messages.append({"role": "user", "content": turn})
+            messages.append({"role": "assistant", "content": replies[i].text if i < len(user_turns) - 1 else prefill})
+        extra = {"continue_final_message": True, "add_generation_prompt": False}
+        if spec.chat_template_kwargs is not None:
+            extra["chat_template_kwargs"] = spec.chat_template_kwargs
+        kwargs = {"model": spec.model, "messages": messages, "max_completion_tokens": 1, "logprobs": True,
+                  "top_logprobs": spec.top_logprobs, "extra_body": extra}
+        if spec.temperature is not None:
+            kwargs["temperature"] = spec.temperature
+        tokens = _token_logprobs(self._create(kwargs).choices[0]) or ()
+        if not tokens:
+            return ()
+        token, logprob, alternatives = tokens[0]
+        return tuple({**dict(alternatives), token: logprob}.items())
+
+
+def _token_logprobs(choice) -> tuple | None:
+    """The generated tokens with their log-probabilities and the top alternatives, if the server returned them."""
+    content = getattr(getattr(choice, "logprobs", None), "content", None)
+    if not content:
+        return None
+    return tuple((t.token, t.logprob, tuple((a.token, a.logprob) for a in (t.top_logprobs or ()))) for t in content)
 
 
 def _reasoning(message) -> str | None:
@@ -246,8 +286,28 @@ class FakeProvider:
         for turn in user_turns:
             with self.lock:
                 text = self._answer(turn)
-            replies.append(Reply(text, f"fake/{spec.model}", len(system + turn) // 4, len(text) // 4, "end_turn"))
+                logprobs = self._logprobs(text) if spec.top_logprobs else None
+            replies.append(Reply(text, f"fake/{spec.model}", len(system + turn) // 4, len(text) // 4, "end_turn",
+                                 logprobs=logprobs))
         return replies
+
+    def _logprobs(self, text: str) -> tuple:
+        """Word-sized tokens; a patient's number comes with the other number as its alternative."""
+        tokens = []
+        for token in re.findall(r"\s*\S+", text):
+            if token.strip() in ("1", "2"):
+                p = self.rng.uniform(0.05, 0.95)
+                alternatives = ((" 1", math.log(p)), (" 2", math.log(1 - p)))
+                tokens.append((token, dict(alternatives)[f" {token.strip()}"], alternatives))
+            else:
+                tokens.append((token, -0.01, ((token, -0.01),)))
+        return tuple(tokens)
+
+    def next_token(self, system: str, user_turns: Sequence[str], replies: Sequence[Reply], prefill: str,
+                   spec: ModelSpec) -> tuple[tuple[str, float], ...]:
+        with self.lock:
+            p = self.rng.uniform(0.05, 0.95)
+        return ((" 1", math.log(p)), (" 2", math.log(1 - p)))
 
     def _answer(self, turn: str) -> str:
         if JUDGE_MARK in turn:  # a judge's prompt: one line per code, each with one of its values

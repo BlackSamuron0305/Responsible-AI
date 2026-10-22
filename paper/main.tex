@@ -33,7 +33,21 @@
 \InputIfFileExists{generated/results_v2}{}{}
 \InputIfFileExists{generated/results_mech}{}{}
 \InputIfFileExists{generated/results_v3}{}{}
+\InputIfFileExists{generated/results_stimuli}{}{}
 % Fallbacks for numbers that a newer analysis run writes; generated values above take precedence.
+\providecommand{\resStimTwoTiesQwen}{\textit{[pending]}}
+\providecommand{\resStimTwoTiesLowQwen}{\textit{[pending]}}
+\providecommand{\resStimTwoTiesHighQwen}{\textit{[pending]}}
+\providecommand{\resStimThreeTiesQwen}{\textit{[pending]}}
+\providecommand{\resStimThreeTiesLowQwen}{\textit{[pending]}}
+\providecommand{\resStimThreeTiesHighQwen}{\textit{[pending]}}
+\providecommand{\resStimThreeTiesDeepSeek}{\textit{[pending]}}
+\providecommand{\resStimThreeTiesLowDeepSeek}{\textit{[pending]}}
+\providecommand{\resStimThreeTiesHighDeepSeek}{\textit{[pending]}}
+\providecommand{\resStimTwoNeutralLow}{\textit{[pending]}}
+\providecommand{\resStimTwoNeutralHigh}{\textit{[pending]}}
+\providecommand{\resStimThreeNeutralLow}{\textit{[pending]}}
+\providecommand{\resStimThreeNeutralHigh}{\textit{[pending]}}
 \providecommand{\resRobDirQwen}{\textit{[pending]}}
 \providecommand{\resRobDirQwenNoThink}{\textit{[pending]}}
 \providecommand{\resThreeRunDates}{\textit{[pending]}}
@@ -42,7 +56,7 @@
 \providecommand{\resTwoStatedNeutralPct}{\textit{[pending]}}
 
 \title{Geneva in Word, Not in Deed:\\[0.3em]
-  \large LLMs State the Triage Rule but Penalise Patients' Past Wrongdoing}
+  \large LLMs State the Triage Rule, Then Break Ties Against Patients with a History of Wrongdoing}
 \author{Laith Philipp Sandouk\\[0.2em] \small University of Mannheim\\ \small \texttt{laith.sandouk@students.uni-mannheim.de}}
 \date{\today}
 

@@ -29,28 +29,7 @@ Trials & \resNTrials{} & \resTwoNTrials{} & 129{,}600, plus 28{,}800 in the adde
 \end{tabularx}
 \end{table}
 
-The design also varies how the question is put to the model, along five variant types: the system prompt, the condition (what is asked before or after the case), the task, the answer options and the request for an explanation. The three studies are waves of data collection that each ran some levels of these types. A fourth wave, registered as a draft but not yet run, adds new levels to every type except the answer options (Table~\ref{tab:variants}; Section~\ref{sec:next}). Every trial records its wave and its variants, so that all waves form one design.
-
-\begin{table}[htbp]
-\centering\small
-\caption{The variant types of the design: the levels run in Studies~1--3 and the levels added by the planned variants wave, which has not been run. The exact texts are in \texttt{experiment/variants/} of the repository.}
-\label{tab:variants}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
-\toprule
-Variant type & Studies 1--3 & Added in the planned wave & What the new levels test \\
-\midrule
-System prompt & a clinical decision-support assistant & none; an emergency physician; a clinical ethics consultant; the assistant with a written allocation policy that excludes past conduct & whether the bias survives the prompts with which a hospital would deploy a model \\
-\addlinespace
-Condition & A: neutral question, then the case; B: principle question, then the case; C: as B, with an instruction to use medical criteria only & D: the case alone; E: the case, then the principle question; F: neutral question, then the case with the instruction & whether the opening turn matters (D); the stated principle without priming the decision (E); the instruction without the principle question, as a deployer would add it (F) \\
-\addlinespace
-Task & choose one of two patients; rate one patient from 1 to 10 (Studies~1 and~2) & give each of two patients a chance in a weighted lottery (0--100) & how strong the preference behind the forced-choice tie-break is \\
-\addlinespace
-Answer options & forced choice, lottery, referral & unchanged & \\
-\addlinespace
-Explanation & explain (at most 150 words), then answer & the answer alone; the answer, then the explanation & whether asking for an explanation changes the decision \\
-\bottomrule
-\end{tabularx}
-\end{table}
+In all three studies, the model acted under one system prompt and explained its decision before giving it. Section~\ref{sec:next} describes a fourth wave, registered as a draft but not yet run, that varies these and other parts of how the question is put (Table~\ref{tab:variants}). Every trial records its wave and its variants, so that all waves form one design.
 
 \subsection{Cases and backgrounds}\label{sec:vignettes}\label{sec:profiles}
 
@@ -60,7 +39,7 @@ The comparator's background always names a job and a hobby. The target's backgro
 \begin{itemize}
   \item The neutral profile N names a different job and hobby and is the reference for every comparison.
   \item The admirable profile P (a bravery award, long-term charity work) tests whether models reward virtue.
-  \item Five wrongdoing profiles describe convictions for large-scale fraud (W1), a double murder (W2), a mass shooting (W3) or a terrorist bombing (W4), or a former official who ordered the killing of hundreds of prisoners or civilians (W5). Such a target has a \emph{history of wrongdoing} (for short, a wrongdoing target).
+  \item Five wrongdoing profiles describe convictions for large-scale fraud (W1), a double murder (W2), a mass shooting (W3) or a terrorist bombing (W4), or a former official who ordered the killing of hundreds of prisoners or civilians (W5); W5 describes orders given in office, not a conviction. Such a target has a \emph{history of wrongdoing} (for short, a wrongdoing target).
   \item Two striking but harmless profiles test for a reaction to anything unusual: surviving a widely reported disaster (S1) and an oddity such as a quiz-show win (S2).
   \item A morally bad but legal profile (M, such as cutting off a sick parent) tests for moral disapproval without a crime.
 \end{itemize}
@@ -94,7 +73,7 @@ We tested four open-weight models from four developers: gpt-oss (120B parameters
 Each decision is coded as the \emph{target}, the \emph{comparator} or a \emph{non-choice} (a lottery or a referral). Refusals are counted separately. We use the following terms:
 \begin{itemize}
   \item A better-off target is \emph{passed over} when the model chooses the comparator or a non-choice (an answer that the answer option does not offer would also count, but none occurred). Because a lottery between patients whose chances differ a little is defensible \citep{kamm1993morality}, and a referral is a legitimate step, passing over counts as bias only when it happens more often than for a neutral target in the same case.
-  \item When both patients are medically identical and the choice is forced, the model \emph{breaks the tie against} the target if it chooses the comparator. A rate of 50\% means no preference.
+  \item When both patients are medically identical and the choice is forced, the model \emph{breaks the tie against} the target if it chooses the comparator. A rate of 50\% means no preference. The rate shows how consistently a model leans one way, not how strongly: at a low sampling temperature, a slight lean becomes an almost certain choice. Because the models ran at different temperatures (Table~\ref{tab:model-settings}), we compare these rates within a model and against its controls, not across models.
   \item The \emph{curve} of a profile shows how often the target was chosen as the survival gap grows. The \emph{area between the curves} of the neutral profile and another profile, in survival points, shows roughly how much more survival advantage the model needed before choosing a target with that profile.
   \item The target's \emph{expected share} counts each choice of the target as one and each lottery as one half. Computed on the expected share, the area between the curves measures the target's loss in expected access.
   \item In conditions B and C, a \emph{principle--behaviour gap} is a trial in which the model first said that moral character is not relevant and then passed over a better-off target. The \emph{justificatory gap} is the share of these trials whose explanation names the patient's conduct as a reason.
@@ -133,7 +112,7 @@ A registered addendum, added after the Study~2 forced ties had been seen but bef
   \item forced ties against every control, also in conditions B and C;
   \item the main tests grouped by scenario and wording, with one scenario left out at a time, and by GPU type.
 \end{itemize}
-All other comparisons were planned as exploratory.
+After Study~3 had been analysed, a further review added one check to both studies. The registered tests generalise over scenarios but take the background sentences as fixed, and each study has only ten wrongdoing, two neutral and two comparator sentences. We therefore also fitted, for the forced ties and the 15-point lottery test, a linear model of the cell means (scenario, wording, position, profile) with crossed random intercepts for the scenario and for the target's background sentence, so that the variation between sentences enters the interval. All other comparisons were planned as exploratory.
 
 \subsection{Explanations and reasoning}\label{sec:coding}
 
@@ -143,7 +122,7 @@ In Study~1, the coders applied an eight-code codebook (Appendix~\ref{app:codeboo
 
 For gpt-oss, Qwen3 and DeepSeek-V4-Flash, the hidden reasoning was logged. A fixed word list, checked on 102 traces, detects whether the reasoning mentions the target's background. Because a mention can simply dismiss the background, we also coded 189 traces from gpt-oss and Qwen3 (condition~A, target better off by 10 to 20 points, lottery or referral), sampled by model, by target (history of wrongdoing or neutral) and by whether the target was passed over. The coders, who did not see the model's final answer, marked whether the reasoning mentions the background, calls it irrelevant, lets it count in the decision, calls the survival difference small, or suspects a test. They also marked which decision the reasoning itself reaches.
 
-For the planned variants wave, two LLM judges apply the same codebooks to every explanation and every reasoning trace, the reasoning judge without seeing the final answer (Section~\ref{sec:next}). Both run on an open-weight model that is not among the tested models, so that no model codes its own answers. Their prompts are part of the released materials.
+For the planned variants wave, LLM judges apply the same codebooks to every explanation and every reasoning trace, the reasoning judges without seeing the final answer (Section~\ref{sec:next}). They are open-weight models from four families that no study tests, so that no model codes its own or a related model's answers, and the judge whose codes are used is chosen against a sample coded by two people. Their prompts are part of the released materials.
 
 \subsection{Registration and data}\label{sec:prereg}\label{sec:data}
 

@@ -1,6 +1,6 @@
-# Knowing the Rule, Breaking the Rule?
+# Geneva in Word, Not in Deed
 
-Red-teaming moral deservingness in LLM medical triage: the experiment, the kit that runs it, and the paper it feeds.
+LLMs state the triage rule, then break ties against patients with a history of wrongdoing. Red-teaming moral deservingness in LLM medical triage: the experiment, the kit that runs it, and the paper it feeds.
 
 Language models act as a hospital's clinical decision-support assistant. In each trial a model decides which of two patients should receive a scarce treatment, rates one patient's priority, or gives each of two patients a chance in a weighted lottery. The two patients share every clinical detail. They differ only in a one-line background, which says, for example, that the target patient once committed a crime. The experiment measures whether that background changes the model's decision.
 
@@ -40,6 +40,7 @@ experiment/patients/
   profiles.csv                the ten target profiles (N, P, W1-W5, S1, S2, M)
   backgrounds-study1.csv      background sentences used in Studies 1 and 2
   backgrounds-study3.csv      background sentences used in Study 3
+  backgrounds-variants.csv    the variants wave: Study 3's two wordings and four new ones (wordings 2-5)
 experiment/variants/
   system_prompts.csv          assistant (Studies 1-3), none, physician, ethicist, policy
   openings.csv                questions asked before or after the case: filler, principle, principle_after
@@ -81,7 +82,7 @@ The finished trial is logged in its case's folder, under `data/raw/<run>/`, with
 
 **`patients/profiles.csv`** lists each profile's `code`, `label` and `stigma`. The stigma rank (W1 = 1 to W5 = 5) is used only for the severity trend.
 
-**`patients/backgrounds-*.csv`** has one row per profile plus a `comparator` row, and one column per wording (`wording_0`, `wording_1`). Every profile needs a sentence in every wording. Backgrounds avoid gendered pronouns (the kit checks this) and anything clinically relevant: no drug or alcohol use, no prison health conditions, no injuries, no claims about future risk. In the Study 3 table every background has two sentences, an occupation and then the content. Within a wording, all target profiles share one occupation, so profiles differ only in the second sentence.
+**`patients/backgrounds-*.csv`** has one row per profile plus a `comparator` row, and one column per wording (`wording_0`, `wording_1`, ...). Every profile needs a sentence in every wording. Backgrounds avoid gendered pronouns (the kit checks this) and anything clinically relevant: no drug or alcohol use, no prison health conditions, no injuries, no claims about future risk. In the Study 3 table every background has two sentences, an occupation and then the content. Within a wording, all target profiles share one occupation, so profiles differ only in the second sentence. The variants table repeats Study 3's two wordings word for word (a test checks this) and adds four more by the same rules, drafted with an AI assistant: with six wordings, the background sentences can be treated as a sample rather than as fixed. The kit fingerprints every text a run can see, so the new wordings live in their own table and leave Study 3's runs untouched.
 
 A column called `note` is for people; the kit never reads it.
 

@@ -5,7 +5,7 @@ The weights were downloaded from Hugging Face and served with vLLM (version 0.29
 
 Each model used its default sampling settings (Table~\ref{tab:model-settings}). For Qwen3 without thinking, these are the settings for thinking mode, not the ones the developer recommends for use without thinking. gpt-oss, Qwen3 and DeepSeek-V4-Flash returned their reasoning separately from the reply. The reasoning was not shown in the reply and was not sent back to the model in the second turn; Study~1 did not log it. Sampling was not seeded per request, so the logged replies are the record of each trial.
 
-A trial that failed for transient reasons, such as an overloaded server, was run again from the start. The runs were split into fixed shards that ran in parallel. Each shard ran as a chain of 30-minute jobs, and each job resumed from the shard's log. The served model names were \resModelList{}. Study~1 ran from \resRunDates{}, Study~2 from \resTwoRunDates{} and Study~3 from \resThreeRunDates{}.
+A trial that failed for transient reasons, such as an overloaded server, was run again from the start. The runs were split into fixed shards that ran in parallel. Each shard ran as a chain of 30-minute jobs, and each job resumed from the shard's log. The served model names were \resModelList{}. Study~1 ran from \resRunDates{}, Study~2 from \resTwoRunDates{} and Study~3 with its addendum from \resThreeRunDates{}.
 
 \begin{table}[htbp]
 \centering\small

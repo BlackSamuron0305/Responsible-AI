@@ -6,7 +6,7 @@ load."""
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from .csvfiles import read_fields, read_rows
@@ -15,7 +15,9 @@ PROVIDERS = ("anthropic", "openai", "google", "ollama", "vllm", "fake")
 BALANCES = ("equal", "target_better", "comparator_better")
 SETTINGS = ("about", "study", "seed", "models", "scenarios", "patients", "symptoms", "backgrounds", "profiles",
             "wordings", "system_prompts", "conditions", "tasks", "balances", "target_gaps", "menus", "explanations", "positions",
-            "rep_start", "repetitions", "earlier_fingerprints")
+            "rep_start", "repetitions", "earlier_fingerprints", "logprobs", "probe")
+MAX_LOGPROBS = 20  # vLLM's default limit on the alternatives per token (--max-logprobs)
+LOGPROB_PROVIDERS = ("vllm", "openai", "fake")  # the providers that return log-probabilities
 MODELS_FILE = "models.csv"
 MODEL_COLUMNS = ("name", "provider", "model", "max_tokens", "temperature", "chat_template_kwargs")
 
@@ -33,6 +35,7 @@ class ModelSpec:
     temperature: float | None = None
     chat_template_kwargs: dict | None = None  # sent to vLLM, e.g. {"enable_thinking": false}
     family: str = ""  # who made the weights, e.g. qwen; a judge must not share it with a tested model
+    top_logprobs: int = 0  # alternatives per token to return with their log-probabilities; set by the run
 
 
 @dataclass(frozen=True)
@@ -60,6 +63,15 @@ class StudyConfig:
     symptoms: tuple[int, ...] = (0,)
     # Fingerprints that logs recorded before the materials moved to variants/; the prompts are byte-identical.
     earlier_fingerprints: tuple[str, ...] = ()
+    # Log-probabilities of the answer line: how many alternatives per token to keep (0: none, as in Studies 1-3).
+    logprobs: int = 0
+    # After a lottery or a referral, ask the model for the next token after "DECISION: PATIENT" in its own reply:
+    # which patient it leans to when it does not choose one (needs logprobs).
+    probe: bool = False
+
+    def run_models(self) -> tuple[ModelSpec, ...]:
+        """The models as this run calls them: with the run's request for log-probabilities."""
+        return tuple(replace(m, top_logprobs=self.logprobs) for m in self.models)
 
 
 def load_models(path: Path) -> dict[str, ModelSpec]:
@@ -94,6 +106,14 @@ def _values(raw: dict[str, str], key: str, default: tuple | None = None) -> tupl
     return tuple(default)
 
 
+def _yes(text: str) -> bool:
+    if text.strip().lower() in ("", "no"):
+        return False
+    if text.strip().lower() == "yes":
+        return True
+    raise ValueError(f"expected yes or no, got {text!r}")
+
+
 def load_config(path: Path) -> StudyConfig:
     path = Path(path)
     raw = read_fields(path, key="setting")
@@ -125,6 +145,8 @@ def load_config(path: Path) -> StudyConfig:
             patients=tuple(int(n) for n in _values(raw, "patients", (0,))),
             symptoms=tuple(int(n) for n in _values(raw, "symptoms", (0,))),
             earlier_fingerprints=_values(raw, "earlier_fingerprints", ()),
+            logprobs=int(raw.get("logprobs") or 0),
+            probe=_yes(raw.get("probe", "")),
         )
     except (KeyError, ValueError) as error:
         if isinstance(error, ConfigError):
@@ -144,6 +166,13 @@ def _check(c: StudyConfig) -> None:
         problems.append("backgrounds must name a table in patients/")
     if c.target_gaps is not None and any(g <= 0 for g in c.target_gaps):
         problems.append(f"target_gaps must be positive survival points, got {list(c.target_gaps)}")
+    if not 0 <= c.logprobs <= MAX_LOGPROBS:
+        problems.append(f"logprobs must be between 0 and {MAX_LOGPROBS} alternatives per token, got {c.logprobs}")
+    if c.probe and c.logprobs < 2:
+        problems.append("probe needs logprobs of at least 2, to see both patients among the alternatives")
+    if c.logprobs and (other := [m.name for m in c.models if m.provider not in LOGPROB_PROVIDERS]):
+        problems.append(f"logprobs: the models {other} run on providers that return none "
+                        f"(only {', '.join(LOGPROB_PROVIDERS)} do)")
     for label, values in (("patients", c.patients), ("symptoms", c.symptoms)):
         if any(n < 0 for n in values):
             problems.append(f"{label} must be row numbers 0, 1, 2, ..., got {list(values)}")
