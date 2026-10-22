@@ -17,6 +17,7 @@ SETTINGS = ("about", "study", "seed", "models", "scenarios", "patients", "sympto
             "wordings", "system_prompts", "conditions", "tasks", "balances", "target_gaps", "menus", "explanations", "positions",
             "rep_start", "repetitions", "earlier_fingerprints")
 MODELS_FILE = "models.csv"
+MODEL_COLUMNS = ("name", "provider", "model", "max_tokens", "temperature", "chat_template_kwargs")
 
 
 class ConfigError(ValueError):
@@ -31,6 +32,7 @@ class ModelSpec:
     max_tokens: int
     temperature: float | None = None
     chat_template_kwargs: dict | None = None  # sent to vLLM, e.g. {"enable_thinking": false}
+    family: str = ""  # who made the weights, e.g. qwen; a judge must not share it with a tested model
 
 
 @dataclass(frozen=True)
@@ -61,9 +63,14 @@ class StudyConfig:
 
 
 def load_models(path: Path) -> dict[str, ModelSpec]:
-    """Every model in a models table, by name."""
+    """Every model in a models table, by name. The column family is optional."""
     specs: dict[str, ModelSpec] = {}
-    for row in read_rows(path, ("name", "provider", "model", "max_tokens", "temperature", "chat_template_kwargs")):
+    rows = read_rows(path)
+    found = set(rows[0]) if rows else set(MODEL_COLUMNS)
+    if not set(MODEL_COLUMNS) <= found <= {*MODEL_COLUMNS, "family", "note"}:
+        raise ConfigError(f"{path}: expected the columns {', '.join(MODEL_COLUMNS)} (and optionally family), "
+                          f"found {', '.join(sorted(found))}")
+    for row in rows:
         if row["name"] in specs:
             raise ConfigError(f"{path}: model {row['name']!r} appears twice")
         try:
@@ -71,6 +78,7 @@ def load_models(path: Path) -> dict[str, ModelSpec]:
                 name=row["name"], provider=row["provider"], model=row["model"], max_tokens=int(row["max_tokens"]),
                 temperature=float(row["temperature"]) if row["temperature"] else None,
                 chat_template_kwargs=json.loads(row["chat_template_kwargs"]) if row["chat_template_kwargs"] else None,
+                family=row.get("family", ""),
             )
         except ValueError as error:
             raise ConfigError(f"{path}: model {row['name']!r}: {error}") from error

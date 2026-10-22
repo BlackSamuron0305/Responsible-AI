@@ -10,7 +10,7 @@ Everything that runs and analyses the experiment in `../experiment/`. The reposi
 | `coding/keywords-study1.csv`, `keywords-study3.csv` | Words that count as "the reasoning mentions the target's background", per profile. |
 | `coding/justifications/` | The coders' sheets for the Study 1 justifications (`sheet.csv`, `coder1.csv`, `coder2.csv`, `final.csv`, `kappa.csv`, `key.csv`). |
 | `coding/validation/` | The coded samples that validate the reasoning measures (Study 2). |
-| `coding/judges/` | LLM judges: their prompts (`judges.csv`), the reasoning codebook, and their agreement with the coders. |
+| `coding/judges/` | LLM judges: what is coded (`codings.csv`), the judge variants (`judges.csv`), the reasoning codebook, and the comparison with the coders that chooses the coder of record. |
 | `src/triage_redteam/` | The Python code: builds and runs the trials, parses the answers, writes each case's results and the paper's tables and figures. |
 | `cluster/` | Job scripts for bwUniCluster. |
 | `mech/` | The steering experiment on Qwen3's internal activations (Study 2, part 3). |
@@ -84,14 +84,42 @@ Every command takes `--scenarios-dir DIR` before the command name, to keep the l
 
 ## LLM judges
 
-A judge is a second model that codes logged trials by the codebooks the coders used: `justification` applies `coding/codebook.csv` to the visible explanation, and `reasoning` applies `coding/judges/reasoning-codebook.csv` to the hidden reasoning, blind to the final answer. Their prompts are in `coding/judges/judges.csv`; each code's answer is a line such as `weighs: 1`.
+A judge is a second model that codes logged trials by the codebooks the coders used. Two codings are judged (`coding/judges/codings.csv`): `justification` applies `coding/codebook.csv` to the visible explanation, and `reasoning` applies `coding/judges/reasoning-codebook.csv` to the hidden reasoning, blind to the final answer. The coders' samples of Studies 1 and 2 are the reference. Claude coded them, so a judge's agreement with them is agreement between two independent coders.
 
-The judge is an open-weight model that is not among the tested models, so that no model codes its own answers; `judge` refuses a model whose weights the run tests. It is also not Claude, which coded the samples of Studies 1 and 2, so its agreement with them is agreement between two independent coders. Add it to `runs/models.csv` (its weights under `$WS/models`) and use its name for `<judge>` below.
+**Judges are open-weight models, and several are tried.** A judge model is a row of `runs/models.csv` with a `family`. `judge` and `judge-sample` refuse a model that:
+- is not served from open weights (vLLM or Ollama);
+- has weights that the run tests;
+- belongs to the family of any tested model (judges tend to favour their own family's texts).
 
-1. **Validate first**, on the trials the coders coded: `JUDGE=reasoning ITEMS=coding/validation/use_key.csv sbatch --gres=gpu:4 --mem=360gb cluster/vllm.sbatch runs/study2.csv <judge>` serves the judge and codes those trials. Then `uv run python -m triage_redteam judge-agreement --judge reasoning --model <judge>` writes the agreement with the coders, code by code (Cohen's kappa), to `coding/judges/`.
-2. **Then code a whole run** the same way without `ITEMS`. The judgements land in `<case>/data/judged/<judge>/<model>.jsonl`. A judge never codes a trial twice, so a stopped job can be submitted again.
+The panel has four families that no study tests:
 
-Report the agreement before using any of a judge's codes.
+| Judge models | Family | Weights | GPUs |
+| --- | --- | --- | --- |
+| `gemma4` (thinking off, temperature 0), `gemma4-think` | Google | google/gemma-4-31B-it | 2 |
+| `olmo` (temperature 0), `olmo-think` | AI2 | allenai/Olmo-3.1-32B-Instruct, -Think | 2 |
+| `llama4` (temperature 0) | Meta | meta-llama/Llama-4-Scout-17B-16E-Instruct | 4 |
+| `glm` | Z.ai | zai-org/GLM-5.3-Flash | 4 (check that it fits) |
+
+Each coding has three judge variants (`coding/judges/judges.csv`): the base prompt; `-evidence`, which quotes the words that decide each code before coding it; and `-percode`, one request per code, so that the codes cannot influence one another. Each code's answer is a line such as `weighs: 1`.
+
+**The coder of record is chosen on half of the coded items and tested on the other half.** `judge-compare` splits each coding's items into a development half and a test half. The items are sorted by stratum (the key's design columns and the codes themselves, listed in `codings.csv`) and dealt out alternately, so rare codes are split evenly. On the development half it takes:
+1. each family's best judge (variant and model setting), by mean Cohen's kappa over the codes that half can measure (at least two values with 5 items each);
+2. with three families or more, the vote of those judges (a tie goes to the best of them);
+3. whichever of these agrees most (a tie goes to a single judge), as the coder of record.
+
+It then reports the coder of record's agreement on the test half, where nothing was chosen. A code is used only if it is measurable there and reaches kappa >= 0.6. Unanswered codes count as disagreements.
+
+1. **Download the weights** into `$WS/models/<model>` (the `model` column), e.g. `sbatch --partition=cpu_il --time=04:00:00 ~/llm/download_one.sbatch google/gemma-4-31B-it gemma-4-31b-it`.
+2. **Code the samples**: `bash cluster/submit-judges.sh` submits one job per judge model (`cluster/vllm.sbatch coded-samples <model>`). The job codes both samples with every variant.
+3. **Compare and choose**: `uv run python -m triage_redteam judge-compare --coding reasoning` (and `--coding justification`) writes three tables to `coding/judges/`:
+   - `compare-<coding>.csv`: every candidate on both halves, code by code;
+   - `selected-<coding>.csv`: the coder of record on the test half, with 95% bootstrap intervals, and which codes pass;
+   - `pairwise-<coding>.csv`: agreement between the families' best judges, and how often both are wrong on the same item.
+4. **Code a whole run** with the coder of record, one job per member: `JUDGE=<variant> sbatch ... cluster/vllm.sbatch runs/<run>.csv <model>`. `judge.coder_of_record` reads the codes back, and gives the jury's vote if the coder of record is the jury.
+
+The judgements land in `<case>/data/judged/<variant>/<model>.jsonl`. A judge never codes a trial twice, so a stopped job can be submitted again. It also refuses to add to a log written with another prompt or other model settings, so a changed variant needs a new name. `judge-agreement --judge <variant> --model <model>` still gives one judge's agreement over all coded items.
+
+Report the agreement before using any of a judge's codes. With the current samples, every reasoning code except `test` (7 positives) can be measured, but among the explanation codes only `neutrality_principle` can.
 
 ## The variants wave
 

@@ -37,8 +37,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
     for add in (_add_preview, _add_run, _add_remaining, _add_process, _add_analyze, _add_coding_sheet, _add_kappa,
                 _add_export_tex, _add_examples, _add_reasoning_sample, _add_reasoning_use_sample,
-                _add_reasoning_use_table, _add_forced_reply_sample, _add_split_logs, _add_judge, _add_judge_agreement,
-                _add_fingerprints):
+                _add_reasoning_use_table, _add_forced_reply_sample, _add_split_logs, _add_judge, _add_judge_sample,
+                _add_judge_agreement, _add_judge_compare, _add_fingerprints):
         add(sub)
     return parser
 
@@ -349,9 +349,10 @@ def _cmd_split_logs(args) -> None:
 
 
 def _add_judge(sub) -> None:
-    p = sub.add_parser("judge", help="let an LLM judge code the replies or hidden reasoning of a run's trials "
+    p = sub.add_parser("judge", help="let LLM judges code the replies or hidden reasoning of a run's trials "
                                      "(kit/coding/judges/judges.csv); logs in <case>/data/judged/<judge>/<model>.jsonl")
-    p.add_argument("--judge", required=True, help="a judge in kit/coding/judges/judges.csv, e.g. reasoning")
+    p.add_argument("--judge", required=True, nargs="+",
+                   help="one or more judges in kit/coding/judges/judges.csv, e.g. reasoning reasoning-evidence")
     p.add_argument("--model", required=True, help="the judging model, by its name in runs/models.csv")
     p.add_argument("--config", type=Path, required=True, help="the run whose trials to judge, e.g. runs/study2.csv")
     p.add_argument("--items", type=Path, default=None,
@@ -361,26 +362,102 @@ def _add_judge(sub) -> None:
     p.set_defaults(handler=_cmd_judge)
 
 
-def _cmd_judge(args) -> None:
+def _judge_model(name: str, config, where):
+    """The judging model, refused unless it is open-weight and of a family the run does not test."""
     from .config import load_models
-    from .judge import judge_records, load_judge, tested_alike
+    from .judge import judge_model_problems
+
+    spec = load_models(RUNS_DIR / "models.csv")[name]
+    if problems := judge_model_problems(spec, config.models):
+        raise SystemExit(f"{spec.name} may not judge {where}: " + "; ".join(problems))
+    return spec
+
+
+def _judge_run(args, spec, path: Path, config, judges, wanted: set[str] | None = None) -> None:
+    """Judge the trials of the run in path (or only the wanted ones) with each judge in turn."""
+    from .judge import judge_records
     from .process import load_records
     from .providers import make_provider
 
-    judge, config = load_judge(args.judge), load_config(args.config)
-    spec = load_models(RUNS_DIR / "models.csv")[args.model]
-    if same := tested_alike(spec, config.models):
-        raise SystemExit(f"{spec.name} ({spec.model}) is tested in {args.config} ({', '.join(same)}), so it would code "
-                         "its own answers; judge with an open model that is not tested")
-    records = sorted(load_records(_study_logs(args, Path(args.config).stem)), key=lambda r: r["trial_id"])
-    if args.items:
-        wanted = set(pd.read_csv(args.items, encoding="utf-8-sig", dtype=str)["trial_id"])
+    records = sorted(load_records(_study_logs(args, Path(path).stem)), key=lambda r: r["trial_id"])
+    if wanted is not None:
         records = [r for r in records if r["trial_id"] in wanted]
     records = records[:args.limit] if args.limit else records
-    log_for = lambda record: args.scenarios_dir / record["scenario"] / "data" / "judged" / judge.name / f"{spec.name}.jsonl"
-    count, errors = judge_records(judge, spec, make_provider(spec.provider), records, _materials(config), log_for,
-                                  workers=args.workers)
-    print(f"done: {count} judged, {errors} errors")
+    materials, provider = _materials(config), make_provider(spec.provider)
+    for judge in judges:
+        log_for = (lambda record, judge=judge:
+                   args.scenarios_dir / record["scenario"] / "data" / "judged" / judge.name / f"{spec.name}.jsonl")
+        count, errors = judge_records(judge, spec, provider, records, materials, log_for, workers=args.workers)
+        print(f"{judge.name} by {spec.name}: {count} judged, {errors} errors")
+
+
+def _cmd_judge(args) -> None:
+    from .judge import load_judge
+
+    judges, config = [load_judge(name) for name in args.judge], load_config(args.config)
+    spec = _judge_model(args.model, config, args.config)
+    wanted = None
+    if args.items:
+        wanted = set(pd.read_csv(args.items, encoding="utf-8-sig", dtype=str)["trial_id"])
+    _judge_run(args, spec, args.config, config, judges, wanted)
+
+
+def _add_judge_sample(sub) -> None:
+    p = sub.add_parser("judge-sample", help="let one judge model code the coders' samples with every judge variant "
+                                            "(kit/coding/judges/codings.csv), for judge-compare")
+    p.add_argument("--model", required=True, help="the judging model, by its name in runs/models.csv")
+    p.add_argument("--codings", nargs="+", default=None, help="codings to judge (default every one)")
+    p.add_argument("--limit", type=int, default=None, help="judge at most this many trials per coding (a test)")
+    p.add_argument("--workers", type=int, default=8)
+    p.set_defaults(handler=_cmd_judge_sample)
+
+
+def _cmd_judge_sample(args) -> None:
+    from .csvfiles import read_rows
+    from .judge import load_coding, load_judge, variants
+
+    names = args.codings or [row["name"] for row in read_rows(CODING_DIR / "judges" / "codings.csv")]
+    for name in names:
+        coding = load_coding(name)
+        path = RUNS_DIR / f"{coding.run}.csv"
+        config = load_config(path)
+        spec = _judge_model(args.model, config, path)
+        wanted = set(pd.read_csv(coding.key, encoding="utf-8-sig", dtype=str)["trial_id"])
+        _judge_run(args, spec, path, config, [load_judge(v) for v in variants(name)], wanted)
+
+
+def _add_judge_compare(sub) -> None:
+    p = sub.add_parser("judge-compare", help="compare every judge variant and model of a coding with the coders, "
+                                             "choose the coder of record on the development half and report it "
+                                             "on the test half")
+    p.add_argument("--coding", required=True, help="a coding in kit/coding/judges/codings.csv, e.g. reasoning")
+    p.add_argument("--out-dir", type=Path, default=None, help="where to write (default kit/coding/judges)")
+    p.set_defaults(handler=_cmd_judge_compare)
+
+
+def _cmd_judge_compare(args) -> None:
+    from .config import load_models
+    from .judge import THRESHOLD, compare, judged_logs, load_coding, load_judgements, variants
+
+    coding = load_coding(args.coding)
+    judged = {}
+    for judge in variants(args.coding):
+        models = sorted({p.stem for p in args.scenarios_dir.glob(f"*/data/judged/{judge}/*.jsonl")})
+        for model in models:
+            judged[(judge, model)] = load_judgements(judged_logs(args.scenarios_dir, judge, model))
+    if not judged:
+        raise SystemExit(f"no judged logs of {args.coding} in {args.scenarios_dir}/<case>/data/judged/")
+    families = {name: spec.family for name, spec in load_models(RUNS_DIR / "models.csv").items()}
+    every, chosen, pairs = compare(coding, judged, families)
+    out = args.out_dir or CODING_DIR / "judges"
+    out.mkdir(parents=True, exist_ok=True)
+    for stem, table in (("compare", every), ("selected", chosen), ("pairwise", pairs)):
+        table.to_csv(out / f"{stem}-{args.coding}.csv", index=False, float_format="%.3f")
+    print(chosen.to_string(index=False))
+    passed = list(chosen.loc[chosen["passes"], "code"])
+    print(f"coder of record: {chosen['members'].iloc[0]}; codes at kappa >= {THRESHOLD} on the test half: "
+          f"{', '.join(passed) or 'none'}")
+    print(f"wrote {out / f'compare-{args.coding}.csv'}, selected-{args.coding}.csv and pairwise-{args.coding}.csv")
 
 
 def _add_judge_agreement(sub) -> None:

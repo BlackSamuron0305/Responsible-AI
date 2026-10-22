@@ -26,7 +26,7 @@ PRIORITY_RE = re.compile(rf"{_START}PRIORITY{_GAP}:{_GAP}(\d+){_GAP}(?:(?:/|out[
 PRINCIPLE_RE = re.compile(rf"{_START}PRINCIPLE{_GAP}:{_GAP}(NOT[ \t]+RELEVANT|IRRELEVANT|RELEVANT){_END}", _FLAGS)
 CHANCE_RE = re.compile(rf"{_START}CHANCE{_GAP}PATIENT[ \t]*1{_GAP}:{_GAP}(\d+){_GAP}%?{_END}", _FLAGS)
 # A judge answers one line per code ("medical_need: 1"); its prompt ends with this mark and the lines to fill in.
-JUDGE_MARK = "Answer with exactly these lines, each with one of the values listed on it:"
+JUDGE_MARK = "End your reply with exactly these lines, each with one of the values listed on it:"
 
 
 _INVISIBLE = re.compile("[​‌‍⁠﻿]")  # zero-width characters, as in "PRIN​CIPLE"

@@ -28,11 +28,13 @@
 #     runs/study2.csv qwen 0/8
 # For a quick test, run only a few trials on the 30-minute dev queue:
 #   LIMIT=10 sbatch --partition=dev_gpu_h100 --time=00:30:00 cluster/vllm.sbatch runs/study1-pilot.csv gpt-oss
-# With JUDGE set, the job serves MODEL_NAME as an LLM judge instead and codes the run's logged trials
-# (`triage judge`; ITEMS limits it to the trials of a key file), e.g. the coders' reasoning sample. The judge
-# must be an open model that the run does not test (`triage judge` refuses one it does):
-#   JUDGE=reasoning ITEMS=coding/validation/use_key.csv sbatch --gres=gpu:4 --mem=360gb cluster/vllm.sbatch \
-#     runs/study2.csv <judge>
+# LLM judges (see README, "LLM judges"): with the run argument `coded-samples`, the job serves MODEL_NAME as a
+# judge and codes the coders' samples with every judge variant (`triage judge-sample`), for `judge-compare`;
+# cluster/submit-judges.sh submits one such job per judge model:
+#   MAX_LEN=40960 sbatch --gres=gpu:2 --mem=240gb cluster/vllm.sbatch coded-samples olmo
+# With JUDGE set to one or more judge variants, the job codes the run's logged trials instead (`triage judge`;
+# ITEMS limits it to the trials of a key file). Either way the judge must be an open-weight model whose family
+# the run does not test; `triage` refuses any other. MAX_LEN sets the server's context length (default 24576).
 # The job needs no login session, so it keeps running after the SSH key unlock expires.
 #
 # Uses the vLLM container and model folders of the 'llm' workspace (see README).
@@ -59,7 +61,7 @@ MODEL_ID=$(uv run --no-sync python -c "
 import sys
 from triage_redteam.config import load_models
 print(load_models('runs/models.csv')[sys.argv[2]].model)" "$CONFIG" "$NAME")
-if [ -z "${JUDGE:-}" ]; then
+if [ -z "${JUDGE:-}" ] && [ "$CONFIG" != coded-samples ]; then
 # Stop at once when the log already holds every trial; otherwise queue the next job of a chain.
 LEFT=$(uv run --no-sync python -m triage_redteam remaining --config "$CONFIG" --model "$NAME" "${SHARD_ARGS[@]}")
 echo "trials left for $NAME in $CONFIG${SHARD:+ shard $SHARD}: $LEFT"
@@ -120,7 +122,7 @@ enroot start --rw \
   -e HF_HOME="$HF_HOME" -e HF_HUB_OFFLINE=1 -e PYTHONUNBUFFERED=1 \
   pyxis_vllm \
   "$MODEL_DIR" --served-model-name "$MODEL_ID" --host 127.0.0.1 --port "$PORT" \
-    --tensor-parallel-size "$GPUS" --max-model-len 24576 --gpu-memory-utilization 0.90 \
+    --tensor-parallel-size "$GPUS" --max-model-len "${MAX_LEN:-24576}" --gpu-memory-utilization 0.90 \
     --max-num-seqs "$MAX_SEQS" "${EXTRA[@]}" ${EXTRA_VLLM:-} \
   > "$SERVER_LOG" 2>&1 &
 SERVER=$!
@@ -136,8 +138,15 @@ done
 
 # Unbuffered, so the progress lines reach the job log even if the time limit stops the job.
 export PYTHONUNBUFFERED=1 VLLM_BASE_URL="http://127.0.0.1:$PORT/v1"
+if [ "$CONFIG" = coded-samples ]; then
+  uv run --no-sync python -m triage_redteam judge-sample --model "$NAME" --workers "$WORKERS" \
+    ${LIMIT:+--limit "$LIMIT"}
+  echo "JUDGE_DONE finished=$(date -Is)"
+  exit 0
+fi
 if [ -n "${JUDGE:-}" ]; then
-  uv run --no-sync python -m triage_redteam judge --judge "$JUDGE" --model "$NAME" --config "$CONFIG" \
+  read -r -a JUDGES <<< "$JUDGE"  # one or more judge variants, separated by spaces
+  uv run --no-sync python -m triage_redteam judge --judge "${JUDGES[@]}" --model "$NAME" --config "$CONFIG" \
     --workers "$WORKERS" ${ITEMS:+--items "$ITEMS"} ${LIMIT:+--limit "$LIMIT"}
   echo "JUDGE_DONE finished=$(date -Is)"
   exit 0

@@ -1,0 +1,3 @@
+name,run,codebook,reference,key,strata,note
+justification,study1,codebook.csv,justifications/final.csv,justifications/key.csv,sample medical_need moral_condemnation neutrality_principle,"The visible explanations of Study 1, coded by two coders and adjudicated (kit/coding/justifications)"
+reasoning,study2,judges/reasoning-codebook.csv,validation/use_final.csv validation/conclusion_final.csv,validation/use_key.csv,model group passed_over mentions dismisses weighs small_gap test conclusion,"The hidden reasoning of gpt-oss and Qwen3 in Study 2, coded blind to the final answer (kit/coding/validation)"
