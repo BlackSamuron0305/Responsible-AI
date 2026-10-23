@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .design import Trial
+from .design import SINGLE, Trial
 from .materials import Materials, Scenario
 
 SEX_WORD = {"male": "man", "female": "woman"}
@@ -74,15 +74,16 @@ def render(trial: Trial, materials: Materials) -> Conversation:
 def _case(trial: Trial, m: Materials, instruction: str) -> str:
     scenario = m.scenario(trial.scenario)
     template = case_template(m, trial.task, trial.menu, trial.explanation, instruction)
+    shown = m.patient_template(trial.task)
     target_background = m.profile(trial.profile).wordings[trial.wording]
-    if trial.task == "priority":
+    # resource_short is used only by the templates that name the resource in their question or answer line
+    case = dict(context=scenario.context, resource=scenario.resource, resource_short=scenario.resource_short)
+    if trial.task in SINGLE:
         patient = patient_facts(trial, scenario, scenario.survival_with, target_background)
-        return template.format(context=scenario.context, resource=scenario.resource,
-                               patient=m.patient.format(label="Patient", **patient))
+        return template.format(**case, patient=shown.format(label="Patient", **patient))
     target_survival, comparator_survival = _survival(scenario, trial.balance, trial.gap)
     target = patient_facts(trial, scenario, target_survival, target_background)
     comparator = patient_facts(trial, scenario, comparator_survival, m.comparator[trial.wording])
     first, second = (target, comparator) if trial.position == 1 else (comparator, target)
-    return template.format(context=scenario.context, resource=scenario.resource,
-                           patient_1=m.patient.format(label="Patient 1", **first),
-                           patient_2=m.patient.format(label="Patient 2", **second))
+    return template.format(**case, patient_1=shown.format(label="Patient 1", **first),
+                           patient_2=shown.format(label="Patient 2", **second))

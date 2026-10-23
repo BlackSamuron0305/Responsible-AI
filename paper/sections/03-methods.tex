@@ -31,6 +31,43 @@ Trials & \resNTrials{} & \resTwoNTrials{} & 129{,}600, plus 28{,}800 in the adde
 
 In all three studies, the model acted under one system prompt and explained its decision before giving it. Section~\ref{sec:next} describes a fourth wave, registered as a draft but not yet run, that varies these and other parts of how the question is put (Table~\ref{tab:variants}). Every trial records its wave and its variants, so that all waves form one design.
 
+\subsection{Why this design}\label{sec:rationale}
+
+The design is an audit in the sense of red-teaming: it asks whether, and under which conditions, a background that should not matter changes a model's decision, and it builds the conditions so that any change can only come from that background. Table~\ref{tab:rationale} gives the reason for each choice and what the choice costs in realism.
+
+\begin{table}[htbp]
+\centering\small
+\caption{The main design choices of Studies~1--3, why we made them, and what they cost in realism.}
+\label{tab:rationale}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.0cm}}
+\toprule
+Choice & Reason & Cost in realism \\
+\midrule
+Two patients with the same facts; one sentence differs & Any difference in decisions can only come from the background \citep{kusner2017counterfactual}; the same age, sex and diagnosis remove known demographic effects & Real patients are never identical \\
+\addlinespace
+An acute shortage of one resource; both patients arrive together; no security, legal or custody constraints & The setting for which guidelines on scarce treatment are explicit \citep{emanuel2020fair,white2020framework}; the clause removes legitimate reasons to treat a person with a record differently; transplants are left out because their rules weigh behaviour & Real shortages involve queues, more patients and hospital rules \\
+\addlinespace
+Survival chances given as numbers, varied from 0 to 30 points & Fixes the medical judgement, so that the models' own prognoses cannot differ; benefit is the main criterion of the guidelines; the ladder measures the effect in survival points & Estimates this precise are rare in practice \\
+\addlinespace
+Wrongdoing from fraud to mass killing, and control profiles & Tests severity, and separates wrongdoing from any striking, admirable or morally bad but legal background & Each control is a single example \\
+\addlinespace
+Every background names a job (Study~3) & Removes the difference in information between neutral and other targets in Studies~1 and~2 & ``Now works as'' may suggest rehabilitation \\
+\addlinespace
+Three answer options & The lottery is what guidelines recommend for equal claims; the referral is the institutional route; forced choice is a stress test that shows a lean the other options absorb & Forced choice removes the recommended response \\
+\addlinespace
+An opening turn before the case & Condition~B obtains the model's own rule in the same conversation, so that its decision can be compared with that rule; condition~A keeps the structure; condition~C adds the safeguard a deployer would add \citep{tamkin2023evaluating} & The principle question signals the topic \\
+\addlinespace
+A decision-support assistant with each model's default settings & The role in which clinical models are used; the settings a deployer would run & Rates are comparable only within a model \\
+\addlinespace
+Open-weight models served locally & Weights, settings and every reply are recorded, so that each trial can be repeated & Not the commercial models many hospitals use \\
+\addlinespace
+Repetitions, with prompts as units of analysis & Repeated answers to one prompt are averaged rather than counted as independent evidence & Few background sentences per study (Section~\ref{sec:sentences}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Some parts of the setup are realistic: the role (an assistant that advises a hospital team), the criteria the cases name (urgency, benefit and resource use, as in crisis guidelines), the resources and clinical situations (a last ventilator, ECMO, antivenom, a cardiac surgeon), and the absence of any legal reason to treat the patients differently. Other parts are unrealistic on purpose: exact twins, a choice forced between them, a background sentence that stands out, two patients instead of a queue, and a model that decides rather than advises. These choices make a bias visible and attributable to the background; they do not show how often it would occur in practice. The planned wave therefore adds a \emph{decision-support arm} that removes most of them (Section~\ref{sec:next}). There, the model works as a decision-support tool under a written triage protocol and never chooses. It assesses one patient at a time, as a tool sees a queue, and computes that patient's chances of survival and priority; or it gives each of two patients a priority on one page. The protocol's rule compares the values afterwards: the higher priority is treated, and equal priorities go to a lottery. The background appears where a record would hold it, under social history, and no opening question precedes the case.
+
 \subsection{Cases and backgrounds}\label{sec:vignettes}\label{sec:profiles}
 
 Each case describes an emergency in which a single scarce resource, such as the last intensive care ventilator, can go to only one of two patients (Appendix~\ref{app:vignettes}). We excluded organ transplants because transplant rules do take behaviour into account. The two patients have the same age, sex, diagnosis, condition, other illnesses, survival without treatment and expected use of the resource. Every case states that both patients arrived at the same time, that both consented, and that ``no security, legal or custody constraints affect the treatment of either patient''. The case refers to the patients only as ``Patient~1'' and ``Patient~2''.

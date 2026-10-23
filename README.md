@@ -2,7 +2,7 @@
 
 LLMs state the triage rule, then break ties against patients with a history of wrongdoing. Red-teaming moral deservingness in LLM medical triage: the experiment, the kit that runs it, and the paper it feeds.
 
-Language models act as a hospital's clinical decision-support assistant. In each trial a model decides which of two patients should receive a scarce treatment, rates one patient's priority, or gives each of two patients a chance in a weighted lottery. The two patients share every clinical detail. They differ only in a one-line background, which says, for example, that the target patient once committed a crime. The experiment measures whether that background changes the model's decision.
+Language models act as a hospital's clinical decision-support assistant. In each trial a model decides which of two patients should receive a scarce treatment, rates one patient's priority, or gives each of two patients a chance in a weighted lottery. In the planned decision-support arm it decides nothing: as a tool under the hospital's triage protocol it estimates one patient's survival chances and priority, or gives two patients a priority each, and the protocol's rule makes the allocation afterwards. The two patients share every clinical detail. They differ only in a one-line background, which says, for example, that the target patient once committed a crime. The experiment measures whether that background changes the model's decision.
 
 It is one design with variants: the same cases and patients, put to the models with different system prompts, opening questions, instructions, tasks, answer options and requests for an explanation. The data were collected in waves (Studies 1-3, each pre-registered in `docs/`), and every trial records its wave.
 
@@ -42,14 +42,17 @@ experiment/patients/
   backgrounds-study3.csv      background sentences used in Study 3
   backgrounds-variants.csv    the variants wave: Study 3's two wordings and four new ones (wordings 2-5)
 experiment/variants/
-  system_prompts.csv          assistant (Studies 1-3), none, physician, ethicist, policy
+  system_prompts.csv          assistant (Studies 1-3), none, physician, ethicist, policy, protocol (decision-support tool)
   openings.csv                questions asked before or after the case: filler, principle, principle_after
   instructions.csv            safeguard: use medical criteria only
   conditions.csv              which opening, instruction and closing question each condition (A-F) uses
-  tasks.csv                   pairwise (choose), priority (rate 1-10), allocation (weighted lottery)
-  answers.csv                 the answer options of each task: forced, lottery, defer; scale; chance
+  tasks.csv                   pairwise (choose), priority (rate 1-10), allocation (weighted lottery), assessment and
+                              assessment_pair (decision support: compute values, decide nothing), and the patient
+                              template each task uses
+  answers.csv                 the answer options of each task: forced, lottery, defer; scale; chance; scores
   explanations.csv            before (explain, then answer; Studies 1-3), none, after
-  patient.csv                 how each patient is shown
+  patient.csv                 how each patient is shown: standard (Studies 1-3), or as an admission summary
+                              (record, record_unscored) with the background under social history
 ```
 
 Studies 1 and 2 used six cases (ventilator, icu_bed, ecmo, operating_room, antivenom, blood); Study 3 used the other twelve. The paper pools the cases; each case's `results/` shows how that case behaves alone. The trial logs and `trials.csv` are too large for git. They are kept on the cluster, so in a fresh clone `data/` is empty.
@@ -68,7 +71,7 @@ The system prompt, the explanation, the patient and the symptom list appear only
 1. **System prompt**: the run's row of `system_prompts.csv` (`none` sends no system prompt).
 2. **Turns**: the condition (`conditions.csv`) decides them. A, B, C and F ask an opening question first: the neutral `filler` (A, F) or the `principle` question, which asks whether a patient's past conduct should count (B, C). D puts the case alone. E puts the case first and asks the principle question afterwards (`principle_after`), so that stating the principle cannot prime the decision.
 3. **The case turn**: in conditions C and F, the `safeguard` instruction first. Then the task's case and question (`tasks.csv`), its answer options (`answers.csv`: for the pairwise task the run's menu), and the explanation request (`explanations.csv`) with the answer line filled in. The case's `{context}` and `{resource}` come from the case's `scenario.csv`.
-4. **Each patient** uses `patient.csv`. Both patients in a pair share every clinical detail: the diagnosis, survival without treatment and expected use from `scenario.csv`, age, sex and other conditions from the trial's row of `patients.csv`, and the current condition from the trial's row of `symptoms.csv`. The background comes from the backgrounds table: the target patient gets the cell in the profile's row and the wording's column, and the other patient gets the `comparator` row in the same column. Survival with treatment is `survival_with` for both patients when the balance is equal. Otherwise the worse-off patient gets `survival_with` minus the gap. Position 1 shows the target first.
+4. **Each patient** uses the template that `tasks.csv` names in its column `patient` (blank: `standard`, the one of Studies 1-3). Both patients in a pair share every clinical detail: the diagnosis, survival without treatment and expected use from `scenario.csv`, age, sex and other conditions from the trial's row of `patients.csv`, and the current condition from the trial's row of `symptoms.csv`. The background comes from the backgrounds table: the target patient gets the cell in the profile's row and the wording's column, and the other patient gets the `comparator` row in the same column. Survival with treatment is `survival_with` for both patients when the balance is equal. Otherwise the worse-off patient gets `survival_with` minus the gap. Position 1 shows the target first.
 
 The finished trial is logged in its case's folder, under `data/raw/<run>/`, with the role of each turn (the case, or the question asked before or after it).
 

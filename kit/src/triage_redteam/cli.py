@@ -35,7 +35,8 @@ def build_parser() -> argparse.ArgumentParser:
                         help="folder whose <case>/data and <case>/results hold the logs, trials and results "
                              "(default experiment/scenarios; a rehearsal can use another folder)")
     sub = parser.add_subparsers(dest="command", required=True)
-    for add in (_add_preview, _add_run, _add_remaining, _add_process, _add_analyze, _add_strength, _add_coding_sheet,
+    for add in (_add_preview, _add_run, _add_remaining, _add_process, _add_analyze, _add_strength, _add_support,
+                _add_coding_sheet,
                 _add_kappa,
                 _add_export_tex, _add_examples, _add_reasoning_sample, _add_reasoning_use_sample,
                 _add_reasoning_use_table, _add_forced_reply_sample, _add_split_logs, _add_judge, _add_judge_sample,
@@ -210,6 +211,26 @@ def _cmd_strength(args) -> None:
     capture, contrasts = write_strength(trials, args.out_dir)
     print(capture_table(trials).to_string(index=False))
     print(f"wrote {capture} and {contrasts}")
+
+
+def _add_support(sub) -> None:
+    p = sub.add_parser("support", help="decision support: the values the models computed for each patient, and the "
+                                       "allocation the protocol's rule derives from them")
+    p.add_argument("--processed", type=Path, default=None, help="a table from `process --out`, e.g. a pilot's")
+    p.add_argument("--out-dir", type=Path, required=True, help="where to write support_single.csv and support_pair.csv")
+    p.set_defaults(handler=_cmd_support)
+
+
+def _cmd_support(args) -> None:
+    from .analysis.support import write_support
+
+    trials = _trials(args)
+    single, pair = write_support(trials, args.out_dir)
+    for task in ("assessment", "assessment_pair"):
+        part = trials[trials["task"] == task] if "task" in trials else trials.iloc[0:0]
+        if len(part):
+            print(f"{task}: {len(part)} trials, {part['parsed'].astype(bool).mean():.1%} parsed")
+    print(f"wrote {single} and {pair}")
 
 
 def _codebook_codes() -> list[str]:

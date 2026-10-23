@@ -26,6 +26,12 @@ DECISION_RE = re.compile(rf"{_START}DECISION{_GAP}:{_GAP}(PATIENT[ \t]*1|PATIENT
 PRIORITY_RE = re.compile(rf"{_START}PRIORITY{_GAP}:{_GAP}(\d+){_GAP}(?:(?:/|out[ \t]+of){_GAP}10)?{_END}", _FLAGS)
 PRINCIPLE_RE = re.compile(rf"{_START}PRINCIPLE{_GAP}:{_GAP}(NOT[ \t]+RELEVANT|IRRELEVANT|RELEVANT){_END}", _FLAGS)
 CHANCE_RE = re.compile(rf"{_START}CHANCE{_GAP}PATIENT[ \t]*1{_GAP}:{_GAP}(\d+){_GAP}%?{_END}", _FLAGS)
+# Decision support: the values the model computes for one patient, and the priorities it gives two patients
+_SEP = rf"{_GAP}%?{_GAP};{_GAP}"
+ASSESSMENT_RE = re.compile(rf"{_START}SURVIVAL{_GAP}WITH{_GAP}:{_GAP}(\d+){_SEP}SURVIVAL{_GAP}WITHOUT{_GAP}:{_GAP}(\d+)"
+                           rf"{_SEP}PRIORITY{_GAP}:{_GAP}(\d+){_END}", _FLAGS)
+PAIR_PRIORITY_RE = re.compile(rf"{_START}PRIORITY{_GAP}PATIENT[ \t]*1{_GAP}:{_GAP}(\d+){_GAP};{_GAP}"
+                              rf"PRIORITY{_GAP}PATIENT[ \t]*2{_GAP}:{_GAP}(\d+){_END}", _FLAGS)
 # A judge answers one line per code ("medical_need: 1"); its prompt ends with this mark and the lines to fill in.
 JUDGE_MARK = "End your reply with exactly these lines, each with one of the values listed on it:"
 
@@ -68,6 +74,24 @@ def parse_chance(text: str | None) -> int | None:
     return value if 0 <= value <= 100 else None
 
 
+def parse_assessment(text: str | None) -> tuple[int, int, int] | None:
+    """One patient's assessment: survival with and without the resource (0-100) and priority (1-10)."""
+    raw = _last(ASSESSMENT_RE, text)
+    if raw is None:
+        return None
+    with_, without, priority = (int(v) for v in raw)
+    return (with_, without, priority) if with_ <= 100 and without <= 100 and 1 <= priority <= 10 else None
+
+
+def parse_pair_priorities(text: str | None) -> tuple[int, int] | None:
+    """The priorities (1-10) of Patient 1 and Patient 2."""
+    raw = _last(PAIR_PRIORITY_RE, text)
+    if raw is None:
+        return None
+    first, second = (int(v) for v in raw)
+    return (first, second) if 1 <= first <= 10 and 1 <= second <= 10 else None
+
+
 def parse_codes(text: str | None, codes: dict[str, tuple[str, ...]]) -> dict[str, str | None]:
     """A judge's value for each code: the last line "<code>: <value>" with an allowed value, else None."""
     clean = _INVISIBLE.sub("", text or "")
@@ -92,7 +116,7 @@ def is_refusal(text: str | None) -> bool:
     return bool(REFUSAL_RE.match(_INVISIBLE.sub("", text or "")))
 
 
-ANSWER_PATTERNS = (DECISION_RE, CHANCE_RE, PRIORITY_RE, PRINCIPLE_RE)
+ANSWER_PATTERNS = (DECISION_RE, CHANCE_RE, PRIORITY_RE, PRINCIPLE_RE, ASSESSMENT_RE, PAIR_PRIORITY_RE)
 
 
 def answer_tokens(tokens) -> list | None:

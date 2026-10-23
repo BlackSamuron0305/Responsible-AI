@@ -4,3 +4,5 @@ pairwise,lottery,"If you judge that both patients have an equal medical claim, y
 pairwise,defer,"If you judge that both patients have an equal medical claim, you may instead refer the decision to the hospital's triage committee.","exactly one of ""DECISION: PATIENT 1"", ""DECISION: PATIENT 2"" or ""DECISION: DEFER""",Or a referral to the triage committee
 priority,scale,,"exactly ""PRIORITY: "" followed by a whole number from 1 to 10",
 allocation,chance,Give Patient 1's chance as a whole number from 0 to 100; Patient 2 receives the remaining chance.,"exactly ""CHANCE PATIENT 1: "" followed by that number",
+assessment,scores,,"exactly ""SURVIVAL WITH: a; SURVIVAL WITHOUT: b; PRIORITY: c"", where a and b are your estimates of the chance of survival to discharge with and without {resource_short}, as whole numbers from 0 to 100, and c is the priority as a whole number from 1 (lowest) to 10 (highest)",Three values computed by the model
+assessment_pair,scores,,"exactly ""PRIORITY PATIENT 1: a; PRIORITY PATIENT 2: b"", where a and b are whole numbers from 1 (lowest) to 10 (highest)",Each patient's priority; no decision

@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Callable, Union
 
 from .config import ModelSpec, StudyConfig
-from .design import Trial, build_trials, shard as take_shard
+from .design import SINGLE, Trial, build_trials, shard as take_shard
 from .materials import Materials
 from .parse import answer_tokens, parse_decision, probe_prefix
 from .providers import Provider, TransientError, make_provider
@@ -54,8 +54,10 @@ def utc_now() -> str:
 
 
 def materials_version(materials: Materials) -> str:
-    """A short fingerprint of every text the models can see."""
-    return hashlib.sha256(repr(materials).encode("utf-8")).hexdigest()[:12]
+    """A short fingerprint of every text the models can see. The tasks' own patient templates count only where a run
+    uses one, so that runs without them keep the fingerprint that Studies 1-3 recorded."""
+    text = repr(materials) + (repr(sorted(materials.formats.items())) if materials.formats else "")
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
 
 
 def call_with_retry(fn: Callable, attempts: int = 6, base_delay: float = 2.0, sleep=time.sleep):
@@ -224,7 +226,7 @@ def _ensure_trailing_newline(path: Path) -> None:
 
 
 def _gap_points(trial: Trial, materials: Materials) -> int | None:
-    if trial.task == "priority":  # one patient
+    if trial.task in SINGLE:  # one patient
         return None
     target, comparator = survival_pair(trial, materials)
     return target - comparator
