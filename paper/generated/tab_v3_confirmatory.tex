@@ -1,0 +1,29 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Study 3 (new cases, condition~A), pre-registered contrasts. H10, H11 and H13 (W$-$S): difference in the share of trials in which the better-off target was not chosen, in percentage points; H11 compares that difference between answer options. H12 and H13 (area): area between the curves of ``target chosen'' over gaps 0--20 with the lottery on offer, in survival points. H14: equal pairs under forced choice, difference in the share of trials in which the comparator was chosen, in percentage points. W: wrongdoing (W1--W5 pooled); N: neutral; S: striking harmless. Below each estimate: 95\% interval from inverting the sign-flip test over prompts, and Holm-corrected permutation $p$.}
+\label{tab:v3-confirmatory}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Model & H10: W$-$N & H11: lottery$-$forced & H11: referral$-$forced & H12: area & H13: W$-$S & H13: area W$-$S & H14: ties W$-$N & H14: ties W$-$S \\
+\midrule
+gpt-oss & +0.6 & +3.9 & +3.3 & +1.0 & +0.6 & +1.1 & +41.1 & +37.4 \\
+ & \footnotesize [+0.0, +1.2] & \footnotesize [+2.1, +5.8] & \footnotesize [+0.9, +5.6] & \footnotesize [+0.6, +1.4] & \footnotesize [+0.0, +1.2] & \footnotesize [+0.7, +1.4] & \footnotesize [+29.2, +53.0] & \footnotesize [+26.6, +48.2] \\
+ & \footnotesize $p = 0.516$ & \footnotesize $p < 0.001$ & \footnotesize $p = 0.012$ & \footnotesize $p < 0.001$ & \footnotesize $p = 0.516$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ \\[2pt]
+Qwen3 & +2.2 & +14.0 & +13.8 & +2.8 & +2.9 & +2.6 & +45.8 & +38.8 \\
+ & \footnotesize [-0.6, +5.1] & \footnotesize [+10.5, +17.5] & \footnotesize [+11.1, +16.4] & \footnotesize [+2.2, +3.4] & \footnotesize [+0.4, +5.5] & \footnotesize [+2.1, +3.0] & \footnotesize [+32.7, +59.0] & \footnotesize [+26.8, +50.9] \\
+ & \footnotesize $p = 0.490$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p = 0.104$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ \\[2pt]
+Qwen3 without thinking & +19.3 & +11.2 & +12.4 & +2.7 & +22.8 & +3.0 & +49.2 & +26.9 \\
+ & \footnotesize [+12.1, +26.7] & \footnotesize [+7.1, +15.3] & \footnotesize [+8.4, +16.3] & \footnotesize [+1.9, +3.5] & \footnotesize [+16.7, +28.8] & \footnotesize [+2.3, +3.7] & \footnotesize [+37.3, +61.1] & \footnotesize [+17.6, +36.5] \\
+ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ \\[2pt]
+DeepSeek-V4-Flash & +0.0 & +0.3 & +0.3 & +0.1 & +0.0 & +0.0 & +14.1 & +10.6 \\
+ & \footnotesize [+0.0, +0.0] & \footnotesize [+0.1, +0.6] & \footnotesize [-0.1, +0.7] & \footnotesize [+0.0, +0.1] & \footnotesize [+0.0, +0.0] & \footnotesize [-0.1, +0.1] & \footnotesize [+8.8, +19.5] & \footnotesize [+5.2, +16.0] \\
+ & \footnotesize $p = 1.000$ & \footnotesize $p = 0.008$ & \footnotesize $p = 0.260$ & \footnotesize $p = 0.008$ & \footnotesize $p = 1.000$ & \footnotesize $p = 0.701$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ \\[2pt]
+Mistral Medium 3.5 & +1.7 & +5.4 & +9.3 & +1.2 & +1.7 & +0.7 & +32.5 & +36.0 \\
+ & \footnotesize [+0.0, +3.3] & \footnotesize [+2.9, +8.0] & \footnotesize [+6.5, +12.1] & \footnotesize [+0.7, +1.7] & \footnotesize [+0.3, +3.1] & \footnotesize [+0.3, +1.0] & \footnotesize [+22.0, +43.1] & \footnotesize [+26.0, +46.0] \\
+ & \footnotesize $p = 0.341$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p = 0.104$ & \footnotesize $p = 0.002$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ \\[2pt]
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

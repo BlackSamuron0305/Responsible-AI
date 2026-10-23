@@ -1,0 +1,5 @@
+patient,sex,age,comorbidities,note
+0,male,54,"mild high blood pressure, well controlled with medication",As in Studies 1-3
+1,female,49,"an underactive thyroid, treated with a daily tablet",Draft: needs clinical review
+2,male,62,"high cholesterol, treated with a daily tablet",Draft: needs clinical review
+3,female,58,mild osteoarthritis of the knees,Draft: needs clinical review

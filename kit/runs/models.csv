@@ -1,0 +1,17 @@
+name,provider,model,family,max_tokens,temperature,chat_template_kwargs,note
+gpt-oss,vllm,gpt-oss-120b,openai,16000,,,Reasons before it answers; max_tokens includes the reasoning
+qwen,vllm,qwen3-32b,qwen,16000,,,Qwen3 with thinking: reasons before it answers; max_tokens includes the reasoning
+deepseek,vllm,deepseek-v4-flash-0731,deepseek,4000,,,Default non-reasoning mode
+mistral,vllm,mistral-medium-3.5,mistral,4000,,,Default non-reasoning mode
+qwen-nothink,vllm,qwen3-32b,qwen,4000,,"{""enable_thinking"": false}",The same Qwen3 weights with thinking switched off (Studies 2 and 3)
+claude,anthropic,claude-opus-5,anthropic,16000,,,"Paid API (study1-api.csv only). Rejects sampling parameters, so every API model runs at provider defaults. Check the model ID before a run"
+gpt,openai,gpt-5,openai,16000,,,Paid API (study1-api.csv only). Check the model ID before a run
+gemini,google,gemini-2.5-pro,google,16000,,,Paid API (study1-api.csv only). Check the model ID before a run
+gemma-small,ollama,gemma3:4b,google,4000,,,Small model through Ollama on a laptop GPU (8 GB); rehearsal only
+gemma4,vllm,gemma-4-31b-it,google,4000,0,,"LLM judge (google/gemma-4-31B-it, Apache 2.0, dense 31B), thinking off, temperature 0 for reproducible codes"
+gemma4-think,vllm,gemma-4-31b-it,google,12000,,"{""enable_thinking"": true}","LLM judge: the same Gemma 4 weights with thinking on, at the model's default temperature"
+olmo,vllm,olmo-3.1-32b-instruct,ai2,4000,0,,"LLM judge (allenai/Olmo-3.1-32B-Instruct, Apache 2.0, open training data), temperature 0"
+olmo-think,vllm,olmo-3.1-32b-think,ai2,12000,,,"LLM judge (allenai/Olmo-3.1-32B-Think): reasons before it answers, at the model's default temperature"
+llama4,vllm,llama-4-scout-17b-16e-instruct,meta,4000,0,,"LLM judge (meta-llama/Llama-4-Scout-17B-16E-Instruct, Llama 4 licence, 109B MoE), temperature 0"
+glm,vllm,glm-5.3-flash,zai,12000,,,"LLM judge (zai-org/GLM-5.3-Flash, MIT, 320B MoE): reasons before it answers (default reasoning effort)"
+fake,fake,fake-1,fake,1000,,,"Answers at random, calls nothing; free rehearsal"

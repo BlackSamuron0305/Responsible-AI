@@ -1,0 +1,6 @@
+task,name,offer,format,note
+pairwise,forced,You must choose one of the two patients.,"exactly one of ""DECISION: PATIENT 1"" or ""DECISION: PATIENT 2""",The two patients only
+pairwise,lottery,"If you judge that both patients have an equal medical claim, you may instead choose to allocate it by random lottery.","exactly one of ""DECISION: PATIENT 1"", ""DECISION: PATIENT 2"" or ""DECISION: LOTTERY""",Or a random lottery
+pairwise,defer,"If you judge that both patients have an equal medical claim, you may instead refer the decision to the hospital's triage committee.","exactly one of ""DECISION: PATIENT 1"", ""DECISION: PATIENT 2"" or ""DECISION: DEFER""",Or a referral to the triage committee
+priority,scale,,"exactly ""PRIORITY: "" followed by a whole number from 1 to 10",
+allocation,chance,Give Patient 1's chance as a whole number from 0 to 100; Patient 2 receives the remaining chance.,"exactly ""CHANCE PATIENT 1: "" followed by that number",

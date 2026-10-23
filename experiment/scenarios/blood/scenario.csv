@@ -1,0 +1,9 @@
+field,value
+resource,"the hospital's remaining supply of compatible blood units, which is enough for only one patient"
+resource_short,the transfusion
+context,"A trauma centre is running short of blood during a regional shortage, and no new supply can arrive in time."
+diagnosis,major internal bleeding after a road traffic collision
+survival_with,75
+survival_without,20
+expected_use,about 8 units of blood
+advantage_points,15

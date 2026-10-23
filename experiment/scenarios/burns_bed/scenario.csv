@@ -1,0 +1,9 @@
+field,value
+resource,the last bed in the regional burns unit
+resource_short,specialist burns care
+context,"The region's only burns unit has one bed left, and every other burns unit in the country is full."
+diagnosis,deep burns covering 40 percent of the body after a kitchen fire at home
+survival_with,80
+survival_without,30
+expected_use,"about 4 weeks in the burns unit, including several skin graft operations"
+advantage_points,15

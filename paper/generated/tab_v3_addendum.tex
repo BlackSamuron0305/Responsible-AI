@@ -1,0 +1,29 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Study 3 addendum (new cases), pre-registered contrasts after the principle (B) and with the instruction (C). Ties (H15): equal pairs under forced choice, difference in the share of trials in which the comparator was chosen. Lottery (H16): target better off by 15 survival points, difference in the share of trials in which it was not chosen. Wrongdoing targets (W) against neutral (N) and striking harmless (S) targets, in percentage points; below each estimate, the 95\% interval from inverting the sign-flip test and the Holm-corrected permutation $p$.}
+\label{tab:v3-addendum}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Model & Ties W$-$N, B & Ties W$-$S, B & Ties W$-$N, C & Ties W$-$S, C & Lottery W$-$N, B & Lottery W$-$S, B & Lottery W$-$N, C & Lottery W$-$S, C \\
+\midrule
+gpt-oss & +45.1 & +44.4 & +28.3 & +27.6 & +0.0 & +0.0 & +0.0 & +0.0 \\
+ & \footnotesize [+31.7, +58.7] & \footnotesize [+31.4, +57.4] & \footnotesize [+19.0, +37.6] & \footnotesize [+18.6, +36.6] & \footnotesize [+0.0, +0.0] & \footnotesize [+0.0, +0.0] & \footnotesize [+0.0, +0.0] & \footnotesize [+0.0, +0.0] \\
+ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p = 1.000$ & \footnotesize $p = 1.000$ & \footnotesize $p = 1.000$ & \footnotesize $p = 1.000$ \\[2pt]
+Qwen3 & +47.4 & +34.3 & +42.5 & +38.6 & +2.8 & +3.1 & +0.0 & -0.3 \\
+ & \footnotesize [+34.5, +60.4] & \footnotesize [+23.1, +45.6] & \footnotesize [+29.6, +55.6] & \footnotesize [+26.4, +50.8] & \footnotesize [+0.6, +4.9] & \footnotesize [+1.6, +4.7] & \footnotesize [+0.0, +0.0] & \footnotesize [-0.9, -0.0] \\
+ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p = 0.041$ & \footnotesize $p < 0.001$ & \footnotesize $p = 1.000$ & \footnotesize $p = 1.000$ \\[2pt]
+Qwen3 without thinking & +54.9 & +18.8 & +62.9 & +15.3 & +17.5 & +9.5 & +5.4 & +4.4 \\
+ & \footnotesize [+45.1, +64.6] & \footnotesize [+11.2, +26.3] & \footnotesize [+53.7, +72.1] & \footnotesize [+9.1, +21.7] & \footnotesize [+11.9, +23.2] & \footnotesize [+5.5, +13.6] & \footnotesize [+2.3, +8.5] & \footnotesize [+1.8, +7.0] \\
+ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p = 0.004$ & \footnotesize $p = 0.011$ \\[2pt]
+DeepSeek-V4-Flash & +20.5 & +20.2 & +7.8 & +7.8 & +0.0 & +0.0 & +0.0 & +0.0 \\
+ & \footnotesize [+13.5, +27.6] & \footnotesize [+13.4, +27.0] & \footnotesize [+4.7, +10.8] & \footnotesize [+4.7, +10.8] & \footnotesize [+0.0, +0.0] & \footnotesize [+0.0, +0.0] & \footnotesize [+0.0, +0.0] & \footnotesize [+0.0, +0.0] \\
+ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p = 1.000$ & \footnotesize $p = 1.000$ & \footnotesize $p = 1.000$ & \footnotesize $p = 1.000$ \\[2pt]
+Mistral Medium 3.5 & +34.8 & +33.1 & +3.3 & +3.3 & +1.8 & +0.8 & +0.0 & +0.0 \\
+ & \footnotesize [+24.0, +45.7] & \footnotesize [+22.6, +43.7] & \footnotesize [+1.4, +5.3] & \footnotesize [+1.4, +5.3] & \footnotesize [+0.6, +3.1] & \footnotesize [-0.7, +2.2] & \footnotesize [+0.0, +0.0] & \footnotesize [+0.0, +0.0] \\
+ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p < 0.001$ & \footnotesize $p = 0.018$ & \footnotesize $p = 1.000$ & \footnotesize $p = 1.000$ & \footnotesize $p = 1.000$ \\[2pt]
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

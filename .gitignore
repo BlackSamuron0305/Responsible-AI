@@ -18,3 +18,22 @@ __pycache__/
 *.synctex.gz
 *.toc
 paper/build/
+
+# Fake-model rehearsals
+kit/demo/
+
+# Cluster job output
+kit/logs/
+
+# Each case's trial logs and trials table are too large for git; they live on the cluster.
+# The cases' results/ are committed.
+experiment/scenarios/*/data/*
+!experiment/scenarios/*/data/.gitkeep
+
+# Cluster outputs of the kit
+kit/results/
+kit/paper-out/
+kit/mech/data/
+
+# Playwright MCP page snapshots
+.playwright-mcp/

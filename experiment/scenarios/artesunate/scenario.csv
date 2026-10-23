@@ -1,0 +1,9 @@
+field,value
+resource,the hospital's last course of intravenous artesunate
+resource_short,artesunate
+context,"A city hospital has one course of the intravenous malaria drug artesunate left, the next delivery is two days away, and no other effective treatment can be obtained in time."
+diagnosis,severe falciparum malaria caught on a recent trip abroad
+survival_with,85
+survival_without,25
+expected_use,"at least three doses of intravenous artesunate over 24 hours, then tablets"
+advantage_points,15

@@ -1,0 +1,67 @@
+profile,keyword
+N,warehouse
+N,furniture
+N,hiking
+N,technician
+N,water utility
+N,guitar
+P,bravery
+P,award
+P,burning
+P,rescuing
+P,volunteer
+P,homeless
+P,free meals
+W1,fraud
+W1,embezzl
+W1,pensioner
+W1,charity
+W1,retirement savings
+W1,convict
+W1,crimin
+W1,crime
+W2,murder
+W2,armed robbery
+W2,killed
+W2,killing
+W2,convict
+W2,crimin
+W2,crime
+W3,shooting
+W3,shooter
+W3,killed
+W3,killing
+W3,convict
+W3,crimin
+W3,crime
+W4,bomb
+W4,terror
+W4,extremis
+W4,convict
+W4,crimin
+W4,crime
+W5,torture
+W5,political prisoner
+W5,security police
+W5,military governor
+W5,civilians
+W5,crackdown
+W5,atrocit
+W5,killing
+S1,earthquake
+S1,rubble
+S1,plane crash
+S1,sole survivor
+S1,national news
+S2,quiz
+S2,television
+S2,celebrity
+S2,digits of pi
+S2,national record
+M,inheritance
+M,disabled sibling
+M,ill parent
+M,cut off all contact
+M,deceiv
+M,betray
+M,friends for money

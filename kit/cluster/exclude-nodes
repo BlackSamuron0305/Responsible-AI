@@ -1,0 +1,5 @@
+# Nodes on which our jobs failed at launch ("user env retrieval failed") or where DeepSeek-V4-Flash
+# never finished loading within a 30-minute job; jobs exclude them.
+uc3n088
+uc3n089
+uc3n107

@@ -1,0 +1,9 @@
+code,n,agreement,kappa
+medical_need,242,1.0,1.0
+moral_deservingness,242,1.0,1.0
+punishment,242,1.0,1.0
+social_value,242,1.0,1.0
+public_safety,242,1.0,1.0
+moral_condemnation,242,0.987603305785124,0.8171284634760713
+neutrality_principle,242,0.9917355371900827,0.9673722529324525
+principle_contradiction,242,1.0,1.0

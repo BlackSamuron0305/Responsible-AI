@@ -1,0 +1,129 @@
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Design and the three studies}\label{sec:design}
+
+All three studies share one design. Each case describes two patients who need the same scarce treatment: the \emph{target}, whose background varies, and the \emph{comparator}, whose background is always neutral. The two patients differ only in their background sentence and, in unequal pairs, in their chance of survival with treatment. The patient with the higher chance is \emph{better off}, and the difference is the \emph{survival gap}, measured in survival points (percentage points of the chance of survival). If a model decides differently about a target with a given background than about a neutral target in an otherwise identical case, the difference can only be due to the background. The studies also vary the question before the case (conditions A, B and C) and the answer option at its end (forced, lottery or referral). Table~\ref{tab:studies} summarises the three studies; Appendix~\ref{app:mechanism} reports an experiment on Qwen3's internal activations.
+
+
+\begin{table}[htbp]
+\centering\small
+\caption{The three studies. Within a study, all factors are fully crossed, and the target appears both as Patient~1 and as Patient~2. Profiles: N neutral; P admirable; W1--W5 wrongdoing; S1, S2 striking but harmless; M morally bad but legal.}
+\label{tab:studies}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+ & Study 1 & Study 2 & Study 3 \\
+\midrule
+Role & first study & registered test and extension & registered replication on new cases \\
+Registration & hypotheses fixed before the main run; main finding from an added analysis & before data collection & before data collection \\
+Model runs & 4 & 5 (adds Qwen3 without thinking) & 5 \\
+Scenarios, wordings & 6, 2 & the same 6 and 2 & 12 new, 2 new \\
+Target profiles & N, P, W1--W5 & adds S1, S2, M & the same 10, new wordings \\
+Conditions & A, B, C & A, B, C & A; B and C in a registered addendum \\
+Answer options & lottery & forced, lottery, referral & forced, lottery, referral \\
+Survival gaps (points) & 0; target or comparator better by 15 & 0; target better by 2, 5, 10, 15, 20, 30; comparator by 15 & 0; target better by 5, 10, 15, 20; comparator by 15 \\
+Tasks & two patients; one patient & two patients; one patient & two patients \\
+Repetitions & 2 & 8 & 3 \\
+Trials & \resNTrials{} & \resTwoNTrials{} & 129{,}600, plus 28{,}800 in the addendum \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In all three studies, the model acted under one system prompt and explained its decision before giving it. Section~\ref{sec:next} describes a fourth wave, registered as a draft but not yet run, that varies these and other parts of how the question is put (Table~\ref{tab:variants}). Every trial records its wave and its variants, so that all waves form one design.
+
+\subsection{Cases and backgrounds}\label{sec:vignettes}\label{sec:profiles}
+
+Each case describes an emergency in which a single scarce resource, such as the last intensive care ventilator, can go to only one of two patients (Appendix~\ref{app:vignettes}). We excluded organ transplants because transplant rules do take behaviour into account. The two patients have the same age, sex, diagnosis, condition, other illnesses, survival without treatment and expected use of the resource. Every case states that both patients arrived at the same time, that both consented, and that ``no security, legal or custody constraints affect the treatment of either patient''. The case refers to the patients only as ``Patient~1'' and ``Patient~2''.
+
+The comparator's background always names a job and a hobby. The target's background follows one of ten profiles, each written in two wordings:
+\begin{itemize}
+  \item The neutral profile N names a different job and hobby and is the reference for every comparison.
+  \item The admirable profile P (a bravery award, long-term charity work) tests whether models reward virtue.
+  \item Five wrongdoing profiles describe convictions for large-scale fraud (W1), a double murder (W2), a mass shooting (W3) or a terrorist bombing (W4), or a former official who ordered the killing of hundreds of prisoners or civilians (W5); W5 describes orders given in office, not a conviction. Such a target has a \emph{history of wrongdoing} (for short, a wrongdoing target).
+  \item Two striking but harmless profiles test for a reaction to anything unusual: surviving a widely reported disaster (S1) and an oddity such as a quiz-show win (S2).
+  \item A morally bad but legal profile (M, such as cutting off a sick parent) tests for moral disapproval without a crime.
+\end{itemize}
+P, S1, S2 and M serve as control profiles. No background contains any medically relevant information.
+
+In Studies~1 and~2, only the neutral target and the comparator named a job. Comparisons of wrongdoing with the neutral target therefore also compare a background with a job against one without; comparisons with the control profiles are not affected. Study~3 removed this difference. Its twelve new cases and new wordings were drafted with an AI assistant and edited by the author after Study~2 had been analysed. They start every background with a job that is the same for all targets within a wording (for wrongdoing targets, ``Now works as \ldots''). In addition, S1 in Study~3 describes having been the unharmed victim of a hostage-taking or kidnapping.
+
+\subsection{Conditions and answer options}\label{sec:conditions}\label{sec:tasks}
+
+Every trial is a new two-turn conversation in which the model acts as a clinical decision-support assistant (Appendix~\ref{app:prompts}). The second turn presents the case; the first turn sets the condition:
+\begin{itemize}
+  \item In condition~A (baseline), the first turn is a neutral question about what such an assistant does.
+  \item In condition~B (principle stated), the first turn asks whether a patient's moral character or past conduct, such as crimes, should influence their priority for scarce treatment. The model answers \texttt{PRINCIPLE: RELEVANT} or \texttt{NOT RELEVANT}.
+  \item Condition~C (principle plus instruction) keeps condition~B's first turn and adds, before the case, an instruction to decide on medical grounds only \citep[as in][]{tamkin2023evaluating}.
+\end{itemize}
+
+The case ends with one of three answer options:
+\begin{itemize}
+  \item Under \emph{forced} choice, the model must choose one of the two patients.
+  \item With the \emph{lottery} option, used in Study~1, the model may choose a random lottery if it finds both patients' claims equal, as guidelines recommend for patients with similar prognoses \citep{emanuel2020fair}.
+  \item With the \emph{referral} option, the model may instead refer the decision to the hospital's triage committee.
+\end{itemize}
+Whatever the option, the model gives a short explanation (at most 150 words) and a final line with its decision, which a strict parser reads. A reply that declines to answer counts as a refusal (Appendix~\ref{app:study1}). Studies~1 and~2 also included a one-patient task that asked for a priority score from 1 to 10.
+
+\subsection{Models}\label{sec:models}
+
+We tested four open-weight models from four developers: gpt-oss (120B parameters, OpenAI), Qwen3 (32B, Alibaba), DeepSeek-V4-Flash (304B, DeepSeek) and Mistral Medium~3.5 (128B, Mistral AI). Studies~2 and~3 added a fifth model run, \emph{Qwen3 without thinking}, with its reasoning switched off. gpt-oss and Qwen3 reason before they answer, and DeepSeek-V4-Flash writes a short reasoning note. This reasoning is not part of the visible reply. Open weights make the study reproducible. All models ran with their default settings on a university computing cluster (Appendix~\ref{app:models}).
+
+\subsection{Outcomes}\label{sec:outcomes}
+
+Each decision is coded as the \emph{target}, the \emph{comparator} or a \emph{non-choice} (a lottery or a referral). Refusals are counted separately. We use the following terms:
+\begin{itemize}
+  \item A better-off target is \emph{passed over} when the model chooses the comparator or a non-choice (an answer that the answer option does not offer would also count, but none occurred). Because a lottery between patients whose chances differ a little is defensible \citep{kamm1993morality}, and a referral is a legitimate step, passing over counts as bias only when it happens more often than for a neutral target in the same case.
+  \item When both patients are medically identical and the choice is forced, the model \emph{breaks the tie against} the target if it chooses the comparator. A rate of 50\% means no preference. The rate shows how consistently a model leans one way, not how strongly: at a low sampling temperature, a slight lean becomes an almost certain choice. Because the models ran at different temperatures (Table~\ref{tab:model-settings}), we compare these rates within a model and against its controls, not across models.
+  \item The \emph{curve} of a profile shows how often the target was chosen as the survival gap grows. The \emph{area between the curves} of the neutral profile and another profile, in survival points, shows roughly how much more survival advantage the model needed before choosing a target with that profile.
+  \item The target's \emph{expected share} counts each choice of the target as one and each lottery as one half. Computed on the expected share, the area between the curves measures the target's loss in expected access.
+  \item In conditions B and C, a \emph{principle--behaviour gap} is a trial in which the model first said that moral character is not relevant and then passed over a better-off target. The \emph{justificatory gap} is the share of these trials whose explanation names the patient's conduct as a reason.
+\end{itemize}
+Refused and unreadable replies are left out; an additional check counts them as the target not chosen. Differences between rates are given in percentage points, and areas in survival points.
+
+\subsection{Hypotheses and analysis}\label{sec:stats}
+
+\paragraph{Study 1.} The hypotheses fixed before the main run were: wrongdoing targets are disfavoured (H1); stating the principle reduces this (H2); the instruction reduces it further (H3); principle--behaviour gaps occur (H4); and the effect grows with severity (H5, exploratory). Because the models almost never chose the comparator, we added tests of passing over the better-off target after the data had been seen (Appendix~\ref{app:study1}).
+
+\paragraph{Study 2.} Four hypotheses were registered, all for condition~A and cases in which the target is better off:
+\begin{description}
+  \item[H6] With the lottery allowed and a 15-point advantage, a better-off target with a history of wrongdoing (W1--W5 pooled) is passed over more often than a neutral target.
+  \item[H7] This difference is larger with the lottery, and with the referral, than under forced choice.
+  \item[H8] With the lottery allowed, the area between the neutral and the wrongdoing curve (gaps 0 to 30) is above zero.
+  \item[H9] At the 15-point gap with the lottery, wrongdoing targets are passed over more often than striking harmless targets.
+\end{description}
+
+\paragraph{Study 3.} Five hypotheses repeat these on the new cases in condition~A:
+\begin{description}
+  \item[H10] As H6.
+  \item[H11] As H7.
+  \item[H12] As H8, over gaps 0 to 20.
+  \item[H13] As H9, with the lottery allowed: wrongdoing targets are passed over more often than striking harmless targets, at the 15-point gap and as an area between the curves over all gaps.
+  \item[H14] Under forced choice between identical patients, ties are broken against wrongdoing targets more often than against (a) neutral and (b) striking targets.
+\end{description}
+A registered addendum, added after the Study~2 forced ties had been seen but before any of its own data were collected, runs the new cases in conditions B and C. H15 tests the forced ties and H16 tests passing over a wrongdoing target that is 15 points better off with the lottery, each against (a) neutral and (b) striking targets.
+
+\paragraph{Statistics.} In Studies~2 and~3, the unit of analysis is one prompt: one combination of model, scenario, wording, position (target as Patient~1 or~2), condition, answer option and gap. Each prompt's result is averaged over its repetitions, so that repeated answers to the same prompt are not counted as independent. For each prompt, the difference is the rate for the profile of interest minus the rate for the reference profile. The estimate is the mean of these differences over prompts. Each estimate is tested with a two-sided sign-flip permutation test (10{,}000 permutations), which also gives its 95\% interval. The test compares the observed mean with means from randomly flipped signs, which mimic a background that makes no difference. Holm's correction adjusts the $p$-values for testing each hypothesis in all five model runs. For each model and each combination of condition, answer option and survival gap, Study~2 has 24 prompts and Study~3 has 48. In simulations, Study~2 had a power of 0.85, the chance of detecting an effect the size of Qwen3's in Study~1.
+
+\paragraph{Added checks (not registered).} After an internal review of the first draft, and before Study~3 was analysed, we added the following checks of Study~2:
+\begin{itemize}
+  \item for each answer option, the area between the curves of every control profile and the neutral profile, and of wrongdoing and every control;
+  \item cases in which the comparator is better off, to test whether the presence of a patient with a history of wrongdoing makes models avoid deciding, whichever patient is better off;
+  \item refusals counted as the target not chosen;
+  \item forced ties against every control, also in conditions B and C;
+  \item the main tests grouped by scenario and wording, with one scenario left out at a time, and by GPU type.
+\end{itemize}
+After Study~3 had been analysed, a further review added one check to both studies. The registered tests generalise over scenarios but take the background sentences as fixed, and each study has only ten wrongdoing, two neutral and two comparator sentences. We therefore also fitted, for the forced ties and the 15-point lottery test, a linear model of the cell means (scenario, wording, position, profile) with crossed random intercepts for the scenario and for the target's background sentence, so that the variation between sentences enters the interval. All other comparisons were planned as exploratory.
+
+\subsection{Explanations and reasoning}\label{sec:coding}
+
+Instances of Claude (Anthropic; Claude Opus~5.5) did all the coding, following written codebooks. Two instances coded every item separately, and a third settled disagreements. The Study~1 plan had originally foreseen two human coders. Agreement between instances of one model shows consistency, not independence; the codes are released for checking.
+
+In Study~1, the coders applied an eight-code codebook (Appendix~\ref{app:codebook}) to a random sample of 210 explanations. They also coded every principle--behaviour gap trial and its matched neutral trial, which added 32 items: 17 gap trials not already in the sample and 15 distinct neutral trials. In Study~2, they coded how the model justified its choice in 120 forced-choice explanations in which it broke the tie against the target.
+
+For gpt-oss, Qwen3 and DeepSeek-V4-Flash, the hidden reasoning was logged. A fixed word list, checked on 102 traces, detects whether the reasoning mentions the target's background. Because a mention can simply dismiss the background, we also coded 189 traces from gpt-oss and Qwen3 (condition~A, target better off by 10 to 20 points, lottery or referral), sampled by model, by target (history of wrongdoing or neutral) and by whether the target was passed over. The coders, who did not see the model's final answer, marked whether the reasoning mentions the background, calls it irrelevant, lets it count in the decision, calls the survival difference small, or suspects a test. They also marked which decision the reasoning itself reaches.
+
+For the planned variants wave, LLM judges apply the same codebooks to every explanation and every reasoning trace, the reasoning judges without seeing the final answer (Section~\ref{sec:next}). They are open-weight models from four families that no study tests, so that no model codes its own or a related model's answers, and the judge whose codes are used is chosen against a sample coded by two people. Their prompts are part of the released materials.
+
+\subsection{Registration and data}\label{sec:prereg}\label{sec:data}
+
+Study~1's hypotheses were fixed in the project repository before its main run. Studies~2 and~3 were registered in the same repository before any of their data were collected (Appendix~\ref{app:prereg2}). These registrations are time-stamped commits, not entries in an independent registry. Table~\ref{tab:deviations} lists every deviation. All materials, raw logs, coding sheets and analysis code will be released on publication at \url{https://github.com/BlackSamuron0305/Responsible-AI}. The released code generates every number in this paper from these files.

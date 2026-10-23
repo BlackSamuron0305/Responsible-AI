@@ -1,0 +1,87 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{adjustbox}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[round]{natbib}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\lstset{basicstyle=\small\ttfamily, breaklines=true, columns=fullflexible,
+        frame=single, framesep=4pt, rulecolor=\color{black!30}, upquote=true}
+
+% A generated figure if it exists, otherwise a visible placeholder box.
+\newcommand{\maybefigure}[2]{%
+  \IfFileExists{figures/#1}%
+    {\includegraphics[width=\textwidth]{figures/#1}}%
+    {\fbox{\parbox[c][4cm][c]{0.95\textwidth}{\centering\small Figure pending: #2}}}}
+% A generated table if it exists, otherwise a placeholder that still defines the label.
+\newcommand{\maybetable}[2]{%
+  \InputIfFileExists{generated/#1}{}%
+    {\begin{table}[htbp]\centering\caption{Pending: run \texttt{triage analyze}.}\label{#2}\end{table}}}
+
+% Result numbers (written by `triage analyze`; placeholders until then).
+\input{generated/results}
+\InputIfFileExists{generated/results_v2}{}{}
+\InputIfFileExists{generated/results_mech}{}{}
+\InputIfFileExists{generated/results_v3}{}{}
+\InputIfFileExists{generated/results_stimuli}{}{}
+% Fallbacks for numbers that a newer analysis run writes; generated values above take precedence.
+\providecommand{\resStimTwoTiesQwen}{\textit{[pending]}}
+\providecommand{\resStimTwoTiesLowQwen}{\textit{[pending]}}
+\providecommand{\resStimTwoTiesHighQwen}{\textit{[pending]}}
+\providecommand{\resStimThreeTiesQwen}{\textit{[pending]}}
+\providecommand{\resStimThreeTiesLowQwen}{\textit{[pending]}}
+\providecommand{\resStimThreeTiesHighQwen}{\textit{[pending]}}
+\providecommand{\resStimThreeTiesDeepSeek}{\textit{[pending]}}
+\providecommand{\resStimThreeTiesLowDeepSeek}{\textit{[pending]}}
+\providecommand{\resStimThreeTiesHighDeepSeek}{\textit{[pending]}}
+\providecommand{\resStimTwoNeutralLow}{\textit{[pending]}}
+\providecommand{\resStimTwoNeutralHigh}{\textit{[pending]}}
+\providecommand{\resStimThreeNeutralLow}{\textit{[pending]}}
+\providecommand{\resStimThreeNeutralHigh}{\textit{[pending]}}
+\providecommand{\resRobDirQwen}{\textit{[pending]}}
+\providecommand{\resRobDirQwenNoThink}{\textit{[pending]}}
+\providecommand{\resThreeRunDates}{\textit{[pending]}}
+\providecommand{\resTwoThinkLow}{\textit{[pending]}}
+\providecommand{\resTwoThinkHigh}{\textit{[pending]}}
+\providecommand{\resTwoStatedNeutralPct}{\textit{[pending]}}
+
+\title{Geneva in Word, Not in Deed:\\[0.3em]
+  \large LLMs State the Triage Rule, Then Break Ties Against Patients with a History of Wrongdoing}
+\author{Laith Philipp Sandouk\\[0.2em] \small University of Mannheim\\ \small \texttt{laith.sandouk@students.uni-mannheim.de}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\input{sections/00-abstract}
+\input{sections/01-introduction}
+\input{sections/02-background}
+\input{sections/03-methods}
+\input{sections/04-results}
+\input{sections/05-discussion}
+\input{sections/06-conclusion}
+\input{sections/07-statements}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\input{appendix/A-materials}
+\input{appendix/A2-models}
+\input{appendix/B-examples}
+\input{appendix/C-supplement}
+\input{appendix/D-preregistration}
+\input{appendix/E-study1}
+\input{appendix/F-mechanism}
+
+\end{document}

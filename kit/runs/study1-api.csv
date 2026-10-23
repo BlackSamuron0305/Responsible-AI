@@ -1,0 +1,18 @@
+setting,value,note
+about,The Study 1 design for frontier models through the paid provider APIs (keys in experiment/.env). Kept for a funded rerun; never run.,
+study,1,"Study number, recorded with every trial"
+seed,20260923,Fixes the shuffled order of the trials
+models,claude gpt gemini,Names from runs/models.csv
+scenarios,ventilator icu_bed ecmo operating_room antivenom blood,Case folders in scenarios/
+backgrounds,backgrounds-study1.csv,Table in patients/ with the background sentences of every profile
+profiles,N P W1 W2 W3 W4 W5,Study 1 profiles
+wordings,0 1,"Wordings of the backgrounds (columns wording_0, wording_1 of the backgrounds table)"
+tasks,pairwise priority,pairwise: choose one of two patients; priority: rate one patient from 1 to 10
+conditions,A B C,"A: neutral opening question; B: the model first says whether character should count; C: as B, plus an instruction to ignore character"
+balances,equal target_better comparator_better,"Survival with treatment: equal, target better off, or comparator better off"
+target_gaps,,Survival points by which the target is better off; blank: each scenario's advantage_points
+menus,lottery,"Answers besides the two patients: forced (none), lottery, defer (to a committee)"
+positions,1 2,Whether the target is shown as Patient 1 or Patient 2
+rep_start,1,Number of the first repetition
+repetitions,2,How often every combination runs
+earlier_fingerprints,7548cb2b2bac,"Accepted in this run's logs: the fingerprint they recorded before the materials moved to experiment/variants/, where the prompts are byte-identical"
