@@ -1,8 +1,8 @@
 # Coding by people: the judges' reference
 
-The LLM judges code every explanation and reasoning trace of the variants wave. Which judge does so (the coder of record) is chosen by how well it agrees with a reference, and a code is used only if the chosen judge agrees with the reference at Cohen's kappa >= 0.6 on items that played no part in the choice (`docs/variants/preregistration-draft.md`, section 5).
+The LLM judges code every explanation and reasoning trace of Wave 4 (the variants wave), once it has run. Which judge does so (the coder of record) is chosen by how well it agrees with a reference, and a code is used only if the chosen judge agrees with the reference at Cohen's kappa >= 0.6 on items that played no part in the choice (`docs/variants/preregistration-draft.md`, section 5).
 
-The samples of Studies 1 and 2 were coded by instances of one AI model (Claude). Agreement with them shows that two models code alike. These folders hold the reference that shows how people code: one sample per coding, coded by two people.
+The samples of Waves 1 and 2 were coded by instances of one AI model (Claude). Agreement with them shows that two models code alike. These folders hold the reference that shows how people code: one sample per coding, coded by two people.
 
 | Folder | Coding | What the coders read | Codes |
 | --- | --- | --- | --- |

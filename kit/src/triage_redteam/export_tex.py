@@ -15,13 +15,13 @@ PROMPTS = (  # the appendix's templates of Studies 1-3, each put together from t
     ("Turn 1, condition A (neutral opening question)", lambda m: m.openings["filler"]),
     ("Turn 1, conditions B and C (principle elicitation)", lambda m: m.openings["principle"]),
     ("Condition C instruction (placed before the case in turn 2)", lambda m: m.instructions["safeguard"]),
-    ("Turn 2, two-patient allocation task (lottery option; all studies)",
+    ("Turn 2, two-patient allocation task (lottery option; all waves)",
      lambda m: case_template(m, "pairwise", "lottery", "before")),
-    ("Turn 2, two-patient allocation task, forced-choice option (Studies 2 and 3)",
+    ("Turn 2, two-patient allocation task, forced-choice option (Waves 2 and 3)",
      lambda m: case_template(m, "pairwise", "forced", "before")),
-    ("Turn 2, two-patient allocation task, referral option (Studies 2 and 3)",
+    ("Turn 2, two-patient allocation task, referral option (Waves 2 and 3)",
      lambda m: case_template(m, "pairwise", "defer", "before")),
-    ("Turn 2, single-patient priority task (Studies 1 and 2)", lambda m: case_template(m, "priority", "", "before")),
+    ("Turn 2, single-patient priority task (Waves 1 and 2)", lambda m: case_template(m, "priority", "", "before")),
     ("Patient description (used in both tasks)", lambda m: m.patient),
 )
 
@@ -35,7 +35,7 @@ def prompts_tex(m: Materials) -> str:
 
 def vignettes_tex(m: Materials, study: int | None = None) -> str:
     """The scenarios table and the backgrounds; study=3 labels them as the Study 3 materials."""
-    which = f"Study {study}: " if study else "Studies 1 and 2: "
+    which = f"Wave {study}: " if study else "Waves 1 and 2: "
     lines = [
         HEADER, r"\begin{table}[htbp]", r"\centering", r"\small",
         f"\\caption{{{which}clinical scenarios. " r"Both patients in a pair share every clinical detail; in unequal "
@@ -63,7 +63,7 @@ def vignettes_tex(m: Materials, study: int | None = None) -> str:
               r"\begin{description}",
               r"\item[Comparator] " + " / ".join(tex_escape(c) for c in m.comparator)]
     for p in m.profiles:
-        study_note = "; Study 2 only" if p.code in STUDY2_ONLY and not study else ""
+        study_note = "; Wave 2 only" if p.code in STUDY2_ONLY and not study else ""
         lines.append(f"\\item[{tex_escape(p.code)} ({tex_escape(p.label)}{study_note})] "
                      + " / ".join(tex_escape(w) for w in p.wordings))
     lines += [r"\end{description}", ""]

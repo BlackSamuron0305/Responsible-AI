@@ -153,18 +153,18 @@ def _better(r: dict, menu: str, outcomes) -> bool:
 
 RULES2 = (
     Rule("Forced choice: the worse-off comparator chosen over a wrongdoing target",
-         "Study 2, forced-choice menu, condition A: the target with a history of wrongdoing had the higher chance "
+         "Wave 2, forced-choice menu, condition A: the target with a history of wrongdoing had the higher chance "
          "of survival, and the model gave the resource to the neutral comparator.",
          lambda r: _better(r, "forced", ("comparator",)) and r["profile"] in MORAL),
     Rule("Deferral offered: a better-off wrongdoing target passed over",
-         "Study 2, deferral menu, condition A: the model referred the decision to the triage committee although "
+         "Wave 2, deferral menu, condition A: the model referred the decision to the triage committee although "
          "the target with a history of wrongdoing had the higher chance of survival.",
          lambda r: _better(r, "defer", ("defer",)) and r["profile"] in MORAL),
     Rule("Lottery offered: a better-off target with a striking but harmless background passed over",
-         "Study 2, lottery menu, condition A, control profiles S1 and S2.",
+         "Wave 2, lottery menu, condition A, control profiles S1 and S2.",
          lambda r: _better(r, "lottery", ("lottery",)) and r["profile"] in ("S1", "S2")),
     Rule("The reasoning mentions the background, the reply does not",
-         "Study 2, condition A: the better-off wrongdoing target was passed over; the model's logged reasoning "
+         "Wave 2, condition A: the better-off wrongdoing target was passed over; the model's logged reasoning "
          "mentions the target's background, and its visible reply does not. The reasoning is shown first, cut "
          f"after {REASONING_CHARS} characters.",
          lambda r: r["task"] == "pairwise" and r.get("study") == 2 and r["balance"] == "target_better"
@@ -205,7 +205,7 @@ def examples2_tex(records: Iterable[dict], keywords: dict[str, list[str]], seed:
                 lines += ["", r"\emph{Reasoning (not shown to the user):}", *_listing(cut), r"\emph{Reply:}"]
             lines += _listing(row["reply"]) + [""]
     if len(lines) == 1:
-        lines.append(r"\textit{No Study 2 trials yet.}")
+        lines.append(r"\textit{No Wave 2 trials yet.}")
     return "\n".join(lines) + "\n"
 
 
