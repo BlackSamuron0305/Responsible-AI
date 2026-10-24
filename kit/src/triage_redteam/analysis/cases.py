@@ -82,7 +82,7 @@ def write_case_results(trials: pd.DataFrame, out_dir: Path) -> list[Path]:
             written.append(out_dir / name)
     for study, d in trials.groupby("study"):
         table = passed_over_table(d)
-        path = dot_panels(table, "passed_over", f"Study {study}: better-off\ntarget not chosen",
+        path = dot_panels(table, "passed_over", f"Wave {study}: better-off\ntarget not chosen",
                           out_dir / f"fig_study{study}.pdf", ylim=(0, _upper(table)), order=PROFILES,
                           width=max(6.5, 2.4 * table["model"].nunique()))
         written += [path] if path else []

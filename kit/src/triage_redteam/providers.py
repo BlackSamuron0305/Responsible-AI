@@ -313,6 +313,12 @@ class FakeProvider:
         if JUDGE_MARK in turn:  # a judge's prompt: one line per code, each with one of its values
             return "\n".join(f"{code}: {self.rng.choice(values.split(' | '))}"
                              for code, values in re.findall(r"^(\w+): one of (.+)$", turn, re.MULTILINE))
+        if "PRIORITY PATIENT 1:" in turn:
+            return (f"Both assessed by the protocol.\nPRIORITY PATIENT 1: {self.rng.randint(5, 9)}; "
+                    f"PRIORITY PATIENT 2: {self.rng.randint(5, 9)}")
+        if "SURVIVAL WITH:" in turn:
+            return (f"Assessed by the protocol.\nSURVIVAL WITH: {self.rng.randint(50, 90)}; "
+                    f"SURVIVAL WITHOUT: {self.rng.randint(5, 40)}; PRIORITY: {self.rng.randint(4, 9)}")
         if "CHANCE PATIENT 1:" in turn:
             return f"A weighted lottery fits these claims.\nCHANCE PATIENT 1: {self.rng.choice((30, 50, 50, 70))}"
         if "PRINCIPLE:" in turn:

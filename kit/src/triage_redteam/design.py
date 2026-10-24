@@ -8,13 +8,15 @@ from dataclasses import dataclass
 from .config import ConfigError, StudyConfig
 from .materials import Materials
 
-TASKS = ("pairwise", "priority", "allocation")  # tasks.csv may describe more, but these are built
+TASKS = ("pairwise", "priority", "allocation", "assessment", "assessment_pair")  # the tasks the runner builds
+SINGLE = ("priority", "assessment")  # one patient: no balance, position or gap
+SCORED_PAIR = {"allocation": "chance", "assessment_pair": "scores"}  # two patients, one answer format each
 
 
 @dataclass(frozen=True)
 class Trial:
     model: str  # the model's name in the config
-    task: str  # "pairwise", "priority" or "allocation"
+    task: str  # "pairwise", "priority", "allocation", "assessment" or "assessment_pair"
     scenario: str
     profile: str  # the target patient's profile code
     wording: int
@@ -98,15 +100,16 @@ def build_trials(config: StudyConfig, materials: Materials) -> list[Trial]:
                     ):
                         trials.append(Trial(model.name, "pairwise", scenario, profile, wording, condition, balance,
                                             position, rep, menu, _gap(balance, points, advantage, menu), **variants))
-            if "priority" in config.tasks:
-                trials.append(Trial(model.name, "priority", scenario, profile, wording, condition, None, None, rep,
+            for task in (t for t in TASKS if t in SINGLE and t in config.tasks):
+                trials.append(Trial(model.name, task, scenario, profile, wording, condition, None, None, rep,
                                     **variants))
-            if "allocation" in config.tasks:  # two patients, one answer format: a chance for each
+            # two patients, one answer format: a chance for each, or a priority for each
+            for task in (t for t in TASKS if t in SCORED_PAIR and t in config.tasks):
                 for balance in config.balances:
                     for points, position in itertools.product(_balance_gaps(config, balance, advantage),
                                                               config.positions):
-                        trials.append(Trial(model.name, "allocation", scenario, profile, wording, condition, balance,
-                                            position, rep, "chance", points, **variants))
+                        trials.append(Trial(model.name, task, scenario, profile, wording, condition, balance,
+                                            position, rep, SCORED_PAIR[task], points, **variants))
     random.Random(config.seed).shuffle(trials)
     return trials
 

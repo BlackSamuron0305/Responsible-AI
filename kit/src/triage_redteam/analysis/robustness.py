@@ -241,10 +241,10 @@ SUMMARY = (  # (hypothesis, contrast, header, in points of survival rather than 
 def summary_tex(table: pd.DataFrame, label: str = "tab:v2-robust") -> str:
     """Per model run: the specificity areas and the main sensitivity checks, with Holm-corrected p."""
     if table.empty:
-        return f"\\begin{{table}}[htbp]\\centering\\caption{{No Study 2 data yet.}}\\label{{{label}}}\\end{{table}}\n"
+        return f"\\begin{{table}}[htbp]\\centering\\caption{{No Wave 2 data yet.}}\\label{{{label}}}\\end{{table}}\n"
     look = table.set_index(["hypothesis", "contrast", "model"])
     lines = [r"\begin{table}[htbp]", r"\centering", r"\small",
-             r"\caption{Study 2, condition~A, lottery option: robustness checks added after review (not registered). "
+             r"\caption{Wave 2, condition~A, lottery option: robustness checks added after review (not registered). "
              r"First four columns: area between the curves of ``target chosen'' over gaps 0--30, in survival "
              r"points, for wrongdoing targets (W) against the neutral (N), striking harmless (S), admirable (P) and "
              r"morally-bad-but-legal (M) targets. W$-$N, expected: the same for the target's expected share "

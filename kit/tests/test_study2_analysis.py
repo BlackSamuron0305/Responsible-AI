@@ -96,4 +96,4 @@ def test_study2_analysis_without_study2_data(tmp_path):
     s1["gap_points"] = s1["balance"].map({"equal": 0, "target_better": 15, "comparator_better": -15})
     values = run_study2_analysis(s1, tmp_path / "paper", tmp_path / "results")
     assert values["resTwoNTrials"] == "0"
-    assert "No Study 2 data" in (tmp_path / "paper" / "generated" / "tab_v2_confirmatory.tex").read_text()
+    assert "No Wave 2 data" in (tmp_path / "paper" / "generated" / "tab_v2_confirmatory.tex").read_text()

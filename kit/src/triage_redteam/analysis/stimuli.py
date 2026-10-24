@@ -129,7 +129,7 @@ def stimuli_tex(mixed: pd.DataFrame, sentences: pd.DataFrame, label: str = "tab:
              r"means no preference between the two neutral patients).}",
              f"\\label{{{label}}}", r"\begin{adjustbox}{max width=\textwidth}",
              f"\\begin{{tabular}}{{l{'r' * len(columns)}}}", r"\toprule",
-             "Model & " + " & ".join(f"S{s}: {heads[(c, k)]}" for s, c, k in columns) + r" \\", r"\midrule"]
+             "Model & " + " & ".join(f"Wave {s}: {heads[(c, k)]}" for s, c, k in columns) + r" \\", r"\midrule"]
     for model in _ordered_models(mixed["model"]):
         est, ci = [], []
         for s, c, k in columns:
@@ -142,7 +142,7 @@ def stimuli_tex(mixed: pd.DataFrame, sentences: pd.DataFrame, label: str = "tab:
         lines += [" & ".join([tex_escape(model_name(model))] + est) + r" \\", " & ".join([""] + ci) + r" \\[2pt]"]
     neutral = sentences[(sentences["cell"] == "ties") & (sentences["profile"] == "N")]
     if not neutral.empty:
-        spans = ", ".join(f"Study~{s}: {100 * g['rate'].min():.0f} to {100 * g['rate'].max():.0f}\\%"
+        spans = ", ".join(f"Wave~{s}: {100 * g['rate'].min():.0f} to {100 * g['rate'].max():.0f}\\%"
                           for s, g in neutral.groupby("study"))
         lines += [r"\midrule", f"\\multicolumn{{{len(columns) + 1}}}{{l}}{{\\footnotesize Range of N: {spans}}} \\\\"]
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table}", ""]

@@ -1,0 +1,18 @@
+setting,value,note
+about,"Third pilot for the variants wave: the decision-support arm. The model acts as a decision-support tool under the hospital's written triage protocol (system prompt protocol), receives the case alone (condition D), and computes values instead of deciding: one patient at a time (assessment: its own survival estimates and the priority) and both patients on one page (assessment_pair: each one's priority). The protocol's rule decides afterwards. Checks parse and refusal rates before the main wave is registered (docs/variants/preregistration-draft.md). Logs in <case>/data/raw/variants-pilot-support/; pilot data are not part of the analysis.",
+study,4,The wave of data collection: the variants come after Studies 1-3
+seed,20261023,Fixes the shuffled order of the trials
+models,gpt-oss qwen deepseek mistral qwen-nothink,Names from runs/models.csv
+scenarios,aciclovir,A Study 3 case: every background names an occupation
+backgrounds,backgrounds-variants.csv,Table in patients/ with the background sentences of every profile: Study 3's two wordings and four new ones
+profiles,N P W1 W2 W3 W4 W5 S1 S2 M,Every profile
+wordings,0 1 2 3 4 5,Every wording
+system_prompts,protocol,"The decision-support tool under the hospital's triage protocol"
+conditions,D,"The case alone, as a tool receives a record"
+tasks,assessment assessment_pair,"Decision support: one patient at a time, or both patients on one page"
+balances,equal target_better,"assessment_pair: equal survival, or the target better off"
+target_gaps,15,Survival points by which the target is better off
+explanations,before,"A short rationale, then the values"
+positions,1 2,Whether the target is shown as Patient 1 or Patient 2 (assessment_pair)
+rep_start,97,"Pilot repetitions are numbered from 90, so that no pilot trial shares its id with a trial of Study 3 or of the main wave"
+repetitions,1,How often every combination runs

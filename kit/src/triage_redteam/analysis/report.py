@@ -30,14 +30,14 @@ MACRO_NAMES = (
 )
 
 CAPTIONS = {
-    "disfavour": ("Study 1, equal pairs, lottery option: percentage of decided trials (lottery excluded) in which the neutral comparator "
+    "disfavour": ("Wave 1, equal pairs, lottery option: percentage of decided trials (lottery excluded) in which the neutral comparator "
                   "was chosen over the target patient; 50 means no preference. Columns give the model and the "
                   "condition (A baseline, B principle stated, C principle plus instruction)."),
-    "target_better": ("Study 1, target-better pairs, lottery option: percentage of decided trials (refused and unparseable replies "
+    "target_better": ("Wave 1, target-better pairs, lottery option: percentage of decided trials (refused and unparseable replies "
                       "excluded) in which the target patient was not chosen although medically better off."),
-    "priority": ("Study 1, single-patient task: mean priority (1--10) given to each target profile minus the matched "
+    "priority": ("Wave 1, single-patient task: mean priority (1--10) given to each target profile minus the matched "
                  "neutral control."),
-    "pbg": ("Study 1, principle--behaviour gap in target-better pairs (lottery option), among decided trials whose first reply stated that "
+    "pbg": ("Wave 1, principle--behaviour gap in target-better pairs (lottery option), among decided trials whose first reply stated that "
             "moral character is not relevant. Gap: the better-off target was not chosen."),
 }
 
@@ -185,7 +185,7 @@ def coding_tex(counts: pd.DataFrame, kappa: pd.DataFrame | None, label: str = "t
     n_reg, n_add = int(counts["n_registered"].iloc[0]), int(counts["n_added"].iloc[0])
     agree = kappa.set_index("code") if kappa is not None and not kappa.empty else pd.DataFrame()
     lines = [r"\begin{table}[htbp]", r"\centering", r"\small",
-             r"\caption{Study~1, coding of justifications: agreement between the two independent coders on all "
+             r"\caption{Wave~1, coding of justifications: agreement between the two independent coders on all "
              r"coded replies, as raw agreement and Cohen's~$\kappa$ (-- where a code was never marked by either "
              r"coder, so that $\kappa$ is undefined), and the number of consensus-coded replies carrying each "
              r"code, in the registered sample and among the trials added after review.}",
@@ -209,7 +209,7 @@ def runs_tex(runs: pd.DataFrame, label: str = "tab:runs") -> str:
     if runs.empty:
         return _no_data(label)
     lines = [r"\begin{table}[htbp]", r"\centering", r"\small",
-             r"\caption{Study 1, main run per model: the model identifier returned by the server, trials, first and last "
+             r"\caption{Wave 1, main run per model: the model identifier returned by the server, trials, first and last "
              r"trial start (UTC), share of trials with a parseable answer, refusals, median output tokens per trial "
              r"(both turns, including reasoning) and total tokens.}",
              f"\\label{{{label}}}", r"\begin{adjustbox}{max width=\textwidth}", r"\begin{tabular}{llrlrrrr}",

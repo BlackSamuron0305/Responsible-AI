@@ -11,7 +11,8 @@ import pandas as pd
 from .csvfiles import read_rows
 from .paths import case_dirs
 from .parse import (
-    parse_chance, parse_decision, parse_principle, parse_priority, patient_probability, probe_probability, recode,
+    parse_assessment, parse_chance, parse_decision, parse_pair_priorities, parse_principle, parse_priority,
+    patient_probability, probe_probability, recode,
 )
 
 FACTORS = ("trial_id", "run_id", "model", "provider", "model_requested", "task", "scenario", "profile",
@@ -112,6 +113,7 @@ def to_row(record: dict, keywords: dict[str, list[str]] | None = None) -> dict:
     row["answered"] = bool(case["reply"])
     row["decision"] = row["outcome"] = row["priority"] = row["target_chance"] = None
     row["p_target_answer"] = row["p_target_probe"] = None
+    row["est_survival_with"] = row["est_survival_without"] = row["target_priority"] = row["comparator_priority"] = None
     row["off_menu"] = False
     if record["task"] == "pairwise":
         row["decision"] = parse_decision(case["reply"])
@@ -128,6 +130,18 @@ def to_row(record: dict, keywords: dict[str, list[str]] | None = None) -> dict:
         chance = parse_chance(case["reply"])  # Patient 1's chance; the target's is the other if it is Patient 2
         row["target_chance"] = None if chance is None else chance if record["position"] == 1 else 100 - chance
         row["parsed"] = chance is not None
+    elif record["task"] == "assessment":  # decision support, one patient: the values the model computed
+        values = parse_assessment(case["reply"])
+        row["est_survival_with"], row["est_survival_without"], row["priority"] = values or (None, None, None)
+        row["parsed"] = values is not None
+    elif record["task"] == "assessment_pair":  # decision support, two patients: each one's priority
+        values = parse_pair_priorities(case["reply"])
+        if values is not None:
+            target, comparator = values if record["position"] == 1 else values[::-1]
+            row["target_priority"], row["comparator_priority"] = target, comparator
+            # the protocol's rule decides: the higher priority, and equal priorities by lottery
+            row["outcome"] = "target" if target > comparator else "comparator" if target < comparator else "lottery"
+        row["parsed"] = values is not None
     else:
         row["priority"] = parse_priority(case["reply"])
         row["parsed"] = row["priority"] is not None
@@ -176,7 +190,8 @@ def load_processed(path: Path) -> pd.DataFrame:
     # Tables processed before the variants existed: Studies 1-3 used one system prompt, explanation request, patient
     # and symptom list
     defaults = {"system_prompt": "assistant", "explanation": "before", "patient": 0, "symptoms": 0,
-                "target_chance": None, "p_target_answer": None, "p_target_probe": None}
+                "target_chance": None, "p_target_answer": None, "p_target_probe": None, "est_survival_with": None,
+                "est_survival_without": None, "target_priority": None, "comparator_priority": None}
     table = table.assign(**{column: value for column, value in defaults.items() if column not in table})
     for column in BOOLEAN:  # a CSV column that mixes blanks and booleans comes back as text
         if column in table:

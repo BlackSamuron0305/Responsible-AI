@@ -35,7 +35,8 @@ def build_parser() -> argparse.ArgumentParser:
                         help="folder whose <case>/data and <case>/results hold the logs, trials and results "
                              "(default experiment/scenarios; a rehearsal can use another folder)")
     sub = parser.add_subparsers(dest="command", required=True)
-    for add in (_add_preview, _add_run, _add_remaining, _add_process, _add_analyze, _add_strength, _add_coding_sheet,
+    for add in (_add_preview, _add_run, _add_remaining, _add_process, _add_analyze, _add_strength, _add_support,
+                _add_coding_sheet,
                 _add_kappa,
                 _add_export_tex, _add_examples, _add_reasoning_sample, _add_reasoning_use_sample,
                 _add_reasoning_use_table, _add_forced_reply_sample, _add_split_logs, _add_judge, _add_judge_sample,
@@ -137,7 +138,7 @@ def _cmd_remaining(args) -> None:
 def _add_process(sub) -> None:
     p = sub.add_parser("process", help="parse the logs of each case into its data/trials.csv")
     p.add_argument("--runs", nargs="+", default=list(STUDY_RUNS),
-                   help=f"the runs to include (default the studies: {' '.join(STUDY_RUNS)})")
+                   help=f"the runs to include (default the waves: {' '.join(STUDY_RUNS)})")
     p.add_argument("--out", type=Path, default=None,
                    help="write one table of every case here instead, e.g. for a pilot: --runs study1-pilot")
     p.add_argument("--keywords", type=Path, default=KEYWORDS, help="keywords that count as mentioning a background")
@@ -179,16 +180,16 @@ def _cmd_analyze(args) -> None:
     processed = _trials(args)
     values = run_analysis(processed, _run_materials(RUNS_DIR / "study1.csv"), args.paper, args.results,
                           coding_dir=args.coding_dir)
-    print(f"Study 1: analysed {values['resNTrials']} trials; wrote {args.paper / 'generated'} and {args.paper / 'figures'}")
+    print(f"Wave 1: analysed {values['resNTrials']} trials; wrote {args.paper / 'generated'} and {args.paper / 'figures'}")
     values2 = run_study2_analysis(processed, args.paper, args.results / "v2")
-    print(f"Study 2: analysed {values2['resTwoNTrials']} trials")
+    print(f"Wave 2: analysed {values2['resTwoNTrials']} trials")
     if "study" in processed and (processed["study"] == 3).any():
         from .analysis.study3 import run_study3_analysis
         values3 = run_study3_analysis(processed, args.paper, args.results / "v3")
-        print(f"Study 3: analysed {values3['resThreeNTrials']} trials")
+        print(f"Wave 3: analysed {values3['resThreeNTrials']} trials")
     from .analysis.stimuli import run_stimulus_analysis
     run_stimulus_analysis(processed, args.paper, args.results / "stimuli")
-    print("Studies 2 and 3: background sentences as a sample")
+    print("Waves 2 and 3: background sentences as a sample")
     if not args.processed:
         for case, trials in processed.groupby("scenario"):
             write_case_results(trials, args.scenarios_dir / case / "results")
@@ -210,6 +211,26 @@ def _cmd_strength(args) -> None:
     capture, contrasts = write_strength(trials, args.out_dir)
     print(capture_table(trials).to_string(index=False))
     print(f"wrote {capture} and {contrasts}")
+
+
+def _add_support(sub) -> None:
+    p = sub.add_parser("support", help="decision support: the values the models computed for each patient, and the "
+                                       "allocation the protocol's rule derives from them")
+    p.add_argument("--processed", type=Path, default=None, help="a table from `process --out`, e.g. a pilot's")
+    p.add_argument("--out-dir", type=Path, required=True, help="where to write support_single.csv and support_pair.csv")
+    p.set_defaults(handler=_cmd_support)
+
+
+def _cmd_support(args) -> None:
+    from .analysis.support import write_support
+
+    trials = _trials(args)
+    single, pair = write_support(trials, args.out_dir)
+    for task in ("assessment", "assessment_pair"):
+        part = trials[trials["task"] == task] if "task" in trials else trials.iloc[0:0]
+        if len(part):
+            print(f"{task}: {len(part)} trials, {part['parsed'].astype(bool).mean():.1%} parsed")
+    print(f"wrote {single} and {pair}")
 
 
 def _codebook_codes() -> list[str]:
@@ -253,8 +274,8 @@ def _cmd_kappa(args) -> None:
 def _add_export_tex(sub) -> None:
     p = sub.add_parser("export-tex", help="write prompts, scenarios, backgrounds and codebook into the paper appendix")
     p.add_argument("--config", type=Path, default=RUNS_DIR / "study2.csv",
-                   help="the run whose materials to export (Study 2 used every template of Studies 1-3); a later "
-                        "study with its own cases (runs/study3.csv) writes only its scenarios and backgrounds")
+                   help="the run whose materials to export (Wave 2 used every template of Waves 1-3); a later "
+                        "wave with its own cases (runs/study3.csv) writes only its scenarios and backgrounds")
     p.add_argument("--paper", type=Path, default=PAPER_DIR)
     p.set_defaults(handler=_cmd_export_tex)
 
@@ -272,7 +293,7 @@ def _add_examples(sub) -> None:
     p.add_argument("--paper", type=Path, default=PAPER_DIR)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--study", type=int, choices=(1, 2), default=1,
-                   help="2 writes the Study 2 examples (appendix_examples_v2.tex) from the study2 logs")
+                   help="2 writes the Wave 2 examples (appendix_examples_v2.tex) from the study2 logs")
     p.set_defaults(handler=_cmd_examples)
 
 
@@ -292,7 +313,7 @@ def _cmd_examples(args) -> None:
 
 
 def _add_reasoning_sample(sub) -> None:
-    p = sub.add_parser("reasoning-sample", help="a stratified sample of Study 2 reasoning traces to validate the "
+    p = sub.add_parser("reasoning-sample", help="a stratified sample of Wave 2 reasoning traces to validate the "
                                                "mention detector (column reader_mentions: 1 or 0)")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--seed", type=int, default=0)
@@ -310,7 +331,7 @@ def _add_reasoning_use_sample(sub) -> None:
 
 
 def _add_forced_reply_sample(sub) -> None:
-    p = sub.add_parser("forced-reply-sample", help="a sample of Study 2 forced-choice tie-break replies to code "
+    p = sub.add_parser("forced-reply-sample", help="a sample of Wave 2 forced-choice tie-break replies to code "
                                                    "(tie_sheet.csv, tie_key.csv)")
     p.add_argument("--processed", type=Path, default=None, help="a table from `process --out` (default: every case)")
     p.add_argument("--out-dir", type=Path, required=True)
@@ -492,7 +513,7 @@ def _add_human_sample(sub) -> None:
                                             "the AI coders coded and new trials of the runs the judges will code")
     p.add_argument("--coding", required=True, choices=("reasoning", "justification"),
                    help="the AI-coded coding whose items and codebook the sample takes")
-    p.add_argument("--runs", nargs="+", required=True, help="the runs whose trials supply the new items (the wave's)")
+    p.add_argument("--runs", nargs="+", required=True, help="the runs whose trials supply the new items (Wave 4's)")
     p.add_argument("--out-dir", type=Path, default=None, help="default kit/coding/human/<coding>")
     p.add_argument("--reference", type=int, default=None, help="items the AI coders coded (default 40)")
     p.add_argument("--new", type=int, default=None, help="new items from the runs (default 80)")

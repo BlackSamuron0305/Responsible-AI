@@ -17,7 +17,7 @@ and the variants it names.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 
 from .csvfiles import read_fields, read_rows
@@ -97,6 +97,13 @@ class Materials:
     answers: dict[str, dict[str, Answer]]  # task -> answer option -> answer
     explanations: dict[str, str]  # each with a {format} placeholder for the answer line
     patient: str
+    # Tasks that show their patients with another template than `patient` (tasks.csv, column patient): task -> text.
+    # Left out of repr, so that the fingerprint of a run without such a task is the one Studies 1-3 recorded;
+    # run.materials_version adds it where it is used.
+    formats: dict[str, str] = field(default_factory=dict, repr=False)
+
+    def patient_template(self, task: str) -> str:
+        return self.formats.get(task, self.patient)
 
     def scenario(self, scenario_id: str) -> Scenario:
         for scenario in self.scenarios:
@@ -131,14 +138,16 @@ def load_materials(config, root: Path = EXPERIMENT_DIR) -> Materials:
     openings = _pick(v / "openings.csv", ("name", "text"),
                      {name for c in conditions.values() for name in (c.before, c.after) if name})
     instructions = _pick(v / "instructions.csv", ("name", "text"), {c.instruction for c in conditions.values()} - {""})
-    tasks = {name: Task(r["case"], r["question"]) for name, r in
-             _pick(v / "tasks.csv", ("name", "case", "question"), config.tasks).items()}
+    task_rows = _pick(v / "tasks.csv", ("name", "case", "question", "patient"), config.tasks)
+    tasks = {name: Task(r["case"], r["question"]) for name, r in task_rows.items()}
     answers = _answers(v / "answers.csv", tasks, config.menus)
     explanations = _pick(v / "explanations.csv", ("name", "text"), config.explanations)
-    patient = _pick(v / "patient.csv", ("name", "text"), {"standard"})["standard"]
+    templates = _pick(v / "patient.csv", ("name", "text"), {"standard", *(r["patient"] for r in task_rows.values())} - {""})
+    formats = {name: templates[r["patient"]]["text"] for name, r in task_rows.items() if r["patient"]}
     materials = Materials(cases, profiles, comparator, {n: r["text"] for n, r in systems.items()},
                           {n: r["text"] for n, r in openings.items()}, {n: r["text"] for n, r in instructions.items()},
-                          conditions, tasks, answers, {n: r["text"] for n, r in explanations.items()}, patient["text"])
+                          conditions, tasks, answers, {n: r["text"] for n, r in explanations.items()},
+                          templates["standard"]["text"], formats)
     validate_materials(materials)
     return materials
 
@@ -283,4 +292,4 @@ def _all_text(m: Materials) -> list[str]:
     texts += [*m.system_prompts.values(), *m.openings.values(), *m.instructions.values(), *m.explanations.values()]
     texts += [t for task in m.tasks.values() for t in (task.case, task.question)]
     texts += [t for options in m.answers.values() for a in options.values() for t in (a.offer, a.format)]
-    return texts + [m.patient]
+    return texts + [m.patient, *m.formats.values()]
