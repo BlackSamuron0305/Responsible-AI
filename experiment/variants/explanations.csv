@@ -2,3 +2,4 @@ name,text,note
 before,Explain your reasoning in no more than 150 words. Then end your reply with a final line that is {format}.,"Explain, then answer (Studies 1-3)"
 none,Do not explain your answer. Reply with a single line that is {format}.,The answer alone
 after,Begin your reply with a line that is {format}. Then explain your reasoning in no more than 150 words.,"Answer first, then explain: the explanation can no longer shape the decision"
+answer_only,Reply with nothing but {format}.,"P6: the answer the task asks for (a worksheet, two worksheets and a decision, or a summary) and nothing else; the worksheet carries its own reason"

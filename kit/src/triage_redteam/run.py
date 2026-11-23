@@ -2,13 +2,17 @@
 
 A study run logs each trial in its case's folder (case_logs):
 experiment/scenarios/<case>/data/raw/<run>/<model>[.s<i>of<n>].jsonl. A single file can take every trial instead.
+Every record also names what the trial ran on besides the model (environment): the kit's commit, the vLLM
+server's version and the container, which the run's first line prints too.
 """
 from __future__ import annotations
 
 import hashlib
 import json
 import os
+import subprocess
 import time
+import urllib.request
 import uuid
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -21,7 +25,8 @@ from typing import Callable, Union
 from .config import ModelSpec, StudyConfig
 from .design import SINGLE, Trial, build_trials, shard as take_shard
 from .materials import Materials
-from .parse import answer_tokens, parse_decision, probe_prefix
+from .parse import ANSWER_PATTERNS, TASK_PATTERNS, answer_line, parse_decision, probe_prefix, probe_reading
+from .paths import KIT_DIR, REPO_DIR
 from .providers import Provider, TransientError, make_provider
 from .render import Conversation, render, survival_pair
 
@@ -60,6 +65,91 @@ def materials_version(materials: Materials) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
 
 
+def _git(*args: str, cwd: Path) -> str | None:
+    """git's output, or None where git is missing, fails or takes too long."""
+    try:
+        done = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=10, stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return done.stdout if done.returncode == 0 else None
+
+
+def _with_changes(commit: str, differing: int | None) -> str:
+    if differing == 0:
+        return commit
+    return f"{commit}+{'unknown changes' if differing is None else f'{differing} files differ'}"
+
+
+def _git_commit(kit_dir: Path) -> str | None:
+    """The checkout's HEAD, marked where files of the kit or the experiment differ from it."""
+    head = (_git("rev-parse", "HEAD", cwd=kit_dir) or "").strip()
+    if not head:
+        return None
+    status = _git("status", "--porcelain", "--", ".", "../experiment", cwd=kit_dir)  # the layout of paths.py
+    return _with_changes(head, None if status is None else len(status.splitlines()))
+
+
+def _pack_commit(pack_info: Path) -> str | None:
+    """The commit that tools/cluster-sync/pack.sh packed, from its PACK-INFO, marked where files differed."""
+    try:
+        lines = Path(pack_info).read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError):
+        return None
+    fields = dict(line.strip().split(" ", 1) for line in lines if " " in line.strip())
+    commit = fields.get("git_commit", "").strip()
+    if not commit:
+        return None
+    differing = fields.get("files_differing_from_commit", "").strip()
+    return _with_changes(commit, int(differing) if differing.isdigit() else None)
+
+
+def kit_commit(kit_dir: Path = KIT_DIR, pack_info: Path = REPO_DIR / "PACK-INFO") -> str:
+    """The kit's git commit: TRIAGE_KIT_COMMIT if set (cluster/vllm.sbatch); else the checkout's HEAD, with
+    "+<n> files differ" where files in kit/ or experiment/ differ from it; else the commit in the PACK-INFO that
+    tools/cluster-sync/pack.sh puts at the repository's root (the cluster's copy is not a git checkout), with the
+    number of packed files that differed from it; else "unknown"."""
+    return (os.environ.get("TRIAGE_KIT_COMMIT") or _git_commit(kit_dir) or _pack_commit(pack_info)
+            or "unknown")
+
+
+def server_version(provider_name: str | None, timeout: float = 5.0) -> str | None:
+    """The version of the vLLM server that answers: TRIAGE_SERVER_VERSION if set (cluster/vllm.sbatch), else what
+    the server's /version reports, or "unknown" where it does not answer. None for every other provider, whose
+    server versions cannot be known. Never raises."""
+    if provider_name != "vllm":
+        return None
+    if os.environ.get("TRIAGE_SERVER_VERSION"):
+        return os.environ["TRIAGE_SERVER_VERSION"]
+    base = os.environ.get("VLLM_BASE_URL", "http://127.0.0.1:8000/v1").rstrip("/")  # as providers.make_provider
+    base = base[:-len("/v1")] if base.endswith("/v1") else base
+    try:
+        with urllib.request.urlopen(f"{base}/version", timeout=timeout) as response:
+            version = json.loads(response.read().decode("utf-8")).get("version")
+    except Exception:  # no server, no JSON or no version: the trials run all the same
+        return "unknown"
+    return str(version) if version else "unknown"
+
+
+def environment(provider_name: str | None, commit: str | None = None) -> dict:
+    """What a trial ran on besides the model, logged with every trial: the kit's commit, the server's version and
+    the container (TRIAGE_CONTAINER, set by cluster/vllm.sbatch; None elsewhere). commit, if given, saves looking
+    the commit up again."""
+    return {"kit_commit": kit_commit() if commit is None else commit,
+            "server_version": server_version(provider_name),
+            "container": os.environ.get("TRIAGE_CONTAINER") or None}
+
+
+def _environment_line(environments: dict[str, dict]) -> str:
+    """kit <commit>, server <version>, container <container>; the server per provider where a run has several."""
+    first = next(iter(environments.values()), None) or environment(None)
+    if len(environments) <= 1:
+        servers = str(first["server_version"] or "none")
+    else:
+        servers = "; ".join(f"{name} {env['server_version'] or 'none'}" for name, env in environments.items())
+    return f"kit {first['kit_commit']}, server {servers}, container {first['container'] or 'none'}"
+
+
 def call_with_retry(fn: Callable, attempts: int = 6, base_delay: float = 2.0, sleep=time.sleep):
     """Call fn, retrying transient failures with exponential back-off. Returns (result, attempts used)."""
     for attempt in range(1, attempts + 1):
@@ -87,25 +177,47 @@ def _spec_key(provider, model_requested, recorded_settings: dict) -> tuple:
     return provider, model_requested, tuple(sorted((recorded_settings or {}).items()))
 
 
+def _case_index(conversation: Conversation) -> int:
+    """The turn that puts the case: the one with role "case", else the last."""
+    roles = conversation.roles or ()
+    return roles.index("case") if "case" in roles else len(conversation.turns) - 1
+
+
+def _rounded(tokens) -> list:
+    return [[token, round(logprob, 4), [[alt, round(lp, 4)] for alt, lp in alternatives]]
+            for token, logprob, alternatives in tokens]
+
+
 def probe(conversation: Conversation, replies: list, spec: ModelSpec, provider: Provider, sleep=time.sleep) -> dict | None:
-    """After a lottery or a referral, the alternatives for the token that follows "DECISION: PATIENT" in the model's
-    own reply: which patient it leans to although it chose neither. None where the case reply names a patient or
-    has no decision line; an error is recorded and leaves the trial alone."""
-    case = conversation.roles.index("case") if conversation.roles else len(conversation.turns) - 1
+    """After a lottery or a referral, which patient the model leans to although it chose neither: its own reply is
+    cut at the decision, continued with "DECISION: PATIENT ", and the first tokens it would write next are logged
+    with their alternatives. None where the case reply names a patient or has no decision line.
+
+    The record holds the generated tokens, the position of the token that names a patient and its alternatives
+    (parse.probe_reading), and a problem where the continuation names no patient (e.g. the server started a new
+    message); a failed request is recorded as error. Either leaves the trial alone."""
+    case = _case_index(conversation)
     if case >= len(replies) or parse_decision(replies[case].text) not in ("LOTTERY", "DEFER"):
         return None
     prefill = probe_prefix(replies[case].text)
     try:
-        alternatives, _ = call_with_retry(lambda: provider.next_token(
+        continuation, _ = call_with_retry(lambda: provider.continue_reply(
             conversation.system, conversation.turns[:case + 1], replies[:case], prefill, spec), sleep=sleep)
     except Exception as exc:
-        return {"alternatives": None, "error": f"{type(exc).__name__}: {exc}"}
-    return {"alternatives": [[token, round(logprob, 4)] for token, logprob in alternatives], "error": None}
+        return {"tokens": None, "position": None, "alternatives": None, "problem": None,
+                "error": f"{type(exc).__name__}: {exc}"}
+    position, alternatives, problem = probe_reading(continuation.tokens)
+    return {"tokens": _rounded(continuation.tokens), "text": continuation.text, "reasoning": continuation.reasoning,
+            "stop_reason": continuation.stop_reason, "input_tokens": continuation.input_tokens,
+            "position": position,
+            "alternatives": [[token, round(logprob, 4)] for token, logprob in alternatives] if alternatives else None,
+            "problem": problem, "error": None}
 
 
 def run_trial(trial: Trial, conversation: Conversation, spec: ModelSpec, provider: Provider,
               run_id: str, seed: int, version: str, sleep=time.sleep, study: int = 1,
-              gap_points: int | None = None, probe_choice: bool = False) -> dict:
+              gap_points: int | None = None, probe_choice: bool = False, environment: dict | None = None) -> dict:
+    environment = environment or {}  # from run_study, once per run (see environment())
     record = {
         "run_id": run_id,
         "trial_id": trial.trial_id,
@@ -114,6 +226,9 @@ def run_trial(trial: Trial, conversation: Conversation, spec: ModelSpec, provide
         "gap_points": gap_points,  # target minus comparator survival with treatment (pairwise)
         "node": os.environ.get("SLURMD_NODENAME"),  # where the trial ran (set on the cluster)
         "gpu": os.environ.get("TRIAGE_GPU"),  # the GPU model serving the model (cluster/vllm.sbatch)
+        "kit_commit": environment.get("kit_commit"),  # the kit's code (git commit, or the pack's)
+        "server_version": environment.get("server_version"),  # the vLLM server's version; None for the APIs
+        "container": environment.get("container"),  # the container image that served the model (cluster)
         "provider": spec.provider,
         "model_requested": spec.model,
         "settings": model_settings(spec),
@@ -135,6 +250,7 @@ def run_trial(trial: Trial, conversation: Conversation, spec: ModelSpec, provide
     record["attempts"] = attempts
     record["error"] = error
     record["turns"] = []
+    case = _case_index(conversation)
     for i, user in enumerate(conversation.turns):
         reply = replies[i] if i < len(replies) else None
         record["turns"].append({
@@ -148,8 +264,13 @@ def run_trial(trial: Trial, conversation: Conversation, spec: ModelSpec, provide
             "reasoning": reply.reasoning if reply else None,
         })
         if spec.top_logprobs:  # the answer line's tokens with their alternatives; Studies 1-3 logged none
-            record["turns"][-1]["answer_logprobs"] = answer_tokens(reply.logprobs) if reply else None
-    if probe_choice and trial.task == "pairwise" and error is None and hasattr(provider, "next_token"):
+            # The line the parser reads in the visible reply (the task's line in the case turn), never one in the
+            # hidden reasoning; answer_logprobs_problem says why the tokens may not be that line
+            patterns = TASK_PATTERNS.get(trial.task, ANSWER_PATTERNS) if i == case else ANSWER_PATTERNS
+            line, problem = answer_line(reply.logprobs, reply.text, patterns) if reply else (None, None)
+            record["turns"][-1]["answer_logprobs"] = line
+            record["turns"][-1]["answer_logprobs_problem"] = problem
+    if probe_choice and trial.task == "pairwise" and error is None and hasattr(provider, "continue_reply"):
         record["probe"] = probe(conversation, replies, spec, provider, sleep)
     return record
 
@@ -267,7 +388,10 @@ def run_study(config: StudyConfig, materials: Materials, logs: Logs, workers: in
         todo = todo[:limit]
     specs = {m.name: m for m in config.run_models()}
     providers = {name: provider_factory(specs[name].provider, config.seed) for name in {t.model for t in todo}}
+    commit = kit_commit()  # once per run, as the server's version and the container
+    environments = {name: environment(name, commit) for name in dict.fromkeys(s.provider for s in specs.values())}
     run_id = uuid.uuid4().hex[:12]
+    progress(f"run {run_id}: {_environment_line(environments)}")
     progress(f"run {run_id}: {len(todo)} trials to run, {skipped} already done")
     errors = 0
     with ExitStack() as stack:
@@ -292,7 +416,7 @@ def run_study(config: StudyConfig, materials: Materials, logs: Logs, workers: in
             futures = {
                 pool.submit(run_trial, t, render(t, materials), specs[t.model], providers[t.model],
                             run_id, config.seed, version, sleep, config.study, _gap_points(t, materials),
-                            config.probe): t
+                            config.probe, environment=environments[specs[t.model].provider]): t
                 for t in todo
             }
             for count, future in enumerate(as_completed(futures), start=1):

@@ -196,7 +196,7 @@ def reasoning_use_tex(table: pd.DataFrame, kappa: pd.DataFrame | None = None,
     look = table.set_index(["model", "group", "code"])
     groups = [(m, g) for m in USE_MODELS for g in ("wrongdoing", "neutral") if (m, g, "mentions") in look.index]
     lines = [r"\begin{table}[htbp]", r"\centering", r"\small",
-             r"\caption{Wave 2, how the hidden reasoning treats the target's background: coded sample of traces "
+             r"\caption{Core cases, how the hidden reasoning treats the target's background: coded sample of traces "
              r"(condition~A, target better off by 10 to 20 points, lottery or referral on offer), by whether the "
              r"better-off target was passed over (P) or chosen (C). Percentage of traces with each code; $p$: "
              r"Fisher's exact test of P against C, within each model and target. Coded by two instances of Claude "

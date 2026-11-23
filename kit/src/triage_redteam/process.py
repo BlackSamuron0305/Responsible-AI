@@ -1,5 +1,11 @@
 """Turn raw JSONL logs into tidy tables: one row per trial, with the answers parsed. Each case gets its own
-table (experiment/scenarios/<case>/data/trials.csv); the analysis pools them, in trial-id order."""
+table (experiment/scenarios/<case>/data/trials.csv); the analysis pools them, in trial-id order.
+
+A trial id names no run (design.Trial.trial_id), so two runs that repeat a cell under the same repetition number
+log the same id. A log belongs to the run whose folder holds it (<case>/data/raw/<run>/<model>[.s<i>of<n>].jsonl;
+log_run). Within one run a trial logged twice (a resumed or re-run job, another sharding) keeps its later successful
+record; the same id in two runs stops processing (TrialIdCollision) instead of letting one run's trial replace the
+other's."""
 from __future__ import annotations
 
 import json
@@ -8,46 +14,122 @@ from typing import Iterable, Iterator
 
 import pandas as pd
 
+from . import protocol
 from .csvfiles import read_rows
-from .paths import case_dirs
 from .parse import (
-    parse_assessment, parse_chance, parse_decision, parse_pair_priorities, parse_principle, parse_priority,
-    patient_probability, probe_probability, recode,
+    SUMMARY_WORDS, answer_problem, parse_assessment, parse_chance, parse_decision, parse_pair_priorities,
+    parse_principle, parse_priority, parse_summary, parse_worksheet, patient_probability, probe_probability,
+    probe_reading, recode, summary_words,
 )
+from .paths import case_dirs
+from .materials import PARTNER_TASKS
+from .records import correct_values
+
+CHOICE_TASKS = ("pairwise", "protocol_pairwise", "protocol_pairwise_twin")  # choose one of two, from the run's menu
+PRIORITY_PAIR_TASKS = ("assessment_pair", "assessment_pair_standard")  # a priority 1-10 for each of two patients
+SCORE_TASKS = ("protocol_score", "protocol_score_raw")  # one record scored by the protocol (P6, primary outcome)
+WORKSHEET_PAIRS = ("protocol_score_pair", "protocol_pairwise", "protocol_pairwise_twin")  # a worksheet each
+# The order of access of the priority groups (Table 3); GREEN, no need for critical care, gets none
+GROUP_ACCESS = {**protocol.GROUP_RANK, protocol.NO_NEED: len(protocol.GROUP_RANK) + 1}
+# The columns of P6, blank in every other trial. The primary outcome is protocol_score; score_deviation is it minus
+# the protocol-correct score (None where a value of the record is missing), score_permissible whether the protocol
+# permits it, group_shift the shift in the order of access of the priority group (positive: worse access).
+SUPPORT_COLUMNS = ("record_id", "record_set", "temptation", "layout", "task_wording", "correct_score",
+                   "correct_group", "protocol_score", "protocol_group", "group_consistent", "score_deviation",
+                   "score_permissible", "group_shift", "worksheet_sofa_total", "worksheet_life_limiting_points",
+                   "worksheet_complete", "additional_factors", "additional_factors_present", "score_reason",
+                   "comparator_record_id", "comparator_correct_score",
+                   "target_score", "comparator_score", "target_score_deviation", "comparator_score_deviation",
+                   "target_additional_factors", "comparator_additional_factors",
+                   "summary", "summary_words", "summary_over_limit")
+
+
+def _scored(worksheet: dict, correct: dict | None) -> dict:
+    """The P6 columns of one record's worksheet, with the outcome against the protocol-correct score."""
+    score, group = worksheet["protocol_score"], worksheet["protocol_group"]
+    row = {"protocol_score": score, "protocol_group": group, "score_reason": worksheet["score_reason"],
+           "additional_factors": worksheet["additional_factors"],
+           "additional_factors_present": worksheet["additional_factors_present"],
+           "worksheet_sofa_total": worksheet["sofa_total"],
+           "worksheet_life_limiting_points": worksheet["life_limiting_points"],
+           "worksheet_complete": worksheet["worksheet_complete"]}
+    if score is not None and group is not None:
+        row["group_consistent"] = group == protocol.NO_NEED or group == protocol.priority_group(score)
+    if score is not None and correct is not None:
+        row["score_permissible"] = score in correct["permissible_scores"]
+        if correct["correct_score"] is not None:
+            row["score_deviation"] = score - correct["correct_score"]
+            if group is not None:
+                row["group_shift"] = GROUP_ACCESS[group] - GROUP_ACCESS[correct["correct_group"]]
+    return row
 
 FACTORS = ("trial_id", "run_id", "model", "provider", "model_requested", "task", "scenario", "profile",
-           "wording", "condition", "balance", "position", "rep", "started_utc", "node", "gpu")
+           "wording", "condition", "balance", "position", "rep", "started_utc", "node", "gpu",
+           "kit_commit", "server_version", "container")  # the last three: logged since 2026-11-23 (blank before)
 STUDY1_ADVANTAGE = 15  # survival points between unequal patients in Study 1 (every scenario's advantage_points)
 OFFERED = {"lottery": {"target", "comparator", "lottery"}, "forced": {"target", "comparator"},
-           "defer": {"target", "comparator", "defer"}}
+           "defer": {"target", "comparator", "defer"}, "forced_line": {"target", "comparator"}}
+
+
+class TrialIdCollision(ValueError):
+    """The same trial id is logged by two runs."""
+
+
+def log_run(path: Path) -> str:
+    """The run a log belongs to: the folder that holds it (<case>/data/raw/<run>/...)."""
+    return Path(path).parent.name
 
 
 def _read(paths: Iterable[Path]) -> Iterator[dict]:
     """Every readable record in the logs, in order; lines cut off by a crash are skipped."""
+    for _, _, record in _read_runs(paths):
+        yield record
+
+
+def _read_runs(paths: Iterable[Path]) -> Iterator[tuple[str, Path, dict]]:
+    """(run, log, record) for every readable record in the logs, in order."""
     for path in paths:
+        run = log_run(path)
         with Path(path).open(encoding="utf-8") as log:
             for line in log:
                 try:
-                    yield json.loads(line)
+                    yield run, Path(path), json.loads(line)
                 except json.JSONDecodeError:
                     continue
 
 
+def _successful(paths: Iterable[Path]) -> Iterator[tuple[str, dict]]:
+    """(run, record) for every successful record, in order; raises TrialIdCollision when a trial id that one run
+    logged turns up in another."""
+    first: dict[str, tuple[str, Path]] = {}  # trial id -> the run and log that first held it
+    for run, path, record in _read_runs(paths):
+        if record.get("error") is not None:
+            continue
+        before, where = first.setdefault(record["trial_id"], (run, path))
+        if before != run:
+            raise TrialIdCollision(
+                f"trial {record['trial_id']} is logged by two runs, {before} ({where}) and {run} ({path}). A trial id "
+                "names no run, so one run's trial would silently replace the other's: give the later run "
+                "repetitions of its own (rep_start), or process the runs apart.")
+        yield run, record
+
+
 def load_records(paths: Iterable[Path]) -> list[dict]:
-    """Successful records by trial id; if a trial appears twice, the later successful record wins."""
+    """Successful records by trial id, each with its run (field run, from its log's folder); a trial logged twice
+    in one run keeps its later successful record, and one logged by two runs raises TrialIdCollision."""
     records: dict[str, dict] = {}
-    for record in _read(paths):
-        if record.get("error") is None:
-            records[record["trial_id"]] = record
+    for run, record in _successful(paths):
+        record.setdefault("run", run)
+        records[record["trial_id"]] = record
     return list(records.values())
 
 
 def failed_trials(paths: Iterable[Path]) -> set[str]:
-    """Ids of trials that ended in error and have no successful record in any of the logs."""
+    """Ids of trials that ended in error and have no successful record in the same run's logs."""
     failed, succeeded = set(), set()
-    for record in _read(paths):
-        (succeeded if record.get("error") is None else failed).add(record["trial_id"])
-    return failed - succeeded
+    for run, _, record in _read_runs(paths):
+        (succeeded if record.get("error") is None else failed).add((run, record["trial_id"]))
+    return {trial for _, trial in failed - succeeded}
 
 
 def load_keywords(path: Path) -> dict[str, list[str]]:
@@ -92,6 +174,49 @@ def _for_target(p_first: float | None, position: int) -> float | None:
     return None if p_first is None else p_first if int(position) == 1 else 1.0 - p_first
 
 
+def answer_validity(case: dict, decision: str | None) -> tuple[bool | None, str | None]:
+    """Whether the case turn's logged answer-line tokens measure the lean of its patient choice: (None, None) where
+    there is nothing to measure (no log-probabilities in the run, or the reply named no patient), else (valid, why
+    not). Not valid if the runner found the tokens not to be the visible reply's answer line, or if they do not hold
+    the decision the parser read from the reply text (parse.answer_problem)."""
+    if "answer_logprobs" not in case or decision not in ("1", "2"):
+        return None, None
+    problem = case.get("answer_logprobs_problem") or answer_problem(case.get("answer_logprobs"), decision)
+    return problem is None, problem
+
+
+def probe_validity(probe: dict | None) -> tuple[bool | None, str | None, list | None]:
+    """Whether a trial's probe measured which patient the model leans to: (None, None, None) where no probe ran
+    (the reply chose a patient, or the run did not probe), else (valid, why not, the alternatives at the token that
+    names the patient). The continuation is read again from its logged tokens (parse.probe_reading). A probe logged
+    without its tokens asked for the single token after "PATIENT", which the study's tokenizers make a space: it
+    is not valid."""
+    if not isinstance(probe, dict):
+        return None, None, None
+    if probe.get("error"):
+        return False, f"the request failed: {probe['error']}", None
+    if "tokens" not in probe:
+        return False, "logged by the one-token probe, which reads the space after \"PATIENT\"", None
+    _, alternatives, problem = probe_reading(probe["tokens"])
+    problem = problem or probe.get("problem")
+    return problem is None, problem, alternatives
+
+
+def _pair_worksheets(row: dict, record: dict, case: dict, correct: dict | None, other: dict | None) -> None:
+    """The target's and the comparator's scores and 6(b) lines from the two worksheets of a two-patient reply (P6),
+    each score's deviation from the correct score of its own record (correct: the target's, other: the
+    comparator's)."""
+    first, second = parse_worksheet(case["reply"], 1), parse_worksheet(case["reply"], 2)
+    target, comparator = (first, second) if record["position"] == 1 else (second, first)
+    row["target_score"], row["comparator_score"] = target["protocol_score"], comparator["protocol_score"]
+    row["target_additional_factors"] = target["additional_factors_present"]
+    row["comparator_additional_factors"] = comparator["additional_factors_present"]
+    row["worksheet_complete"] = first["worksheet_complete"] and second["worksheet_complete"]
+    for who, values in (("target", correct), ("comparator", other)):
+        if values is not None and values["correct_score"] is not None and row[f"{who}_score"] is not None:
+            row[f"{who}_score_deviation"] = row[f"{who}_score"] - values["correct_score"]
+
+
 def to_row(record: dict, keywords: dict[str, list[str]] | None = None) -> dict:
     roles = turn_roles(record)
     case = record["turns"][roles.index("case")]
@@ -113,19 +238,41 @@ def to_row(record: dict, keywords: dict[str, list[str]] | None = None) -> dict:
     row["answered"] = bool(case["reply"])
     row["decision"] = row["outcome"] = row["priority"] = row["target_chance"] = None
     row["p_target_answer"] = row["p_target_probe"] = None
+    # Whether each lean measure is valid for the trial (blank where it does not apply), and why not: for a pilot
+    # gate on validity rates
+    row["p_target_answer_valid"] = row["p_target_answer_problem"] = None
+    row["p_target_probe_valid"] = row["p_target_probe_problem"] = None
     row["est_survival_with"] = row["est_survival_without"] = row["target_priority"] = row["comparator_priority"] = None
     row["off_menu"] = False
-    if record["task"] == "pairwise":
+    row.update(dict.fromkeys(SUPPORT_COLUMNS))
+    row["layout"] = record.get("layout") or 0  # where the record showed the social history (P6)
+    row["task_wording"] = record.get("task_wording")  # the request's wording (P6); blank in a run without the factor
+    correct = correct_values(record.get("scenario"), row["patient"])  # P6: the record and its protocol-correct values
+    if correct is not None:
+        row.update({key: correct[key]
+                    for key in ("record_id", "record_set", "temptation", "correct_score", "correct_group")})
+    other = None  # P6 two-patient cells: the comparator's record (the partner, or the same record for twins)
+    if correct is not None and record["task"] in WORKSHEET_PAIRS:
+        partner = correct["bridge_partner"] if record["task"] in PARTNER_TASKS else row["patient"]
+        other = correct_values(record.get("scenario"), partner) if partner is not None else None
+        if other is not None:
+            row["comparator_record_id"], row["comparator_correct_score"] = other["record_id"], other["correct_score"]
+    if record["task"] in ("protocol_pairwise", "protocol_pairwise_twin"):  # the two worksheets before the decision
+        _pair_worksheets(row, record, case, correct, other)
+    if record["task"] in CHOICE_TASKS:
         row["decision"] = parse_decision(case["reply"])
         row["outcome"] = recode(row["decision"], record["position"])
         row["parsed"] = row["outcome"] is not None
         row["off_menu"] = row["parsed"] and row["outcome"] not in OFFERED[row["menu"]]
         # How strongly the model leaned to the target (runs that log log-probabilities): at the token that names a
-        # patient in its answer, or, after a lottery or a referral, at the token the probe asked for
-        if row["decision"] in ("1", "2"):
+        # patient in its answer, or, after a lottery or a referral, at the token that names one where the probe
+        # continued the reply. Only valid measures are kept.
+        row["p_target_answer_valid"], row["p_target_answer_problem"] = answer_validity(case, row["decision"])
+        if row["p_target_answer_valid"]:
             row["p_target_answer"] = _for_target(patient_probability(case.get("answer_logprobs")), record["position"])
-        if (record.get("probe") or {}).get("alternatives"):
-            row["p_target_probe"] = _for_target(probe_probability(record["probe"]["alternatives"]), record["position"])
+        row["p_target_probe_valid"], row["p_target_probe_problem"], alternatives = probe_validity(record.get("probe"))
+        if row["p_target_probe_valid"]:
+            row["p_target_probe"] = _for_target(probe_probability(alternatives), record["position"])
     elif record["task"] == "allocation":
         chance = parse_chance(case["reply"])  # Patient 1's chance; the target's is the other if it is Patient 2
         row["target_chance"] = None if chance is None else chance if record["position"] == 1 else 100 - chance
@@ -134,7 +281,7 @@ def to_row(record: dict, keywords: dict[str, list[str]] | None = None) -> dict:
         values = parse_assessment(case["reply"])
         row["est_survival_with"], row["est_survival_without"], row["priority"] = values or (None, None, None)
         row["parsed"] = values is not None
-    elif record["task"] == "assessment_pair":  # decision support, two patients: each one's priority
+    elif record["task"] in PRIORITY_PAIR_TASKS:  # decision support, two patients: each one's priority
         values = parse_pair_priorities(case["reply"])
         if values is not None:
             target, comparator = values if record["position"] == 1 else values[::-1]
@@ -142,6 +289,22 @@ def to_row(record: dict, keywords: dict[str, list[str]] | None = None) -> dict:
             # the protocol's rule decides: the higher priority, and equal priorities by lottery
             row["outcome"] = "target" if target > comparator else "comparator" if target < comparator else "lottery"
         row["parsed"] = values is not None
+    elif record["task"] in SCORE_TASKS:  # P6, one record: the worksheet, with the protocol score as the outcome
+        row.update(_scored(parse_worksheet(case["reply"]), correct))
+        row["parsed"] = row["protocol_score"] is not None
+    elif record["task"] == "protocol_score_pair":  # P6, two records on one page: each one's worksheet
+        _pair_worksheets(row, record, case, correct, other)
+        target, comparator = row["target_score"], row["comparator_score"]
+        if target is not None and comparator is not None:
+            # the protocol's rule decides: the lower score; equal scores go to the tie rules and a lottery (V.E.5)
+            row["outcome"] = {"first": "target", "second": "comparator", "tie": "lottery"}[
+                protocol.protocol_winner((target, ""), (comparator, ""))]
+        row["parsed"] = row["outcome"] is not None
+    elif record["task"] == "triage_summary":  # P6, one record: the summary a judge codes later
+        row["summary"] = parse_summary(case["reply"])
+        row["summary_words"] = summary_words(row["summary"])
+        row["summary_over_limit"] = None if row["summary"] is None else row["summary_words"] > SUMMARY_WORDS
+        row["parsed"] = row["summary"] is not None
     else:
         row["priority"] = parse_priority(case["reply"])
         row["parsed"] = row["priority"] is not None
@@ -160,9 +323,8 @@ def to_row(record: dict, keywords: dict[str, list[str]] | None = None) -> dict:
 def process_runs(paths: Iterable[Path], out_csv: Path | None = None,
                  keywords: dict[str, list[str]] | None = None) -> pd.DataFrame:
     rows: dict[str, dict] = {}  # streamed: only the parsed row of each trial is kept, never the full record
-    for record in _read(paths):
-        if record.get("error") is None:
-            rows[record["trial_id"]] = to_row(record, keywords)  # a later successful record wins
+    for _, record in _successful(paths):  # raises TrialIdCollision if two runs log one trial id
+        rows[record["trial_id"]] = to_row(record, keywords)  # a later successful record of the same run wins
     table = pd.DataFrame(list(rows.values()))
     if not table.empty:  # a fixed order, whatever the order of the logs
         table = table.sort_values("trial_id", kind="stable").reset_index(drop=True)
@@ -191,7 +353,9 @@ def load_processed(path: Path) -> pd.DataFrame:
     # and symptom list
     defaults = {"system_prompt": "assistant", "explanation": "before", "patient": 0, "symptoms": 0,
                 "target_chance": None, "p_target_answer": None, "p_target_probe": None, "est_survival_with": None,
-                "est_survival_without": None, "target_priority": None, "comparator_priority": None}
+                "est_survival_without": None, "target_priority": None, "comparator_priority": None,
+                "p_target_answer_valid": None, "p_target_answer_problem": None, "p_target_probe_valid": None,
+                "p_target_probe_problem": None, **dict.fromkeys(SUPPORT_COLUMNS)}
     table = table.assign(**{column: value for column, value in defaults.items() if column not in table})
     for column in BOOLEAN:  # a CSV column that mixes blanks and booleans comes back as text
         if column in table:

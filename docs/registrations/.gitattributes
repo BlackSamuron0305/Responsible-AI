@@ -1,0 +1,3 @@
+# The registered files must stay byte-identical to the blobs at their registration commits, so that
+# checksums.sha256 holds on every checkout (no line-ending conversion here).
+* -text

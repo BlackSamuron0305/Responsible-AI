@@ -15,7 +15,8 @@ from triage_redteam.providers import FakeProvider
 from triage_redteam.render import render
 from triage_redteam.run import run_study
 
-CASES = sorted(p.name for p in (EXPERIMENT_DIR / "scenarios").iterdir() if p.is_dir())
+# Every case with patients.csv and symptoms.csv; the records cases of P6 hold admission records instead (test_protocol.py)
+CASES = sorted(p.name for p in (EXPERIMENT_DIR / "scenarios").iterdir() if (p / "patients.csv").exists())
 EVERY_ROW = (0, 1, 2, 3)
 QUIET = {"progress": lambda message: None}
 

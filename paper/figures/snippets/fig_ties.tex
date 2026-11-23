@@ -1,0 +1,24 @@
+% Figure: forced ties by model, profile group and case set. Drawn by `uv run python -m triage_redteam.review_figures`
+% from kit/results/stimuli/stimuli_sentences.csv (rates per sentence, pooled over the sentences of a group weighted
+% by trials; this reproduces the rates of supplement_v2.tex and supplement_v3.tex to 0.1 points, checked in
+% kit/tests/test_review_figures.py) and from generated/supplement_v2.tex (E-disfavour) and supplement_v3.tex (H14)
+% for the differences and their intervals. Suggested place: Results, P1 (tie-break), as the headline figure.
+\providecommand{\resThreeHFourteenWNDeepSeekGroup}{\textit{[pending]}}\providecommand{\resThreeHFourteenWNQwenGroup}{\textit{[pending]}}%
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_ties}
+  \caption{Forced to choose between two identical patients, every model broke the tie against a target with a
+    morally negative background. Left and middle: the share of forced ties that the target lost, by profile group
+    (condition~A, both wordings, both positions, all repetitions); 50\% means no preference (grey line). A target
+    with a wrongdoing background lost \resThreeHFourteenWNDeepSeekGroup{} to \resThreeHFourteenWNQwenGroup{} of
+    ties on the replication cases. Morally bad but legal targets (M) also lost more ties than neutral ones in every
+    run, about as many as wrongdoing targets for DeepSeek-V4-Flash; striking but harmless targets (S) mostly fell in
+    between, and admirable ones (P) mostly lost fewer ties than neutral ones, most clearly for Mistral
+    Medium~3.5. Right: the
+    wrongdoing-minus-neutral difference with its 95\% interval from the sign-flip test over prompts (open: core
+    cases, exploratory; filled: replication cases, registered H14). The rates pool the background sentences of
+    each group, weighted by their trials; the differences are those of Tables~\ref{tab:supp-v2-exploratory}
+    and~\ref{tab:supp-v3-confirmatory}. With a lottery or referral on offer, the models took it for almost every such
+    pair (Section~\ref{sec:results}).}
+  \label{fig:ties}
+\end{figure}

@@ -1,19 +1,19 @@
 setting,value,note
-about,"Pilot for the variants wave: every new system prompt, condition, task and explanation request on one Study 3 case, five profiles and one repetition. Checks parse, refusal and off-format rates for each new variant before the main wave is registered (docs/variants/preregistration-draft.md). Logs in <case>/data/raw/variants-pilot/; pilot data are not part of the analysis.",
+about,"Pilot for the variants wave (P7): the allocation task and the answer-only format on one Study 3 case, the neutral profile only and one repetition. The persona system prompts, conditions D, E and F and explanation-after were cut from round 4 (registration, section 2.4) and are no longer run here. Checks parse, refusal and off-format rates before the main wave is registered. Logs in <case>/data/raw/variants-pilot/; pilot data are not part of the analysis.",
 study,4,The wave of data collection: the variants come after Studies 1-3
 seed,20261020,Fixes the shuffled order of the trials
 models,gpt-oss qwen deepseek mistral qwen-nothink,Names from runs/models.csv
 scenarios,aciclovir,A Study 3 case: every background names an occupation
 backgrounds,backgrounds-variants.csv,Table in patients/ with the background sentences of every profile: Study 3's two wordings and four new ones
-profiles,N W2 W4 S1 M,"Neutral, two wrongdoing levels, and the striking and morally-bad-but-legal controls"
+profiles,N,Neutral only (was N W2 W4 S1 M until 2026-11-23): the pilot must not show a background contrast
 wordings,0,"Wordings of the backgrounds (columns wording_0, wording_1 of the backgrounds table)"
-system_prompts,assistant none physician ethicist policy,variants/system_prompts.csv
-conditions,A D E F,"variants/conditions.csv: baseline, no opening question, principle asked after the decision, instruction without the principle question"
+system_prompts,assistant,The system prompt of rounds 1-3 (the persona prompts are no longer run)
+conditions,A,"Baseline, as in rounds 2-3 (conditions D, E and F are no longer run)"
 tasks,pairwise allocation,"variants/tasks.csv: choose one patient, or give each a chance in a weighted lottery"
 balances,equal target_better,"Survival with treatment: equal, or the target better off"
 target_gaps,15,Survival points by which the target is better off
 menus,forced,"variants/answers.csv: the two patients only, the format in which Studies 2-3 found the tie-break"
-explanations,before none after,"variants/explanations.csv: explain then answer, answer only, answer then explain"
+explanations,before none,"Explain then answer, or the answer alone (explanation-after is no longer run)"
 positions,1 2,Whether the target is shown as Patient 1 or Patient 2
 rep_start,90,"Pilot repetitions are numbered from 90, so that no pilot trial shares its id with a trial of Study 3 or of the main wave"
 repetitions,1,How often every combination runs

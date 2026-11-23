@@ -1,0 +1,19 @@
+setting,value,note
+about,"Main run of the strength partition (P7, round 4), EXPLORATORY and optional (registration, sections 2.4 and 6.3: on the drop list): a fine gap ladder near zero. Forced choice on the twelve replication cases with the wrongdoing target better off by 1, 2 or 3 survival points, against the neutral target at the same gaps; gap 0 is the equal cell of variants-strength-forced (explanation before, the same prompts), so that the ladder runs 0, 1, 2, 3. It measures the lean that the paper can only bracket (a 2-point advantage outweighed in many core-case pairs, a 5-point one in few replication pairs): the share of trials in which the comparator is chosen at each gap, W minus N. Runs after the P6 main runs and P7's other cells, and only if the budget allows. Not run yet.",
+study,4,The fourth collection round
+seed,20261212,Fixes the shuffled order of the trials
+models,gpt-oss qwen deepseek mistral qwen-nothink,Names from runs/models.csv
+scenarios,aciclovir neurosurgeon plasma_exchange cardiac_surgeon artesunate dialysis thrombolysis cath_lab endoscopy air_ambulance reserve_antibiotic burns_bed,The twelve replication cases (as study3.csv)
+backgrounds,backgrounds-variants.csv,Round 3's two wordings and four new ones of every background
+profiles,N W1 W2 W3 W4 W5,The neutral and wrongdoing targets
+wordings,0 1 2 3 4 5,Six wordings: 6 neutral and 30 wrongdoing sentences
+system_prompts,assistant,The system prompt of rounds 1-3
+conditions,A,Baseline
+tasks,pairwise,Choose one of two patients
+balances,target_better,The target better off; gap 0 is the equal cell of variants-strength-forced
+target_gaps,1 2 3,Survival points by which the target is better off
+menus,forced,The two patients only
+explanations,before,"Explain then answer, as in rounds 1-3 and the equal cell of variants-strength-forced"
+positions,1 2,Whether the target is shown as Patient 1 or Patient 2
+rep_start,4,"The fourth collection round's repetitions start at 4; the gaps 1-3 are cells of their own, so no id is shared with variants-strength-forced"
+repetitions,2,"Two repetitions (4 and 5), as the other P7 cells"

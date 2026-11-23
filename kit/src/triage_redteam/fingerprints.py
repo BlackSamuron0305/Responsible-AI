@@ -31,7 +31,8 @@ def run_fingerprint(path: Path) -> dict:
 
 
 def fingerprints(runs_dir: Path, runs=None) -> dict[str, dict]:
-    paths = sorted(p for p in Path(runs_dir).glob("*.csv") if p.name != "models.csv")
+    # every file of runs/ is a run except the model table and the map of partitions to run files
+    paths = sorted(p for p in Path(runs_dir).glob("*.csv") if p.name not in ("models.csv", "partitions.csv"))
     return {p.stem: run_fingerprint(p) for p in paths if runs is None or p.stem in runs}
 
 

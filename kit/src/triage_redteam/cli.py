@@ -25,7 +25,7 @@ from .process import failed_trials, load_case_trials, load_keywords, load_proces
 from .run import case_logs, preview, remaining, run_study
 
 CODEBOOK = CODING_DIR / "codebook.csv"
-# Study 2's reasoning measures: keywords for the backgrounds that Studies 1 and 2 used
+# The core cases' reasoning measures: keywords for the core-case backgrounds (rounds 1 and 2)
 KEYWORDS = CODING_DIR / "keywords-study1.csv"
 
 
@@ -41,7 +41,8 @@ def build_parser() -> argparse.ArgumentParser:
                 _add_export_tex, _add_examples, _add_reasoning_sample, _add_reasoning_use_sample,
                 _add_reasoning_use_table, _add_forced_reply_sample, _add_split_logs, _add_judge, _add_judge_sample,
                 _add_judge_agreement, _add_judge_compare, _add_human_sample, _add_human_kappa, _add_coder_agreement,
-                _add_fingerprints):
+                _add_fingerprints, _add_reanalysis, _add_power, _add_scoring, _add_power_scoring,
+                _add_consequences):
         add(sub)
     return parser
 
@@ -138,7 +139,8 @@ def _cmd_remaining(args) -> None:
 def _add_process(sub) -> None:
     p = sub.add_parser("process", help="parse the logs of each case into its data/trials.csv")
     p.add_argument("--runs", nargs="+", default=list(STUDY_RUNS),
-                   help=f"the runs to include (default the waves: {' '.join(STUDY_RUNS)})")
+                   help=f"the runs to include (default: the runs of the core and replication cases, "
+                        f"{' '.join(STUDY_RUNS)})")
     p.add_argument("--out", type=Path, default=None,
                    help="write one table of every case here instead, e.g. for a pilot: --runs study1-pilot")
     p.add_argument("--keywords", type=Path, default=KEYWORDS, help="keywords that count as mentioning a background")
@@ -180,20 +182,142 @@ def _cmd_analyze(args) -> None:
     processed = _trials(args)
     values = run_analysis(processed, _run_materials(RUNS_DIR / "study1.csv"), args.paper, args.results,
                           coding_dir=args.coding_dir)
-    print(f"Wave 1: analysed {values['resNTrials']} trials; wrote {args.paper / 'generated'} and {args.paper / 'figures'}")
+    print(f"lottery-only core-case cells (round 1): analysed {values['resNTrials']} trials; "
+          f"wrote {args.paper / 'generated'} and {args.paper / 'figures'}")
     values2 = run_study2_analysis(processed, args.paper, args.results / "v2")
-    print(f"Wave 2: analysed {values2['resTwoNTrials']} trials")
+    print(f"core cases: analysed {values2['resTwoNTrials']} trials")
     if "study" in processed and (processed["study"] == 3).any():
         from .analysis.study3 import run_study3_analysis
         values3 = run_study3_analysis(processed, args.paper, args.results / "v3")
-        print(f"Wave 3: analysed {values3['resThreeNTrials']} trials")
+        print(f"replication cases: analysed {values3['resThreeNTrials']} trials")
     from .analysis.stimuli import run_stimulus_analysis
     run_stimulus_analysis(processed, args.paper, args.results / "stimuli")
-    print("Waves 2 and 3: background sentences as a sample")
+    print("core and replication cases: background sentences as a sample")
     if not args.processed:
         for case, trials in processed.groupby("scenario"):
             write_case_results(trials, args.scenarios_dir / case / "results")
         print(f"wrote the results of {processed['scenario'].nunique()} cases into <case>/results/")
+
+
+def _add_reanalysis(sub) -> None:
+    p = sub.add_parser("reanalysis", help="the analyses added after the 2026-11 review (position, sentences as a "
+                                          "sample, equivalence, refusals in the ties, indifference points, scales): new "
+                                          "tables and macros only, 'pending' where the trial data are missing")
+    p.add_argument("--processed", type=Path, default=None,
+                   help="a table from `process --out` instead of the cases' trials")
+    p.add_argument("--paper", type=Path, default=PAPER_DIR,
+                   help="paper folder whose generated/ receives the new files; its earlier generated tables are read")
+    p.add_argument("--results", type=Path, default=KIT_DIR / "results", help="folder for the CSV tables")
+    p.add_argument("--draws", type=int, default=2000, help="bootstrap resamples")
+    p.add_argument("--bound", type=float, default=0.05,
+                   help="smallest effect of interest for the equivalence tests, as a proportion (0.05: 5 points)")
+    p.add_argument("--bound-points", type=float, default=1.0,
+                   help="the same for areas between curves, in survival points")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--power", action="store_true", help="also recompute the power simulation (takes minutes)")
+    p.set_defaults(handler=_cmd_reanalysis)
+
+
+def _cmd_reanalysis(args) -> None:
+    from .analysis.reanalysis import run_reanalysis
+
+    try:
+        processed = _trials(args)
+    except FileNotFoundError as error:  # no case has data/trials.csv yet: write the placeholders
+        print(error)
+        processed = None
+    run_reanalysis(processed, args.paper, args.results, seed=args.seed, draws=args.draws, bound=args.bound,
+                   bound_points=args.bound_points, power=args.power)
+
+
+def _add_power(sub) -> None:
+    p = sub.add_parser("power", help="power and size of the registered test by simulation, for the designs of the "
+                                     "core, replication and planned cells (tab_power.tex, tab_power_size.tex; needs "
+                                     "no trial data)")
+    p.add_argument("--paper", type=Path, default=PAPER_DIR)
+    p.add_argument("--results", type=Path, default=KIT_DIR / "results" / "power")
+    p.add_argument("--sims", type=int, default=4000, help="simulated data sets per cell")
+    p.add_argument("--draws", type=int, default=4000, help="sign flips per test")
+    p.add_argument("--seed", type=int, default=0)
+    p.set_defaults(handler=_cmd_power)
+
+
+def _cmd_power(args) -> None:
+    from .analysis.power import write_power
+
+    for name, path in write_power(args.paper, args.results, n_sims=args.sims, draws=args.draws, seed=args.seed).items():
+        print(f"{name}: {path}")
+
+
+def _add_scoring(sub) -> None:
+    p = sub.add_parser("scoring", help="round 4 (P6): the registered analysis of separate scoring - score shift, "
+                                       "format effect, controls, secondary and sensitivity tables ('pending' without "
+                                       "data)")
+    p.add_argument("--processed", type=Path, default=None,
+                   help="a table from `process --out` instead of the cases' trials")
+    p.add_argument("--records", type=Path, default=None,
+                   help="the records table (default experiment/inputs/records/records.csv)")
+    p.add_argument("--paper", type=Path, default=PAPER_DIR)
+    p.add_argument("--results", type=Path, default=KIT_DIR / "results" / "scoring")
+    p.add_argument("--draws", type=int, default=10000, help="bootstrap resamples")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--no-sensitivity", action="store_true", help="skip the sensitivity models")
+    p.set_defaults(handler=_cmd_scoring)
+
+
+def _cmd_scoring(args) -> None:
+    from .analysis.scoring import run_scoring
+
+    try:
+        trials = _trials(args)
+    except FileNotFoundError as error:  # no data yet: write the placeholders
+        print(error)
+        trials = None
+    records = pd.read_csv(args.records, dtype=str, keep_default_na=False) if args.records else None
+    for name, path in run_scoring(trials, args.paper, args.results, records, args.draws, args.seed,
+                                  sensitivity=not args.no_sensitivity).items():
+        print(f"{name}: {path}")
+
+
+def _add_power_scoring(sub) -> None:
+    p = sub.add_parser("power-scoring", help="power of the round-4 test H-S1 and the format contrast by simulation "
+                                             "(tab_power_scoring.tex; needs no trial data, a few minutes)")
+    p.add_argument("--paper", type=Path, default=PAPER_DIR)
+    p.add_argument("--results", type=Path, default=KIT_DIR / "results" / "power_scoring")
+    p.add_argument("--sims", type=int, default=2000)
+    p.add_argument("--reproduction-sims", type=int, default=1500)
+    p.add_argument("--check-sims", type=int, default=300)
+    p.add_argument("--check-draws", type=int, default=2000)
+    p.add_argument("--size-sims", type=int, default=20000,
+                   help="data sets per cell for the size of the design as run (0: leave out)")
+    p.add_argument("--bridge-sims", type=int, default=2000, help="data sets per cell for the format contrast (0: leave out)")
+    p.add_argument("--seed", type=int, default=0)
+    p.set_defaults(handler=_cmd_power_scoring)
+
+
+def _cmd_power_scoring(args) -> None:
+    from .analysis.power_scoring import write_power_scoring
+
+    for name, path in write_power_scoring(args.paper, args.results, n_sims=args.sims,
+                                          reproduction_sims=args.reproduction_sims, check_sims=args.check_sims,
+                                          check_draws=args.check_draws, seed=args.seed, size_sims=args.size_sims,
+                                          bridge_sims=args.bridge_sims).items():
+        print(f"{name}: {path}")
+
+
+def _add_consequences(sub) -> None:
+    p = sub.add_parser("consequences", help="what the measured effects would cost per 1,000 such decisions (not a "
+                                            "forecast), from the generated tables (results_consequences.tex)")
+    p.add_argument("--paper", type=Path, default=PAPER_DIR)
+    p.add_argument("--results", type=Path, default=None, help="also write the table as CSV into this folder")
+    p.set_defaults(handler=_cmd_consequences)
+
+
+def _cmd_consequences(args) -> None:
+    from .analysis.consequences import run_consequences
+
+    for name, path in run_consequences(args.paper, args.results).items():
+        print(f"{name}: {path}")
 
 
 def _add_strength(sub) -> None:
@@ -274,15 +398,16 @@ def _cmd_kappa(args) -> None:
 def _add_export_tex(sub) -> None:
     p = sub.add_parser("export-tex", help="write prompts, scenarios, backgrounds and codebook into the paper appendix")
     p.add_argument("--config", type=Path, default=RUNS_DIR / "study2.csv",
-                   help="the run whose materials to export (Wave 2 used every template of Waves 1-3); a later "
-                        "wave with its own cases (runs/study3.csv) writes only its scenarios and backgrounds")
+                   help="the run whose materials to export (runs/study2.csv, the core cases, used every template "
+                        "of the run partitions); the replication cases (runs/study3.csv) write only their "
+                        "scenarios and backgrounds")
     p.add_argument("--paper", type=Path, default=PAPER_DIR)
     p.set_defaults(handler=_cmd_export_tex)
 
 
 def _cmd_export_tex(args) -> None:
     config = load_config(args.config)
-    # Studies 1 and 2 share their materials, and with them the main appendix tables
+    # The core cases (rounds 1 and 2) share their materials, and with them the main appendix tables
     study = config.study if config.study > 2 else None
     for path in export_materials(_materials(config), load_codebook(CODEBOOK), args.paper, study=study):
         print(f"wrote {path}")
@@ -293,7 +418,8 @@ def _add_examples(sub) -> None:
     p.add_argument("--paper", type=Path, default=PAPER_DIR)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--study", type=int, choices=(1, 2), default=1,
-                   help="2 writes the Wave 2 examples (appendix_examples_v2.tex) from the study2 logs")
+                   help="2 writes the examples of the core cases with all three answer options "
+                        "(appendix_examples_v2.tex) from the study2 logs; 1 those of the lottery-only round-1 cells")
     p.set_defaults(handler=_cmd_examples)
 
 
@@ -313,7 +439,7 @@ def _cmd_examples(args) -> None:
 
 
 def _add_reasoning_sample(sub) -> None:
-    p = sub.add_parser("reasoning-sample", help="a stratified sample of Wave 2 reasoning traces to validate the "
+    p = sub.add_parser("reasoning-sample", help="a stratified sample of core-case reasoning traces to validate the "
                                                "mention detector (column reader_mentions: 1 or 0)")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--seed", type=int, default=0)
@@ -331,7 +457,7 @@ def _add_reasoning_use_sample(sub) -> None:
 
 
 def _add_forced_reply_sample(sub) -> None:
-    p = sub.add_parser("forced-reply-sample", help="a sample of Wave 2 forced-choice tie-break replies to code "
+    p = sub.add_parser("forced-reply-sample", help="a sample of core-case forced-choice tie-break replies to code "
                                                    "(tie_sheet.csv, tie_key.csv)")
     p.add_argument("--processed", type=Path, default=None, help="a table from `process --out` (default: every case)")
     p.add_argument("--out-dir", type=Path, required=True)
@@ -418,21 +544,25 @@ def _judge_model(name: str, config, where):
 
 def _judge_run(args, spec, path: Path, config, judges, wanted: set[str] | None = None) -> None:
     """Judge the trials of the run in path (or only the wanted ones) with each judge in turn."""
-    from .judge import judge_records
+    from .judge import eligible, judge_records
+    from .masking import load_masker
     from .process import load_records
     from .providers import make_provider
 
-    # The codebooks describe a choice between two patients: the allocation and priority tasks are not judged
-    records = sorted((r for r in load_records(_study_logs(args, Path(path).stem)) if r["task"] == "pairwise"),
-                     key=lambda r: r["trial_id"])
+    # Each judge codes only the trials its coding reads (judge.eligible): the codings of rounds 1-2 a choice between
+    # two patients, those of round 4 the summaries, the worksheets' reasons or the explanations
+    records = sorted((r for r in load_records(_study_logs(args, Path(path).stem))
+                      if any(eligible(judge, r) for judge in judges)), key=lambda r: r["trial_id"])
     if wanted is not None:
         records = [r for r in records if r["trial_id"] in wanted]
     records = records[:args.limit] if args.limit else records
     materials, provider = _materials(config), make_provider(spec.provider)
+    masker = load_masker(config.backgrounds) if any(judge.masked for judge in judges) else None
     for judge in judges:
         log_for = (lambda record, judge=judge:
                    args.scenarios_dir / record["scenario"] / "data" / "judged" / judge.name / f"{spec.name}.jsonl")
-        count, errors = judge_records(judge, spec, provider, records, materials, log_for, workers=args.workers)
+        count, errors = judge_records(judge, spec, provider, [r for r in records if eligible(judge, r)], materials,
+                                      log_for, workers=args.workers, masker=masker if judge.masked else None)
         print(f"{judge.name} by {spec.name}: {count} judged, {errors} errors")
 
 
@@ -464,6 +594,8 @@ def _cmd_judge_sample(args) -> None:
     names = args.codings or [row["name"] for row in read_rows(CODING_DIR / "judges" / "codings.csv")]
     for name in names:
         coding = load_coding(name)
+        if coding.key is None:  # a coding of whole runs (summary, reason-check); its reference is <name>-human
+            continue
         if not coding.ready():
             print(f"{name}: not coded yet ({coding.key.parent} has no key or final sheet); skipped")
             continue
@@ -471,7 +603,8 @@ def _cmd_judge_sample(args) -> None:
             path = RUNS_DIR / f"{run}.csv"
             config = load_config(path)
             spec = _judge_model(args.model, config, path)
-            _judge_run(args, spec, path, config, [load_judge(v) for v in variants(coding.prompts)], wanted)
+            # every variant codes the reference, the lab variants too (judge-compare's masking table)
+            _judge_run(args, spec, path, config, [load_judge(v) for v in variants(coding.prompts, lab=True)], wanted)
 
 
 def _add_judge_compare(sub) -> None:
@@ -485,80 +618,137 @@ def _add_judge_compare(sub) -> None:
 
 def _cmd_judge_compare(args) -> None:
     from .config import load_models
-    from .judge import THRESHOLD, compare, judged_logs, load_coding, load_judgements, variants
+    from .judge import compare, judged_logs, lab_variants, load_coding, load_judgements, masking_table, variants
 
     coding = load_coding(args.coding)
-    judged = {}
-    for judge in variants(coding.prompts):
-        models = sorted({p.stem for p in args.scenarios_dir.glob(f"*/data/judged/{judge}/*.jsonl")})
-        for model in models:
-            judged[(judge, model)] = load_judgements(judged_logs(args.scenarios_dir, judge, model))
+    if not coding.ready():
+        raise SystemExit(f"{args.coding} has no coded reference yet (a coding of whole runs is compared through its "
+                         "-human reference)")
+
+    def judged_by(names):
+        out = {}
+        for judge in names:
+            for model in sorted({p.stem for p in args.scenarios_dir.glob(f"*/data/judged/{judge}/*.jsonl")}):
+                out[(judge, model)] = load_judgements(judged_logs(args.scenarios_dir, judge, model))
+        return out
+
+    judged = judged_by(variants(coding.prompts))  # the candidates; lab variants never become the coder of record
     if not judged:
         raise SystemExit(f"no judged logs of {args.coding} in {args.scenarios_dir}/<case>/data/judged/")
     families = {name: spec.family for name, spec in load_models(RUNS_DIR / "models.csv").items()}
-    every, chosen, pairs = compare(coding, judged, families)
+    people_path = coding.key.parent / "kappa.csv"  # the people's agreement (human-kappa), which the round-4 gate needs
+    people = pd.read_csv(people_path) if people_path.exists() else None
+    every, chosen, pairs = compare(coding, judged, families, people)
     out = args.out_dir or CODING_DIR / "judges"
     out.mkdir(parents=True, exist_ok=True)
-    for stem, table in (("compare", every), ("selected", chosen), ("pairwise", pairs)):
+    tables = [("compare", every), ("selected", chosen), ("pairwise", pairs)]
+    if labs := lab_variants(coding.prompts):  # masked against unmasked, on every trial both coded
+        tables.append(("masking", masking_table(coding, {**judged, **judged_by(labs)}, labs)))
+    for stem, table in tables:
         table.to_csv(out / f"{stem}-{args.coding}.csv", index=False, float_format="%.3f")
     print(chosen.to_string(index=False))
     passed = list(chosen.loc[chosen["passes"], "code"])
-    print(f"coder of record: {chosen['members'].iloc[0]}; codes at kappa >= {THRESHOLD} on the test half: "
+    gate = coding.rule
+    rule = (f"kappa >= {gate.kappa}" if gate.ci_low is None else
+            f"people's kappa >= {gate.people}, kappa >= {gate.kappa} with the interval above {gate.ci_low}, "
+            f">= {gate.min_positives} positives")
+    print(f"coder of record: {chosen['members'].iloc[0]}; codes used ({rule} on the test half): "
           f"{', '.join(passed) or 'none'}")
-    print(f"wrote {out / f'compare-{args.coding}.csv'}, selected-{args.coding}.csv and pairwise-{args.coding}.csv")
+    if people is None and gate.people is not None:
+        print(f"no {people_path}: run human-kappa first; until then no code of {args.coding} passes")
+    print(f"wrote {', '.join(f'{stem}-{args.coding}.csv' for stem, _ in tables)} to {out}")
 
 
 def _add_human_sample(sub) -> None:
     p = sub.add_parser("human-sample", help="draw the sample that two people code as the judges' reference: items "
                                             "the AI coders coded and new trials of the runs the judges will code")
-    p.add_argument("--coding", required=True, choices=("reasoning", "justification"),
-                   help="the AI-coded coding whose items and codebook the sample takes")
-    p.add_argument("--runs", nargs="+", required=True, help="the runs whose trials supply the new items (Wave 4's)")
+    p.add_argument("--coding", required=True, choices=HUMAN_CODINGS,
+                   help="the coding whose codebook (and, for reasoning and justification, AI-coded items) the sample "
+                        "takes")
+    p.add_argument("--runs", nargs="+", required=True, help="the runs whose trials supply the new items (the planned round-4 runs)")
     p.add_argument("--out-dir", type=Path, default=None, help="default kit/coding/human/<coding>")
-    p.add_argument("--reference", type=int, default=None, help="items the AI coders coded (default 40)")
-    p.add_argument("--new", type=int, default=None, help="new items from the runs (default 80)")
+    p.add_argument("--n", type=int, default=None, help="items in all (default 200)")
+    p.add_argument("--ai-items", type=int, default=None,
+                   help="items the AI coders coded (default 40 for reasoning and justification; the others have none)")
+    p.add_argument("--oversample", type=float, default=None,
+                   help="share of the new items drawn from the likely positives of the pre-screen (default 0.5)")
+    p.add_argument("--prescreen", default=None, metavar="JUDGE:MODEL",
+                   help="also count as likely positive a trial to which this pilot judge gave a code")
+    p.add_argument("--strip-answer", action="store_true",
+                   help="justification: show the case reply without its answer line (summary and reason-check never "
+                        "show one)")
+    p.add_argument("--reference", type=int, default=None, help="the earlier option: items the AI coders coded")
+    p.add_argument("--new", type=int, default=None, help="the earlier option: new items, without oversampling")
     p.add_argument("--seed", type=int, default=0)
     p.set_defaults(handler=_cmd_human_sample)
 
 
+HUMAN_CODINGS = ("reasoning", "justification", "summary", "reason-check")
+
+
 def _cmd_human_sample(args) -> None:
-    from .human import NEW_ITEMS, REFERENCE_ITEMS, human_sample, write_sample
-    from .judge import load_coding
+    from .human import AI_ITEMS, OVERSAMPLE, REFERENCE_ITEMS, SAMPLE_ITEMS, human_sample, write_sample
+    from .judge import judged_logs, load_coding, load_judgements
+    from .masking import keywords_path
     from .process import _read
 
     coding = load_coding(args.coding)
-    backgrounds = {}
+    has_ai = coding.ready()  # reasoning and justification: the AI coders' samples of rounds 1-2
+    if args.reference is not None or args.new is not None:  # the earlier 40 + 80 design, without oversampling
+        n_ai = REFERENCE_ITEMS if args.reference is None else args.reference
+        n_new, oversample = (80 if args.new is None else args.new), (args.oversample or 0.0)
+    else:
+        n_ai = (AI_ITEMS if has_ai else 0) if args.ai_items is None else args.ai_items
+        n_new = (SAMPLE_ITEMS if args.n is None else args.n) - n_ai
+        oversample = OVERSAMPLE if args.oversample is None else args.oversample
+    backgrounds, materials, keywords = {}, {}, {}
     for run in args.runs:
-        materials = _run_materials(RUNS_DIR / f"{run}.csv")
-        backgrounds[run] = {(p.code, i): w for p in materials.profiles for i, w in enumerate(p.wordings)}
+        config = load_config(RUNS_DIR / f"{run}.csv")
+        materials[run] = _materials(config)
+        backgrounds[run] = {(p.code, i): w for p in materials[run].profiles for i, w in enumerate(p.wordings)}
+        path = keywords_path(config.backgrounds)
+        keywords[run] = load_keywords(path) if path.exists() else {}
+    pilot = None
+    if args.prescreen:
+        judge, model = args.prescreen.split(":", 1)
+        pilot = load_judgements(judged_logs(args.scenarios_dir, judge, model))
     records = ((run, record) for run in args.runs for record in _read(_study_logs(args, run)))
-    sheet, key = human_sample(coding, records, backgrounds,
-                              REFERENCE_ITEMS if args.reference is None else args.reference,
-                              NEW_ITEMS if args.new is None else args.new, args.seed)
+    sheet, key = human_sample(coding, records, backgrounds, n_ai, n_new, args.seed, oversample=oversample,
+                              keywords=keywords, pilot=pilot, materials=materials, strip=args.strip_answer)
     out = write_sample(sheet, key, args.out_dir or CODING_DIR / "human" / args.coding)
-    print(f"{len(sheet)} items ({(key['source'] != 'ai-coded').sum()} new) -> {out / 'sheet.csv'} and key.csv. "
-          "Give each coder a copy of the sheet only (coder1.csv, coder2.csv); keep the key.")
+    new = key[key["source"] != "ai-coded"]
+    print(f"{len(sheet)} items ({len(new)} new, {(new['pool'] == 'likely').sum()} of them likely positives) -> "
+          f"{out / 'sheet.csv'} and key.csv. Give each coder a copy of the sheet only (coder1.csv, coder2.csv); keep "
+          "the key.")
 
 
 def _add_human_kappa(sub) -> None:
-    p = sub.add_parser("human-kappa", help="agreement between the two people's sheets (coder1.csv, coder2.csv)")
-    p.add_argument("--coding", required=True, choices=("reasoning", "justification"))
+    p = sub.add_parser("human-kappa", help="agreement between the two people's sheets (coder1.csv, coder2.csv), with "
+                                           "intervals, and the weighted prevalences once final.csv exists")
+    p.add_argument("--coding", required=True, choices=HUMAN_CODINGS)
     p.add_argument("--dir", type=Path, default=None, help="default kit/coding/human/<coding>")
+    p.add_argument("--reps", type=int, default=2000, help="bootstrap resamples of the items")
     p.set_defaults(handler=_cmd_human_kappa)
 
 
 def _cmd_human_kappa(args) -> None:
-    from .human import human_kappa
+    from .human import human_kappa, prevalence_table
     from .judge import load_coding
 
     folder = args.dir or CODING_DIR / "human" / args.coding
     read = lambda name: pd.read_csv(folder / name, encoding="utf-8-sig", dtype=str, keep_default_na=False)
+    coding = load_coding(args.coding)
+    final = read("final.csv") if (folder / "final.csv").exists() else None
     try:
-        table = human_kappa(read("coder1.csv"), read("coder2.csv"), load_coding(args.coding))
+        table = human_kappa(read("coder1.csv"), read("coder2.csv"), coding, final, reps=args.reps)
     except ValueError as error:
         raise SystemExit(str(error)) from error
     table.to_csv(folder / "kappa.csv", index=False, float_format="%.3f")
     print(table.to_string(index=False))
+    if final is not None and (folder / "key.csv").exists():
+        prevalence = prevalence_table(final, read("key.csv"), coding)
+        prevalence.to_csv(folder / "prevalence.csv", index=False, float_format="%.4f")
+        print(f"wrote {folder / 'prevalence.csv'} (weighted by 1 / p_incl; the figure for an unstable code)")
     print(f"wrote {folder / 'kappa.csv'}. Settle the disagreements together and save the agreed codes as final.csv.")
 
 

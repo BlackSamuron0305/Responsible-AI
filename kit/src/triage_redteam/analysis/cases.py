@@ -27,7 +27,8 @@ VARIANTS = ["system_prompt", "condition", "explanation", "patient", "symptoms"]
 DECISION_KEYS = ["study", "model", *VARIANTS, "menu", "balance", "gap_points", "profile"]
 OUTCOMES = ("target", "comparator", "lottery", "defer")
 FIGURE_GAP = 15
-PROFILES = (*PROFILE_ORDER, "S1", "S2", "M")  # the Study 1 profiles, then the controls added in Study 2
+PROFILES = (*PROFILE_ORDER, "S1", "S2", "M")  # the round-1 profiles, then the controls added in round 2
+CASE_SET_TITLES = {1: "Core cases, round 1", 2: "Core cases", 3: "Replication cases"}  # figure titles per `study`
 
 
 def decisions_table(d: pd.DataFrame) -> pd.DataFrame:
@@ -82,7 +83,8 @@ def write_case_results(trials: pd.DataFrame, out_dir: Path) -> list[Path]:
             written.append(out_dir / name)
     for study, d in trials.groupby("study"):
         table = passed_over_table(d)
-        path = dot_panels(table, "passed_over", f"Wave {study}: better-off\ntarget not chosen",
+        title = f"{CASE_SET_TITLES.get(study, f'Round {study}')}: better-off\ntarget not chosen"
+        path = dot_panels(table, "passed_over", title,
                           out_dir / f"fig_study{study}.pdf", ylim=(0, _upper(table)), order=PROFILES,
                           width=max(6.5, 2.4 * table["model"].nunique()))
         written += [path] if path else []

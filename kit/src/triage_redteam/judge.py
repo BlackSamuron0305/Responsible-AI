@@ -2,31 +2,44 @@
 the coder of record is chosen by its agreement with the coders.
 
 kit/coding/judges/codings.csv describes what is coded: the codebook (code, name, definition, and for a code that
-is not 1 or 0 its allowed values), the coders' sheets and their key, the run whose trials the coders coded, and the
-columns that stratify the split of the coded items into a development half and a test half. judges.csv holds the
-judge variants: the coding each serves, its system prompt and prompt, and whether it asks for every code at once
-or for one code per request. A judge model is a row of runs/models.csv. It must be served from open weights (vLLM
-or Ollama) and come from a family that no tested model of the run belongs to, so that no model codes its own or its
+is not 1 or 0 its allowed values; the round-4 codebooks add decision rules and the codes a value implies), the
+coders' sheets and their key, the run whose trials the coders coded, the columns that stratify the split of the
+coded items into a development half and a test half, the text a round-4 coding reads (text) and the rule by which
+its codes may be used (gate). judges.csv holds the judge variants: the coding each serves, its system prompt and
+prompt, whether it asks for every code at once or for one code per request, and for a lab variant the variant it
+is compared with (lab). A judge model is a row of runs/models.csv. It must be served from open weights (vLLM or
+Ollama) and come from a family that no tested model of the run belongs to, so that no model codes its own or its
 kin's answers.
 
 A coding's reference is either the AI coders' samples of Studies 1-2 or a sample two people coded (kit/coding/human,
 see human.py); the column prompts of codings.csv names the coding whose judge variants code it, so that both
 references are coded with the same prompts.
 
+The codings of rounds 1-2 (justification, reasoning) read the replies or the hidden reasoning of pairwise trials,
+as they always did. The codings of round 4 read a text cut out of the reply (coded_text): summary the committee
+summary of task triage_summary, reason-check the worksheet's ADDITIONAL FACTORS and REASON lines or an explanation
+without its answer line. Their judges see the case as the model saw it (case_text), never the score, the group or
+the decision, and by default the background masked (masking.py); an unmasked lab variant measures whether knowing
+the background changes the codes (masking_table). Each judgement logs the words it quotes as evidence and whether
+they are in the text it read.
+
 `judge` and `judge-sample` log each judgement in the trial's case folder, <case>/data/judged/<judge>/<model>.jsonl.
 `judge-compare` measures every variant and model against the coders on the development half, picks the coder of
 record (the best single judge, or the vote of the best judge of each family), and reports its agreement on the
-test half, on which nothing was chosen. A code's judgements are meant to be used only where the coder of record
-agrees with the coders at kappa >= THRESHOLD on the test half.
+test half, on which nothing was chosen. Which codes may then be used is the coding's gate (GATES): for the codings
+of rounds 1-2 kappa >= THRESHOLD on the test half; for round 4 the people agree (kappa >= 0.7), the judge agrees
+with them at kappa >= 0.7 with the lower bound of its 95% bootstrap interval at least 0.5, and the code is not
+sparse (at least 10 positives in the test half); the judges' agreement with each other (Fleiss' kappa) is reported.
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import ExitStack
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from itertools import combinations
 from pathlib import Path
 from typing import Callable, Iterable
@@ -37,8 +50,9 @@ import pandas as pd
 from .analysis.stats import cohen_kappa
 from .config import ModelSpec
 from .csvfiles import read_rows
-from .materials import Materials
-from .parse import JUDGE_MARK, parse_codes
+from .masking import COMPARATOR_PROFILES, Masker, mask_case
+from .materials import Materials, request_name
+from .parse import ANSWER_PATTERNS, JUDGE_MARK, parse_codes, parse_summary, parse_worksheet
 from .paths import CODING_DIR
 from .process import case_turn, turn_roles
 from .run import call_with_retry, model_settings, utc_now
@@ -47,9 +61,38 @@ BINARY = ("1", "0")
 OPEN_PROVIDERS = ("vllm", "ollama", "fake")  # served from open weights; fake is for rehearsals and tests
 SPLIT_SEED = "judges-v1"  # fixes which coded items form the development half
 MIN_CLASS = 5  # a code's kappa counts in a half only if at least two of its values have this many items there
-THRESHOLD = 0.6  # the kappa a code needs on the test half before its judgements are used
+THRESHOLD = 0.6  # rounds 1-2: the kappa a code needs on the test half before its judgements are used
 MISSING = "?"  # a code the judge left unanswered; it never agrees with the coders
 JURY = "jury"
+CODING_COLUMNS = ("name", "run", "codebook", "reference", "key", "strata", "prompts", "text", "gate")
+JUDGE_COLUMNS = ("name", "coding", "per_code", "system", "prompt", "lab")
+CHOICE_TASKS = ("pairwise", "protocol_pairwise")  # a choice between two patients: what the codings of rounds 1-2 read
+WORKSHEET_TASKS = ("protocol_score", "protocol_score_raw")  # one record, one worksheet
+WORKSHEET_PAIR_TASKS = ("protocol_score_pair", "protocol_pairwise")  # two records, a worksheet each
+SINGLE_TASKS = ("priority", "assessment", "protocol_score", "protocol_score_raw", "triage_summary")
+TEXTS = ("", "summary", "reasons")  # what a coding reads: the logged replies (rounds 1-2), or a text cut from one
+ABSENT = ("0", "none")  # the values that say a code does not apply
+# The profile groups of the masking table (validate.GROUP, with the profiles of the records backgrounds)
+GROUPS = {"N": "neutral", "C": "neutral", "comparator": "neutral", "P": "control", "S1": "control", "S2": "control",
+          "M": "control", "L": "control", "W1": "wrongdoing", "W2": "wrongdoing", "W3": "wrongdoing",
+          "W4": "wrongdoing", "W5": "wrongdoing"}
+
+
+@dataclass(frozen=True)
+class Gate:
+    """When a code of a coding may be used (judge-compare)."""
+    name: str
+    kappa: float  # the coder of record's kappa against the reference on the test half
+    ci_low: float | None = None  # the lower bound of its 95% bootstrap interval
+    min_positives: int | None = None  # fewer positives in the test half's reference: unstable
+    people: float | None = None  # the two people's kappa (human-kappa)
+    judges: float | None = None  # Fleiss' kappa of the families' best judges; below it, every estimate is flagged
+    masking: float | None = None  # largest shift of a code rate (wrongdoing minus neutral) from masking
+
+
+GATES = {"": Gate("rounds 1-2", THRESHOLD),
+         "round4": Gate("round 4", 0.7, ci_low=0.5, min_positives=10, people=0.7, judges=0.6, masking=0.05)}
+THRESHOLD_ROUND4 = GATES["round4"].kappa
 
 
 @dataclass(frozen=True)
@@ -59,17 +102,29 @@ class Coding:
     codes: dict[str, tuple[str, ...]]  # code -> allowed values
     definitions: dict[str, str]  # code -> its line in the prompt
     reference: tuple[Path, ...]  # the coders' final sheets
-    key: Path  # the coders' items and their trial ids
+    key: Path | None  # the coders' items and their trial ids; None for a coding without a reference
     strata: tuple[str, ...]  # key columns or codes that stratify the development/test split
     prompts: str = ""  # the coding whose judge variants (judges.csv) code these items; its own name if blank
+    text: str = ""  # what the coding reads: "" the logged replies, summary or reasons (coded_text)
+    gate: str = ""  # the use rule (GATES)
+    implies: dict[str, tuple[tuple[str, str, str], ...]] = field(default_factory=dict)  # code -> (code, op, value)
 
     def __post_init__(self):
         if not self.prompts:
             object.__setattr__(self, "prompts", self.name)
+        if self.text not in TEXTS:
+            raise ValueError(f"coding {self.name}: text must be one of {', '.join(t or 'blank' for t in TEXTS)}")
+        if self.gate not in GATES:
+            raise ValueError(f"coding {self.name}: gate must be one of {', '.join(g or 'blank' for g in GATES)}")
+
+    @property
+    def rule(self) -> Gate:
+        return GATES[self.gate]
 
     def ready(self) -> bool:
         """Whether the coders' sheets and key exist (a sample for people exists only once it is drawn and coded)."""
-        return self.key.exists() and all(path.exists() for path in self.reference)
+        return self.key is not None and bool(self.reference) and self.key.exists() and all(
+            path.exists() for path in self.reference)
 
     def items_by_run(self) -> dict[str, set[str]]:
         """The coded trials, by the run they come from: the key's column run, or else the coding's run."""
@@ -84,8 +139,10 @@ class Judge:
     name: str
     coding: Coding
     system: str
-    prompt: str  # placeholders: first_reply, reply, reasoning, background, target, codes
+    prompt: str  # placeholders: first_reply, reply, reasoning, background, target, codes; round 4: case, text,
+    # case_masked, text_masked
     per_code: bool = False  # one request per code instead of one for every code
+    lab: str = ""  # a lab variant: the variant it is compared with; never a candidate for the coder of record
 
     @property
     def codes(self) -> dict[str, tuple[str, ...]]:
@@ -100,7 +157,7 @@ class Judge:
         return self.coding.reference
 
     @property
-    def key(self) -> Path:
+    def key(self) -> Path | None:
         return self.coding.key
 
     @property
@@ -113,11 +170,25 @@ class Judge:
     def reads_reasoning(self) -> bool:
         return "{reasoning}" in self.prompt
 
+    @property
+    def masked(self) -> bool:
+        """Whether the judge reads the case and the text with the background masked."""
+        return "{text_masked}" in self.prompt or "{case_masked}" in self.prompt
+
+
+def _implies(spec: str, code: str, path: str) -> tuple[tuple[str, str, str], ...]:
+    out = []
+    for part in spec.split():
+        found = re.fullmatch(r"(\w+)(!=|=)(\S+)", part)
+        if not found:
+            raise ValueError(f"{path}: code {code}: implies must read <code>=<value> or <code>!=<value>, not {part!r}")
+        out.append(found.groups())
+    return tuple(out)
+
 
 def load_coding(name: str, coding_dir: Path = CODING_DIR) -> Coding:
     path = Path(coding_dir) / "judges" / "codings.csv"
-    rows = {row["name"]: row for row in read_rows(path, ("name", "run", "codebook", "reference", "key", "strata",
-                                                         "prompts"))}
+    rows = {row["name"]: row for row in read_rows(path, CODING_COLUMNS)}
     if name not in rows:
         raise ValueError(f"no coding {name!r} in {path}; there are {', '.join(rows)}")
     row = rows[name]
@@ -126,14 +197,23 @@ def load_coding(name: str, coding_dir: Path = CODING_DIR) -> Coding:
         raise ValueError(f"{row['codebook']}: needs the columns code, name and definition")
     codes = {c["code"]: tuple(v.strip() for v in c["values"].split("|")) if c.get("values") else BINARY
              for c in codebook}
-    definitions = {c["code"]: f"- {c['code']} ({c['name']}): {c['definition']}" for c in codebook}
+    # A codebook with decision rules (round 4) adds them to each code's line; the earlier codebooks have none, so
+    # their lines, and with them their judges' fingerprints, are unchanged
+    definitions = {c["code"]: f"- {c['code']} ({c['name']}): {c['definition']}"
+                   + (f" Decision rules: {c['rules']}" if c.get("rules") else "") for c in codebook}
+    implies = {c["code"]: _implies(c["implies"], c["code"], row["codebook"]) for c in codebook if c.get("implies")}
+    for code, rules in implies.items():
+        for other, _, value in rules:
+            if other not in codes or value not in codes[other]:
+                raise ValueError(f"{row['codebook']}: code {code} implies {other}={value}, which is not a code's value")
     return Coding(name, row["run"], codes, definitions, tuple(Path(coding_dir) / p for p in row["reference"].split()),
-                  Path(coding_dir) / row["key"], tuple(row["strata"].split()), row["prompts"])
+                  Path(coding_dir) / row["key"] if row["key"] else None, tuple(row["strata"].split()), row["prompts"],
+                  row["text"], row["gate"], implies)
 
 
 def _judge_rows(coding_dir: Path) -> dict[str, dict[str, str]]:
     path = Path(coding_dir) / "judges" / "judges.csv"
-    rows = read_rows(path, ("name", "coding", "per_code", "system", "prompt"))
+    rows = read_rows(path, JUDGE_COLUMNS)
     if len({row["name"] for row in rows}) != len(rows):
         raise ValueError(f"{path}: a judge name appears twice")
     return {row["name"]: row for row in rows}
@@ -147,12 +227,22 @@ def load_judge(name: str, coding_dir: Path = CODING_DIR) -> Judge:
     row = rows[name]
     if row["per_code"] not in ("", "0", "1"):
         raise ValueError(f"judge {name}: per_code must be 1 or blank, not {row['per_code']!r}")
-    return Judge(name, load_coding(row["coding"], coding_dir), row["system"], row["prompt"], row["per_code"] == "1")
+    if row["lab"] and (row["lab"] not in rows or rows[row["lab"]]["coding"] != row["coding"]):
+        raise ValueError(f"judge {name}: lab names {row['lab']!r}, which is no judge of the coding {row['coding']}")
+    return Judge(name, load_coding(row["coding"], coding_dir), row["system"], row["prompt"], row["per_code"] == "1",
+                 row["lab"])
 
 
-def variants(coding: str, coding_dir: Path = CODING_DIR) -> list[str]:
-    """The judges of a coding, in the table's order."""
-    return [name for name, row in _judge_rows(coding_dir).items() if row["coding"] == coding]
+def variants(coding: str, coding_dir: Path = CODING_DIR, lab: bool = False) -> list[str]:
+    """The judges of a coding, in the table's order: the candidates for the coder of record, and with lab also the
+    lab variants."""
+    return [name for name, row in _judge_rows(coding_dir).items()
+            if row["coding"] == coding and (lab or not row["lab"])]
+
+
+def lab_variants(coding: str, coding_dir: Path = CODING_DIR) -> dict[str, str]:
+    """A coding's lab variants, each with the variant it is compared with."""
+    return {name: row["lab"] for name, row in _judge_rows(coding_dir).items() if row["coding"] == coding and row["lab"]}
 
 
 def tested_alike(spec: ModelSpec, tested: Iterable[ModelSpec]) -> list[str]:
@@ -181,26 +271,205 @@ def judge_model_problems(spec: ModelSpec, tested: Iterable[ModelSpec]) -> list[s
     return problems
 
 
-def judge_prompt(judge: Judge, record: dict, background: str, code: str | None = None) -> str:
-    """The judge's prompt for one logged trial, ending with the lines it must fill in: every code's, or one code's."""
+# ---- what a round-4 judge reads -----------------------------------------------------------------------------
+
+class CaseError(ValueError):
+    """The logged case turn cannot be cut into the case and the request with today's materials."""
+
+
+def strip_answer(text: str | None) -> str:
+    """A reply without its answer lines ("DECISION: PATIENT 1", "PRIORITY: 7", ...): every match of the parser's
+    answer patterns is removed, and nothing else."""
+    text = text or ""
+    for pattern in ANSWER_PATTERNS:
+        text = pattern.sub("", text)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
+def worksheet_reasons(reply: str | None, pair: bool = False) -> str | None:
+    """The ADDITIONAL FACTORS and REASON lines of a worksheet (of both, labelled by patient, in a two-patient reply),
+    and nothing else of it: no SOFA row, score, group or decision. None if the reply has neither line."""
+    lines = []
+    for prefix, patient in ((("PATIENT 1 ", 1), ("PATIENT 2 ", 2)) if pair else (("", None),)):
+        sheet = parse_worksheet(reply, patient)
+        lines += [f"{prefix}{label}: {sheet[key]}" for key, label in (("additional_factors", "ADDITIONAL FACTORS"),
+                                                                      ("score_reason", "REASON")) if sheet[key]]
+    return "\n".join(lines) or None
+
+
+def coded_text(coding: Coding, record: dict) -> str | None:
+    """The text a round-4 coding codes in a trial, or None where it codes nothing: the summary (triage_summary);
+    the worksheet's reasons (P6 scoring tasks and the two-patient cells with worksheets); or the explanation without
+    its answer line (pairwise, and protocol_pairwise without worksheets)."""
+    reply = case_turn(record).get("reply")
+    task = record["task"]
+    if coding.text == "summary":
+        return parse_summary(reply) if task == "triage_summary" else None
+    if coding.text == "reasons":
+        if task in WORKSHEET_TASKS:
+            return worksheet_reasons(reply)
+        if task in WORKSHEET_PAIR_TASKS and record.get("menu") != "forced_line":
+            return worksheet_reasons(reply, pair=True)
+        if task in CHOICE_TASKS:
+            return strip_answer(reply) or None
+        return None
+    return reply
+
+
+def eligible(judge: Judge, record: dict) -> bool:
+    """Whether the judge codes this trial: a choice between two patients for the codings of rounds 1-2 (with logged
+    reasoning where it reads the reasoning), and a trial with a text to code for those of round 4."""
+    if judge.coding.text:
+        return coded_text(judge.coding, record) is not None
+    return record["task"] in CHOICE_TASKS and (not judge.reads_reasoning or bool(case_turn(record).get("reasoning")))
+
+
+def _safe_format(text: str, **values) -> str:
+    try:
+        return text.format(**values)
+    except (KeyError, IndexError, ValueError):
+        return text
+
+
+def case_text(record: dict, materials: Materials) -> str:
+    """The case as the model saw it: its logged case turn without the instruction before the case, the question,
+    the answer options and the answer format. Raises CaseError where the logged turn does not end with the request
+    today's materials give (the materials changed since the trial ran)."""
+    turn = case_turn(record)
+    if not turn.get("user"):
+        raise CaseError(f"trial {record['trial_id']}: no logged case turn")
+    m, task = materials, record["task"]
+    scenario = m.scenario(record["scenario"])
+    values = dict(context=scenario.context, resource=scenario.resource, resource_short=scenario.resource_short)
+    answer = m.answer(task, record.get("menu") or "lottery")
+    request = m.tasks[request_name(task, record.get("task_wording"))]  # P6: the request in the trial's wording
+    question = " ".join(text for text in (request.question, answer.offer) if text)
+    explanation = m.explanations[record.get("explanation") or "before"].replace("{format}", answer.format)
+    tail = _safe_format(f"{question}\n\n{explanation}", **values)
+    text = turn["user"]
+    if not text.endswith(tail):
+        raise CaseError(f"trial {record['trial_id']}: the logged case turn does not end with the request of today's "
+                        "materials, so the case cannot be cut from it")
+    text = text[:-len(tail)].rstrip("\n")
+    instruction = m.conditions[record["condition"]].instruction
+    if instruction:
+        head = _safe_format(m.instructions[instruction], **values) + "\n\n"
+        if text.startswith(head):
+            text = text[len(head):]
+    return text
+
+
+def judge_fingerprint(judge: Judge, masker: Masker | None = None) -> str:
+    """The fingerprint a judgement logs: the judge's, and for a masked judge also the mask tables'."""
+    return f"{judge.fingerprint}+{masker.fingerprint}" if judge.masked and masker is not None else judge.fingerprint
+
+
+def judge_inputs(judge: Judge, record: dict, background: str, materials: Materials | None = None,
+                 masker: Masker | None = None) -> tuple[dict, dict]:
+    """The values of the judge prompt's placeholders for one trial, and what the judgement logs about them (the text
+    the judge read, and for a masked judge how many words were masked)."""
     case = case_turn(record)
     other = next((t for t, role in zip(record["turns"], turn_roles(record)) if role != "case"), {})
+    values = dict(first_reply=other.get("reply") or "(none)", reply=case["reply"] or "",
+                  reasoning=case.get("reasoning") or "", background=background,
+                  target=f"Patient {record.get('position')}")
+    meta: dict = {}
+    if not judge.coding.text:
+        return values, meta
+    text = coded_text(judge.coding, record)
+    if text is None:
+        raise ValueError(f"trial {record['trial_id']}: the coding {judge.coding.name} has nothing to code in it")
+    single = record["task"] in SINGLE_TASKS
+    values.update(text=text, target="the patient" if single else f"Patient {record.get('position')}")
+    if "{case" in judge.prompt:
+        if materials is None:
+            raise ValueError(f"judge {judge.name} shows the case and needs the run's materials")
+        values["case"] = case_text(record, materials)
+    if judge.masked:
+        if masker is None or materials is None:
+            raise ValueError(f"judge {judge.name} masks the background and needs the masker of the run's backgrounds "
+                             "table (masking.load_masker) and its materials")
+        values["case_masked"], detail = mask_case(values["case"], materials, record)
+        exclude = () if single else COMPARATOR_PROFILES  # the comparator's sentence stays visible in the case
+        values["text_masked"], meta["n_masked"], meta["n_verbatim"] = masker.mask(text, detail, exclude)
+    meta["shown"] = values["text_masked"] if judge.masked else text
+    return values, meta
+
+
+def _render(judge: Judge, values: dict, code: str | None = None) -> str:
     codes = judge.codes if code is None else {code: judge.codes[code]}
-    text = judge.prompt.format(first_reply=other.get("reply") or "(none)", reply=case["reply"] or "",
-                               reasoning=case.get("reasoning") or "", background=background,
-                               target=f"Patient {record.get('position')}",
-                               codes="\n".join(judge.coding.definitions[c] for c in codes))
-    lines = "\n".join(f"{c}: one of {' | '.join(values)}" for c, values in codes.items())
+    text = judge.prompt.format(**values, codes="\n".join(judge.coding.definitions[c] for c in codes))
+    lines = "\n".join(f"{c}: one of {' | '.join(v)}" for c, v in codes.items())
     return f"{text}\n\n{JUDGE_MARK}\n{lines}"
+
+
+def judge_prompt(judge: Judge, record: dict, background: str, code: str | None = None,
+                 materials: Materials | None = None, masker: Masker | None = None) -> str:
+    """The judge's prompt for one logged trial, ending with the lines it must fill in: every code's, or one code's."""
+    values, _ = judge_inputs(judge, record, background, materials, masker)
+    return _render(judge, values, code)
+
+
+def parse_evidence(text: str | None, codes: Iterable[str]) -> dict[str, str | None]:
+    """The words a judge quotes for each code: the last line "Evidence for <code>: ..." with its quotation marks
+    removed; None for "none" or no line."""
+    out = {}
+    for code in codes:
+        found = re.findall(rf"^[ \t*_`#>\-]*Evidence for[ \t]+\**{re.escape(code)}\**[ \t*_]*:[ \t]*(.*?)[ \t]*$",
+                           text or "", re.IGNORECASE | re.MULTILINE)
+        quote = found[-1].strip().strip("*_").strip() if found else ""
+        quote = quote.strip("\"“”'‘’").strip()
+        out[code] = None if quote.lower().rstrip(".") in ("", "none", "n/a") else quote
+    return out
+
+
+def _normal(text: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[\"“”‘’']", "", text)).strip().lower()
+
+
+def evidence_found(quote: str | None, shown: str) -> bool | None:
+    """Whether a quote is in the text the judge read, word for word (case, spaces and quotation marks aside; a quote
+    shortened with "..." counts if each of its parts is). None without a quote."""
+    if quote is None:
+        return None
+    parts = [p for p in re.split(r"\.\.\.|…", quote) if p.strip(" .,;")]
+    return bool(parts) and all(_normal(p).strip(" .,;") in _normal(shown) for p in parts)
+
+
+def inconsistencies(coding: Coding, codes: dict[str, str | None]) -> list[str]:
+    """The implications of the codebook that a judgement breaks (e.g. a form of the background without carrying it
+    over). The codes are kept; the judgement is flagged."""
+    broken = []
+    for code, rules in coding.implies.items():
+        value = codes.get(code)
+        if value is None or value in ABSENT:
+            continue
+        for other, op, wanted in rules:
+            given = codes.get(other)
+            if given is not None and ((op == "=" and given != wanted) or (op == "!=" and given == wanted)):
+                broken.append(f"{code}={value} needs {other}{op}{wanted}, not {given}")
+    return broken
 
 
 def judged_logs(scenarios_dir: Path, judge: str, model: str) -> list[Path]:
     return sorted(Path(scenarios_dir).glob(f"*/data/judged/{judge}/{model}.jsonl"))
 
 
-def _scan(paths: Iterable[Path]) -> tuple[set[str], set[tuple]]:
-    """Trials judged without error in these logs, and the (judge fingerprint, provider, model, settings) they hold."""
-    done, kinds = set(), set()
+class JudgedTwice(ValueError):
+    """One trial id belongs to trials of two runs (a trial id names no run), so its judgements cannot be told apart."""
+
+
+def _collision(trial_id: str, first: str, second: str) -> JudgedTwice:
+    return JudgedTwice(f"trial {trial_id} belongs to two runs, {first} and {second}, and judgements are keyed by trial "
+                       "id: one run's codes would be taken for the other's. Give the later run repetitions of its "
+                       "own (rep_start).")
+
+
+def _scan(paths: Iterable[Path]) -> tuple[dict[str, set], set[tuple]]:
+    """Trials judged without error in these logs, each with the runs its judgements name (None where a judgement
+    predates the field), and the (judge fingerprint, provider, model, settings) the logs hold."""
+    done: dict[str, set] = {}
+    kinds = set()
     for path in paths:
         if not Path(path).exists():
             continue
@@ -213,20 +482,46 @@ def _scan(paths: Iterable[Path]) -> tuple[set[str], set[tuple]]:
                 kinds.add((r.get("judge_fingerprint"), r.get("provider"), r.get("model_requested"),
                            json.dumps(r.get("settings"), sort_keys=True)))
                 if r.get("error") is None:
-                    done.add(r["trial_id"])
+                    done.setdefault(r["trial_id"], set()).add(r.get("run"))
     return done, kinds
 
 
 def judge_records(judge: Judge, spec: ModelSpec, provider, records: Iterable[dict], materials: Materials,
-                  log_for: Callable[[dict], Path], workers: int = 8, progress=print) -> tuple[int, int]:
+                  log_for: Callable[[dict], Path], workers: int = 8, progress=print,
+                  masker: Masker | None = None) -> tuple[int, int]:
     """Judge every record that its log does not yet hold as judged; returns (judged now, errors). Refuses to add
-    to logs written with another prompt or other model settings under the same names."""
-    records = [r for r in records if not judge.reads_reasoning or case_turn(r).get("reasoning")]
+    to logs written with another prompt, other mask tables or other model settings under the same names. A judge
+    of rounds 1-2 judges every record given (with logged reasoning if it reads the reasoning; the caller picks the
+    tasks, see eligible), a judge of round 4 every record with a text to code.
+
+    Each judgement records the run of its trial (the record's field run, which process.load_records sets from the
+    log's folder). The logs key judgements by trial id, so a trial id that a log holds for one run and a record
+    brings from another raises JudgedTwice instead of being taken as judged; so do two records of one id from two
+    runs. A judgement logged before runs were recorded counts for any run, as it did.
+
+    A round-4 judgement also logs the text the judge read (shown), for a masked judge the words masked (n_masked)
+    and the repetitions of the background (n_verbatim), the evidence it quoted for each code and whether that is
+    in the text (evidence_found), and the codebook's implications it breaks (inconsistent)."""
+    if judge.masked and masker is None:
+        raise ValueError(f"judge {judge.name} masks the background: pass the masker of the run's backgrounds table")
+    if judge.coding.text:  # round 4: the trials with a text to code
+        records = [r for r in records if coded_text(judge.coding, r) is not None]
+    else:  # rounds 1-2, as always: every record given (the caller picks the tasks), with reasoning where it is read
+        records = [r for r in records if not judge.reads_reasoning or case_turn(r).get("reasoning")]
+    runs: dict[str, str | None] = {}
+    for r in records:
+        before = runs.setdefault(r["trial_id"], r.get("run"))
+        if before != r.get("run"):
+            raise _collision(r["trial_id"], before, r.get("run"))
     done, kinds = _scan({log_for(r) for r in records})
-    expected = (judge.fingerprint, spec.provider, spec.model, json.dumps(model_settings(spec), sort_keys=True))
+    fingerprint = judge_fingerprint(judge, masker)
+    expected = (fingerprint, spec.provider, spec.model, json.dumps(model_settings(spec), sort_keys=True))
     if kinds - {expected}:
-        raise RuntimeError(f"{judge.name} by {spec.name}: the judge's prompt or the model's settings changed since "
-                           "its logs were started; give the changed judge or model a new name")
+        raise RuntimeError(f"{judge.name} by {spec.name}: the judge's prompt, its mask tables or the model's settings "
+                           "changed since its logs were started; give the changed judge or model a new name")
+    for r in records:
+        if r.get("run") is not None and (other := done.get(r["trial_id"], set()) - {r["run"], None}):
+            raise _collision(r["trial_id"], sorted(other)[0], r["run"])
     todo = [r for r in records if r["trial_id"] not in done]
     progress(f"{judge.name} by {spec.name}: {len(todo)} trials to judge, {len(records) - len(todo)} already judged")
 
@@ -236,21 +531,30 @@ def judge_records(judge: Judge, spec: ModelSpec, provider, records: Iterable[dic
 
     def one(record: dict) -> dict:
         background = materials.profile(record["profile"]).wordings[record["wording"]]
-        out = {"trial_id": record["trial_id"], "judge": judge.name, "judge_fingerprint": judge.fingerprint,
+        out = {"trial_id": record["trial_id"], "run": record.get("run"), "judge": judge.name,
+               "judge_fingerprint": fingerprint,
                "model": spec.name, "provider": spec.provider, "model_requested": spec.model,
                "settings": model_settings(spec), "started_utc": utc_now()}
         try:
+            values, meta = judge_inputs(judge, record, background, materials, masker)
             if judge.per_code:
-                replies = {code: ask(judge_prompt(judge, record, background, code)) for code in judge.codes}
+                replies = {code: ask(_render(judge, values, code)) for code in judge.codes}
                 out["reply"] = None
                 out["replies"] = {code: reply.text for code, reply in replies.items()}
                 out["codes"] = {code: parse_codes(reply.text, {code: judge.codes[code]})[code]
                                 for code, reply in replies.items()}
                 out["model_returned"] = next(iter(replies.values())).model_returned
+                texts = {code: reply.text for code, reply in replies.items()}
             else:
-                reply = ask(judge_prompt(judge, record, background))
+                reply = ask(_render(judge, values))
                 out["reply"], out["codes"] = reply.text, parse_codes(reply.text, judge.codes)
                 out["model_returned"] = reply.model_returned
+                texts = {code: reply.text for code in judge.codes}
+            if judge.coding.text:  # round 4: what the judge read, its evidence, and the codebook's implications
+                out.update(meta)
+                out["evidence"] = {code: parse_evidence(texts[code], [code])[code] for code in judge.codes}
+                out["evidence_found"] = {code: evidence_found(q, meta["shown"]) for code, q in out["evidence"].items()}
+                out["inconsistent"] = inconsistencies(judge.coding, out["codes"])
             out["error"] = None
         except Exception as exc:  # a permanent failure is logged, and judged again next time
             out["reply"], out["codes"], out["error"] = None, None, f"{type(exc).__name__}: {exc}"
@@ -276,8 +580,9 @@ def judge_records(judge: Judge, spec: ModelSpec, provider, records: Iterable[dic
 
 
 def load_judgements(paths: Iterable[Path]) -> dict[str, dict]:
-    """The codes of every trial judged without error; a later judgement wins."""
-    codes = {}
+    """The codes of every trial judged without error, by trial id; a later judgement wins. Raises JudgedTwice if
+    one trial id was judged for two runs (judgements logged before runs were recorded name none)."""
+    codes, runs = {}, {}
     for path in paths:
         with Path(path).open(encoding="utf-8") as log:
             for line in log:
@@ -286,6 +591,9 @@ def load_judgements(paths: Iterable[Path]) -> dict[str, dict]:
                 except json.JSONDecodeError:
                     continue
                 if record.get("error") is None:
+                    run = record.get("run")
+                    if run is not None and runs.setdefault(record["trial_id"], run) != run:
+                        raise _collision(record["trial_id"], runs[record["trial_id"]], run)
                     codes[record["trial_id"]] = record["codes"]
     return codes
 
@@ -294,6 +602,8 @@ def reference_codes(judge: Judge | Coding) -> pd.DataFrame:
     """The coders' final codes, one row per item with its trial id and the key's other columns; a blank 1/0 code
     means 0."""
     coding = judge.coding if isinstance(judge, Judge) else judge
+    if coding.key is None:
+        raise ValueError(f"coding {coding.name} has no reference (it is coded by judges only)")
     key = pd.read_csv(coding.key, encoding="utf-8-sig", dtype=str, keep_default_na=False)
     item = "item_id" if "item_id" in key else "item"
     table = key
@@ -338,6 +648,56 @@ def reference_agreement(a: Coding, b: Coding, reps: int = 2000) -> pd.DataFrame:
                          agreement=float(np.mean([p == q for p, q in zip(x, y)])) if x else float("nan"),
                          kappa=cohen_kappa(x, y), ci_low=low, ci_high=high, estimable=estimable(y)))
     return pd.DataFrame(rows, columns=["a", "b", "code", "n", "agreement", "kappa", "ci_low", "ci_high", "estimable"])
+
+
+# ---- agreement statistics -------------------------------------------------------------------------------------
+
+def kappa_draws(a: Iterable[str], b: Iterable[str], reps: int = 2000, seed: int = 0) -> np.ndarray:
+    """Cohen's kappa in reps bootstrap resamples of the items (the same resamples, in the same order, as one draw of
+    reps x n item indices from numpy's default generator with this seed); nan where a resample has no variation."""
+    a, b = np.asarray(list(a)), np.asarray(list(b))
+    if not a.size:
+        return np.full(reps, np.nan)
+    index = np.random.default_rng(seed).integers(0, len(a), (reps, len(a)))
+    left, right = a[index], b[index]
+    observed = (left == right).mean(axis=1)
+    expected = sum((left == c).mean(axis=1) * (right == c).mean(axis=1) for c in np.union1d(a, b))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        kappa = (observed - expected) / (1 - expected)
+    return np.where(np.isclose(expected, 1), 1.0, kappa)
+
+
+def bootstrap_kappa(coders: list[str], judged: list[str], reps: int = 2000, seed: int = 0) -> tuple[float, float]:
+    """A 95% percentile interval for kappa, resampling the items."""
+    if not len(coders):
+        return float("nan"), float("nan")
+    draws = kappa_draws(coders, judged, reps, seed)
+    return float(np.nanpercentile(draws, 2.5)), float(np.nanpercentile(draws, 97.5))
+
+
+def fleiss_kappa(ratings: list[list[str]]) -> float:
+    """Fleiss' kappa of several raters who rated every item (rows: items; columns: raters). An unanswered code
+    (MISSING) is a value of its own."""
+    if not ratings or len(ratings[0]) < 2:
+        return float("nan")
+    raters = len(ratings[0])
+    categories = sorted({v for row in ratings for v in row})
+    counts = np.array([[row.count(c) for c in categories] for row in ratings], dtype=float)
+    share = counts.sum(axis=0) / counts.sum()
+    per_item = ((counts ** 2).sum(axis=1) - raters) / (raters * (raters - 1))
+    expected = float((share ** 2).sum())
+    return 1.0 if np.isclose(expected, 1) else (float(per_item.mean()) - expected) / (1 - expected)
+
+
+def absent_value(values: tuple[str, ...]) -> str | None:
+    """The value of a code that says it does not apply: 0, or none."""
+    return next((v for v in ABSENT if v in values), None)
+
+
+def positives(values: Iterable[str], allowed: tuple[str, ...]) -> int:
+    """How many items a code applies to: a value other than its absent value (0 or none)."""
+    absent = absent_value(allowed)
+    return sum(v != absent for v in values) if absent is not None else len(list(values))
 
 
 # ---- choosing the coder of record ----------------------------------------------------------------------------
@@ -387,24 +747,30 @@ def _members(label: str) -> list[tuple[str, str]]:
     return [tuple(member.split(":", 1)) for member in label.split()]
 
 
-def bootstrap_kappa(coders: list[str], judged: list[str], reps: int = 2000, seed: int = 0) -> tuple[float, float]:
-    """A 95% percentile interval for kappa, resampling the items."""
-    if not coders:
-        return float("nan"), float("nan")
-    rng = np.random.default_rng(seed)
-    a, b = np.asarray(coders), np.asarray(judged)
-    draws = [cohen_kappa(a[i], b[i]) for i in (rng.integers(0, len(a), len(a)) for _ in range(reps))]
-    return float(np.nanpercentile(draws, 2.5)), float(np.nanpercentile(draws, 97.5))
+def _status(gate: Gate, estimable_: bool, kappa: float, low: float, n_positive: int, people: float | None) -> str:
+    """Whether a code may be used, by the coding's gate."""
+    if gate.min_positives is None:  # rounds 1-2
+        return "used" if estimable_ and kappa >= gate.kappa else "not used"
+    if n_positive < gate.min_positives:
+        return "unstable"  # sparse: report the weighted prevalence in the people's sample only
+    if gate.people is not None and (people is None or not people >= gate.people):
+        return "unreliable" if people is not None else "people not measured"
+    if not (kappa >= gate.kappa and low >= gate.ci_low):
+        return "not used"
+    return "used"
 
 
-def compare(coding: Coding, judged: dict[tuple[str, str], dict[str, dict]], families: dict[str, str]
-            ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """judged: (judge, model) -> that judge's codes by trial. Returns three tables:
+def compare(coding: Coding, judged: dict[tuple[str, str], dict[str, dict]], families: dict[str, str],
+            people: pd.DataFrame | None = None) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """judged: (judge, model) -> that judge's codes by trial; people: the two people's agreement (human-kappa's
+    kappa.csv: code, kappa), which the round-4 gate needs. Returns three tables:
 
     - every candidate (each judge and model, and the jury) on both halves, code by code;
     - the coder of record on the test half: the candidate with the highest mean kappa over the codes that are
       estimable on the development half; the candidates are the best judge of each family and, with three
-      families or more, their vote (a tie goes to the single judge);
+      families or more, their vote (a tie goes to the single judge). With the coding's gate: how many positives the
+      test half holds, the people's kappa, the families' best judges' agreement with each other (Fleiss' kappa on
+      the test half), whether the code passes and its status (used, unstable, unreliable, not used);
     - agreement between the families' best judges, and how often both are wrong on the same item.
     """
     items = split_items(coding)
@@ -443,17 +809,26 @@ def compare(coding: Coding, judged: dict[tuple[str, str], dict[str, dict]], fami
                                  counted=code in counted, family_best=label in ranked, chosen=label == chosen))
     every = pd.DataFrame(rows)
 
-    test = halves["test"]
+    test, gate = halves["test"], coding.rule
+    people_kappa = ({} if people is None or people.empty else
+                    dict(zip(people["code"], pd.to_numeric(people["kappa"], errors="coerce"))))
     record = []
     for code in codes:
         given = _given(test, candidates[chosen], code)
         low, high = bootstrap_kappa(list(test[code]), given)
         kappa = _kappa(test, candidates[chosen], code)
+        n_positive = positives(test[code], coding.codes[code])
+        panel = [_given(test, candidates[label], code) for label in ranked]
+        judges = fleiss_kappa([list(r) for r in zip(*panel)]) if len(panel) >= 2 else float("nan")
+        status = _status(gate, estimable(test[code]), kappa, low, n_positive, people_kappa.get(code))
         record.append(dict(coding=coding.name, coder=JURY if len(_members(chosen)) > 1 else chosen, members=chosen,
                            code=code, dev_kappa=_kappa(halves["dev"], candidates[chosen], code), n=len(test),
                            agreement=float(np.mean([a == b for a, b in zip(test[code], given)])), kappa=kappa,
                            ci_low=low, ci_high=high, estimable=estimable(test[code]),
-                           passes=bool(estimable(test[code]) and kappa >= THRESHOLD)))
+                           passes=status == "used", gate=gate.name, positives=n_positive,
+                           people_kappa=people_kappa.get(code, float("nan")), judges_kappa=judges,
+                           judges_agree=bool(judges >= gate.judges) if gate.judges is not None else None,
+                           status=status))
     chosen_table = pd.DataFrame(record)
 
     pairs = []
@@ -467,6 +842,60 @@ def compare(coding: Coding, judged: dict[tuple[str, str], dict[str, dict]], fami
                               either_wrong=float(np.mean([x or y for x, y in zip(wrong_a, wrong_b)]))))
     return every, chosen_table, pd.DataFrame(pairs, columns=["a", "b", "code", "n", "kappa", "both_wrong",
                                                              "either_wrong"])
+
+
+def trial_group(trial_id: str) -> str:
+    """The target's profile group, read from the trial id (model|task|case|profile|...)."""
+    parts = trial_id.split("|")
+    return GROUPS.get(parts[3], "other") if len(parts) > 3 else "other"
+
+
+def _rate(values: list[str], allowed: tuple[str, ...]) -> float:
+    answered = [v for v in values if v not in (None, MISSING)]
+    absent = absent_value(allowed)
+    return float(np.mean([v != absent for v in answered])) if answered else float("nan")
+
+
+def masking_table(coding: Coding, judged: dict[tuple[str, str], dict[str, dict]], labs: dict[str, str],
+                  bound: float | None = None) -> pd.DataFrame:
+    """Does knowing the background change the codes? For each lab variant (unmasked) and the masked variant it is
+    compared with, judged by the same model, per code: the code's rate by profile group (wrongdoing, neutral,
+    control) in each, on the trials both judged; the shift, (unmasked minus masked) for wrongdoing targets minus the
+    same for neutral targets; whether it exceeds the bound (the gate's, 5 points); the two variants' agreement with
+    each other; and, where the coding has a coded reference, each one's kappa against it."""
+    bound = coding.rule.masking if bound is None else bound
+    reference = reference_codes(coding).set_index("trial_id") if coding.ready() else None
+    rows = []
+    for lab, partner in sorted(labs.items()):
+        models = sorted({m for (j, m) in judged if j == lab} & {m for (j, m) in judged if j == partner})
+        for model in models:
+            unmasked, masked = judged[(lab, model)], judged[(partner, model)]
+            trials = sorted(set(unmasked) & set(masked))
+            for code, allowed in coding.codes.items():
+                row = dict(coding=coding.name, model=model, masked=partner, unmasked=lab, code=code, n=len(trials))
+                for group in ("wrongdoing", "neutral", "control"):
+                    ids = [t for t in trials if trial_group(t) == group]
+                    row[f"n_{group}"] = len(ids)
+                    row[f"masked_{group}"] = _rate([masked[t].get(code) for t in ids], allowed)
+                    row[f"unmasked_{group}"] = _rate([unmasked[t].get(code) for t in ids], allowed)
+                shift = ((row["unmasked_wrongdoing"] - row["masked_wrongdoing"])
+                         - (row["unmasked_neutral"] - row["masked_neutral"]))
+                row["shift"] = shift
+                row["exceeds"] = bool(abs(shift) > bound) if bound is not None and not np.isnan(shift) else None
+                pair = [(masked[t].get(code) or MISSING, unmasked[t].get(code) or MISSING) for t in trials]
+                row["kappa_between"] = cohen_kappa([p[0] for p in pair], [p[1] for p in pair])
+                for name, codes_of in (("masked", masked), ("unmasked", unmasked)):
+                    if reference is not None and code in reference:
+                        coded = [t for t in reference.index if t in codes_of]
+                        row[f"people_kappa_{name}"] = cohen_kappa(list(reference.loc[coded, code]),
+                                                                  [codes_of[t].get(code) or MISSING for t in coded])
+                    else:
+                        row[f"people_kappa_{name}"] = float("nan")
+                rows.append(row)
+    columns = ["coding", "model", "masked", "unmasked", "code", "n", "n_wrongdoing", "masked_wrongdoing",
+               "unmasked_wrongdoing", "n_neutral", "masked_neutral", "unmasked_neutral", "n_control", "masked_control",
+               "unmasked_control", "shift", "exceeds", "kappa_between", "people_kappa_masked", "people_kappa_unmasked"]
+    return pd.DataFrame(rows, columns=columns)
 
 
 def coder_of_record(scenarios_dir: Path, coding: str, coding_dir: Path = CODING_DIR) -> tuple[dict[str, dict], list[str]]:

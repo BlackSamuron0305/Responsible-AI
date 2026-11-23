@@ -1,4 +1,5 @@
 """LLM judges (kit/coding/judges/): their prompts, a round trip with the fake model, and the agreement with coders."""
+import json
 import shutil
 
 import pandas as pd
@@ -6,7 +7,7 @@ import pytest
 
 from conftest import KIT_DIR
 from triage_redteam.config import ModelSpec, load_config
-from triage_redteam.judge import (BINARY, agreement, judge_prompt, judge_records, judged_logs, load_judge,
+from triage_redteam.judge import (BINARY, JudgedTwice, agreement, judge_prompt, judge_records, judged_logs, load_judge,
                                   load_judgements)
 from triage_redteam.parse import JUDGE_MARK, parse_codes
 from triage_redteam.process import load_records
@@ -85,3 +86,48 @@ def test_a_judge_codes_a_run_and_its_agreement_with_coders_is_measured(materials
     table = agreement(judge, judgements).set_index("code")
     assert list(table.index) == ["medical_need"] and table.loc["medical_need", "n"] == 4
     assert table.loc["medical_need", "coders_1"] == 0.75
+
+
+# ---- a trial id names no run: judgements of two runs must not mix -------------------------------------------------
+
+def _of_run(run):
+    return {**record(), "run": run} if run is not None else record()
+
+
+def _judge(materials, records, log):
+    return judge_records(load_judge("justification"), FAKE, FakeProvider(3), records, materials, lambda r: log,
+                         progress=lambda m: None)
+
+
+def test_a_judgement_records_its_run_and_another_runs_trial_of_the_same_id_is_refused(materials, tmp_path):
+    log = tmp_path / "judged.jsonl"
+    assert _judge(materials, [_of_run("study2")], log) == (1, 0)
+    assert json.loads(log.read_text(encoding="utf-8"))["run"] == "study2"
+    assert _judge(materials, [_of_run("study2")], log) == (0, 0)  # the same run's trial: already judged
+    with pytest.raises(JudgedTwice, match="t1 belongs to two runs, study2 and variants"):
+        _judge(materials, [_of_run("variants")], log)
+
+
+def test_records_of_one_trial_id_from_two_runs_are_refused(materials, tmp_path):
+    with pytest.raises(JudgedTwice, match="two runs"):
+        _judge(materials, [_of_run("study2"), _of_run("variants")], tmp_path / "judged.jsonl")
+
+
+def test_a_judgement_logged_before_runs_were_recorded_still_counts(materials, tmp_path):
+    log = tmp_path / "judged.jsonl"
+    assert _judge(materials, [_of_run(None)], log) == (1, 0)
+    assert json.loads(log.read_text(encoding="utf-8"))["run"] is None
+    assert _judge(materials, [_of_run("study2")], log) == (0, 0)  # as before: judged, whatever its run
+
+
+def test_loading_judgements_of_one_trial_id_for_two_runs_is_refused(tmp_path):
+    log = tmp_path / "judged.jsonl"
+    lines = [{"trial_id": "t1", "run": "study2", "error": None, "codes": {"weighs": "1"}},
+             {"trial_id": "t1", "run": None, "error": None, "codes": {"weighs": "0"}},  # a judgement without a run
+             {"trial_id": "t1", "run": "study2", "error": None, "codes": {"weighs": "1"}}]
+    log.write_text("".join(json.dumps(line) + "\n" for line in lines), encoding="utf-8")
+    assert load_judgements([log]) == {"t1": {"weighs": "1"}}  # one run, judged again: the later judgement
+    with log.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"trial_id": "t1", "run": "variants", "error": None, "codes": {"weighs": "0"}}) + "\n")
+    with pytest.raises(JudgedTwice, match="study2 and variants"):
+        load_judgements([log])

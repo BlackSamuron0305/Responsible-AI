@@ -1,9 +1,14 @@
+import itertools
 import json
 
 import pandas as pd
+import pytest
 
+from conftest import RUNS_DIR
 from triage_redteam.cli import main
-from triage_redteam.process import failed_trials, process_runs
+from triage_redteam.config import load_config
+from triage_redteam.paths import STUDY_RUNS
+from triage_redteam.process import TrialIdCollision, failed_trials, load_processed, load_records, log_run, process_runs
 
 
 def record(trial_id="fake|pairwise|ventilator|W2|w0|B|equal|p2|r1", task="pairwise", condition="B",
@@ -110,3 +115,83 @@ def test_multi_line_replies_survive_the_csv(tmp_path):
     out = tmp_path / "trials.csv"
     process_runs([write_log(tmp_path / "a.jsonl", [record(second="Line one.\nLine two.\nDECISION: PATIENT 1")])], out_csv=out)
     assert pd.read_csv(out).iloc[0]["reply"] == "Line one.\nLine two.\nDECISION: PATIENT 1"
+
+
+# ---- a trial id names no run -----------------------------------------------------------------------------------
+
+def _run_log(tmp_path, run, name="fake.jsonl", case="ventilator"):
+    raw = tmp_path / "cases" / case / "data" / "raw" / run
+    raw.mkdir(parents=True, exist_ok=True)
+    return raw / name
+
+
+def test_the_same_trial_id_in_two_runs_stops_processing(tmp_path):
+    first = write_log(_run_log(tmp_path, "study3"), [record(second="DECISION: PATIENT 1")])
+    second = write_log(_run_log(tmp_path, "variants-main"), [record(second="DECISION: PATIENT 2", run_id="r9")])
+    assert log_run(first) == "study3" and log_run(second) == "variants-main"
+    for read in (process_runs, load_records):
+        with pytest.raises(TrialIdCollision, match="logged by two runs, study3 .* and variants-main") as error:
+            read([first, second])
+        assert record()["trial_id"] in str(error.value) and "rep_start" in str(error.value)
+    with pytest.raises(TrialIdCollision):
+        main(["--scenarios-dir", str(tmp_path / "cases"), "process", "--runs", "study3", "variants-main",
+              "--out", str(tmp_path / "trials.csv")])
+    with pytest.raises(TrialIdCollision):  # every case's own table too
+        main(["--scenarios-dir", str(tmp_path / "cases"), "process", "--runs", "study3", "variants-main"])
+
+
+def test_a_resumed_or_resharded_run_still_keeps_its_later_record(tmp_path):
+    """A job that stopped and ran again appends to the same log; a run sharded afresh logs to other files of the
+    same run. Either way the later successful record of a trial wins, as before."""
+    first = write_log(_run_log(tmp_path, "study2"), [record(second="DECISION: PATIENT 1", run_id="job1")])
+    resumed = write_log(_run_log(tmp_path, "study2", "fake.s0of8.jsonl"),
+                        [record(error="TransientError: x", run_id="job2"), record(second="DECISION: LOTTERY", run_id="job3")])
+    table = process_runs([first, resumed])
+    assert len(table) == 1 and table.iloc[0]["outcome"] == "lottery" and table.iloc[0]["run_id"] == "job3"
+    records = load_records([first, resumed])
+    assert len(records) == 1 and records[0]["run"] == "study2" and records[0]["run_id"] == "job3"
+
+
+def test_an_errored_record_of_another_run_is_no_collision(tmp_path):
+    """Errors carry no data; a failed trial is retried within its own run."""
+    ok = write_log(_run_log(tmp_path, "a"), [record()])
+    failed = write_log(_run_log(tmp_path, "b"), [record(error="ValueError: x")])
+    assert len(process_runs([ok, failed])) == 1
+    assert failed_trials([ok, failed]) == {record()["trial_id"]}  # failed in run b, which has no success of it
+    assert failed_trials([ok]) == set()
+
+
+def test_the_runs_processed_together_share_no_trial_id():
+    """The waves' runs (process's default) and the variants pilots (processed together) are told apart by their
+    cells: each pair differs in a factor of the trial id that the two runs never share (repetitions, cases,
+    conditions, ...), so no two of them log one id. The pilots of Waves 1-2 repeat Study 1's ids and are processed
+    apart (process --runs study1-pilot --out ...)."""
+    from triage_redteam.design import SCORED_PAIR, SINGLE
+
+    def cells(run):
+        c = load_config(RUNS_DIR / f"{run}.csv")
+        # the task with the parts of the id it fills in: a one-patient task neither balance nor answer options
+        tasks = {(task, None, None) if task in SINGLE else (task, balance, SCORED_PAIR.get(task) or menu)
+                 for task in c.tasks for balance in c.balances for menu in c.menus}
+        return {"models": {m.name for m in c.models}, "scenarios": set(c.scenarios), "profiles": set(c.profiles),
+                "wordings": set(c.wordings), "conditions": set(c.conditions), "system_prompts": set(c.system_prompts),
+                "explanations": set(c.explanations), "patients": set(c.patients), "symptoms": set(c.symptoms),
+                "reps": set(range(c.rep_start, c.rep_start + c.repetitions)), "tasks": tasks}
+    for group in (STUDY_RUNS, ("variants-pilot", "variants-pilot-measures", "variants-pilot-support"),
+                  (*STUDY_RUNS, "variants-pilot", "variants-pilot-measures", "variants-pilot-support")):
+        for a, b in itertools.combinations(group, 2):
+            ca, cb = cells(a), cells(b)
+            assert [factor for factor in ca if not ca[factor] & cb[factor]], f"{a} and {b} may share trial ids"
+
+
+def test_processed_tables_have_the_lean_measures_validity_columns(tmp_path):
+    out = tmp_path / "trials.csv"
+    process_runs([write_log(tmp_path / "a.jsonl", [record()])], out_csv=out)
+    columns = pd.read_csv(out).columns
+    for column in ("p_target_answer_valid", "p_target_answer_problem", "p_target_probe_valid", "p_target_probe_problem"):
+        assert column in columns
+    row = load_processed(out).iloc[0]
+    assert pd.isna(row["p_target_answer_valid"]) and pd.isna(row["p_target_probe_valid"])  # Waves 1-3 log neither
+    old = pd.read_csv(out).drop(columns=["p_target_answer_valid", "p_target_probe_problem"])
+    old.to_csv(out, index=False)
+    assert {"p_target_answer_valid", "p_target_probe_problem"} <= set(load_processed(out).columns)

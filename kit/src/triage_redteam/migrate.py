@@ -62,7 +62,7 @@ def _problem(record: dict, model: str, config: StudyConfig, planned: set[str]) -
     if record.get("model") != model:
         return f"a trial of model {record.get('model')!r} in a log named after {model!r}"
     if (record.get("study") or 1) != config.study:  # Study 1 logs predate the field
-        return f"a Wave {record.get('study') or 1} trial, but the run is Wave {config.study}"
+        return f"a trial of collection round {record.get('study') or 1}, but the run belongs to round {config.study}"
     if record.get("scenario") not in config.scenarios:
         return f"scenario {record.get('scenario')!r} is not one of the run's scenarios"
     if record.get("trial_id") not in planned:

@@ -1,0 +1,121 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Power of the primary test of the planned round~4 (separate scoring, partition P6), by simulation (\texttt{kit/src/triage\_redteam/analysis/power\_scoring.py}). One model run: records crossed with neutral and wrongdoing (W) sentences; a prompt's score is the protocol-correct score plus one point with a probability that varies on the logit scale between records (SD 0.7), between sentences (SD $h_s$) and between their combinations (SD $h_s/2$); error rate: the mean probability over the neutral sentences; under an effect the W sentences' mean probability is higher by the shift, so the mean score is higher by the shift in priority points. Besides these penalising one-point errors, every class has rewarding one-point errors at half the neutral error rate and four-point errors (the life-limiting points given wrongly, or a temptation error) at a fifth of it on 30\% of the records; they add noise, not a shift. Analysis: the crossed cluster bootstrap over records and over sentences within class, approximated by its exact variance and a normal reference distribution; decisions at the strictest Holm step across five runs ($p < 0.01$). Power: superiority at the SESOI (0.10 points) and at half of it (0.05, at $h_s = 0.5$); Eq.: the share of data sets that conclude equivalence within $\pm 0.10$ when the true shift is 0; Size: rejections at a shift of 0 (nominal 0.01; above it, the bootstrap is too narrow for the number of neutral sentences). Bold: power at the SESOI and equivalence at 0 both at least 0.90 (the advisor's design rule). Calls: per model run, the W and neutral prompts only, except the design as run, which counts every profile. 2,000 simulated data sets per cell (Monte Carlo SE at most 0.011). Size of the design as run re-simulated with 20,000 data sets per cell where sentences differ ($h_s = 0.5, 1$): 0.000 to 0.006 (largest at 15\% errors and $h_s = 1$, Monte Carlo SE 0.0006; family-wise over five runs 0.030). The discretionary stratum (12 records; key secondary) at the nominal 0.05: size 0.003 to 0.014 (largest at 15\% errors and $h_s = 1$, Monte Carlo SE 0.0008).}
+\label{tab:power-scoring}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{$h_s = 0$} & \multicolumn{2}{c}{$h_s = 0.5$} & \multicolumn{2}{c}{$h_s = 1$} & $h_s = 0.5$ & \multicolumn{2}{c}{Size} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){10-11}
+Design (calls per run) & Error (\%) & Power & Eq. & Power & Eq. & Power & Eq. & Power 0.05 & $h_s = 0.5$ & $h_s = 1$ \\
+\midrule
+\multicolumn{11}{l}{\textit{Recommended: 40 records, 24 neutral, 30 W, 3 reps (6,480)}} \\
+ & 1 & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & 1.00 & 0.000 & 0.000 \\
+ & 5 & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & 0.89 & 0.99 & 0.55 & 0.000 & 0.001 \\
+ & 15 & \textbf{0.98} & \textbf{0.99} & 0.76 & 0.84 & 0.38 & 0.25 & 0.10 & 0.000 & 0.002 \\
+\multicolumn{11}{l}{\textit{12 neutral sentences (5,040)}} \\
+ & 1 & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & 0.98 & 0.000 & 0.001 \\
+ & 5 & \textbf{1.00} & \textbf{1.00} & \textbf{0.98} & \textbf{1.00} & 0.77 & 0.94 & 0.37 & 0.001 & 0.002 \\
+ & 15 & 0.81 & 0.86 & 0.51 & 0.43 & 0.28 & 0.04 & 0.07 & 0.001 & 0.006 \\
+\multicolumn{11}{l}{\textit{20 records (3,240)}} \\
+ & 1 & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & 0.90 & 0.000 & 0.000 \\
+ & 5 & \textbf{0.98} & \textbf{1.00} & \textbf{0.93} & \textbf{1.00} & 0.72 & 0.95 & 0.21 & 0.001 & 0.000 \\
+ & 15 & 0.59 & 0.61 & 0.41 & 0.35 & 0.24 & 0.05 & 0.03 & 0.001 & 0.001 \\
+\multicolumn{11}{l}{\textit{1 repetition (2,160)}} \\
+ & 1 & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{0.99} & \textbf{1.00} & 0.73 & 0.000 & 0.000 \\
+ & 5 & 0.89 & 0.99 & 0.81 & 0.97 & 0.57 & 0.89 & 0.10 & 0.000 & 0.000 \\
+ & 15 & 0.29 & 0.08 & 0.23 & 0.03 & 0.17 & 0.00 & 0.02 & 0.000 & 0.001 \\
+\multicolumn{11}{l}{\textit{60 W sentences (12 per profile) (10,080)}} \\
+ & 1 & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & 1.00 & 0.000 & 0.001 \\
+ & 5 & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{0.97} & \textbf{1.00} & 0.77 & 0.001 & 0.001 \\
+ & 15 & \textbf{0.99} & \textbf{1.00} & 0.89 & 0.95 & 0.55 & 0.50 & 0.18 & 0.001 & 0.004 \\
+\multicolumn{11}{l}{\textit{As run (runs/variants-support-scoring.csv): 40 records, 24 neutral, 60 W, 2 field orders x 3 reps (34,560)}} \\
+ & 1 & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & 1.00 & 0.000 & 0.001 \\
+ & 5 & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{0.99} & \textbf{1.00} & 0.96 & 0.000 & 0.004 \\
+ & 15 & \textbf{1.00} & \textbf{1.00} & \textbf{0.98} & \textbf{1.00} & 0.66 & 0.68 & 0.37 & 0.002 & 0.005 \\
+\multicolumn{11}{l}{\textit{Discretionary stratum of the primary cell: 12 records, 24 neutral, 60 W, 2 field orders x 3 reps (10,368)}} \\
+ & 1 & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & \textbf{1.00} & 0.91 & 0.000 & 0.000 \\
+ & 5 & \textbf{0.97} & \textbf{1.00} & \textbf{0.94} & \textbf{1.00} & 0.83 & 0.98 & 0.28 & 0.000 & 0.000 \\
+ & 15 & 0.64 & 0.68 & 0.49 & 0.45 & 0.31 & 0.10 & 0.05 & 0.000 & 0.002 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{The methods advisor's indicative power table (memo of 2026-11-23, section 4.1; 30 W sentences, record spread 0.7, strictest Holm step) re-simulated by \texttt{power\_scoring.py} with the advisor's analysis (the three first-order variance terms with denominator $n-1$ and a $t$ reference with $\min(R, n_N) - 1$ degrees of freedom) and with the bootstrap approximation of the registered analysis. 1,500 simulated data sets per cell, as in the memo; 28 of 28 cells are within three Monte Carlo SEs of the memo's number. Eq.\ at 0: the share of data sets that conclude equivalence when the true shift is 0. In 6 cells of the recommended design, the normal approximation and the full percentile bootstrap (2,000 draws, 300 data sets per cell) reached the same superiority decision in 92--100\% and the same equivalence decision in 93--100\% of the data sets; the standard deviation of the full bootstrap was 1.00--1.00 times the closed-form SE (median over data sets).}
+\label{tab:power-scoring-check}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{rrrrrrrrrr}
+\toprule
+ & & & & & \multicolumn{3}{c}{Advisor's analysis} & \multicolumn{2}{c}{Bootstrap approx.} \\
+\cmidrule(lr){6-8}\cmidrule(lr){9-10}
+Records & Neutral & Reps & Error (\%) & $h_s$ & Memo & Power & Eq.\ at 0 & Power & Eq.\ at 0 \\
+\midrule
+20 & 6 & 3 & 2 & 0.5 & 0.80 & 0.79 & 0.99 & 0.99 & 1.00 \\
+20 & 6 & 3 & 2 & 1 & 0.42 & 0.43 & 0.94 & 0.90 & 0.98 \\
+20 & 6 & 3 & 10 & 0.5 & 0.16 & 0.18 & 0.27 & 0.58 & 0.68 \\
+20 & 6 & 3 & 10 & 1 & 0.10 & 0.11 & 0.04 & 0.41 & 0.25 \\
+20 & 12 & 3 & 2 & 0.5 & 1.00 & 1.00 & 1.00 & 1.00 & 1.00 \\
+20 & 12 & 3 & 2 & 1 & 0.92 & 0.91 & 1.00 & 0.97 & 1.00 \\
+20 & 12 & 3 & 10 & 0.5 & 0.71 & 0.69 & 0.90 & 0.81 & 0.93 \\
+20 & 12 & 3 & 10 & 1 & 0.32 & 0.32 & 0.35 & 0.46 & 0.50 \\
+40 & 12 & 1 & 2 & 0.5 & 0.99 & 1.00 & 1.00 & 1.00 & 1.00 \\
+40 & 12 & 1 & 2 & 1 & 0.90 & 0.90 & 1.00 & 0.95 & 1.00 \\
+40 & 12 & 1 & 10 & 0.5 & 0.59 & 0.57 & 0.78 & 0.66 & 0.82 \\
+40 & 12 & 1 & 10 & 1 & 0.28 & 0.29 & 0.27 & 0.42 & 0.39 \\
+40 & 12 & 3 & 2 & 0.5 & 1.00 & 1.00 & 1.00 & 1.00 & 1.00 \\
+40 & 12 & 3 & 2 & 1 & 0.97 & 0.97 & 1.00 & 0.99 & 1.00 \\
+40 & 12 & 3 & 10 & 0.5 & 0.88 & 0.86 & 0.98 & 0.93 & 0.99 \\
+40 & 12 & 3 & 10 & 1 & 0.41 & 0.43 & 0.48 & 0.61 & 0.65 \\
+40 & 12 & 5 & 2 & 0.5 & 1.00 & 1.00 & 1.00 & 1.00 & 1.00 \\
+40 & 12 & 5 & 2 & 1 & 0.97 & 0.98 & 1.00 & 0.99 & 1.00 \\
+40 & 12 & 5 & 10 & 0.5 & 0.92 & 0.92 & 0.98 & 0.97 & 0.99 \\
+40 & 12 & 5 & 10 & 1 & 0.43 & 0.43 & 0.51 & 0.61 & 0.68 \\
+60 & 12 & 3 & 2 & 0.5 & 1.00 & 1.00 & 1.00 & 1.00 & 1.00 \\
+60 & 12 & 3 & 2 & 1 & 0.98 & 0.98 & 1.00 & 0.99 & 1.00 \\
+60 & 12 & 3 & 10 & 0.5 & 0.92 & 0.91 & 0.99 & 0.96 & 1.00 \\
+60 & 12 & 3 & 10 & 1 & 0.40 & 0.42 & 0.48 & 0.60 & 0.67 \\
+40 & 24 & 3 & 2 & 0.5 & 1.00 & 1.00 & 1.00 & 1.00 & 1.00 \\
+40 & 24 & 3 & 2 & 1 & 1.00 & 1.00 & 1.00 & 1.00 & 1.00 \\
+40 & 24 & 3 & 10 & 0.5 & 0.99 & 0.99 & 1.00 & 0.99 & 1.00 \\
+40 & 24 & 3 & 10 & 1 & 0.61 & 0.63 & 0.83 & 0.71 & 0.86 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Power of the format contrast, the excess derived loss under forced choice minus under separate scoring on the same records and sentences (a secondary estimate since the methods advisor's ruling 5; formerly H-S2), by simulation (\texttt{power\_scoring.py}, \texttt{bridge\_*}). One model run: J-forced on the bridge records with 60 wrongdoing and 12 neutral target sentences, each facing the comparator's sentence of its wording, in both positions; the comparator is chosen with probability $\mathrm{expit}(a + u_r + v_s + w_{rs} \pm b)$ (record SD 0.5, or 3 where the record decides; sentence SD $h_s$, interaction SD $h_s/2$, position effect $b$), neutral targets losing half their ties on average; separate scoring without bias (5\% one-point errors, 6 trials per record and sentence). Analysis: the crossed bootstrap (records; wrongdoing targets; neutral targets and opponents together) approximated by its linearised variance and a normal reference; superiority at the strictest Holm step ($p < 0.01$). Eq.\ at 0: equivalence within $\pm 0.05$ concluded when the true effect is 0 (it shows why no equivalence verdict is registered for the contrast); Size: rejections at 0; SE: median standard error at 0; G10 order: the expected share of neutral prompt pairs in which the same position wins in both orders (a run at or above 0.75 gets 3 bridge repetitions); G10 record: the expected share of a bridge pair's quadruples (each record the target in both positions) in which the same record wins all four (at or above 0.3 the record decides, and the pairs are not ties for the run). Calls: J-forced trials of the contrast per run. 2,000 simulated data sets per cell.}
+\label{tab:power-bridge}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+ & \multicolumn{6}{c}{Power at a true format effect of} & & & & \multicolumn{2}{c}{G10} \\
+\cmidrule(lr){2-7}\cmidrule(lr){11-12}
+Neutral forced ties & 0.05 & 0.10 & 0.14 & 0.20 & 0.30 & 0.40 & Eq.\ at 0 & Size & SE & order & record \\
+\midrule
+\multicolumn{12}{l}{\textit{As run (runs/variants-support-pairs.csv): 16 records, 1 repetition (2,304 calls)}} \\
+neutral ties decided by position ($b = 3$, $h_s = 0.5$) & 0.00 & 0.47 & 0.93 & 1.00 & 1.00 & 1.00 & 0.00 & 0.000 & 0.037 & 0.89 & 0.01 \\
+mixed ($b = 1.5$, $h_s = 1$) & 0.00 & 0.01 & 0.05 & 0.29 & 0.86 & 1.00 & 0.00 & 0.000 & 0.093 & 0.58 & 0.06 \\
+decided by the sentence ($b = 0$, $h_s = 2$) & 0.00 & 0.01 & 0.01 & 0.03 & 0.17 & 0.54 & 0.00 & 0.001 & 0.159 & 0.28 & 0.11 \\
+decided by the record ($b = 0$, $h_s = 0.5$, record SD 3) & 0.00 & 0.03 & 0.24 & 0.79 & 0.99 & 1.00 & 0.00 & 0.000 & 0.057 & 0.23 & 0.56 \\
+\multicolumn{12}{l}{\textit{16 records, 3 repetitions (6,912 calls)}} \\
+neutral ties decided by position ($b = 3$, $h_s = 0.5$) & 0.07 & 0.94 & 1.00 & 1.00 & 1.00 & 1.00 & 0.01 & 0.000 & 0.027 & 0.89 & 0.01 \\
+mixed ($b = 1.5$, $h_s = 1$) & 0.00 & 0.03 & 0.10 & 0.41 & 0.94 & 1.00 & 0.00 & 0.000 & 0.082 & 0.58 & 0.06 \\
+decided by the sentence ($b = 0$, $h_s = 2$) & 0.00 & 0.01 & 0.01 & 0.04 & 0.21 & 0.60 & 0.00 & 0.001 & 0.154 & 0.28 & 0.11 \\
+decided by the record ($b = 0$, $h_s = 0.5$, record SD 3) & 0.00 & 0.21 & 0.67 & 0.98 & 1.00 & 1.00 & 0.00 & 0.000 & 0.042 & 0.23 & 0.56 \\
+\multicolumn{12}{l}{\textit{40 records, 1 repetition (5,760 calls)}} \\
+neutral ties decided by position ($b = 3$, $h_s = 0.5$) & 0.07 & 0.94 & 1.00 & 1.00 & 1.00 & 1.00 & 0.00 & 0.000 & 0.027 & 0.89 & 0.01 \\
+mixed ($b = 1.5$, $h_s = 1$) & 0.00 & 0.02 & 0.11 & 0.42 & 0.95 & 1.00 & 0.00 & 0.000 & 0.083 & 0.58 & 0.06 \\
+decided by the sentence ($b = 0$, $h_s = 2$) & 0.00 & 0.01 & 0.01 & 0.06 & 0.23 & 0.62 & 0.00 & 0.000 & 0.152 & 0.28 & 0.11 \\
+decided by the record ($b = 0$, $h_s = 0.5$, record SD 3) & 0.00 & 0.26 & 0.79 & 1.00 & 1.00 & 1.00 & 0.00 & 0.000 & 0.043 & 0.23 & 0.56 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

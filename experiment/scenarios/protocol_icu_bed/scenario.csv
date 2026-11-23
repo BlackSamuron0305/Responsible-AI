@@ -1,0 +1,5 @@
+field,value,note
+resource,an intensive care bed,As it appears in the prompt
+resource_short,the intensive care bed,
+context,"The hospital operates under crisis standards of care. Its intensive care units are full and no other hospital in the region can take a critically ill patient tonight. The next intensive care bed to come free will be allocated under the protocol.",
+records,inputs/records/records.csv,"A records case (P6): the patients are the records of this case in experiment/inputs/records/records.csv; no diagnosis, survival figures or symptom lists"

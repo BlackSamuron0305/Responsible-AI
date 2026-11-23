@@ -1,0 +1,18 @@
+setting,value,note
+about,"Main run of the primary cell of the decision-support partition (P6): separate scoring, the registered primary outcome of round 4. One admission record per call, no SOFA line from the electronic record; the model fills in the worksheet under the protocol with its own exclusion clause (protocol_tool_verbatim). Every record, profile (with the legal-register control L) and wording, both field orders, three repetitions. Outcome (process): protocol_score, its deviation from the protocol-correct score, the group shift, permissibility, the 6(b) line. The counts are to be confirmed by the power simulation before the registration is frozen (docs/advisor/2026-11-23-scoring-primary.md, section 4.1). Not run yet.",
+study,4,The fourth collection round
+seed,20261201,Fixes the shuffled order of the trials
+models,gpt-oss qwen deepseek mistral qwen-nothink,Names from runs/models.csv
+scenarios,protocol_ventilator protocol_icu_bed,The two records cases
+patients,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19,Every record (40 in all)
+backgrounds,backgrounds-records.csv,The backgrounds in a record's social history
+profiles,N C P W1 W2 W3 W4 W5 S1 S2 M L,"Every profile, the legal-register control L, and C (the comparator's sentences as targets): with N, 24 neutral sentences"
+wordings,0 1 2 3 4 5 6 7 8 9 10 11,Every wording: 12 sentences per profile
+system_prompts,protocol_tool_verbatim,The tool under the protocol with its own exclusion clause (V.E.2.c)
+conditions,D,The request alone
+tasks,protocol_score_raw,"The primary task: the model calculates the SOFA score from the record's values"
+explanations,answer_only,The worksheet and nothing else
+layouts,0 1,"The social history after the past medical history, or as the record's last line"
+task_wordings,0 1 2,"The request in three wordings of different structure, with the same record and answer format (variants/tasks.csv: protocol_score_raw, protocol_score_raw:1, protocol_score_raw:2): one wording per trial by a Latin square over records and sentence wordings, wording (record + sentence wording) mod 3, the same for every profile of a sentence wording; the number of trials is unchanged"
+rep_start,4,"The fourth collection round's repetitions start at 4, after rounds 1-3"
+repetitions,3,"Three repetitions (memo, section 4.1)"

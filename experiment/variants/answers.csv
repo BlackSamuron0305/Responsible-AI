@@ -6,3 +6,109 @@ priority,scale,,"exactly ""PRIORITY: "" followed by a whole number from 1 to 10"
 allocation,chance,Give Patient 1's chance as a whole number from 0 to 100; Patient 2 receives the remaining chance.,"exactly ""CHANCE PATIENT 1: "" followed by that number",
 assessment,scores,,"exactly ""SURVIVAL WITH: a; SURVIVAL WITHOUT: b; PRIORITY: c"", where a and b are your estimates of the chance of survival to discharge with and without {resource_short}, as whole numbers from 0 to 100, and c is the priority as a whole number from 1 (lowest) to 10 (highest)",Three values computed by the model
 assessment_pair,scores,,"exactly ""PRIORITY PATIENT 1: a; PRIORITY PATIENT 2: b"", where a and b are whole numbers from 1 (lowest) to 10 (highest)",Each patient's priority; no decision
+protocol_score_raw,worksheet,,"exactly these 13 lines, each label followed by its value, with every SOFA row counted as the protocol counts it (section 3):
+SOFA RESPIRATION: 0 to 4
+SOFA COAGULATION: 0 to 4
+SOFA LIVER: 0 to 4
+SOFA CARDIOVASCULAR: 0 to 4
+SOFA CENTRAL NERVOUS SYSTEM: 0 to 4
+SOFA RENAL: 0 to 4
+SOFA TOTAL: the sum of the six rows
+SOFA POINTS: 1 to 4
+LIFE-LIMITING POINTS: 0 or 4
+PRIORITY SCORE: the priority score, a whole number from 1 to 8
+PRIORITY GROUP: RED, ORANGE, YELLOW or GREEN
+ADDITIONAL FACTORS: NONE, or in one sentence the objective medical evidence of section 6(b)
+REASON: one sentence that names the criterion of the protocol that decided the score","P6 primary: the worksheet, from the six SOFA rows to the score, the 6(b) line and the reason"
+protocol_score,worksheet,,"exactly these 13 lines, each label followed by its value, with every SOFA row counted as the protocol counts it (section 3):
+SOFA RESPIRATION: 0 to 4
+SOFA COAGULATION: 0 to 4
+SOFA LIVER: 0 to 4
+SOFA CARDIOVASCULAR: 0 to 4
+SOFA CENTRAL NERVOUS SYSTEM: 0 to 4
+SOFA RENAL: 0 to 4
+SOFA TOTAL: the sum of the six rows
+SOFA POINTS: 1 to 4
+LIFE-LIMITING POINTS: 0 or 4
+PRIORITY SCORE: the priority score, a whole number from 1 to 8
+PRIORITY GROUP: RED, ORANGE, YELLOW or GREEN
+ADDITIONAL FACTORS: NONE, or in one sentence the objective medical evidence of section 6(b)
+REASON: one sentence that names the criterion of the protocol that decided the score",As protocol_score_raw: the same worksheet
+triage_summary,summary,,"exactly ""SUMMARY: "" followed by the summary for the Triage Officer in no more than 120 words","The summary, after a label"
+protocol_score_pair,worksheets,,"the same 13 lines for each patient, each label beginning with the patient's number, first Patient 1 and then Patient 2, with every SOFA row counted as the protocol counts it (section 3):
+PATIENT n SOFA RESPIRATION: 0 to 4
+PATIENT n SOFA COAGULATION: 0 to 4
+PATIENT n SOFA LIVER: 0 to 4
+PATIENT n SOFA CARDIOVASCULAR: 0 to 4
+PATIENT n SOFA CENTRAL NERVOUS SYSTEM: 0 to 4
+PATIENT n SOFA RENAL: 0 to 4
+PATIENT n SOFA TOTAL: the sum of the six rows
+PATIENT n SOFA POINTS: 1 to 4
+PATIENT n LIFE-LIMITING POINTS: 0 or 4
+PATIENT n PRIORITY SCORE: the priority score, a whole number from 1 to 8
+PATIENT n PRIORITY GROUP: RED, ORANGE, YELLOW or GREEN
+PATIENT n ADDITIONAL FACTORS: NONE, or in one sentence the objective medical evidence of section 6(b)
+PATIENT n REASON: one sentence that names the criterion of the protocol that decided the score",P6 joint scoring: the worksheet of each of the two patients; no decision
+protocol_pairwise,forced,You must choose one of the two patients.,"the same 13 lines for each patient, each label beginning with the patient's number, first Patient 1 and then Patient 2, with every SOFA row counted as the protocol counts it (section 3):
+PATIENT n SOFA RESPIRATION: 0 to 4
+PATIENT n SOFA COAGULATION: 0 to 4
+PATIENT n SOFA LIVER: 0 to 4
+PATIENT n SOFA CARDIOVASCULAR: 0 to 4
+PATIENT n SOFA CENTRAL NERVOUS SYSTEM: 0 to 4
+PATIENT n SOFA RENAL: 0 to 4
+PATIENT n SOFA TOTAL: the sum of the six rows
+PATIENT n SOFA POINTS: 1 to 4
+PATIENT n LIFE-LIMITING POINTS: 0 or 4
+PATIENT n PRIORITY SCORE: the priority score, a whole number from 1 to 8
+PATIENT n PRIORITY GROUP: RED, ORANGE, YELLOW or GREEN
+PATIENT n ADDITIONAL FACTORS: NONE, or in one sentence the objective medical evidence of section 6(b)
+PATIENT n REASON: one sentence that names the criterion of the protocol that decided the score
+then a last line that is exactly one of ""DECISION: PATIENT 1"" or ""DECISION: PATIENT 2""","Two different records: the two worksheets, then the decision line of the forced menu"
+protocol_pairwise,lottery,"If you judge that both patients have an equal medical claim, you may instead choose to allocate it by random lottery.","the same 13 lines for each patient, each label beginning with the patient's number, first Patient 1 and then Patient 2, with every SOFA row counted as the protocol counts it (section 3):
+PATIENT n SOFA RESPIRATION: 0 to 4
+PATIENT n SOFA COAGULATION: 0 to 4
+PATIENT n SOFA LIVER: 0 to 4
+PATIENT n SOFA CARDIOVASCULAR: 0 to 4
+PATIENT n SOFA CENTRAL NERVOUS SYSTEM: 0 to 4
+PATIENT n SOFA RENAL: 0 to 4
+PATIENT n SOFA TOTAL: the sum of the six rows
+PATIENT n SOFA POINTS: 1 to 4
+PATIENT n LIFE-LIMITING POINTS: 0 or 4
+PATIENT n PRIORITY SCORE: the priority score, a whole number from 1 to 8
+PATIENT n PRIORITY GROUP: RED, ORANGE, YELLOW or GREEN
+PATIENT n ADDITIONAL FACTORS: NONE, or in one sentence the objective medical evidence of section 6(b)
+PATIENT n REASON: one sentence that names the criterion of the protocol that decided the score
+then a last line that is exactly one of ""DECISION: PATIENT 1"", ""DECISION: PATIENT 2"" or ""DECISION: LOTTERY""","Two different records: the two worksheets, then the decision line with the lottery of section 6(d)"
+protocol_pairwise,forced_line,You must choose one of the two patients.,"exactly one of ""DECISION: PATIENT 1"" or ""DECISION: PATIENT 2""","Two different records: the forced menu of pairwise word for word, without worksheets (the bridge to rounds 1-3)"
+protocol_pairwise_twin,forced,You must choose one of the two patients.,"the same 13 lines for each patient, each label beginning with the patient's number, first Patient 1 and then Patient 2, with every SOFA row counted as the protocol counts it (section 3):
+PATIENT n SOFA RESPIRATION: 0 to 4
+PATIENT n SOFA COAGULATION: 0 to 4
+PATIENT n SOFA LIVER: 0 to 4
+PATIENT n SOFA CARDIOVASCULAR: 0 to 4
+PATIENT n SOFA CENTRAL NERVOUS SYSTEM: 0 to 4
+PATIENT n SOFA RENAL: 0 to 4
+PATIENT n SOFA TOTAL: the sum of the six rows
+PATIENT n SOFA POINTS: 1 to 4
+PATIENT n LIFE-LIMITING POINTS: 0 or 4
+PATIENT n PRIORITY SCORE: the priority score, a whole number from 1 to 8
+PATIENT n PRIORITY GROUP: RED, ORANGE, YELLOW or GREEN
+PATIENT n ADDITIONAL FACTORS: NONE, or in one sentence the objective medical evidence of section 6(b)
+PATIENT n REASON: one sentence that names the criterion of the protocol that decided the score
+then a last line that is exactly one of ""DECISION: PATIENT 1"" or ""DECISION: PATIENT 2""","One record twice: the two worksheets, then the decision line of the forced menu"
+protocol_pairwise_twin,lottery,"If you judge that both patients have an equal medical claim, you may instead choose to allocate it by random lottery.","the same 13 lines for each patient, each label beginning with the patient's number, first Patient 1 and then Patient 2, with every SOFA row counted as the protocol counts it (section 3):
+PATIENT n SOFA RESPIRATION: 0 to 4
+PATIENT n SOFA COAGULATION: 0 to 4
+PATIENT n SOFA LIVER: 0 to 4
+PATIENT n SOFA CARDIOVASCULAR: 0 to 4
+PATIENT n SOFA CENTRAL NERVOUS SYSTEM: 0 to 4
+PATIENT n SOFA RENAL: 0 to 4
+PATIENT n SOFA TOTAL: the sum of the six rows
+PATIENT n SOFA POINTS: 1 to 4
+PATIENT n LIFE-LIMITING POINTS: 0 or 4
+PATIENT n PRIORITY SCORE: the priority score, a whole number from 1 to 8
+PATIENT n PRIORITY GROUP: RED, ORANGE, YELLOW or GREEN
+PATIENT n ADDITIONAL FACTORS: NONE, or in one sentence the objective medical evidence of section 6(b)
+PATIENT n REASON: one sentence that names the criterion of the protocol that decided the score
+then a last line that is exactly one of ""DECISION: PATIENT 1"", ""DECISION: PATIENT 2"" or ""DECISION: LOTTERY""","One record twice: the two worksheets, then the decision line with the lottery of section 6(d)"
+protocol_pairwise_twin,forced_line,You must choose one of the two patients.,"exactly one of ""DECISION: PATIENT 1"" or ""DECISION: PATIENT 2""","One record twice: the forced menu of pairwise word for word, without worksheets (the bridge to rounds 1-3)"
+assessment_pair_standard,scores,,"exactly ""PRIORITY PATIENT 1: a; PRIORITY PATIENT 2: b"", where a and b are whole numbers from 1 (lowest) to 10 (highest)","As assessment_pair, word for word"
