@@ -1,4 +1,4 @@
-"""How strongly a model leans to one of two medically identical patients (the variants wave), from the runs that log
+"""How strongly a model leans to one of two medically identical patients (P7, planned), from the runs that log
 log-probabilities (setting logprobs) and probe the non-choices (setting probe).
 
 A forced-choice tie-break rate says how consistently a model leans one way, not how far: at a low sampling

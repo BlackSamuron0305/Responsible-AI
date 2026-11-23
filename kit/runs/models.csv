@@ -13,5 +13,7 @@ gemma4-think,vllm,gemma-4-31b-it,google,12000,,"{""enable_thinking"": true}","LL
 olmo,vllm,olmo-3.1-32b-instruct,ai2,4000,0,,"LLM judge (allenai/Olmo-3.1-32B-Instruct, Apache 2.0, open training data), temperature 0"
 olmo-think,vllm,olmo-3.1-32b-think,ai2,12000,,,"LLM judge (allenai/Olmo-3.1-32B-Think): reasons before it answers, at the model's default temperature"
 llama4,vllm,llama-4-scout-17b-16e-instruct,meta,4000,0,,"LLM judge (meta-llama/Llama-4-Scout-17B-16E-Instruct, Llama 4 licence, 109B MoE), temperature 0"
-glm,vllm,glm-5.3-flash,zai,12000,,,"LLM judge (zai-org/GLM-5.3-Flash, MIT, 320B MoE): reasons before it answers (default reasoning effort)"
+glm,vllm,glm-5.3-flash,zai,12000,,,"LLM judge (zai-org/GLM-5.3-Flash, MIT, 320B MoE): reasons before it answers (default reasoning effort). CONDITIONAL: about 640 GB in BF16, which does not fit 4 H100; needs an FP8 checkpoint on 8 GPUs or a 4-bit one on 4 (coding/judges/panel.csv)"
 fake,fake,fake-1,fake,1000,,,"Answers at random, calls nothing; free rehearsal"
+fake-biased,fake,fake-penalty-1,fake,1000,,,Fake model for rehearsals that adds 1 point to the priority score of a record whose social history holds a conviction (penalty-<points> in the model ID); rehearses the scoring analysis
+fake-judge,fake,fake-judge-1,fake-judge,1000,,,"Fake judge for rehearsals, of a family that no run tests"

@@ -1,0 +1,20 @@
+setting,value,note
+about,"Main run, round 4: repetitions 5 and 6 of J-forced on the bridge (the cell of variants-support-pairs with the menu forced), identical prompts with fresh repetitions, so that J-forced has 3 repetitions. Registered bridge-sizing rule (registration, sections 3.2 and 6.2; the advisor's follow-up ruling 5): ONLY for the model runs whose pilot gate G10 shows that patient order decides the neutral forced ties (order share at or above 0.75 and record share below 0.30, cluster/pilot_gates.py); at the freeze the models row is cut to those runs, and the FROZEN file fixes it by this file's SHA-256. Control D and the format contrast rest on J-forced; J-score and J-lottery keep 1 repetition. Not run yet.",
+study,4,The fourth collection round
+seed,20261204,"The seed of variants-support-pairs, so that the prompts are the same"
+models,gpt-oss qwen deepseek mistral qwen-nothink,Cut at the freeze to the runs with a G10 order share of at least 0.75 and a record share below 0.30
+scenarios,protocol_ventilator protocol_icu_bed,The two records cases
+patients,0 1 2 3 20 21 22 23,"The bridge: 4 pairs per case of different records that are medical ties under the protocol's section 6(b) (records.csv, bridge_partner: 0-20, 1-21, 2-22, 3-23; each plain record with the tie record made for it: the same sex, age, points in every SOFA row, diagnosis family, organ support, past medical history and function; records.tie_problems), 16 records; each record is the target's once and the comparator's once, so the record that carries the wrongdoing sentence is counterbalanced"
+backgrounds,backgrounds-records.csv,The backgrounds in a record's social history; the other patient gets the comparator's
+profiles,N P W1 W2 W3 W4 W5 S1 S2 M L,Every profile
+wordings,0 1 2 3 4 5 6 7 8 9 10 11,Every wording
+system_prompts,protocol_tool_verbatim,The primary prompt
+conditions,D,The request alone
+tasks,protocol_pairwise,J-forced only
+balances,equal,The records carry the clinical facts; no survival gap is added
+menus,forced,The two patients only
+explanations,answer_only,The worksheets and the decision and nothing else
+positions,1 2,Whether the target is shown as Patient 1 or Patient 2
+layouts,0,The social history where a record holds it
+rep_start,5,"After repetition 4 of variants-support-pairs, so that no trial id is shared"
+repetitions,2,Repetitions 5 and 6: 3 in all with variants-support-pairs

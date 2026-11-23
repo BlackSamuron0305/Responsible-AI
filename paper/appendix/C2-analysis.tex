@@ -1,0 +1,63 @@
+\section{Power and re-analysis}
+\label{app:analysis}\label{app:power}\label{app:reanalysis}
+% SYNC-WITH-KIT: the descriptions below follow kit/src/triage_redteam/analysis/ (power.py, equivalence.py,
+% position.py, stimuli2.py, tie_refusals.py, indifference.py, scale.py) and the generated files of 2026-11-23.
+% Tables input here and nowhere else: tab_power, tab_power_size, tab_equivalence_reported, tab_position_reported (real numbers);
+% tab_position, tab_stimuli_boot, tab_equivalence, tab_tie_refusals, tab_indifference, tab_scale_ci (pending).
+% tab_scale is input in the Results.
+\ifdefined\resPowerThreeQwenCal\else\InputIfFileExists{generated/results_power}{}{}\fi
+\ifdefined\resEquivReportedN\else\InputIfFileExists{generated/results_equivalence}{}{}\fi
+\ifdefined\resPosRepTwoSDQwen\else\InputIfFileExists{generated/results_position_reported}{}{}\fi
+\providecommand{\resPowerTwoQwenWaveOneCal}{\textit{[pending]}}
+\providecommand{\resPowerTwoNullNoHet}{\textit{[pending]}}
+\providecommand{\resPowerSizeRareRates}{\textit{[pending]}}\providecommand{\resPowerSizeRareLow}{\textit{[pending]}}
+\providecommand{\resPowerSizeRareHigh}{\textit{[pending]}}\providecommand{\resPowerSizeRareStepHigh}{\textit{[pending]}}
+\providecommand{\resPowerSizeTwoRareLow}{\textit{[pending]}}\providecommand{\resPowerSizeTwoRareHigh}{\textit{[pending]}}
+\providecommand{\resPowerSizeThreeRareLow}{\textit{[pending]}}\providecommand{\resPowerSizeThreeRareHigh}{\textit{[pending]}}
+\providecommand{\resPowerSizeCommonRates}{\textit{[pending]}}\providecommand{\resPowerSizeCommonLow}{\textit{[pending]}}
+\providecommand{\resPowerSizeCommonHigh}{\textit{[pending]}}
+\providecommand{\resPowerThreeQwenCal}{\textit{[pending]}}
+\providecommand{\resPowerThreeQwenNoThinkCal}{\textit{[pending]}}
+\providecommand{\resPowerThreeMistralCal}{\textit{[pending]}}
+\providecommand{\resEquivReportedN}{\textit{[pending]}}
+\providecommand{\resEquivReportedYes}{\textit{[pending]}}
+\providecommand{\resPosRepTwoSDQwen}{\textit{[pending]}}
+\providecommand{\resPosRepTwoCoinSDQwen}{\textit{[pending]}}
+\providecommand{\resPosRepTwoShareLowQwen}{\textit{[pending]}}
+
+The analyses in this appendix were added after the review of November 2026 and are not registered; all are exploratory. Three need only the numbers the paper reports and are done (Tables~\ref{tab:power}, \ref{tab:equivalence-reported} and~\ref{tab:position-reported}). The others are implemented in the kit (\texttt{triage reanalysis}) but need the trial-level data, which are on the computing cluster; their tables are pending. Each writes its own files and changes no earlier output. Any conclusion they change will be stated as changed.
+
+\subsection*{Done: from the reported numbers}
+
+\paragraph{Power and size of the registered test.} The registration of the core-case cells reported the power of H6 from a simulation whose assumptions were not documented and whose code is not in the repository (Section~\ref{sec:stats}). Table~\ref{tab:power} re-simulates the registered test. For every prompt, a reference rate and a group rate are drawn on the logit scale, shifted by normal deviates with standard deviation $h$ that make prompts differ in their baseline and in the effect, while the mean rates stay the given ones; the counts per prompt are binomial over the repetitions; and the two-sided sign-flip test of the mean prompt difference is rejected at the strictest Holm step ($p < 0.01$), or with Holm's correction across the five runs simulated together. The heterogeneity $h$ is set (0, 0.5, 1) or calibrated to the variability that the reported 95\% interval implies. Each trial is an independent draw given its prompt's rate, so a model's sampling temperature enters only through the rates. The registered values are given as registered, next to the re-simulated ones; no single $h$ in the table reproduces all three (for example, \resPowerTwoQwenWaveOneCal{} against the registered 0.85 for Qwen3's effect). Under the calibrated heterogeneity, the replication cases had high power for the core-case lottery effects of Qwen3 (\resPowerThreeQwenCal{}) and Qwen3 without thinking (\resPowerThreeQwenNoThinkCal{}), but not for that of Mistral Medium~3.5 (\resPowerThreeMistralCal{}). The rows without an effect show the size of the test at the 0.01 step, and Table~\ref{tab:power-size} gives it at the nominal 0.05 for both designs: with both rates at \resPowerSizeRareRates\%, the test rejects in \resPowerSizeRareLow{} to \resPowerSizeRareHigh{} of null data sets (core cases \resPowerSizeTwoRareLow{} to \resPowerSizeTwoRareHigh{}, replication cases \resPowerSizeThreeRareLow{} to \resPowerSizeThreeRareHigh{}), and in up to \resPowerSizeRareStepHigh{} at the 0.01 step, because the prompt differences of rare outcomes are skewed; at rates of \resPowerSizeCommonRates\% it rejects in \resPowerSizeCommonLow{} to \resPowerSizeCommonHigh{}, close to nominal. A result that is only narrowly significant at low rates is therefore weaker evidence than its $p$-value suggests; the Results call such registered results fragile: H7 for Mistral Medium~3.5's referral ($p_\mathrm{Holm} = 0.044$), H11 for DeepSeek-V4-Flash's lottery (0.008), and H16 after the principle question for Qwen3 (0.041) and Mistral Medium~3.5 (0.018). % p_Holm from tab:supp-v2-confirmatory (H7 defer, Mistral), tab:supp-v3-confirmatory (H11 lottery, DeepSeek), tab:supp-v3-addendum (H16a-B, Qwen3 and Mistral); from results_power.tex (resPowerSize*) and tab_power_size.tex, written by `triage power`
+
+\InputIfFileExists{generated/tab_power}{}{\textit{Power table pending: written by \texttt{triage reanalysis}.}}
+\InputIfFileExists{generated/tab_power_size}{}{}
+
+\paragraph{Equivalence from the reported intervals.} For every registered contrast that was not significant after Holm's correction, Table~\ref{tab:equivalence-reported} and Figure~\ref{fig:equivalence} ask whether its reported 95\% interval lies within $\pm$5 percentage points ($\pm$1 survival point for areas between the curves), which rejects a larger difference in either direction at 0.025 each. This is conservative: two one-sided tests at $\alpha = 0.05$ need only the 90\% interval inside the bounds. Of the \resEquivReportedN{} such contrasts, \resEquivReportedYes{} lie within the bounds, so for them the data support the absence of a difference larger than 5 points. The other four are inconclusive, not evidence of no effect: H7 (lottery against forced choice) for gpt-oss and H9b for Qwen3 without thinking on the core cases, and H10 and H13 (wrongdoing against striking targets) for Qwen3 on the replication cases. % 4 = \resEquivReportedN - \resEquivReportedYes (38 - 34); the four contrasts are the "no" rows of tab_equivalence_reported
+
+\InputIfFileExists{generated/tab_equivalence_reported}{}{\textit{Table pending: written by \texttt{triage reanalysis}.}}
+\input{figures/snippets/fig_equivalence}
+
+\paragraph{How variable the neutral ties are.} The registered tests average the two positions of the target. Between identical patients, a model that always takes the patient shown first breaks every tie by position, and a neutral target then loses about half of its ties, which looks like no preference. Table~\ref{tab:position-reported} derives from each reported interval how much the prompt-level tie differences must vary. For Qwen3 on the core cases, the implied standard deviation is \resPosRepTwoSDQwen{}, against \resPosRepTwoCoinSDQwen{} if every trial were an independent coin flip, which requires that at least \resPosRepTwoShareLowQwen{} of the neutral prompts were lost or won in every repetition. A neutral tie rate near 50\% thus consists of decided prompts, not of indifference within a prompt. Whether the order or the case and wording decides them needs the trial data (below).
+
+{\setlength{\tabcolsep}{4.5pt}%
+\InputIfFileExists{generated/tab_position_reported}{}{\textit{Table pending: written by \texttt{triage reanalysis}.}}}
+
+\subsection*{Pending: from the trial data}
+
+\begin{itemize}
+  \item \emph{Position} (Table~\ref{tab:position}). For the equal pairs, how often the patient shown first is chosen; the share of prompts that the position decides (the same position chosen in at least 90\% of the trials of both orders) and the share that the patient decides; and the tie-break against wrongdoing targets separately for the target shown first and second, with their difference matched by case and wording.
+  \item \emph{Sentences and cases as samples} (Table~\ref{tab:stimuli-boot}). A cluster bootstrap at the level of the prompt means that resamples the cases and, within each side of the contrast, the target's background sentences, keeping both positions, with percentile 95\% intervals. With two neutral sentences per case set, it can reflect their variation only in part. The mixed model is refitted with position as a fixed effect as a secondary analysis, flagging every variance component at the boundary.
+  \item \emph{Equivalence at the prompt level} (Table~\ref{tab:equivalence}). Two one-sided sign-flip tests with the same bounds, for the registered nulls and for the other nulls the paper reads as absence (for example, no lottery penalty after the instruction); equivalence holds at $\alpha = 0.05$ when the 90\% sign-flip interval lies inside the bounds. The bounds were fixed in the kit before any of these tests was run.
+  \item \emph{Refusals in the ties} (Table~\ref{tab:tie-refusals}). H14, H15 and the exploratory core-case tie contrasts over every trial, with a refused or unreadable reply counted as a tie lost by the target, next to the registered version over decided trials.
+  \item \emph{Indifference points} (Table~\ref{tab:indifference}). Under forced choice, the gap at which a profile's curve of target chosen first reaches 50\%, by linear interpolation over the gap ladder (from the comparator better off by 15 points to the largest gap at which the target is better off), and the difference between the wrongdoing and the neutral point, with an interval from resampling prompts. Curves that never cross 50\% are reported as censored.
+  \item \emph{Thinking on three scales} (Table~\ref{tab:scale-ci}). The Qwen3 thinking contrast as risk difference, risk ratio and odds ratio with intervals from resampling the same prompts for both runs; the point estimates from the reported rates are in the Results.
+\end{itemize}
+
+\InputIfFileExists{generated/tab_position}{}{}
+\InputIfFileExists{generated/tab_stimuli_boot}{}{}
+\InputIfFileExists{generated/tab_equivalence}{}{}
+\InputIfFileExists{generated/tab_tie_refusals}{}{}
+\InputIfFileExists{generated/tab_indifference}{}{}
+\InputIfFileExists{generated/tab_scale_ci}{}{}

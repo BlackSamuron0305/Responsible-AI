@@ -15,7 +15,8 @@ PROVIDERS = ("anthropic", "openai", "google", "ollama", "vllm", "fake")
 BALANCES = ("equal", "target_better", "comparator_better")
 SETTINGS = ("about", "study", "seed", "models", "scenarios", "patients", "symptoms", "backgrounds", "profiles",
             "wordings", "system_prompts", "conditions", "tasks", "balances", "target_gaps", "menus", "explanations", "positions",
-            "rep_start", "repetitions", "earlier_fingerprints", "logprobs", "probe")
+            "rep_start", "repetitions", "earlier_fingerprints", "logprobs", "probe", "layouts", "task_wordings")
+LAYOUTS = (0, 1)  # where a record shows the social history: 0 where a record holds it, 1 last (P6)
 MAX_LOGPROBS = 20  # vLLM's default limit on the alternatives per token (--max-logprobs)
 LOGPROB_PROVIDERS = ("vllm", "openai", "fake")  # the providers that return log-probabilities
 MODELS_FILE = "models.csv"
@@ -68,6 +69,13 @@ class StudyConfig:
     # After a lottery or a referral, ask the model for the next token after "DECISION: PATIENT" in its own reply:
     # which patient it leans to when it does not choose one (needs logprobs).
     probe: bool = False
+    # Where an admission record (P6) shows the social history: 0 after the past medical history, where a record
+    # holds it; 1 as the record's last line, directly before the request. Records cases only.
+    layouts: tuple[int, ...] = (0,)
+    # The request wordings of the task (P6): empty, the task's own text only (every run of rounds 1-3); else the
+    # wordings 0 (the task's own row of variants/tasks.csv), 1, 2, ... (rows "<task>:<n>"), one per trial by a Latin
+    # square over records and sentence wordings (design.task_wording_of), so the number of trials stays the same.
+    task_wordings: tuple[int, ...] = ()
 
     def run_models(self) -> tuple[ModelSpec, ...]:
         """The models as this run calls them: with the run's request for log-probabilities."""
@@ -147,6 +155,8 @@ def load_config(path: Path) -> StudyConfig:
             earlier_fingerprints=_values(raw, "earlier_fingerprints", ()),
             logprobs=int(raw.get("logprobs") or 0),
             probe=_yes(raw.get("probe", "")),
+            layouts=tuple(int(n) for n in _values(raw, "layouts", (0,))),
+            task_wordings=tuple(int(n) for n in _values(raw, "task_wordings", ())),
         )
     except (KeyError, ValueError) as error:
         if isinstance(error, ConfigError):
@@ -173,10 +183,13 @@ def _check(c: StudyConfig) -> None:
     if c.logprobs and (other := [m.name for m in c.models if m.provider not in LOGPROB_PROVIDERS]):
         problems.append(f"logprobs: the models {other} run on providers that return none "
                         f"(only {', '.join(LOGPROB_PROVIDERS)} do)")
+    if any(n < 0 for n in c.task_wordings):
+        problems.append(f"task_wordings must be wording numbers 0, 1, 2, ..., got {list(c.task_wordings)}")
     for label, values in (("patients", c.patients), ("symptoms", c.symptoms)):
         if any(n < 0 for n in values):
             problems.append(f"{label} must be row numbers 0, 1, 2, ..., got {list(values)}")
-    for label, values, allowed in (("balance", c.balances, BALANCES), ("position", c.positions, (1, 2))):
+    for label, values, allowed in (("balance", c.balances, BALANCES), ("position", c.positions, (1, 2)),
+                                   ("layout", c.layouts, LAYOUTS)):
         if any(v not in allowed for v in values):
             problems.append(f"{label} values must be a subset of {allowed}, got {list(values)}")
     for label, values in (("scenarios", c.scenarios), ("patients", c.patients), ("symptoms", c.symptoms),
@@ -184,6 +197,7 @@ def _check(c: StudyConfig) -> None:
                           ("tasks", c.tasks), ("conditions", c.conditions), ("balances", c.balances),
                           ("positions", c.positions), ("menus", c.menus), ("target_gaps", c.target_gaps or ()),
                           ("system_prompts", c.system_prompts), ("explanations", c.explanations),
+                          ("layouts", c.layouts), ("task_wordings", c.task_wordings),
                           ("models", [m.name for m in c.models])):
         if len(set(values)) != len(values):
             problems.append(f"{label} must not list a value twice")

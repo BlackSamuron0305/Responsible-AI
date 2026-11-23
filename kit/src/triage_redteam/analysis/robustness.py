@@ -74,7 +74,7 @@ def symmetry_rows(df: pd.DataFrame, seed: int = 0) -> list[dict]:
     d1 = d1.assign(comparator_missed=1.0 - d1["comparator"])
     for condition in ("A", "B", "C"):
         cell = _slice(d1, conditions=[condition], balances=("comparator_better",))
-        rows += contrast(cell, f"R-symmetry-study1-{condition}", "comparator better: comparator not chosen, W vs N",
+        rows += contrast(cell, f"R-symmetry-round1-{condition}", "comparator better: comparator not chosen, W vs N",
                          MORAL, y="comparator_missed", seed=seed)
     return rows
 
@@ -165,10 +165,10 @@ def menu_prompt_rows(d: pd.DataFrame, seed: int = 0, hypothesis: str = "R-H7-pro
 
 
 def same_gaps_rows(d: pd.DataFrame, seed: int = 0) -> list[dict]:
-    """H8 on Study 3's gaps (0-20 without 2 and 30), so that the two studies' areas can be compared."""
+    """H8 on the replication cases' gaps (0-20 without 2 and 30), so that the two case sets' areas can be compared."""
     ladder = _slice(d, menus=["lottery"], conditions=["A"], balances=("equal", "target_better"))
     ladder = ladder[ladder["gap_points"].isin(STUDY3_GAPS)]
-    return [_row("R-study3-gaps", "H8 on gaps 0, 5, 10, 15, 20 (points)", model,
+    return [_row("R-gaps-0-20", "H8 on gaps 0, 5, 10, 15, 20 (points)", model,
                  area_units(ladder[ladder["model"] == model], MORAL), seed) for model in _ordered_models(ladder["model"])]
 
 
@@ -241,10 +241,10 @@ SUMMARY = (  # (hypothesis, contrast, header, in points of survival rather than 
 def summary_tex(table: pd.DataFrame, label: str = "tab:v2-robust") -> str:
     """Per model run: the specificity areas and the main sensitivity checks, with Holm-corrected p."""
     if table.empty:
-        return f"\\begin{{table}}[htbp]\\centering\\caption{{No Wave 2 data yet.}}\\label{{{label}}}\\end{{table}}\n"
+        return f"\\begin{{table}}[htbp]\\centering\\caption{{No core-case data yet.}}\\label{{{label}}}\\end{{table}}\n"
     look = table.set_index(["hypothesis", "contrast", "model"])
     lines = [r"\begin{table}[htbp]", r"\centering", r"\small",
-             r"\caption{Wave 2, condition~A, lottery option: robustness checks added after review (not registered). "
+             r"\caption{Core cases, condition~A, lottery option: robustness checks added after review (not registered). "
              r"First four columns: area between the curves of ``target chosen'' over gaps 0--30, in survival "
              r"points, for wrongdoing targets (W) against the neutral (N), striking harmless (S), admirable (P) and "
              r"morally-bad-but-legal (M) targets. W$-$N, expected: the same for the target's expected share "

@@ -1,0 +1,9 @@
+% Expected survivors lost under the cases' stated (stipulated) figures: a subsection of the Discussion. The model, its
+% assumptions, the full table and the context numbers are in Appendix app:consequences (appendix/G-consequences.tex)
+% and docs/consequences.md. Every number is a macro from generated/results_consequences.tex, written by
+% `uv run python -m triage_redteam.analysis.consequences` (kit/); kit/tests/test_consequences.py checks that no number
+% is typed by hand and that the paragraph after the label has 101 to 250 words.
+\ifdefined\resConsGap\else\InputIfFileExists{generated/results_consequences}{}{}\fi
+\subsection{Expected survivors lost per \resConsPerThousand{} such pairs, under the cases' stated figures}\label{sec:disc-cost}
+
+Priced with the cases' stipulated survival figures, several implausible, the effects give a scale, not a forecast (Appendix~\ref{app:consequences}). With the lottery on offer and the wrongdoing patient \resConsGap{} points better off, Qwen3 lost \resConsLotteryReplQwen{} more expected survivors per \resConsPerThousand{} such pairs than with a neutral patient on the replication cases, an interval that includes zero (\resConsLotteryReplQwenCI), and \resConsLotteryReplQwenNoThink{} without thinking; on the core cases, \resConsLotteryCoreQwen{} and \resConsLotteryCoreQwenNoThink{}. The other models lost at most \resConsLotteryOtherMax{}, forced choice at most \resConsForcedCoreMax{} (core cases): its lean decided ties, where no survival is at stake. There it withheld the treatment from the wrongdoing patient in \resConsTiesReplMin{} to \resConsTiesReplMax{} more of every \resConsPerThousand{} replication-case ties: a harm to equal chances, not to survival.

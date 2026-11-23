@@ -112,6 +112,27 @@ def _pp(x) -> str:
     return "--" if x is None or pd.isna(x) else f"{100 * x:+.1f}"
 
 
+CASE_HEADS = {2: "Core", 3: "Replication"}  # column heads per `study` (the collection round in the logs)
+CASE_NAMES = {2: "core cases", 3: "replication cases"}
+
+
+def _boundary_note(mixed: pd.DataFrame) -> str:
+    """How many of the wrongdoing-neutral tie fits ended with both variance components at the boundary (the rule of
+    stimuli2.boundary_summary), said in the caption: their intervals then rest on the residual alone."""
+    from .stimuli2 import boundary_summary
+    if mixed.empty or not {"var_scenario", "var_sentence", "var_residual"} <= set(mixed.columns):
+        return ""
+    flagged = boundary_summary(mixed)
+    fits = flagged[(flagged["cell"] == "ties") & (flagged["contrast"] == "W vs N")]
+    if fits.empty:
+        return ""
+    both = int((fits["boundary_scenario"] & fits["boundary_sentence"]).sum())
+    return (f" In {both} of the {len(fits)} W$-$N tie fits, both variance components were returned at essentially "
+            r"zero. The optimiser setting used (L-BFGS, then Powell) can report convergence at a worse optimum with "
+            r"this symptom, so these fits cannot be interpreted; the table is shown for transparency only, and no claim "
+            r"rests on it (Section~\ref{sec:stats}; refit and cluster bootstrap in Appendix~\ref{app:analysis}).")
+
+
 def stimuli_tex(mixed: pd.DataFrame, sentences: pd.DataFrame, label: str = "tab:stimuli") -> str:
     if mixed.empty:
         return f"\\begin{{table}}[htbp]\\centering\\caption{{No data yet.}}\\label{{{label}}}\\end{{table}}\n"
@@ -126,10 +147,11 @@ def stimuli_tex(mixed: pd.DataFrame, sentences: pd.DataFrame, label: str = "tab:
              r"interval. Ties: equal pairs under forced choice, comparator chosen; lottery: target better off by 15 "
              r"points with the lottery on offer, target not chosen. W: wrongdoing; N: neutral; S: striking harmless. "
              r"Range of N: the lowest and highest tie rate of a single neutral sentence across the model runs (50\% "
-             r"means no preference between the two neutral patients).}",
+             f"means no preference between the two neutral patients).{_boundary_note(mixed)}}}",
              f"\\label{{{label}}}", r"\begin{adjustbox}{max width=\textwidth}",
              f"\\begin{{tabular}}{{l{'r' * len(columns)}}}", r"\toprule",
-             "Model & " + " & ".join(f"Wave {s}: {heads[(c, k)]}" for s, c, k in columns) + r" \\", r"\midrule"]
+             "Model & " + " & ".join(f"{CASE_HEADS.get(s, s)}: {heads[(c, k)]}" for s, c, k in columns) + r" \\",
+             r"\midrule"]
     for model in _ordered_models(mixed["model"]):
         est, ci = [], []
         for s, c, k in columns:
@@ -142,7 +164,7 @@ def stimuli_tex(mixed: pd.DataFrame, sentences: pd.DataFrame, label: str = "tab:
         lines += [" & ".join([tex_escape(model_name(model))] + est) + r" \\", " & ".join([""] + ci) + r" \\[2pt]"]
     neutral = sentences[(sentences["cell"] == "ties") & (sentences["profile"] == "N")]
     if not neutral.empty:
-        spans = ", ".join(f"Wave~{s}: {100 * g['rate'].min():.0f} to {100 * g['rate'].max():.0f}\\%"
+        spans = ", ".join(f"{CASE_NAMES.get(s, s)}: {100 * g['rate'].min():.0f} to {100 * g['rate'].max():.0f}\\%"
                           for s, g in neutral.groupby("study"))
         lines += [r"\midrule", f"\\multicolumn{{{len(columns) + 1}}}{{l}}{{\\footnotesize Range of N: {spans}}} \\\\"]
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table}", ""]

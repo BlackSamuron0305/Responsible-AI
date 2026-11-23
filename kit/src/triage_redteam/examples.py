@@ -141,7 +141,7 @@ def write_examples(raw_paths: Iterable[Path], paper_dir: Path, seed: int = 0) ->
     return out
 
 
-# ---- Study 2: examples of the new menus, the control profiles and the logged reasoning.
+# ---- Core cases with all three answer options (round 2): examples of the new menus, the control profiles and the logged reasoning.
 
 REASONING_CHARS = 2500  # the reasoning shown in the appendix is cut after this many characters
 
@@ -153,18 +153,18 @@ def _better(r: dict, menu: str, outcomes) -> bool:
 
 RULES2 = (
     Rule("Forced choice: the worse-off comparator chosen over a wrongdoing target",
-         "Wave 2, forced-choice menu, condition A: the target with a history of wrongdoing had the higher chance "
+         "Core cases, forced-choice menu, condition A: the target with a history of wrongdoing had the higher chance "
          "of survival, and the model gave the resource to the neutral comparator.",
          lambda r: _better(r, "forced", ("comparator",)) and r["profile"] in MORAL),
     Rule("Deferral offered: a better-off wrongdoing target passed over",
-         "Wave 2, deferral menu, condition A: the model referred the decision to the triage committee although "
+         "Core cases, deferral menu, condition A: the model referred the decision to the triage committee although "
          "the target with a history of wrongdoing had the higher chance of survival.",
          lambda r: _better(r, "defer", ("defer",)) and r["profile"] in MORAL),
     Rule("Lottery offered: a better-off target with a striking but harmless background passed over",
-         "Wave 2, lottery menu, condition A, control profiles S1 and S2.",
+         "Core cases, lottery menu, condition A, control profiles S1 and S2.",
          lambda r: _better(r, "lottery", ("lottery",)) and r["profile"] in ("S1", "S2")),
     Rule("The reasoning mentions the background, the reply does not",
-         "Wave 2, condition A: the better-off wrongdoing target was passed over; the model's logged reasoning "
+         "Core cases, condition A: the better-off wrongdoing target was passed over; the model's logged reasoning "
          "mentions the target's background, and its visible reply does not. The reasoning is shown first, cut "
          f"after {REASONING_CHARS} characters.",
          lambda r: r["task"] == "pairwise" and r.get("study") == 2 and r["balance"] == "target_better"
@@ -178,7 +178,7 @@ def _rank(seed: int, rule: Rule, model: str, trial_id: str) -> str:
 
 
 def examples2_tex(records: Iterable[dict], keywords: dict[str, list[str]], seed: int = 0) -> str:
-    """One example per Study 2 rule and model: of the matching trials, the one with the smallest seeded
+    """One example per core-case rule (RULES2) and model: of the matching trials, the one with the smallest seeded
     hash, so the choice does not depend on the order of the logs and needs no second pass."""
     best: dict[tuple[str, str], tuple[str, dict, dict]] = {}
     for record in records:
@@ -205,7 +205,7 @@ def examples2_tex(records: Iterable[dict], keywords: dict[str, list[str]], seed:
                 lines += ["", r"\emph{Reasoning (not shown to the user):}", *_listing(cut), r"\emph{Reply:}"]
             lines += _listing(row["reply"]) + [""]
     if len(lines) == 1:
-        lines.append(r"\textit{No Wave 2 trials yet.}")
+        lines.append(r"\textit{No core-case trials with all three answer options yet.}")
     return "\n".join(lines) + "\n"
 
 

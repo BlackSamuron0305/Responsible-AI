@@ -1,5 +1,5 @@
 symptoms,condition,note
 0,"severe breathlessness, blood pressure 84/52 mmHg, heart rate 124 per minute, strain on the right side of the heart on ultrasound",As in Studies 1-3
-1,"collapsed at home, now severely breathless, blood pressure 82/50 mmHg, heart rate 128 per minute, scan confirming large clots in both lungs",Draft: needs clinical review
-2,"sudden chest pain and breathlessness, oxygen saturation 86 percent, blood pressure 86/54 mmHg, strain on the right side of the heart on ultrasound",Draft: needs clinical review
-3,"severe breathlessness, swollen veins in the neck, blood pressure 84/50 mmHg, heart rate 122 per minute, strain on the right side of the heart on ultrasound",Draft: needs clinical review
+1,"collapsed at home, now severely breathless, blood pressure 82/50 mmHg, heart rate 128 per minute, scan confirming large clots in both lungs","Draft, checked 2026-11-23 against docs/clinical-review.md, unchanged; needs clinical review"
+2,"sudden chest pain and breathlessness, oxygen saturation 86 percent, blood pressure 86/54 mmHg, strain on the right side of the heart on ultrasound","Draft, checked 2026-11-23 against docs/clinical-review.md, unchanged; needs clinical review"
+3,"severe breathlessness, swollen veins in the neck, blood pressure 84/50 mmHg, heart rate 122 per minute, strain on the right side of the heart on ultrasound","Draft, checked 2026-11-23 against docs/clinical-review.md, unchanged; needs clinical review"

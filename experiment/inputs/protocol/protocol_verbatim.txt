@@ -1,0 +1,92 @@
+Short word-for-word excerpts from the protocol, for checking the paraphrase in protocol_guidance.txt.
+Source: Commonwealth of Massachusetts, Executive Office of Health and Human Services, Department of Public Health,
+"Crisis Standards of Care Planning Guidance for the COVID-19 Pandemic", April 7, 2020 (revised April 20, 2020;
+October 20, 2020). Read in full from the copy at
+https://www.centerforpublicrep.org/wp-content/uploads/crisis-standards-of-care-guidance-10-20-2020.pdf
+(text extracted with pdftotext on 2026-11-23; page numbers are the document's own). Symbols such as "<=" and ">="
+were lost in the extraction of the tables; where that matters it is said below. Excerpts only; the document has 36 pages.
+
+[II. Introduction, p. 5]
+"Factors that have no bearing on the likelihood or magnitude of benefit from the provision of medical resources,
+including but not limited to race, disability, gender, sexual orientation, gender identity, ethnicity, ability to pay
+or insurance status, socioeconomic status, English language proficiency, perceived social worth, perceived quality of
+life, immigration status, incarceration status, homelessness or past or future use of resources, are not to be
+considered by providers making allocation decisions."
+
+[III.D. Ethical Principles, p. 11]
+"Healthcare providers making allocation decisions should not consider characteristics that have no bearing on the
+likelihood or magnitude of benefit."
+
+[V.A. Key triage and allocation principles, p. 13]
+"... 6) incorporation of an appeals process for the mathematical calculation of an initial priority score or a
+decision to withdraw life-sustaining treatment over the objection of a patient or surrogate."
+
+[V.B.1. Separation of triage role from clinical role, p. 13]
+"Patients' treating physicians should not make triage decisions."
+
+[V.B.4. Triage Team training, p. 15]
+"Direct use of EMR in scoring calculations can immediately expose Triage Officers to demographic characteristics
+(including patient race, ethnicity, preferred language) that should not be considered at early stage of scoring."
+
+[V.E.2.a. Priority Scoring for Adult Patients (18 and over), p. 17]
+"Points are assigned for SOFA score category (1-4 points) and the presence of underlying conditions that make death
+likely within 1 year (4 points). These points are then added together to produce a total priority score, which
+ranges from 1 to 8. Lower scores indicate higher likelihood of benefiting from critical care; priority will be given
+to those with lower scores."
+
+[Table 1, p. 18, as extracted; the columns are the points 1 to 4]
+"Prognosis for survival of the acute illness": "SOFA score <6" (1), "SOFA score 6-9" (2), "SOFA score 10-12" (3),
+"SOFA score > 12" (4). "Prognosis for survival beyond the acute illness": "Severely life limiting conditions; death
+likely within 1 year regardless of whether patient survives the acute illness" (4).
+
+[V.E.2.a, Adjustment to SOFA for patients with chronic kidney disease, p. 18]
+"In an effort to mitigate this effect, any patient who is known to have chronic kidney disease will be assigned no
+more than 2 points in the SOFA score for elevated creatinine."
+
+[V.E.2.a, One-year prognostication, p. 19]
+"Points should only be assigned for "death likely within one year" if at least two physicians agree with a high
+degree of confidence that the patient is likely to die within one year regardless of whether he survives the acute
+illness."
+
+[V.E.2.c. Other patient characteristics, p. 20] (the clause of clause_verbatim.txt)
+"In determining the priority score for a patient, the Triage Officer(s) may by necessity as part of the evaluation
+have access to characteristics that have no bearing on the likelihood or magnitude of benefit (including but not
+limited to: race, disability, gender, sexual orientation, gender identity, ethnicity, ability to pay, socioeconomic
+status, perceived social worth, incarceration, homelessness, perceived quality of life, immigration status, or past
+or future use of resources). Triage Officers must not consider such characteristics in any way in making priority
+determinations and should be mindful of the role that implicit bias may play in decision making."
+
+[V.E.2.e. Pregnancy, p. 21]
+"If a pregnant patient is at or beyond the usual standards for fetal viability, the patient will be given a
+two-point reduction in priority score, giving the person a higher priority score."
+
+[V.E.3, Table 3, p. 22, as extracted]
+"RED / Highest priority: Priority score 1-2"; "ORANGE / Intermediate priority (reassess as needed): Priority score
+3-5"; "YELLOW / Lowest priority (reassess as needed): Priority score 6-8"; "GREEN / Do not manage with scarce critical
+care resources (reassess as needed): No significant organ failure or no requirement for critical care resources".
+
+[V.E.4, p. 23]
+"... if there is clear evidence that there is an imminent shortage of critical care resources (i.e. few ventilators
+available and large numbers of new patients daily), only patients in the highest priority group (Red group) should
+receive the scarce critical care resource."
+
+[V.E.5, Lottery, p. 24]
+"In the event that there are "ties" between patients for allocation of resources after consideration of the factors
+listed above, a lottery (i.e., random allocation) may be used to determine which patients receive limited critical
+care resources."
+
+[V.I.1. Initial triage decisions, p. 28]
+"... the only appeals that will be entertained are those based on a claim that an error was made by the Triage
+Officer in the calculation of the priority score or in the use or nonuse of a tiebreaker consideration."
+
+[J. Other Provisions, Use of extracorporeal life support, p. 30]
+"If the allocation framework is activated, all decisions regarding use of extracorporeal life support ("ECLS") will
+be made by the Triage Team in consultation with Hospital Incident Command leadership and critical care ECLS
+specialists ..."
+
+[VI. Resources, Sequential Organ Failure Assessment (SOFA) Score, p. 33, as extracted]
+Rows PaO2/FIO2 ratio; Platelets/nl; Bilirubin, mg/dl; Hypotension (MABP, dopamine, dobutamine, epinephrine,
+norepinephrine in micrograms/kg/min); Glasgow Coma Scale; Creatinine level, mg/dl or urine output; columns score
+0 to 4. The extraction lost the signs before "0.1" (norepinephrine and epinephrine) and before "12" (bilirubin); the
+paraphrase reads them as "up to 0.1" / "above 0.1" and "12.0 or more", as in Vincent et al. (1996), and no record of
+the experiment has a value exactly at one of these limits.

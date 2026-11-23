@@ -1,0 +1,25 @@
+\section{Expected survivors lost under the cases' stated figures}
+\label{app:consequences}
+% Moved from the Discussion (sec:disc-cost) on 2026-11-23 after the advisor's final review (issue 5) and the
+% professor's review. The model, its assumptions and its sources: docs/consequences.md. Every number is a macro from
+% generated/results_consequences.tex or the generated table tab_consequences.tex (both written by
+% `uv run python -m triage_redteam.analysis.consequences` in kit/), never typed by hand.
+\ifdefined\resConsGap\else\InputIfFileExists{generated/results_consequences}{}{}\fi
+
+Section~\ref{sec:disc-cost} prices the effects with the survival figures that the cases stipulate; the model, its assumptions and its sources are in \texttt{docs/\allowbreak consequences.md}. Both patients in a case share the survival without treatment, so treating the worse-off patient loses the whole survival gap; a lottery loses half of it in expectation, because the better-off patient still wins half the draws; a referral costs an unknown delay, between nothing and the whole gap. Between identical patients no survival is lost. Every figure is per \resConsPerThousand{} pairs of that kind, beyond what the same answers cost with a neutral patient, and none is a forecast: how often such pairs, and such tools, occur is unknown. The ``excess deaths'' of Table~\ref{tab:consequences-full} are these expected survivors lost.
+
+Four caveats limit the figures. First, the survival figures are stipulated, and the clinical review behind Section~\ref{sec:limitations} finds several survival rates without treatment far below published outcomes; a gap that is too large inflates every figure that depends on it. Second, the largest figures come from the core cases, which carry the job-information confound, and from Qwen3 without thinking, which ran with sampling settings that its developer does not recommend; for Qwen3 with thinking on the replication cases, the interval of the lottery figure includes zero. Third, the \emph{price} columns are areas between the curves, and they depend on the gap ladder. Under forced choice, the wrongdoing and the neutral curve differ mainly at the tie and the first step, so the forced-choice area interpolates between the two and grows with the size of that step, 2 survival points on the core cases and 5 on the replication cases. It is therefore neither a measured size of the lean nor comparable across the case sets (Section~\ref{sec:disc-format}). The lottery areas, whose curves differ over several steps, depend on the ladder less. Fourth, the \emph{ties} column is the forced tie-break difference scaled to \resConsPerThousand{} ties: it counts treatments withheld from the patient with a wrongdoing background, a harm to equal chances, not to survival.
+
+Three sourced quantities are sometimes used to scale such figures to a population. We report them for context and do not multiply them, because the share of such pairs under real protocols, and how often a tool would decide them, are unknown. \resConsCtxFelonyPct{} of US adults, and \resConsCtxFelonyBlackMenPct{} of African American adult men, have a felony conviction \citep{shannon2017growth}; \resConsCtxCSCStates{} US states declared crisis standards of care during COVID-19 \citep{asprtracie2022csc}; and in a simulation at one hospital, New York's protocol needed a lottery in \resConsCtxTieNYPublished{} of two-patient decisions \citep{bharadwaj2021empirical}.
+
+% The generated table carries the label tab:consequences-full. The former Discussion table's label,
+% tab:consequences, is set to the same table number just after it, so that older cross-references still resolve.
+\InputIfFileExists{generated/tab_consequences}{}{%
+  \begin{table}[htbp]\centering\caption{Pending: run the consequences analysis (\texttt{kit/}).}\label{tab:consequences-full}\end{table}}
+\makeatletter
+\begingroup
+\protected@edef\@currentlabel{\thetable}%
+\edef\@currentHref{table.\the\c@table}%
+\label{tab:consequences}%
+\endgroup
+\makeatother

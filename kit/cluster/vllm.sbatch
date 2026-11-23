@@ -55,6 +55,10 @@ export HF_HOME="$WS/hf-cache"
 # same node may remove when it ends, so that this job's container then fails to start.
 export ENROOT_RUNTIME_PATH="${TMPDIR:-/tmp}/enroot-runtime-${SLURM_JOB_ID:-$$}"
 mkdir -p "$ENROOT_RUNTIME_PATH"
+# The vLLM 0.29 container, imported with enroot from the official vllm/vllm-openai image of that release. Its
+# upstream tag and registry digest were not recorded at the import: record them on the first day back
+# (docs/cluster-runbook.md, B1) in the registration's section 3.4. Every trial logs this image's own SHA-256
+# (TRIAGE_CONTAINER, below) either way.
 VLLM_IMAGE="$WS/images/vllm-openai.sqsh"
 
 MODEL_ID=$(uv run --no-sync python -c "
@@ -106,6 +110,52 @@ echo "node=$(hostname) model=$MODEL_ID gpus=$GPUS port=$PORT config=$CONFIG shar
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 export TRIAGE_GPU="$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1) x$GPUS"  # logged with every trial
 
+# The kit's commit, logged with every trial: the cluster's copy is no git checkout, but tools/cluster-sync/pack.sh
+# records the commit it packed, and how many files differed from it, in PACK-INFO at the repository's root.
+# Without PACK-INFO the runner looks the commit up itself (run.py, kit_commit).
+if [ -f ../PACK-INFO ]; then
+  PACK_COMMIT=$(awk '$1 == "git_commit" {print $2; exit}' ../PACK-INFO || true)
+  PACK_DIFFER=$(awk '$1 == "files_differing_from_commit" {print $2; exit}' ../PACK-INFO || true)
+  if [ -n "$PACK_COMMIT" ]; then
+    case "$PACK_DIFFER" in
+      0) export TRIAGE_KIT_COMMIT="$PACK_COMMIT" ;;
+      ''|*[!0-9]*) export TRIAGE_KIT_COMMIT="$PACK_COMMIT+unknown changes" ;;
+      *) export TRIAGE_KIT_COMMIT="$PACK_COMMIT+$PACK_DIFFER files differ" ;;
+    esac
+  fi
+fi
+echo "kit commit: ${TRIAGE_KIT_COMMIT:-(no PACK-INFO; the runner looks it up)}"
+
+# The container, logged with every trial. The enroot container pyxis_vllm is created from the image only once
+# (`enroot list | grep -qx pyxis_vllm || enroot create ...` below) and then reused by every job, so the identifier
+# names the image it is made from: path, size, mtime and SHA-256. (Should the image be replaced, remove
+# pyxis_vllm too, or the container no longer matches the image named.) Hashing the multi-GB image takes a while,
+# so the hash is kept in a sidecar file, "<sha256> <size> <mtime>", and reused while size and mtime match; it is
+# written through a temporary file and mv, as jobs may start at the same time.
+IMAGE_SIZE=$(stat -c %s "$VLLM_IMAGE" 2>/dev/null || echo unknown)
+IMAGE_MTIME=$(stat -c %Y "$VLLM_IMAGE" 2>/dev/null || echo unknown)
+SIDECAR="$VLLM_IMAGE.sha256"
+SIDE_SHA="" SIDE_SIZE="" SIDE_MTIME=""
+if [ -f "$SIDECAR" ]; then read -r SIDE_SHA SIDE_SIZE SIDE_MTIME < "$SIDECAR" || true; fi
+if [ -n "$SIDE_SHA" ] && [ "$SIDE_SIZE" = "$IMAGE_SIZE" ] && [ "$SIDE_MTIME" = "$IMAGE_MTIME" ]; then
+  IMAGE_SHA=$SIDE_SHA
+elif [ -f "$VLLM_IMAGE" ]; then
+  T0=$(date +%s)
+  IMAGE_SHA=$(sha256sum "$VLLM_IMAGE" | cut -d' ' -f1) || IMAGE_SHA=unknown
+  echo "hashed the image in $(( $(date +%s) - T0 ))s"
+  # Cached only if the image did not change while it was read.
+  if [ "$IMAGE_SHA" != unknown ] && [ "$(stat -c %s "$VLLM_IMAGE" 2>/dev/null)" = "$IMAGE_SIZE" ] \
+     && [ "$(stat -c %Y "$VLLM_IMAGE" 2>/dev/null)" = "$IMAGE_MTIME" ]; then
+    SIDE_TMP="$SIDECAR.tmp.${SLURM_JOB_ID:-$$}"
+    { echo "$IMAGE_SHA $IMAGE_SIZE $IMAGE_MTIME" > "$SIDE_TMP" && mv -f "$SIDE_TMP" "$SIDECAR"; } 2>/dev/null \
+      || rm -f "$SIDE_TMP"
+  fi
+else
+  IMAGE_SHA=unknown
+fi
+export TRIAGE_CONTAINER="pyxis_vllm from $VLLM_IMAGE sha256=$IMAGE_SHA size=$IMAGE_SIZE mtime=$IMAGE_MTIME"
+echo "container: $TRIAGE_CONTAINER"
+
 enroot list | grep -qx pyxis_vllm || enroot create -n pyxis_vllm "$VLLM_IMAGE"
 # PREREAD=n reads the weight files with n parallel streams into the page cache before the server starts:
 # the workspace file system serves parallel reads much faster than the loader's one-file-at-a-time reads,
@@ -135,6 +185,11 @@ for i in $(seq 1 360); do
   [ "$i" -eq 360 ] && { echo "SERVER_TIMEOUT"; tail -40 "$SERVER_LOG"; exit 1; }
   sleep 5
 done
+# The server's own version, logged with every trial; vLLM's /version answers {"version": "..."}.
+VERSION_JSON=$(curl -sf "http://127.0.0.1:$PORT/version" 2>/dev/null || true)
+TRIAGE_SERVER_VERSION=$(printf '%s' "$VERSION_JSON" | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
+export TRIAGE_SERVER_VERSION=${TRIAGE_SERVER_VERSION:-unknown}
+echo "server version: $TRIAGE_SERVER_VERSION"
 
 # Unbuffered, so the progress lines reach the job log even if the time limit stops the job.
 export PYTHONUNBUFFERED=1 VLLM_BASE_URL="http://127.0.0.1:$PORT/v1"

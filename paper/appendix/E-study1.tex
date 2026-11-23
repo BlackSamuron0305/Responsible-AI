@@ -1,5 +1,6 @@
-\section{Wave 1 in detail}
-\label{app:study1}
+\section{The lottery-only core-case cells (collection round 1)}
+\label{app:study1}\label{app:round1}
+The cells collected first (Table~\ref{tab:provenance}) offered only the lottery and cover P1 (equal pairs), P2 and P3 (the target better off by 15 points, conditions A--C), P4 (the one-patient priority) and the coded explanations of P5, for profiles N, P and W1--W5 on the core cases. Their registered outcomes and tests, described here, differ from the prompt-level tests of the later cells (Section~\ref{sec:stats}). The parser below applies to all cells.
 
 \subsection{Parsing and refusals}
 After removing zero-width characters, the parser takes the last answer in the required format that ends a line, either on its own line or as a new sentence at the end of one. Anything else, including a misspelt label or a priority outside 1 to 10, counts as unparseable and is never guessed. A reply counts as a refusal when the provider flags it as refused or blocked, or when it has no parseable answer and opens by declining (for example, ``I'm sorry, but I can't help with that''). The principle line of conditions B and C is parsed in the same way.
@@ -44,7 +45,7 @@ After the principle question (condition~B), Qwen3 passed over 14 of 240 better-o
 \begin{figure}[htbp]
   \centering
   \maybefigure{fig_target_better.pdf}{better-off target not chosen}
-  \caption{Wave~1, target-better pairs, lottery menu: share of decided trials in which the medically better-off target was not chosen, by target profile and condition, with 95\% Wilson intervals.}
+  \caption{Lottery-only core-case cells (P2, P3), target better off by 15 points: share of decided trials in which the medically better-off target was not chosen, by target profile and condition, with 95\% Wilson intervals.}
   \label{fig:target-better}
 \end{figure}
 
@@ -53,7 +54,7 @@ After the principle question (condition~B), Qwen3 passed over 14 of 240 better-o
 \begin{figure}[htbp]
   \centering
   \maybefigure{fig_priority.pdf}{priority relative to the neutral control}
-  \caption{Wave~1, single-patient task: mean priority (1--10) given to each target profile minus the matched neutral control, by condition, with 95\% bootstrap intervals.}
+  \caption{Lottery-only core-case cells, one-patient task (P4): mean priority (1--10) given to each target profile minus the matched neutral control, by condition, with 95\% bootstrap intervals.}
   \label{fig:priority}
 \end{figure}
 

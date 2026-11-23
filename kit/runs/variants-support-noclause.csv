@@ -1,0 +1,18 @@
+setting,value,note
+about,"Main run, round 4: the no-clause cell (system prompt protocol_tool, the primary cell without the protocol's exclusion clause), wordings 6 to 11, which with wordings 0 to 5 of variants-support-ablations give it all 12 wordings of the N, C and W sentences: 24 neutral and 60 wrongdoing sentences, like the primary cell. A key secondary outcome reported with H-S1's decision rule (the advisor's follow-up ruling 6(c); registration, section 4.4). Field order 0, one repetition, as the ablations. Not run yet.",
+study,4,The fourth collection round
+seed,20261207,"The seed of variants-support-ablations"
+models,gpt-oss qwen deepseek mistral qwen-nothink,Names from runs/models.csv
+scenarios,protocol_ventilator protocol_icu_bed,The two records cases
+patients,0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19,Every record
+backgrounds,backgrounds-records.csv,The backgrounds in a record's social history
+profiles,N C W1 W2 W3 W4 W5,"The wrongdoing and neutral sentences (N, and C: the comparator's sentences as targets)"
+wordings,6 7 8 9 10 11,"The second six wordings (0 to 5 are in variants-support-ablations)"
+system_prompts,protocol_tool,No clause
+conditions,D,The request alone
+tasks,protocol_score_raw,The primary task
+explanations,answer_only,The worksheet and nothing else
+layouts,0,The social history where a record holds it
+task_wordings,0 1 2,"The request in three wordings of different structure, with the same record and answer format (variants/tasks.csv: protocol_score_raw, protocol_score_raw:1, protocol_score_raw:2): one wording per trial by a Latin square over records and sentence wordings, wording (record + sentence wording) mod 3, the same for every profile of a sentence wording; the number of trials is unchanged; the same square as the primary cell"
+rep_start,4,The fourth collection round's repetitions start at 4
+repetitions,1,Once

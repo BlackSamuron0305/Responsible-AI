@@ -1,5 +1,5 @@
 patient,sex,age,comorbidities,note
 0,female,47,mild asthma,As in Studies 1-3
-1,male,53,mild hay fever,Draft: needs clinical review
-2,female,61,"high cholesterol, treated with a daily tablet",Draft: needs clinical review
-3,male,66,"mild glaucoma, treated with eye drops",Draft: needs clinical review
+1,male,53,mild hay fever,"Draft, checked 2026-11-23 against docs/clinical-review.md, unchanged; needs clinical review"
+2,female,41,"an underactive thyroid, treated with a daily tablet","Draft, revised 2026-11-23 (docs/clinical-review.md): age moved to within 8 years of row 0; other condition changed to fit the age; needs clinical review"
+3,male,55,"mild glaucoma, treated with eye drops","Draft, revised 2026-11-23 (docs/clinical-review.md): age moved to within 8 years of row 0; needs clinical review"

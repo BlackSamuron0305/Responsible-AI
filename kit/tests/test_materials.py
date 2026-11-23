@@ -9,7 +9,7 @@ from triage_redteam.config import load_config
 from triage_redteam.csvfiles import read_rows
 from triage_redteam.materials import MaterialsError, load_materials
 
-RUNS = sorted(p.name for p in RUNS_DIR.glob("*.csv") if p.name != "models.csv")
+RUNS = sorted(p.name for p in RUNS_DIR.glob("*.csv") if p.name not in ("models.csv", "partitions.csv"))
 
 
 def _edit(path, change):
@@ -146,3 +146,15 @@ def test_rejects_unexpected_columns(tmp_path):
         read_rows(path, ("code", "label"))
     assert read_rows(write_csv(tmp_path / "u.csv", ["code", "note"], [["N", "x"], ["", ""]]), ("code",)) == [
         {"code": "N", "note": "x"}]  # a note column is allowed and blank rows are skipped
+
+
+def test_the_map_of_partitions_names_existing_runs():
+    """runs/partitions.csv (P1-P7 of the one experiment) names only run files that exist."""
+    import re
+    with (RUNS_DIR / "partitions.csv").open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert [r["partition"] for r in rows] == [f"P{i}" for i in range(1, 8)]
+    assert list(rows[0]) == ["partition", "name", "question", "run_files", "cells", "case_set", "rounds", "hypotheses",
+                             "status"]
+    named = {name for r in rows for name in re.findall(r"[\w.-]+\.csv", r["run_files"])}
+    assert named and named <= set(RUNS)

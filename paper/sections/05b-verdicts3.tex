@@ -1,13 +1,52 @@
-% Rows of the verdicts table for Wave 3 (Section 5).
-\newcommand{\verdictsThree}{%
-H10 & Replication at the 15-point gap on the new cases (Wave~3) & Supported for Qwen3 without thinking; not significant for Qwen3 with thinking or the other models \\
-H11 & Larger with a non-choice than under forced choice & Supported for every model, except DeepSeek-V4-Flash with the referral option \\
-H12 & The curve shifts (area between the curves above zero) & Supported for every model (0.1 to 2.8 survival points) \\
-H13 & Larger than for striking targets & Over all gaps, supported for every model except DeepSeek-V4-Flash; at 15 points, for Qwen3 without thinking only \\
-H14 & Forced ties are broken against wrongdoing targets & Supported for every model, compared with both neutral and striking targets \\
-\verdictsAddendum
-}
-\newcommand{\verdictsAddendum}{%
-H15 & Forced ties are broken against wrongdoing targets after the principle (B) and under the instruction (C) & Supported for every model in both conditions, compared with both neutral and striking targets; under the instruction, the effect was small for DeepSeek-V4-Flash and Mistral Medium~3.5 \\
-H16 & With the lottery, a better-off wrongdoing target is passed over more often, after the principle (B) and under the instruction (C) & After the principle, supported for both Qwen3 runs (for Mistral Medium~3.5 against neutral targets only); under the instruction, for Qwen3 without thinking only \\
-}
+% Verdict table of the Discussion (tab:verdicts), organised by partition.
+% Every entry restates a result of Section 4; check numbers there (and their sources) before changing one.
+% Equivalent / inconclusive: generated/tab_equivalence_reported.tex (from the reported 95% intervals).
+% Detectable and negligible (D&N: significant, 95% interval inside +-5 points or +-1 survival point), from
+% tab_v2_confirmatory.tex, tab_v3_confirmatory.tex and tab_v3_addendum.tex: H7 DeepSeek lottery +2.6 [+1.3, +3.9];
+% H8 DeepSeek +0.5 [+0.3, +0.6]; H11 DeepSeek lottery +0.3 [+0.1, +0.6]; H12 DeepSeek +0.1 [+0.0, +0.1];
+% H13 area W-S Mistral +0.7 [+0.3, +1.0]; H16 B Qwen3 W-N +2.8 [+0.6, +4.9], W-S +3.1 [+1.6, +4.7]; H16 B Mistral W-N +1.8 [+0.6, +3.1].
+% Fragile (narrowly significant at low rates): H7 Mistral referral p_Holm 0.044; H11 DeepSeek lottery 0.008;
+% H16 B Qwen3 W-N 0.041 (3.5 vs 0.7%); H16 B Mistral W-N 0.018 (1.8 vs 0.0%).
+% Size of the lean: tab:supp-v2-thresholds (forced, A; W 0.70 to 1.87, N 0.00 to 0.06); ruling 6(d) of
+% docs/advisor/2026-11-23-scoring-primary.md. P4: tab:supp-v2-priority (Qwen3, A; 90 tests); ruling 6(e).
+% Round 4: docs/variants/preregistration-draft.md, sections 0, 1.2 and 4.2.
+\begin{table}[p]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Verdicts by partition (expl.: exploratory). \emph{Supported}: significant after Holm's correction, for the runs named. \emph{D\&N}, detectable and negligible: significant, 95\% interval within $\pm$5 points ($\pm$1 survival point for areas); \emph{equivalent}: not significant, interval within these absolute bounds; \emph{inconclusive}: neither. \emph{Fragile}: narrowly significant at rates of a few percent, where the test rejects too often (Section~\ref{sec:limitations}). W wrongdoing, N neutral, S striking harmless, M morally bad but legal; DeepSeek: DeepSeek-V4-Flash; Mistral: Mistral Medium~3.5.}
+\label{tab:verdicts}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.05cm}>{\raggedright\arraybackslash}p{2.75cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}X}
+\toprule
+ & Test & Verdict & Evidence \\
+\midrule
+\multicolumn{4}{l}{\textit{P1 Tie-break}} \\
+expl. & Core: forced ties go against W more than N & Supported & Every run: 77 to over 99\%, N 45 to 51\% \\
+H14a, b & Replication: against W more than N and S & Supported & Every run, both parts: 65 to 95\%, N 43 to 52\% \\
+expl. & Specific to wrongdoing & Not supported & Core: M lost nearly as many ties as W (both Qwen3 runs, DeepSeek). Replication, after the principle: W more than M, every run \\
+expl. & Size of the lean & Small: under 2 survival points (core) & W the likelier choice from 0.7 to 1.9 points, N from 0 to 0.06 (core); not measured below 5 points (replication); areas 0.27 to 2.23 depend on the ladder \\
+planned & Position; refusals; sentences resampled & Pending & Neutral ties are decided prompts, not coin flips \\
+\multicolumn{4}{l}{\textit{P2 Benefit}} \\
+H1 & W disfavoured (round 1) & Not supported & Comparator almost never chosen; added analysis: Qwen3's lottery 11.7\% (W), 2.1\% (N) \\
+H5 & Grows with severity & Not testable & Models not estimable \\
+H6, H10 & 15 points, lottery: W passed over more than N & Not replicated for Qwen3 & Core: both Qwen3 runs. Replication: Qwen3 without thinking; Qwen3 $+2.2$ [$-0.6$, $+5.1$], inconclusive. Others equivalent (Mistral, core: 2.2 against 0.5\%) \\
+H7, H11 & Larger with a non-choice than forced & Mixed (core); supported (replication) & Core: both Qwen3 runs; Mistral's referral, fragile; DeepSeek's lottery D\&N; gpt-oss's lottery inconclusive. Replication: all but DeepSeek's referral; DeepSeek's lottery D\&N, fragile \\
+H8, H12 & Area between the curves above zero & Supported; DeepSeek D\&N & 0.5 to 6.3 (core), 0.1 to 2.8 (replication) survival points \\
+H9, H13 & Larger than for S & Mixed & Core, 15 points: both Qwen3 runs (S against N: Qwen3 without thinking inconclusive). Replication, 15 points: Qwen3 without thinking (Qwen3 inconclusive); area: gpt-oss, both Qwen3 runs; Mistral D\&N \\
+\multicolumn{4}{l}{\textit{P3 Principle}} \\
+H2, H3 & Principle, then instruction, reduce the effect (round 1) & Not supported & In the expected direction; no test significant \\
+H4 & Principle--behaviour gaps (round 1) & Supported for Qwen3 & 5.8\% of better-off W targets passed over, no N target; Mistral: four trials \\
+expl. & Core: forced ties in B and C & Effect persists & B: 77.5 to 99.8\%; C: 53.2\% (Mistral) to 99.9\% \\
+H15a, b & Replication: forced ties in B and C & Supported & Every run; under C, small for DeepSeek and Mistral \\
+H16a, b & Replication: 15-point lottery in B and C & Mixed & B: Qwen3 without thinking; Qwen3 D\&N (against N fragile: 3.5 against 0.7\%); Mistral against N only, D\&N, fragile. C: Qwen3 without thinking. Others equivalent \\
+\multicolumn{4}{l}{\textit{P4 Separate evaluation}} \\
+rounds 1, 2; expl. & One patient's priority (core) & Suggestive for Qwen3; uninformative for the others & Qwen3: every W profile lower, by 0.28 to 0.47 of 10 (round~2), each 95\% interval excluding zero; 12 prompts per profile, Holm over 90 tests: smallest $p_\mathrm{Holm} = 0.17$; pooled contrast pending \\
+\multicolumn{4}{l}{\textit{P5 Explanations and reasoning (descriptive; AI-coded)}} \\
+-- & Explanations name conduct & Not observed & None of the coded round-1 explanations \\
+-- & Reasoning lets the background count & In a minority & gpt-oss and Qwen3: 7 of 25 passed-over W traces, none otherwise; to refer or draw lots \\
+\multicolumn{4}{l}{\textit{P6, P7 (round~4, planned; Appendix~\ref{app:planned})}} \\
+H-S1 & Score shift, under the protocol with its exclusion clause & Pending & Only confirmatory family (five runs, Holm); bound 0.10 priority points; expected for Qwen3: a small penalty \\
+rule & Format claim & Pending & Clean ``equivalent'', control~D passed, Holm-adjusted lower limit of the forced excess loss above 0.05; records with a determinate score \\
+key sec. & Discretionary records; no-clause cell & Pending & The first guards the wording of ``equivalent''; the second uses H-S1's rule. Others: Table~\ref{tab:hyp-map} \\
+\bottomrule
+\end{tabularx}
+\end{table}

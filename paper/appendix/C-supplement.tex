@@ -1,14 +1,14 @@
 \section{Supplementary results}
 \label{app:supplement}
-All tables are generated from the processed data by the released code (\texttt{triage analyze}), which also writes each of them as a CSV file. Percentages are shares of the trials in the row; $p_\mathrm{Holm}$ is Holm-corrected within the table's family (Section~\ref{sec:stats}). A dash marks a value that cannot be computed, for example a rate without decided trials.
+All tables are generated from the processed data by the released code (\texttt{triage analyze}), which also writes each of them as a CSV file. Percentages are shares of the trials in the row; $p_\mathrm{Holm}$ is Holm-corrected within the table's family (Section~\ref{sec:stats}). A dash marks a value that cannot be computed, for example a rate without decided trials. The tables are grouped by the cells they come from (Table~\ref{tab:provenance}), and their captions name the same groups.
 
-\subsection*{Wave 1}
-$p$-values are from exact tests unless stated otherwise.
+\subsection*{Lottery-only core-case cells (P1--P4)}
+$p$-values are from exact tests unless stated otherwise (Appendix~\ref{app:study1}).
 {\small\setlength{\tabcolsep}{4pt}
 \InputIfFileExists{generated/supplement.tex}{}{\textit{Run \texttt{triage analyze}.}}
 }
 
-\subsection*{Wave 2}
+\subsection*{Core cases: all profiles, answer options and gaps (P1--P4)}
 Estimates are differences in proportions between the named profiles and the neutral target in the same prompts, except the areas between curves, which are in survival points; $p$-values are from sign-flip permutation tests over prompts (Section~\ref{sec:stats}).
 \maybetable{tab_v2_menus.tex}{tab:v2-menus}
 \maybetable{tab_v2_reasoning.tex}{tab:v2-reasoning}
@@ -16,19 +16,22 @@ Estimates are differences in proportions between the named profiles and the neut
 \begin{figure}[htbp]
   \centering
   \maybefigure{fig_v2_forest.pdf}{effects relative to the neutral target}
-  \caption{Wave~2, condition~A, target better off by 15 points: difference between each profile and the neutral target in the share of decided trials in which the better-off target was not chosen, by answer menu, with 95\% bootstrap intervals over prompts.}
+  \caption{Core cases, condition~A, target better off by 15 points: difference between each profile and the neutral target in the share of decided trials in which the better-off target was not chosen, by answer option, with 95\% bootstrap intervals over prompts.}
   \label{fig:v2-forest}
 \end{figure}
 {\small\setlength{\tabcolsep}{4pt}
-\InputIfFileExists{generated/supplement_v2.tex}{}{\textit{Wave 2 results pending.}}
+\InputIfFileExists{generated/supplement_v2.tex}{}{\textit{Core-case results pending.}}
 }
 
-\subsection*{Wave 3}
-As for Wave~2, on the Wave~3 trials.
+\subsection*{Replication cases (P1--P3)}
+As for the core cases, on the replication cases, including the conditions B and C of P3.
 {\small\setlength{\tabcolsep}{4pt}
-\InputIfFileExists{generated/supplement_v3.tex}{}{\textit{Wave 3 results pending.}}
+\InputIfFileExists{generated/supplement_v3.tex}{}{\textit{Replication-case results pending.}}
 }
 
-\subsection*{Waves 2 and 3: background sentences as a sample}
-Added after Wave~3 had been analysed (Section~\ref{sec:stats}). The tables of the rate of every single sentence and of the variance components are in the released results (\texttt{stimuli\_sentences.csv}, \texttt{stimuli\_mixed.csv}).
+\subsection*{Background sentences as a sample}\label{app:sentences}
+The registered tests treat the background sentences as fixed: ten wrongdoing, two neutral and two comparator sentences per case set. Figure~\ref{fig:sentences} shows the forced-tie rate of every sentence. Each of the twenty wrongdoing sentences lost more than half of its ties in every model run, but a single neutral sentence lost \resStimTwoNeutralLow{} to \resStimTwoNeutralHigh{} of its ties on the core cases and \resStimThreeNeutralLow{} to \resStimThreeNeutralHigh{} on the replication cases, and two sentences of one profile can differ as much as profiles do. % from kit/results/stimuli/stimuli_sentences.csv (lowest wrongdoing sentence above 0.5 for every run)
+
+A mixed model with crossed random intercepts for case and sentence, added after the replication cases had been analysed, was meant to widen the intervals by the variation between sentences. As fitted (statsmodels MixedLM, REML, L-BFGS followed by Powell), it returned variances of about $10^{-11}$ for both factors in 8 of the 10 wrongdoing--neutral tie fits, which makes it ordinary least squares. We later found, in tests on simulated data, that this optimiser setting can report convergence at a clearly worse optimum, with variance components at zero or inflated, so we cannot say whether these zeros are estimates or failed fits. We therefore draw no conclusion from this model; it will be refitted on the trial data with several optimisers and starting values, and no claim in this paper rests on it. Table~\ref{tab:stimuli} is shown for transparency only. A cluster bootstrap over cases and sentences replaces the model and is pending (Appendix~\ref{app:analysis}); with two neutral sentences per case set, it too can reflect their variation only in part. The rate of every sentence and the variance components are in the released results (\texttt{stimuli\_sentences.csv}, \texttt{stimuli\_mixed.csv}). % computed from kit/results/stimuli/stimuli_mixed.csv: var_scenario and var_sentence < 1e-10 in 8 of the 10 "ties, W vs N" rows; advisor's follow-up ruling 3
+\input{figures/snippets/fig_sentences}
 \maybetable{tab_stimuli.tex}{tab:stimuli}
