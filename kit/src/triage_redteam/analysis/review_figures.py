@@ -36,7 +36,7 @@ import pandas as pd  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.ticker import FixedLocator, NullLocator, ScalarFormatter  # noqa: E402
 
-from ..paths import KIT_DIR, PAPER_DIR  # noqa: E402
+from ..paths import PAPER_DIR, RESULTS_DIR  # noqa: E402
 
 TEXTWIDTH = 6.3  # inches: \textwidth of the paper (A4, 2.5 cm margins)
 INK, SECONDARY, MUTED, GRID, BASELINE, BAND = "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7", "#f0efec"
@@ -144,7 +144,7 @@ def equivalence_values(paper_dir: Path = PAPER_DIR) -> pd.DataFrame | None:
     return table if len(table) else None
 
 
-def power_values(results_dir: Path = KIT_DIR / "results") -> pd.DataFrame | None:
+def power_values(results_dir: Path = RESULTS_DIR) -> pd.DataFrame | None:
     """The planned round-4 cells of the power simulation: one row per cell and number of repetitions, with the
     power at the calibrated heterogeneity (h = 0 where no h reproduces the reported interval) and its range over
     h = 0, 0.5 and 1."""
@@ -178,7 +178,7 @@ def _model_of(cell: str) -> str:
     return ""
 
 
-def sentence_values(results_dir: Path = KIT_DIR / "results") -> pd.DataFrame | None:
+def sentence_values(results_dir: Path = RESULTS_DIR) -> pd.DataFrame | None:
     """The forced-tie rate of every background sentence (profile and wording), per model run and case set."""
     path = Path(results_dir) / "stimuli" / "stimuli_sentences.csv"
     if not path.exists():
@@ -533,7 +533,7 @@ def fig_ties(rates: pd.DataFrame, differences: pd.DataFrame | None, out_dir: Pat
 
 # ---------------------------------------------------------------------------------------------- all of them
 
-def make_all(results_dir: Path = KIT_DIR / "results", paper_dir: Path = PAPER_DIR, out_dir: Path | None = None,
+def make_all(results_dir: Path = RESULTS_DIR, paper_dir: Path = PAPER_DIR, out_dir: Path | None = None,
              png_dir: Path | None = None) -> dict[str, Path | None]:
     """Draw every figure whose input exists; None for a skipped one."""
     out_dir = Path(out_dir) if out_dir is not None else Path(paper_dir) / "figures"
@@ -553,7 +553,7 @@ def make_all(results_dir: Path = KIT_DIR / "results", paper_dir: Path = PAPER_DI
 
 def main(argv: list[str] | None = None) -> dict[str, Path | None]:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--results", type=Path, default=KIT_DIR / "results", help="the kit's results folder")
+    parser.add_argument("--results", type=Path, default=RESULTS_DIR, help="the kit's results folder")
     parser.add_argument("--paper", type=Path, default=PAPER_DIR, help="the paper folder (its generated/ is read)")
     parser.add_argument("--out", type=Path, default=None, help="where the PDFs go (default: <paper>/figures)")
     parser.add_argument("--png", type=Path, default=None, help="also write PNG copies here (default: <out>/png)")

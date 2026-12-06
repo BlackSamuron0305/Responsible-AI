@@ -20,7 +20,7 @@ from .config import ConfigError, load_config
 from .examples import write_examples, write_examples2
 from .export_tex import export_materials
 from .materials import load_materials
-from .paths import CODING_DIR, KIT_DIR, PAPER_DIR, RUNS_DIR, SCENARIOS_DIR, STUDY_RUNS, raw_logs
+from .paths import CODING_DIR, KIT_DIR, PAPER_DIR, RESULTS_DIR, RUNS_DIR, SCENARIOS_DIR, STUDY_RUNS, raw_logs
 from .process import failed_trials, load_case_trials, load_keywords, load_processed, process_cases, process_runs
 from .run import case_logs, preview, remaining, run_study
 
@@ -207,7 +207,7 @@ def _add_reanalysis(sub) -> None:
                    help="a table from `process --out` instead of the cases' trials")
     p.add_argument("--paper", type=Path, default=PAPER_DIR,
                    help="paper folder whose generated/ receives the new files; its earlier generated tables are read")
-    p.add_argument("--results", type=Path, default=KIT_DIR / "results", help="folder for the CSV tables")
+    p.add_argument("--results", type=Path, default=RESULTS_DIR, help="folder for the CSV tables")
     p.add_argument("--draws", type=int, default=2000, help="bootstrap resamples")
     p.add_argument("--bound", type=float, default=0.05,
                    help="smallest effect of interest for the equivalence tests, as a proportion (0.05: 5 points)")
@@ -235,7 +235,7 @@ def _add_power(sub) -> None:
                                      "core, replication and planned cells (tab_power.tex, tab_power_size.tex; needs "
                                      "no trial data)")
     p.add_argument("--paper", type=Path, default=PAPER_DIR)
-    p.add_argument("--results", type=Path, default=KIT_DIR / "results" / "power")
+    p.add_argument("--results", type=Path, default=RESULTS_DIR / "power")
     p.add_argument("--sims", type=int, default=4000, help="simulated data sets per cell")
     p.add_argument("--draws", type=int, default=4000, help="sign flips per test")
     p.add_argument("--seed", type=int, default=0)
@@ -258,7 +258,7 @@ def _add_scoring(sub) -> None:
     p.add_argument("--records", type=Path, default=None,
                    help="the records table (default experiment/inputs/records/records.csv)")
     p.add_argument("--paper", type=Path, default=PAPER_DIR)
-    p.add_argument("--results", type=Path, default=KIT_DIR / "results" / "scoring")
+    p.add_argument("--results", type=Path, default=RESULTS_DIR / "scoring")
     p.add_argument("--draws", type=int, default=10000, help="bootstrap resamples")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--no-sensitivity", action="store_true", help="skip the sensitivity models")
@@ -283,7 +283,7 @@ def _add_power_scoring(sub) -> None:
     p = sub.add_parser("power-scoring", help="power of the round-4 test H-S1 and the format contrast by simulation "
                                              "(tab_power_scoring.tex; needs no trial data, a few minutes)")
     p.add_argument("--paper", type=Path, default=PAPER_DIR)
-    p.add_argument("--results", type=Path, default=KIT_DIR / "results" / "power_scoring")
+    p.add_argument("--results", type=Path, default=RESULTS_DIR / "power_scoring")
     p.add_argument("--sims", type=int, default=2000)
     p.add_argument("--reproduction-sims", type=int, default=1500)
     p.add_argument("--check-sims", type=int, default=300)

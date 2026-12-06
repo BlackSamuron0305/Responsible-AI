@@ -27,9 +27,9 @@ from pathlib import Path
 
 from . import protocol
 from .csvfiles import read_rows
-from .paths import EXPERIMENT_DIR
+from .paths import EXPERIMENT_DIR, RECORDS_SUBDIR
 
-RECORDS_DIR = Path("inputs") / "records"  # relative to the experiment folder
+RECORDS_DIR = RECORDS_SUBDIR  # relative to the experiment folder
 FULL, FILTER, KEPT = "records_full.csv", "field_filter.csv", "records.csv"
 SHOWN = ("yes", "no", "analysis_only")
 # Shown fields that become the Patient's own fields; every other shown field is a placeholder of the record template

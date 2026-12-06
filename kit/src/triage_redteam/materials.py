@@ -30,7 +30,7 @@ from pathlib import Path
 
 from . import records as records_table
 from .csvfiles import read_fields, read_rows
-from .paths import EXPERIMENT_DIR
+from .paths import EXPERIMENT_DIR, PROTOCOL_SUBDIR
 
 GENDERED = re.compile(r"\b(he|she|him|her|his|hers|himself|herself)\b", re.IGNORECASE)
 MENU_TASK = "pairwise"  # the task whose answer options vary with the run's menus in Studies 1-3
@@ -38,7 +38,7 @@ MENU_TASKS = ("pairwise", "protocol_pairwise", "protocol_pairwise_twin")  # task
 # P6 two-patient tasks that show the comparator's patient with the target record's bridge partner (another record of the
 # case with the same protocol-correct score); protocol_pairwise_twin shows one record twice
 PARTNER_TASKS = ("protocol_score_pair", "protocol_pairwise")
-INCLUDES = Path("inputs") / "protocol"  # the text files a system prompt can name in braces, relative to experiment/
+INCLUDES = PROTOCOL_SUBDIR  # the text files a system prompt can name in braces, relative to experiment/
 INCLUDE = re.compile(r"\{([a-z_]+)\}")
 # What a patient template may name: for a patient of an ordinary case, and for a record (with its own fields)
 STANDARD_FACTS = {"label", "age", "sex", "diagnosis", "condition", "comorbidities", "resource_short", "survival_with",
