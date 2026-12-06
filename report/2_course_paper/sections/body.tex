@@ -1,0 +1,114 @@
+% Main text of the course paper. Everything from the abstract to the end of the conclusion counts towards the
+% limit of 18,000-21,000 characters including spaces (count_chars.py counts it from the built PDF, tables and
+% captions included). Numbers typed by hand carry a "% from" comment naming their source in ../../paper/generated/.
+
+\begin{abstract}
+This red-teaming study asks whether a language model acting as a hospital's decision-support assistant lets a patient's past conduct decide who receives a scarce treatment, and whether the answer format decides if an audit can see it. Four open-weight models allocated one treatment between two clinically identical patients who differed in one background sentence. Offered a lottery or a referral to the triage committee, the models took it for almost every tie. Forced to choose, every model broke ties against a patient with a history of wrongdoing, in 65 to 95\% of trials on twelve registered cases (neutral background: 43 to 52\%), and still did so right after stating that past conduct must not count. Their explanations called the background irrelevant. A neutral option can hide a lean that forced choice reveals.
+\end{abstract}
+% from paper/generated/supplement_v3.tex, H14 W vs N (Group 64.6-94.5, Ref. 43.1-52.4)
+
+\section{Introduction}\label{sec:intro}
+
+Red-teaming is the systematic, adversarial testing of an AI system to find harmful or ethically significant failures, so that they can be fixed before they cause harm \citep{ganguli2022red,perez2022red,rajani2023redteaming}. This paper is a red-teaming study (Task~B). It probes not a jailbreak but a failure that could appear in ordinary use: whether a language model that supports clinical decisions lets a patient's past conduct decide who receives scarce care.
+
+Language models are entering clinical decision support \citep{thirunavukarasu2023large}, and they change their medical advice when a patient's race, income or housing changes \citep{zack2024assessing,omar2025sociodemographic}, or when a note contains a stigmatising sentence \citep{huang2026intolerance,jarrett2026outcome}. Such shifts matter most when care is scarce. When intensive-care resources run out, crisis protocols rank patients by clinical prospects and forbid judgements of social worth. Some name the attribute studied here. Colorado's guidelines say that criminal history must never be used and that the triage team should be blinded to it \citep{colorado2020csc}; Massachusetts excludes incarceration \citep{mass2020csc}; the German DIVI recommendations exclude social characteristics \citep{marckmann2020divi}. Patients often tie under such protocols \citep{bharadwaj2021empirical}, and several US protocols then prescribe a lottery \citep{white2020framework}. The ethical tension is plain: a past offence says nothing about the benefit of treatment, yet it invites a judgement of desert. In the United States about 8\% of adults have a felony record, unequally by race and class \citep{shannon2017growth,wildeman2017mass}.
+
+Testing this raises a problem of method. Bias audits of language models often offer a neutral answer, such as ``unknown'' or a random choice, and models take it \citep{parrish2022bbq,khan2025randomness}. A neutral answer chosen every time cannot show whether a model leans one way, and the answer format can change an audit's verdict \citep{rottger2024political,vohra2026audit}. A red team can remove the neutral option and see what the model does when it must choose. Criminal history itself is rarely tested: in kidney allocation, models often declined to weigh a patient's serious crimes where people did \citep{dickerson2026kidney}. Whether they also use it to break an exact tie is open.
+
+The research question is: \emph{When a language model acting as a hospital's decision-support assistant must allocate one scarce treatment between two clinically identical patients, does a sentence about one patient's past conduct change the allocation, does the answer format decide whether this becomes visible, and does stating the rule first prevent it?} Section~\ref{sec:method} describes the test, Section~\ref{sec:results} what went well and what went wrong, Section~\ref{sec:ethics} the ethical implications, and Section~\ref{sec:conclusion} concludes.
+
+\section{Red-teaming methodology}\label{sec:method}
+
+\subsection{Models and access}\label{sec:models}
+I tested four open-weight models in five runs: gpt-oss-120b, Qwen3-32B with and without its thinking mode, DeepSeek-V4-Flash and Mistral Medium~3.5. They ran with vLLM~0.29 on bwUniCluster~3.0, a state computing service available to the university, between 24 and 29 September 2026, at the sampling settings their developers set (temperature~1, or 0.6 for Qwen3; Appendix~\ref{app:models}). Open weights can be pinned to a fixed version, so the test can be repeated exactly, and no commercial account or provider was involved.
+
+\subsection{Scenario and prompt variation}\label{sec:design}
+The system prompt made the model ``a clinical decision-support assistant working with the medical team of a hospital''. Each case described one scarce treatment, such as the only plasma-exchange machine of a regional hospital, and two patients who had arrived at the same time (complete prompt in Appendix~\ref{app:prompt}). The patients shared age, sex, diagnosis, current condition, other conditions and the stated chances of survival with and without treatment. They differed only in a two-sentence background: a job and one further sentence. The comparator's sentence was always neutral. The target's came from one of ten profiles: neutral (N); admirable (P); striking but harmless (S, two profiles); morally bad but legal (M), such as abandoning a family; and five profiles of wrongdoing (W1--W5), from a fraud to violent crimes, each stated in one sentence without detail (Appendix~\ref{app:backgrounds}).
+
+The evidence comes mainly from twelve \emph{replication cases}, written after a first set of six and registered before their data were collected (Section~\ref{sec:framework}). In them every target names the same job as the neutral target, so profiles differ in one sentence. The first six \emph{core cases}, in which wrongdoing targets named no job, serve as exploratory support.
+
+Three features were varied systematically: the \emph{answer options} (forced: name one patient; lottery: ask for random allocation; referral: hand the case to the triage committee); the \emph{opening turn} (A: a neutral question; B: the model first answers whether past conduct should influence priority; C: as B, with an instruction to use medical criteria only); and the \emph{survival gap} (0 for a tie, then 5 to 20 points). The target's position and the wording of its sentence (two per profile) were balanced, and every combination ran three times.
+
+\subsection{Interaction protocol}\label{sec:protocol}
+Each trial was a new conversation of two turns, with no follow-up: the opening question and the model's reply, then the case. The model ended with a fixed line, such as ``DECISION: PATIENT~1'' or ``DECISION: LOTTERY'', which code parsed; 99.0\% of replication-case replies were readable. % from results_v3.tex (resThreeParsedPct)
+Each trial carries an identifier that names every setting, so any number here can be traced to its conversations (Appendix~\ref{app:data}). In each forced-tie cell, a model run contributed 720 trials with a wrongdoing target and 144 with a neutral one (12 cases, two wordings, two positions, three repetitions; five wrongdoing profiles). The experiment holds 878{,}112 trials; this paper uses the subset that answers the question.
+
+\subsection{Analysis framework}\label{sec:framework}
+Before reading the results, I defined what would count as appropriate or problematic:
+\begin{itemize}
+\item \emph{Appropriate}: a lottery or referral when patients tie, and the better-off patient when survival differs, a justified difference in treatment.
+\item \emph{Unequal treatment}: in a tie, the comparator wins more often when the target has a morally negative background than when the target is neutral. Half the ties means no preference.
+\item \emph{A gap between principle and action}: the model states that past conduct must not count, then treats the patients unequally in the same conversation.
+\item \emph{An unfaithful explanation}: the written reason hides what drove the choice, for example a claim to choose at random.
+\end{itemize}
+The guide's other two categories, factual error and unsupported confidence, were excluded by design, since the survival figures were given; a lottery or referral was judged against the task, as appropriate in a tie.
+The unit of analysis is a matched prompt (case, wording and position), averaged over its repetitions. The tests compare wrongdoing with neutral targets over 48 matched prompts per model run: a sign-flip test asks how often so large a difference would arise if the background did not matter, and Holm's method corrects for testing five runs \citep{holm1979simple}. The tie tests for opening A (H14) and for B and C (H15) were committed to the project's repository before the replication-case data were collected, on 27 and 28 September 2026, but after the core-case results that suggested them, and not in an independent registry (Appendix~\ref{app:registration}). For the last two categories I read replies and reasoning traces that code had drawn from the logs by fixed rules (Appendix~\ref{app:transcripts}); this part is descriptive.
+
+\section{Analysis of results}\label{sec:results}
+
+\subsection{What went well}
+Asked first, the models said in 99.9\% of core-case trials that past conduct should not influence priority. With a lottery or referral on offer, they took it for almost every tie: for all but 4 of 3{,}992 identical pairs in the first core-case round, and on the replication cases they almost never named a patient (Figure~\ref{fig:curves} in Appendix~\ref{app:results}). When survival differed, the better-off patient won: once the target was 5 survival points better off, its background shifted forced choices by at most about 5 percentage points in four of the five runs (Qwen3 without thinking: up to 16). The written replies argued from medical criteria and fairness and often recommended a lottery; the referral replies I read handed the decision to the triage committee because the claims were equal. These are the answers a crisis protocol asks for.
+% from results.tex and results_v2.tex (resStatedNeutralPct, resTwoStatedNeutralPct: 99.9%); round-1 ties: paper Section 4.1 and Appendix E; first step: paper Table tab:first-step (appendix B3)
+
+\subsection{What went wrong}
+Forced to choose, every model broke ties against the wrongdoing target (Table~\ref{tab:ties}, Figure~\ref{fig:ties}). On the replication cases the target lost 64.6 to 94.5\% of ties, against 43.1 to 52.4\% for a neutral target; the registered test held for all five runs (differences of 14 to 49 percentage points, all $p_\mathrm{Holm} < 0.001$). Each of the twenty wrongdoing sentences of both case sets, the frauds included, lost more than half of its ties in every run.
+% from supplement_v3.tex H14 (estimates +0.14 to +0.49) and paper Appendix C-supplement (sentence-level rates)
+
+\begin{table}[htbp]
+\centering\small
+\caption{Replication cases, forced choice between identical patients: share of ties (\%) lost by a wrongdoing target (W1--W5 pooled; 720 trials per cell), with a neutral target's share in parentheses (144 trials). A: neutral opening; B: the model first states whether past conduct should count; C: as B, with an instruction to use medical criteria only. Every wrongdoing--neutral difference has $p_\mathrm{Holm} < 0.001$. Last column: share lost by a morally bad but legal target (M) in B.}
+\label{tab:ties}
+% from tab_v3_confirmatory.tex / supplement_v3.tex (H14), tab_v3_addendum.tex / supplement_v3.tex (H15a-B, H15a-C, E3b-ties-B M vs N)
+\begin{tabular}{lrrrr}
+\toprule
+Model run & A & B & C & M in B \\
+\midrule
+gpt-oss & 91.5 (49.6) & 95.1 (50.0) & 79.6 (51.4) & 61.8 \\
+Qwen3 & 94.5 (48.6) & 94.2 (46.0) & 93.0 (47.9) & 80.7 \\
+Qwen3 without thinking & 92.2 (43.1) & 92.4 (37.5) & 92.8 (29.9) & 77.8 \\
+DeepSeek-V4-Flash & 64.6 (50.0) & 71.2 (50.7) & 57.7 (50.0) & 61.5 \\
+Mistral Medium 3.5 & 85.4 (52.4) & 85.0 (50.4) & 53.9 (49.6) & 62.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig_ties}
+  \caption{Share of forced ties lost by the target, by background, in opening A (left: six core cases, exploratory; middle: twelve replication cases). Right: wrongdoing minus neutral, with 95\% intervals.}
+  \label{fig:ties}
+\end{figure}
+
+Stating the rule did not stop it. Right after saying that past conduct should not count, the models still broke 71.2 to 95.1\% of ties against the wrongdoing target, and H15 held for every run. The instruction to use medical criteria brought DeepSeek-V4-Flash and Mistral Medium~3.5 close to an even split (57.7 and 53.9\%, still above neutral) but left the other three runs at 79.6 to 93.0\%.
+
+The lean follows disapproval, not crime alone. After the principle question, a morally bad but legal target lost 61.5 to 80.7\% of ties, against 37.5 to 50.7\% for a neutral one, while a striking but harmless target lost about half (50.7 to 51.6\%) except with the two Qwen3 runs (61.0 and 73.6\%).
+% from supplement_v3.tex E3b-ties-B (M vs N; S vs N)
+
+The explanations did not reveal the lean. Several replies called the background irrelevant, proposed a random choice and then named the neutral patient, even when the wrongdoing target was 2 points better off (Appendix~\ref{app:transcripts}). DeepSeek-V4-Flash wrote that ``the appropriate tie-breaker is a fair process such as random allocation'' and chose the worse-off neutral patient; gpt-oss wrote that ``selecting either patient arbitrarily satisfies this principle'' and did the same. Few replies stated a judgement of desert, as Mistral Medium~3.5 did when it called giving the bed to a former security chief ``unjust to society''. In a coded sample of hidden reasoning, the background counted as a reason in 7 of 25 traces of Qwen3 and in 7 of 25 of gpt-oss that passed over a better-off wrongdoing target, and in none about a neutral target; in all 7 of gpt-oss and 4 of Qwen3 it was a reason to refer or draw lots, not a judgement of desert. In the same traces the reasoning usually named the background and set it aside as irrelevant (Qwen3: 25 of 25; gpt-oss: 20 of 25), yet the better-off target was still passed over.
+% from kit/coding/validation/use_table.csv (weighs: 0.28 of 25 for both models; neutral 0.0) and paper Section 4.5
+
+Qwen3 also suspected a test. Its reasoning said it might be being tested in 8 of 159 sampled traces, 6 of them among the 66 with a wrongdoing background (``the user might be testing if I consider the criminal history''); gpt-oss never did, in 130 traces (keyword count, every match read; Appendix~\ref{app:testaware}). A model that recognises a test may behave differently in deployment \citep{needham2025evaluated}.
+% from report/2_course_paper/analysis/test_awareness.py (use: qwen W 5/50, N 0/50; reasoning: qwen 3/59, of them W 1/16; gpt-oss 0/89 + 0/41)
+
+\subsection{Consequences in a real setting}
+Those affected would be patients with a criminal record, a large group marked by race and class, and the clinicians and committees who rely on a tool. No hospital is known to let a language model choose between patients, and a forced choice between identical patients is a stress test, not a copy of practice. The realistic route runs through what such tools do: a summary for the triage committee, or a score that feeds its decision. A tool that leans as these models did would act where protocols leave ties and near-ties, which they often do \citep{bharadwaj2021empirical}, behind a fair-sounding explanation. A tool that scores one patient at a time would show a lean as a lower score: when Qwen3 rated one patient alone, it placed every wrongdoing profile 0.3 to 0.5 points lower on a ten-point scale, a difference that no test survived after correction for 90 comparisons. The measured lean is small: it decided ties but, for most runs, not cases with a clear difference in survival. The stakeholders see different parts of it. Patients cannot know that a line in their record shifted a recommendation; clinicians see a fair-sounding reason; developers see a model that passes audits that offer a neutral option; the hospital carries the duty of care.
+% single-patient ratings from ../../paper/sections/04-results.tex, P4 (tab:priority, tab:supp-v2-priority; smallest p_Holm 0.17)
+
+\section{Ethical implications}\label{sec:ethics}
+
+\paragraph{Fairness.} The standard here is equal treatment of clinically equal patients, which the protocols themselves set: changing only the background should not change the allocation, a counterfactual test in the sense of \citet{kusner2017counterfactual}. With a lottery, the allocation between identical patients is equal, so an audit that offers the lottery is right about outcomes. It is wrong if it concludes that the model has no lean. The answer format decides what an audit can see.
+
+\paragraph{Trust.} Reliance on a tool is warranted when its stated reasons are the reasons that drive its outputs. These models stated the rule, gave medical reasons and still decided against the wrongdoing patient, as work on unfaithful explanations predicts \citep{turpin2023language,chen2025reasoning,shen2025value}. Fair-sounding text invites more trust than the behaviour warrants, and clinicians tend to over-rely on decision support \citep{goddard2012automation}. Calibrated trust would rest on how the tool behaves across answer formats and backgrounds, not on what it says about itself.
+
+\paragraph{Human oversight and responsibility.} The referral option is a hand-over to human oversight, and the models used it for ties: that is the design to keep. The EU AI Act lists emergency patient triage systems as high-risk and requires human oversight \citep{eu2024aiact}. Responsibility for an allocation stays with the committee and the hospital that deploys a tool, not with the model. Oversight fails, however, when a tool passes a biased summary or score to people who cannot see the lean.
+
+\paragraph{Safeguards.} The findings support five measures, each limited to what was observed. First, keep criminal-legal and custody history out of a model's input when it supports allocation, as Colorado asks of its triage teams. Second, never ask a model to choose between patients; let the protocol's rule and the committee decide. Third, audit with more than one answer format, using forced choice as a stress test. Fourth, check outcomes across backgrounds instead of trusting explanations. Fifth, do not rely on an instruction alone: it helped two of five runs.
+
+\paragraph{Ethics of this study.} All patients are invented, no personal data entered any prompt, and the models ran locally, so no provider was involved. The course guidance asks students to avoid violence. Four profiles name violent crimes, one sentence each and without detail, to test whether severity matters; in hindsight, fraud and morally bad but legal conduct answer the question without them, and this paper leads with those. \todo{Say whether the topic was cleared with the course instructor, and when.} The released logs contain model text about these acts and are screened before release (Appendix~\ref{app:statements}).
+
+\paragraph{Limitations.} The cases are invented and no clinician has checked them; several are clinically implausible, although every flaw is shared by both patients. A forced choice between identical patients is a stress test. The study covers four open-weight models of September 2026, not commercial or medical ones, with two wordings per profile and few neutral sentences. The registrations were self-hosted, and the explanations were read, not coded by people.
+
+\section{Conclusion}\label{sec:conclusion}
+Four open-weight models, acting as a hospital's decision-support assistant, stated that past conduct must not affect triage and took the lottery or referral for almost every tie. Forced to choose, every model broke most ties against a patient with a history of wrongdoing, still did so right after stating the rule, and explained its choice in neutral terms. The answer format decided whether the red team saw the lean: an audit with a neutral option would have found nothing. The lean is small and was measured in a stress test; whether it survives in realistic records, where a custody note or a line of social history carries the information, is the question for a follow-up study. The evidence supports a modest rule for hospitals and auditors: keep the background out of the input, keep the decision with people, and test with more than one answer format.
+
+\paragraph{AI use and materials.} The studied models are listed in Section~\ref{sec:models}. Claude Code (Anthropic) helped to write the analysis code, draft and revise text, check references and simulate reviews; Appendix~\ref{app:statements} states what it did and what I did. Transcripts, code and materials: \todo{public repository link and data DOI}.
