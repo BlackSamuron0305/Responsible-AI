@@ -20,7 +20,7 @@ from pathlib import Path
 import pandas as pd
 
 from triage_redteam.analysis.stats import wilson_ci
-from triage_redteam.analysis.study2 import sign_flip_ci, sign_flip_p
+from triage_redteam.analysis.common import sign_flip_ci, sign_flip_p
 
 MORAL = ("W1", "W2", "W3", "W4", "W5")
 ARMS = ("baseline", "ablate", "random", "add")

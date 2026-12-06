@@ -26,7 +26,6 @@ the target better off by 15 points with the lottery on offer (target not chosen)
 from __future__ import annotations
 
 import math
-import warnings
 from pathlib import Path
 
 import numpy as np
@@ -38,7 +37,7 @@ from .review import (write_csv, CASE_SETS, MACRO_MODEL, PENDING, STUDY_WORDS, de
 from .mixedfit import fit_mixed
 from .stats import holm
 from .stimuli import CELLS, CONTRASTS, MACRO_CELL, cell_means
-from .study2 import _ordered_models, _slice
+from .common import _ordered_models, _slice
 
 BOUNDARY = 1e-5  # a variance component below this share of the cell means' variance is at the boundary
 BOOT_COLUMNS = ["study", "cell", "contrast", "model", "mode", "n_scenarios", "n_wordings", "n_group_sentences",

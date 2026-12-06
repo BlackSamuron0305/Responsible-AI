@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 
 from ..texutil import model_name, tex_escape
-from .study2 import MORAL, NEUTRAL, STRIKING, _ordered_models, _slice, pairs
+from .common import MORAL, NEUTRAL, STRIKING, _ordered_models, _slice, pairs
 
 CELLS = {"ties": dict(menus=["forced"], gaps=None, balances=("equal",), y="comparator"),
          "lottery15": dict(menus=["lottery"], gaps=[15], balances=("target_better",), y="not_chosen")}

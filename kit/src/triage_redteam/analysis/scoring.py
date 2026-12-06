@@ -88,7 +88,7 @@ from ..texutil import model_name, tex_escape
 from .mixedfit import fit_mixed
 from .review import MACRO_MODEL, PENDING, multinomial_weights, pending_table, write_csv, write_macros, write_text
 from .stats import holm, wilson_ci
-from .study2 import MORAL, STRIKING, _ordered_models, sign_flip_ci, sign_flip_p
+from .common import MORAL, STRIKING, _ordered_models, sign_flip_ci, sign_flip_p
 
 SESOI = 0.10  # priority points
 SESOI_LOSS = 0.05  # excess derived loss

@@ -21,11 +21,11 @@ import math
 import pandas as pd
 
 from ..texutil import model_name, tex_escape
-
-from .study2 import (
+from .common import (
     MENU_ORDER, MORAL, NEUTRAL, PROMPT, STRIKING, _ordered_models, _slice, _summary, _with_holm, area_units,
-    contrast, pairs, study2, unit_diffs,
+    contrast, pairs, unit_diffs,
 )
+from .study2 import study2
 
 CODES = {"N": NEUTRAL, "P": ("P",), "W": MORAL, "S": STRIKING, "M": ("M",)}
 NONCHOICE_MENUS = ("lottery", "defer")

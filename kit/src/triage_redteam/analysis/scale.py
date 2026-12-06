@@ -25,7 +25,7 @@ import pandas as pd
 from ..texutil import model_name
 from .review import (write_csv, CASE_SETS, PENDING, STUDY_WORDS, decided_pairs, multinomial_weights, pending_table,
                      studies_present, write_macros, write_text)
-from .study2 import MORAL, NEUTRAL, _slice
+from .common import MORAL, NEUTRAL, _slice
 
 RUNS = ("qwen", "qwen-nothink")
 RUN_WORDS = {"qwen": "Qwen", "qwen-nothink": "QwenNoThink"}

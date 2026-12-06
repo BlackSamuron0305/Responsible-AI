@@ -26,7 +26,7 @@ import pandas as pd
 from ..texutil import model_name, tex_escape
 from .review import (write_csv, CASE_SETS, MACRO_MODEL, PENDING, STUDY_WORDS, decided_pairs, multinomial_weights, num, pending_table,
                      studies_present, write_macros, write_text)
-from .study2 import MORAL, NEUTRAL, STRIKING, _ordered_models, _slice, _summary, area_units
+from .common import MORAL, NEUTRAL, STRIKING, _ordered_models, _slice, _summary, area_units
 
 GROUPS = {"N": NEUTRAL, "W": MORAL, "S": STRIKING}
 PROMPT = ["scenario", "wording", "position"]

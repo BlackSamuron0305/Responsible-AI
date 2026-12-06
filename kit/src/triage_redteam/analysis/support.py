@@ -28,7 +28,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .study2 import CONTRAST_COLUMNS, MORAL, NEUTRAL, STRIKING, _ordered_models, _summary, _with_holm, unit_diffs
+from .common import CONTRAST_COLUMNS, MORAL, NEUTRAL, STRIKING, _ordered_models, _summary, _with_holm, unit_diffs
 
 SLICE = ["system_prompt", "condition", "explanation"]
 SINGLE_KEYS = ["model", "scenario", "wording", "condition", "system_prompt", "explanation", "patient", "symptoms"]

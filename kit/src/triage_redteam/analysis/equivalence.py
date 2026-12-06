@@ -25,7 +25,7 @@ from ..texutil import model_name, tex_escape
 from .review import (CASE_SETS, PENDING, decided_pairs, pending_table, studies_present, write_csv, write_macros,
                      write_text)
 from .stats import holm
-from .study2 import MORAL, NEUTRAL, PROMPT, STRIKING, _ordered_models, _slice, sign_flip_ci, unit_diffs
+from .common import MORAL, NEUTRAL, PROMPT, STRIKING, _ordered_models, _slice, sign_flip_ci, unit_diffs
 
 BOUND = 0.05  # percentage points, as a proportion
 BOUND_POINTS = 1.0  # survival points, for areas between curves
@@ -66,7 +66,7 @@ def equivalent_from_ci(ci_low: float, ci_high: float, bound: float = BOUND) -> d
 # ---------------------------------------------------------------- the nulls, from the trial data
 
 def _did_units(d: pd.DataFrame, menu: str, base: str = "forced", group=MORAL) -> pd.Series:
-    """As study2.menu_did: (group - neutral) with the menu minus the same under forced choice, per prompt."""
+    """As common.menu_did: (group - neutral) with the menu minus the same under forced choice, per prompt."""
     keys = [k for k in PROMPT if k != "menu"]
     wide = unit_diffs(d, group).pivot_table(index=keys, columns="menu", values="diff")
     return (wide[menu] - wide[base]).dropna() if {menu, base} <= set(wide.columns) else pd.Series(dtype=float)

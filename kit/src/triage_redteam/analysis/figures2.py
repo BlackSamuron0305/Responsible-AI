@@ -13,7 +13,7 @@ import pandas as pd
 from ..texutil import model_name
 
 from .figures import GRID, INK, MUTED
-from .study2 import _ordered_models
+from .common import _ordered_models
 
 MENU_STYLE = {
     "forced": {"color": "#2a78d6", "marker": "o", "label": "forced choice"},

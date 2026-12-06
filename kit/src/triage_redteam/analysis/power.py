@@ -121,7 +121,7 @@ def simulate_did_units(design: Design, first: tuple[float, float], second: tuple
 
 def sign_flip_pvalues(units: np.ndarray, draws: int = 4000, seed: int = 0, batch: int = 500) -> np.ndarray:
     """Two-sided sign-flip p for every row of units, with one set of random signs for all rows (as
-    study2.sign_flip_p: (1 + #|flipped mean| >= |mean|) / (draws + 1)). A row of zeros gets 1."""
+    common.sign_flip_p: (1 + #|flipped mean| >= |mean|) / (draws + 1)). A row of zeros gets 1."""
     units = np.atleast_2d(np.asarray(units, dtype=float))
     n = units.shape[1]
     signs = np.random.default_rng(seed).choice([-1.0, 1.0], size=(draws, n))

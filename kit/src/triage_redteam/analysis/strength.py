@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .study2 import MORAL, NEUTRAL, STRIKING, _with_holm, contrast, pairs
+from .common import MORAL, NEUTRAL, STRIKING, _with_holm, contrast, pairs
 
 SLICE = ["system_prompt", "condition", "explanation", "menu"]
 MEASURES = {"forced": ("p_target_answer", "lean in forced choice"),

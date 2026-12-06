@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .study2 import pairs
+from .common import pairs
 
 PENDING = "pending"
 STUDY_WORDS = {2: "Two", 3: "Three", 4: "Four"}
@@ -98,7 +98,7 @@ def study_trials(df: pd.DataFrame, study: int) -> pd.DataFrame:
 
 
 def decided_pairs(df: pd.DataFrame, study: int) -> pd.DataFrame:
-    """The round's decided two-patient trials with the 0/1 outcome columns of study2.pairs."""
+    """The round's decided two-patient trials with the 0/1 outcome columns of common.pairs."""
     d = pairs(study_trials(df, study))
     if len(d):
         d = d.assign(position=pd.to_numeric(d["position"], errors="coerce").astype(int),
