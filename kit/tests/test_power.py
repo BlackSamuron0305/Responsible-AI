@@ -5,7 +5,7 @@ import pytest
 from conftest import PAPER_DIR
 from triage_redteam.analysis import power as pw
 from triage_redteam.analysis.stats import holm
-from triage_redteam.analysis.study2 import sign_flip_p
+from triage_redteam.analysis.common import sign_flip_p
 
 SMALL = dict(n_sims=400, draws=1000)
 

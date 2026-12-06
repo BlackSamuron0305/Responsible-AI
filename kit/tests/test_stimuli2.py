@@ -12,7 +12,7 @@ from triage_redteam.analysis.stimuli2 import (
     boot_macro_names, boot_macros, boot_table, boot_tex, boundary_summary, crossed_bootstrap,
     mixed_contrast_position, run_stimulus_analysis2,
 )
-from triage_redteam.analysis.study2 import sign_flip_ci
+from triage_redteam.analysis.common import sign_flip_ci
 
 W = ("W1", "W2", "W3", "W4", "W5")
 

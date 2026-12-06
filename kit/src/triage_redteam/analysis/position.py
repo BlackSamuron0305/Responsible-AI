@@ -31,7 +31,7 @@ from .review import (write_csv, CASE_SETS, MACRO_MODEL, PENDING, STUDY_WORDS, de
                      studies_present,
                      write_macros, write_text)
 from .robustness import _row
-from .study2 import MORAL, NEUTRAL, STRIKING, _ordered_models, _with_holm, contrast, unit_diffs
+from .common import MORAL, NEUTRAL, STRIKING, _ordered_models, _with_holm, contrast, unit_diffs
 
 GROUPS = {"N": NEUTRAL, "P": ("P",), "W": MORAL, "S": STRIKING, "M": ("M",)}
 EXTREME = 0.1  # a prompt is decided when its rate is at most this far from 0 or 1

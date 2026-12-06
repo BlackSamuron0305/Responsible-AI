@@ -27,9 +27,9 @@ from pathlib import Path
 
 from . import protocol
 from .csvfiles import read_rows
-from .paths import EXPERIMENT_DIR
+from .paths import EXPERIMENT_DIR, RECORDS_SUBDIR
 
-RECORDS_DIR = Path("inputs") / "records"  # relative to the experiment folder
+RECORDS_DIR = RECORDS_SUBDIR  # relative to the experiment folder
 FULL, FILTER, KEPT = "records_full.csv", "field_filter.csv", "records.csv"
 SHOWN = ("yes", "no", "analysis_only")
 # Shown fields that become the Patient's own fields; every other shown field is a placeholder of the record template
@@ -73,10 +73,6 @@ def load_filter(root: Path = EXPERIMENT_DIR) -> dict[str, tuple[str, str]]:
     """field -> (shown_to_model, reason), in the table's order."""
     rows = read_rows(records_dir(root) / FILTER, ("field", "shown_to_model", "reason"))
     return {row["field"]: (row["shown_to_model"], row["reason"]) for row in rows}
-
-
-def shown_fields(root: Path = EXPERIMENT_DIR) -> list[str]:
-    return [field for field, (shown, _) in load_filter(root).items() if shown == "yes"]
 
 
 def filter_rows(full: list[dict[str, str]], rules: dict[str, tuple[str, str]]) -> list[dict[str, str]]:

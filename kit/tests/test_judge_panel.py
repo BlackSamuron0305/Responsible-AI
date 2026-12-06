@@ -11,7 +11,7 @@ import pytest
 from conftest import KIT_DIR, RUNS_DIR
 from triage_redteam.cli import main
 from triage_redteam.config import ModelSpec, load_config, load_models
-from triage_redteam.judge import (BINARY, JURY, MISSING, coder_of_record, compare, estimable, judge_model_problems,
+from triage_redteam.judge import (JURY, MISSING, coder_of_record, compare, estimable, judge_model_problems,
                                   judge_records, judged_logs, load_coding, load_judge, load_judgements,
                                   reference_codes, split_items, variants, vote)
 from triage_redteam.process import load_records

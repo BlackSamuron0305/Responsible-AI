@@ -3,7 +3,6 @@ recorded inclusion probabilities, blind sheets, and the agreement report with in
 import random
 
 import numpy as np
-import pandas as pd
 import pytest
 
 from conftest import MODEL_COLUMNS, write_csv

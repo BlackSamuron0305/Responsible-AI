@@ -12,11 +12,12 @@ from pathlib import Path
 import pandas as pd
 
 from ..texutil import model_name, tex_escape
-from .robustness import BLANK, CODES, _cell_units, _row, all_pairs, menu_prompt_rows
-from .study2 import (
+from .common import (
     MENU_ORDER, MORAL, STRIKING, _ordered_models, _pp, _prel, _slice, _with_holm, area, area_units, contrast,
-    curves_table, menu_did, pairs, thresholds_table, unit_diffs,
+    menu_did, pairs, unit_diffs,
 )
+from .robustness import CODES, _cell_units, _row, all_pairs, menu_prompt_rows
+from .study2 import curves_table, thresholds_table
 
 CELL_UNITS = "24 scenario-by-wording cells as units"
 

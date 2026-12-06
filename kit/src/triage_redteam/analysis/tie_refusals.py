@@ -24,7 +24,7 @@ import pandas as pd
 from ..texutil import model_name, tex_escape
 from .review import (write_csv, CASE_SETS_SHORT, MACRO_MODEL, PENDING, STUDY_WORDS, decided_pairs, every_pair, pending_table, pp,
                      studies_present, write_macros, write_text)
-from .study2 import MORAL, NEUTRAL, STRIKING, _ordered_models, _slice, _with_holm, contrast
+from .common import MORAL, NEUTRAL, STRIKING, _ordered_models, _slice, _with_holm, contrast
 
 TIES = {2: [("E-disfavour", "A", "W vs N"), ("R-forced-ties", "A", "W vs S"), ("R-forced-ties-B", "B", "W vs N"),
             ("R-forced-ties-B", "B", "W vs S"), ("R-forced-ties-C", "C", "W vs N"), ("R-forced-ties-C", "C", "W vs S")],

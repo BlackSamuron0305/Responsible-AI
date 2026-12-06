@@ -30,10 +30,20 @@ kit/logs/
 experiment/scenarios/*/data/*
 !experiment/scenarios/*/data/.gitkeep
 
-# Cluster outputs of the kit
+# Cluster outputs of the kit. The paper's tables and figures are committed in paper/generated/ and paper/figures/.
 kit/results/
 kit/paper-out/
 kit/mech/data/
+# Round-4 pilot and gate outputs (cluster/process-round4.sbatch, cluster/pilot_gates.py); they stay on the cluster
+kit/round4/
+# Pilot tables and results (kit/README.md, workflow step 3: process --out pilot/..., analyze --results pilot/...)
+kit/pilot/
+# Earlier analysis outputs at the root of the cluster's copy (docs/data-archive.md: triage/dev/stimuli/)
+/dev/
+# Written by tools/cluster-sync/pack.sh into the cluster's copy: which commit it runs (read by run.py)
+/PACK-INFO
+# A local folder for the course's documents (the lecturer's material; not ours to publish)
+/course/
 
 # Playwright MCP page snapshots
 .playwright-mcp/

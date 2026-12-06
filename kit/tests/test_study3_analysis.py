@@ -64,7 +64,7 @@ def test_addendum_conditions_b_and_c():
 
 def test_gap_averaged_menu_contrast(data):
     from triage_redteam.analysis.robustness import menu_prompt_rows
-    from triage_redteam.analysis.study2 import pairs
+    from triage_redteam.analysis.common import pairs
     rows = {r["contrast"]: r for r in menu_prompt_rows(pairs(data.assign(study=2)), 0) if r["model"] == "biased"}
     row = rows["lottery minus forced, gaps averaged within prompts"]
     assert row["n_units"] == 3 * 2 * 2 and row["estimate"] > 0

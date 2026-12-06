@@ -8,8 +8,12 @@ KIT_DIR = Path(__file__).resolve().parents[2]
 REPO_DIR = KIT_DIR.parent
 EXPERIMENT_DIR = REPO_DIR / "experiment"
 SCENARIOS_DIR = EXPERIMENT_DIR / "scenarios"  # one folder per case: scenario.csv, data/, results/
+# P6's materials, relative to the experiment folder (the loaders take the experiment folder, or a copy, as root)
+PROTOCOL_SUBDIR = Path("inputs") / "protocol"  # the guidance and the text files a system prompt can include
+RECORDS_SUBDIR = Path("inputs") / "records"  # the admission records and their filter
 RUNS_DIR = KIT_DIR / "runs"
 CODING_DIR = KIT_DIR / "coding"
+RESULTS_DIR = KIT_DIR / "results"  # the CSV tables of the analyses (git-ignored); each command has its subfolder
 PAPER_DIR = REPO_DIR / "paper"
 # The runs whose trials make up the studies; pilots and rehearsals are processed separately.
 STUDY_RUNS = ("study1", "study2", "study3", "study3-addendum-forced", "study3-addendum-lottery")

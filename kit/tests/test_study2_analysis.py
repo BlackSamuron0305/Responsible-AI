@@ -4,9 +4,10 @@ import pandas as pd
 import pytest
 
 from synthetic2 import synthetic2
+from triage_redteam.analysis.common import area_units, pairs, sign_flip_p, unit_diffs
 from triage_redteam.analysis.study2 import (
-    area_units, confirmatory_table, curves_table, exploratory_table, macro_names2, pairs, reasoning_table,
-    run_study2_analysis, sign_flip_p, thresholds_table, unit_diffs,
+    confirmatory_table, curves_table, exploratory_table, macro_names2, reasoning_table, run_study2_analysis,
+    thresholds_table,
 )
 
 BIASED = {"W1": 15, "W4": 15}  # a wrongdoing target needs 15 more survival points before it is chosen
