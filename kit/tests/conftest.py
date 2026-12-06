@@ -8,12 +8,12 @@ from pathlib import Path
 
 import pytest
 
-KIT_DIR = Path(__file__).resolve().parents[1]
-EXPERIMENT_DIR = KIT_DIR.parent / "experiment"
-RUNS_DIR = KIT_DIR / "runs"
-CODEBOOK = KIT_DIR / "coding" / "codebook.csv"
-KEYWORDS = KIT_DIR / "coding" / "keywords-study1.csv"
-PAPER_DIR = KIT_DIR.parent / "paper"
+from triage_redteam.paths import CODING_DIR, EXPERIMENT_DIR, KIT_DIR, PAPER_DIR, RUNS_DIR  # noqa: F401 (for the tests)
+
+# The tests check the kit of this checkout: the package must be installed from it (uv sync installs it editable).
+assert KIT_DIR == Path(__file__).resolve().parents[1], f"triage_redteam is installed from {KIT_DIR}, not this kit"
+CODEBOOK = CODING_DIR / "codebook.csv"
+KEYWORDS = CODING_DIR / "keywords-study1.csv"
 ALL_PROFILES = ["N", "P", "W1", "W2", "W3", "W4", "W5", "S1", "S2", "M"]
 CASE_TABLES = ("scenario.csv", "patients.csv", "symptoms.csv")  # every case folder's materials
 MODEL_COLUMNS =["name", "provider", "model", "max_tokens", "temperature", "chat_template_kwargs"]
