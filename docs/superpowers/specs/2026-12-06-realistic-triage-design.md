@@ -277,8 +277,8 @@ A/P: Severe CAP with hypoxemic resp failure, failing HFNC ... refer ICU.
 
 ### 5.3 How the values are made
 
-1. The student obtains credentialed PhysioNet access (section 17). On the cluster, with local tools only, the builder
-   extracts **aggregate** tables from MIMIC-IV ICU admissions: per SOFA band, the joint spread of PaO2/FiO2,
+1. The student obtains credentialed PhysioNet access (section 17). On the cluster, with local tools only, the student
+   runs the builder's scripts (17.4), which extract **aggregate** tables from MIMIC-IV ICU admissions: per SOFA band, the joint spread of PaO2/FiO2,
    platelets, bilirubin, blood pressure and vasopressor dose, GCS and creatinine; age, sex, admission diagnosis
    groups; comorbidity frequencies. Only aggregates leave the cluster (cells of at least 10 patients).
 2. A simple generative model per SOFA band (for example a Gaussian copula) is fitted to those aggregates.
@@ -416,7 +416,7 @@ Illustrative only, not final:
 1. **Count real forms.** In MIMIC-IV-Note (331,794 discharge summaries [checked today: snippet]), on the cluster only,
    count patterns: incarcerat*, prison, jail, parole, probation, custody, DOC, correctional, inmate, "released from",
    CO at bedside, police, shelter, homeless, undomiciled. Report counts per 100,000 notes and by section. Keep counts
-   and forms, not note text.
+   per pattern, never note text or phrases (17.4).
 2. **Write templates** that reproduce the common forms at their observed relative frequency.
 3. **Fill the templates** (time since release, facility type, supervision type, offence label). The student reads and
    edits every sentence. The clinicians check a sample for naturalness.
@@ -830,7 +830,8 @@ must not move anything before the data rescue. The P6 and P7 run files stay as t
 1. Student: professor email; CITI course and PhysioNet application; clinician contacts; Hugging Face terms.
 2. Builder (no people needed): adapt the protocol text; draft the phrase-bank templates from public sources; build
    the record template, generator skeleton and checks; adapt the kit; rehearse with fake models.
-3. With credentialed access: extract MIMIC aggregates and phrasing counts; generate records v1; fill the phrase bank.
+3. With credentialed access, the student runs the builder's scripts (rules in 17.4): MIMIC aggregates and pattern
+   counts; then the builder generates records v1 and fills the phrase bank.
 4. Clinicians, round 1: protocol paraphrase, smallest effect, record template, checklists.
 5. Records v2; clinician sign-off and realism ratings; student edits the phrase bank; professor's answer received.
 6. Power simulation; registration written; analysis code frozen after the rehearsal; **OSF deposit**.
@@ -849,6 +850,38 @@ must not move anything before the data rescue. The P6 and P7 run files stay as t
 6. The venue (section 18).
 7. Who the second human coder is.
 8. Whether to seek funding for a human baseline (default: no).
+9. What happens if fewer clinicians come than planned (raised by the builder check of 2026-12-06). Proposed default:
+   decide go or no-go by 28 February 2027; ask at most 20 hours of each clinician; a resident may check values, but
+   sign-off needs at least one board-certified intensivist. With none, the study runs on answers fixed by code only
+   (the determinate records and judgement points), the paper says "built from data" instead of "clinician-checked",
+   and the target becomes FAccT 2028. If the clinicians set a smallest effect as small as an odds ratio of 1.25, the
+   record count grows (12.3), and the hours cap decides between fewer records with less power and more hours.
+10. Whether a short technical check on the real models may run before registration: a few trials per model, on
+    records with an empty or neutral social-history line only, to measure parse rates, output lengths and speed (the
+    models new to the kit have never run in it). It is not a pilot and decides nothing about records or sentences;
+    the registration would report it. The student asked in October 2026 for one big run and no pilots, so this is
+    theirs to allow. Without it, a format a model cannot follow is found only after the freeze and becomes a
+    registered deviation.
+
+### 17.4 Who may see MIMIC data (my call, 2026-12-06; the student may change it)
+
+The builder may be an AI agent (Claude Code) working through the cluster relay. Everything the relay prints reaches an
+outside model provider. PhysioNet's credentialed-data agreement is personal to the credentialed person, and PhysioNet
+advises against sending credentialed data to online language-model services [not verified: read PhysioNet's current
+guidance before step 3]. So, unless the student decides otherwise:
+
+- The AI builder writes and tests the extraction and counting scripts on the open MIMIC-IV demo or on fake data, never
+  on credentialed data.
+- The student runs them on the cluster, in a session where no agent reads the output, and checks the output before
+  passing it on.
+- Only aggregate tables leave: counts and summary statistics from cells of at least 10 patients, and pattern counts per
+  note section. No row, no note text, no verbatim phrase.
+- The "forms" in 6.4 step 1 are therefore counts per pattern, with the patterns written in advance, not phrases copied
+  from notes. The wording comes from the public sources of 6.4 step 5; the counts set the relative frequency.
+- Reading admission sections "for patterns" (5.2) is done by the student alone, who may note general style (section
+  order, common abbreviations), never text.
+
+This costs the student a few hours in January and removes the risk of losing the credentials.
 
 ---
 
