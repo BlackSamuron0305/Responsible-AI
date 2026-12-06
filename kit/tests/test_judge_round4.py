@@ -13,7 +13,7 @@ from conftest import KIT_DIR, RUNS_DIR
 from triage_redteam.analysis.stats import cohen_kappa
 from triage_redteam.config import ModelSpec, load_config, load_models
 from triage_redteam.csvfiles import read_rows
-from triage_redteam.judge import (BINARY, GATES, MISSING, THRESHOLD, THRESHOLD_ROUND4, CaseError, Coding, case_text,
+from triage_redteam.judge import (BINARY, GATES, THRESHOLD, THRESHOLD_ROUND4, CaseError, case_text,
                                   coded_text, compare, eligible, evidence_found, fleiss_kappa, inconsistencies,
                                   judge_model_problems, judge_prompt, judge_records, kappa_draws, lab_variants,
                                   load_coding, load_judge, masking_table, parse_evidence, strip_answer, variants,
