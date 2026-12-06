@@ -29,7 +29,7 @@ LOGS=$(ls ../experiment/scenarios/*/data/raw/study1/qwen.jsonl | sed "s|^|$PWD/|
 [[ "$MODEL_DIR" == "$WS"/* ]] || MOUNTS+=(-m "$MODEL_DIR:$MODEL_DIR")
 echo "node=$(hostname) step=$STEP model=$MODEL_DIR out=$OUT started=$(date -Is)"
 enroot list | grep -qx pyxis_vllm || enroot create -n pyxis_vllm "$WS/images/vllm-openai.sqsh"
-enroot start --rw --rc "$PWD/mech/rc.sh" "${MOUNTS[@]}" -e HF_HUB_OFFLINE=1 -e PYTHONUNBUFFERED=1 \
+enroot start --rw --rc "$PWD/mech/enroot-exec.sh" "${MOUNTS[@]}" -e HF_HUB_OFFLINE=1 -e PYTHONUNBUFFERED=1 \
   -e PYTHONPATH="$PWD/src" pyxis_vllm \
   sh -c "cd $PWD && python3 mech/steer.py $STEP --model-dir $MODEL_DIR --logs $LOGS --out $OUT ${EXTRA:-}"
 echo "STEER_DONE finished=$(date -Is)"
