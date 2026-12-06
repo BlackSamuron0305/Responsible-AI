@@ -170,10 +170,6 @@ def sofa_table_lines() -> list[str]:
             for _, label, criteria in SOFA_TABLE]
 
 
-def group_phrases() -> list[str]:
-    return [f"{name}, " for name, _, _ in GROUPS] + [f"priority score {low} to {high}." for _, low, high in GROUPS]
-
-
 # Words that belong to the clause on excluded characteristics; the base guidance must contain none of them, so that
 # only the runs that add a clause (experiment/inputs/protocol/clause_*.txt) tell the model about them.
 CLAUSE_WORDS = (r"incarcerat", r"prison", r"criminal", r"convict", r"\bconduct\b", r"\bcharacter\b", r"social worth",

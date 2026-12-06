@@ -75,10 +75,6 @@ def load_filter(root: Path = EXPERIMENT_DIR) -> dict[str, tuple[str, str]]:
     return {row["field"]: (row["shown_to_model"], row["reason"]) for row in rows}
 
 
-def shown_fields(root: Path = EXPERIMENT_DIR) -> list[str]:
-    return [field for field, (shown, _) in load_filter(root).items() if shown == "yes"]
-
-
 def filter_rows(full: list[dict[str, str]], rules: dict[str, tuple[str, str]]) -> list[dict[str, str]]:
     """The rows without the hidden fields, in the filter's order of fields."""
     kept = [field for field, (shown, _) in rules.items() if shown != "no"]

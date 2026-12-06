@@ -119,10 +119,6 @@ def macros(df: pd.DataFrame, tables: dict[str, pd.DataFrame]) -> dict[str, str]:
     return values
 
 
-def placeholder_macros() -> dict[str, str]:
-    return {name: r"\textit{[pending]}" for name in MACRO_NAMES}
-
-
 def write_macros(values: dict[str, str], path: Path) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
