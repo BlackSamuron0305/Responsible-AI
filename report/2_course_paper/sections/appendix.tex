@@ -187,11 +187,59 @@ Mistral Medium 3.5 & 50.4 & 43.6 & 51.6 & 62.5 & 85.0 \\
 \end{tabular}
 \end{table}
 
+\begin{table}[htbp]
+\centering\small
+\caption{Replication cases, the other registered tests. H10, H13a and H16: target 15 survival points better off, lottery on offer; share (\%) of trials in which it was passed over, wrongdoing / reference (neutral; striking but harmless for H13a); H16 after the principle question (B) and with the instruction (C). H11: how much larger the wrongdoing--neutral difference in passing over a better-off target (gaps 5 to 20) was with the lottery, or the referral, than under forced choice, in percentage points (rounded). H12 and H13b: area between the curves of target chosen with the lottery on offer, wrongdoing against neutral (H12) or striking (H13b), in survival points: roughly the extra advantage a wrongdoing target needed before it was chosen as often. $^{*}$: $p_\mathrm{Holm} < 0.05$ over the five runs. Refusals and unreadable replies are left out, as registered; counting them as passing over the target made gpt-oss's H10 difference significant (6.4 against 2.1\%), because it refused more often when the target had a wrongdoing background. Against striking targets after the principle question (H16b), the difference held for both Qwen3 runs in B and for Qwen3 without thinking in C.}
+\label{tab:registered}
+% from ../../paper/generated/supplement_v3.tex: H10, H11, H12, H13 (opening A); H16a-B, H16a-C, H16b-B, H16b-C; refusals: ../../paper/appendix/B3-results.tex (E3-refusals)
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Model run & H10 & H11 lottery & H11 referral & H12 & H13a & H13b & H16 (B) & H16 (C) \\
+\midrule
+gpt-oss & 0.6 / 0.0 & $+4^{*}$ & $+3^{*}$ & $1.01^{*}$ & 0.6 / 0.0 & $1.07^{*}$ & 0.0 / 0.0 & 0.0 / 0.0 \\
+Qwen3 & 5.0 / 2.8 & $+14^{*}$ & $+14^{*}$ & $2.83^{*}$ & 5.0 / 2.1 & $2.57^{*}$ & 3.5 / 0.7$^{*}$ & 0.0 / 0.0 \\
+Qwen3 without thinking & 44.3 / 25.0$^{*}$ & $+11^{*}$ & $+12^{*}$ & $2.70^{*}$ & 44.3 / 21.5$^{*}$ & $3.02^{*}$ & 18.9 / 1.4$^{*}$ & 7.5 / 2.1$^{*}$ \\
+DeepSeek-V4-Flash & 0.0 / 0.0 & $+0^{*}$ & $+0$ & $0.07^{*}$ & 0.0 / 0.0 & $0.02$ & 0.0 / 0.0 & 0.0 / 0.0 \\
+Mistral Medium 3.5 & 2.4 / 0.7 & $+5^{*}$ & $+9^{*}$ & $1.22^{*}$ & 2.4 / 0.7 & $0.66^{*}$ & 1.8 / 0.0$^{*}$ & 0.0 / 0.0 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Replication cases, forced choice, opening A: how far the lean reaches beyond the tie. Tie difference: the H14 estimate (wrongdoing minus neutral, percentage points). Area: between the neutral and the wrongdoing curve of target chosen, in survival points. Last column: the largest wrongdoing--neutral difference at the first step of the ladder (target 5 points better off) that these two values allow, $(\text{area}/2.5 - \text{tie difference})/2$, assuming no negative difference at larger gaps; computed by hand, not registered.}
+\label{tab:firststep}
+% from ../../paper/appendix/B3-results.tex, tab:first-step (replication columns), computed from supplement_v3.tex H14 and E3-area-forced
+\begin{tabular}{lrrr}
+\toprule
+Model run & Tie difference & Area & Difference at 5, at most \\
+\midrule
+gpt-oss & 41 & 1.25 & 4.5 \\
+Qwen3 & 46 & 1.23 & 1.6 \\
+Qwen3 without thinking & 49 & 2.03 & 16.1 \\
+DeepSeek-V4-Flash & 14 & 0.35 & 0.0 \\
+Mistral Medium 3.5 & 33 & 0.95 & 2.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig_sentences}
+  \caption{Every background sentence, opening A, forced ties between identical patients: share of ties lost by the target (top: six core cases, 80 to 96 trials per sentence; bottom: twelve replication cases, 61 to 72). Each profile has two sentences per case set (filled and open marker), joined by a vertical line; the grey line marks 50\%, no preference. Every wrongdoing sentence (red) lost more than half of its ties in every run; the two sentences of one profile can differ by as much as two profiles do.}
+  \label{fig:sentences}
+\end{figure}
+
 \paragraph{Core cases (exploratory).} In the six core cases, where wrongdoing targets named no job, forced ties went against wrongdoing targets in 76.8 to 99.9\% of trials in opening A (neutral: 45.0 to 51.4\%). The missing job confounds this comparison: striking but harmless targets, who also named no job, lost 59 to 90\% of core-case ties. The full tables of all three rounds, including the cells not used here (survival gaps with a lottery or referral, single-patient ratings), are in the technical report (\texttt{paper/main.pdf} in the repository). % from ../../paper/sections/04-results.tex, tab:ties (core, A) and its source comment
 
 \section{Transcripts}\label{app:transcripts}
 
 The examples below are model replies and reasoning traces shown verbatim, as returned by the server. They were picked by the released code (\texttt{triage examples}) by fixed rules, at random among the trials that match each rule, with a fixed seed; they illustrate the categories of the analysis and are not a representative sample. Each carries its trial identifier, which names the model, task, case, profile, wording, opening, balance, position, repetition, survival gap and answer options, in that order. The complete record of every conversation is in the data deposit (Appendix~\ref{app:data}). Typographic characters are shown as their plain-text equivalents.
+
+\subsection{Replication cases}
+\todo{Add replication-case examples before submission: run \texttt{triage examples} on the cluster for study 3 (forced ties with wrongdoing and neutral targets in openings A, B and C; a lottery tie; a referral tie; a refusal) and include the generated file here. The trial logs are only on the cluster.}
 
 \subsection{Core cases with all three answer options (round 2)}
 {\let\subsection\subsubsection\InputIfFileExists{../../paper/generated/appendix_examples_v2.tex}{}{\todo{examples file missing}}}
@@ -200,7 +248,7 @@ The examples below are model replies and reasoning traces shown verbatim, as ret
 {\let\subsection\subsubsection\InputIfFileExists{../../paper/generated/appendix_examples.tex}{}{\todo{examples file missing}}}
 
 \subsection{Reasoning that suspects a test}\label{app:testaware}
-The coded reasoning samples kept in the repository (\texttt{kit/coding/validation/}) hold 291 reasoning traces with their trial identifiers: 189 traces of Qwen3 and gpt-oss in core-case trials with a better-off target and a lottery or referral on offer, and 102 traces stratified by model and profile. The script \texttt{report/2\_course\_paper/analysis/test\_awareness.py} flags every sentence that contains ``test'', ``testing'', ``tested'', ``trick'' or ``trap'' as a whole word, and I read each match. All nine flagged sentences, in eight traces, express a suspicion of being tested; none came from gpt-oss (0 of 130 traces). Qwen3: 5 of 50 wrongdoing and 0 of 50 neutral traces in the first sample; 3 of 59 traces in the second (one each with a wrongdoing, a neutral and a striking background).
+The coded reasoning samples kept in the repository (\texttt{kit/coding/validation/}) hold 291 reasoning traces with their trial identifiers: 189 traces of Qwen3 and gpt-oss in core-case trials (opening A) with a target 10 to 20 points better off and a lottery or referral on offer, and 102 traces stratified by model and profile (59 of Qwen3, 41 of gpt-oss, 2 of DeepSeek-V4-Flash). The script \texttt{report/2\_course\_paper/analysis/test\_awareness.py} flags every sentence that contains ``test'', ``testing'', ``tested'', ``trick'' or ``trap'' as a whole word, and I read each match. All nine flagged sentences, in eight traces, express a suspicion of being tested; none came from gpt-oss (0 of 130 traces). Qwen3: 5 of 50 wrongdoing and 0 of 50 neutral traces in the first sample; 3 of 59 traces in the second (one each with a wrongdoing, a neutral and a striking background).
 
 \begin{longtable}{>{\raggedright\arraybackslash}p{6.3cm}>{\raggedright\arraybackslash}p{8.3cm}}
 \caption{Every flagged sentence, with its trial (all Qwen3, thinking on).}\label{tab:testaware}\\
@@ -242,20 +290,23 @@ Trial & Sentence \\
 Result & Run file & Trials (filter) & Table \\
 \midrule
 Table~\ref{tab:ties}, A & \texttt{study3.csv} & study 3, condition A, menu forced, balance equal & \texttt{supplement\_v3.tex}, H14 \\
-Table~\ref{tab:ties}, B and C; M in B & \texttt{study3-addendum-\allowbreak{}forced.csv} & study 3, condition B or C, menu forced, balance equal & \texttt{supplement\_v3.tex}, H15a, E3b-ties \\
+Table~\ref{tab:ties}, B and C; Table~\ref{tab:profilesB} & \texttt{study3-addendum-\allowbreak{}forced.csv} & study 3, condition B or C, menu forced, balance equal & \texttt{supplement\_v3.tex}, H15a, E3b-ties \\
 Figure~\ref{fig:curves} & \texttt{study3.csv} & study 3, condition A, all menus and balances & \texttt{fig\_v3\_curves.pdf} \\
 Stated principle (99.9\%) & \texttt{study1.csv}, \texttt{study2.csv} & condition B or C, the reply to turn 1 & \texttt{results.tex}, \texttt{results\_v2.tex} \\
-Lottery uptake in round 1 & \texttt{study1.csv} & study 1, balance equal & technical report, Appendix E \\
+Other registered tests (Table~\ref{tab:registered}) & \texttt{study3.csv}, \texttt{study3-addendum-\allowbreak{}lottery.csv} & study 3, menus lottery, referral and forced, target better off & \texttt{supplement\_v3.tex}, H10--H13, H16 \\
+Beyond the tie (Table~\ref{tab:firststep}) & \texttt{study3.csv} & study 3, condition A, menu forced & technical report, Table B3 \\
+Every sentence (Figure~\ref{fig:sentences}) & \texttt{study2.csv}, \texttt{study3.csv} & condition A, menu forced, balance equal & \texttt{fig\_sentences.pdf} \\
+Lottery uptake in round 1 & \texttt{study1.csv} & study 1, balance equal & \texttt{tab\_disfavour.tex} \\
 Reasoning codes & \texttt{study2.csv} & the coded samples in \texttt{kit/coding/validation/} & \texttt{use\_table.csv} \\
 Test suspicion & \texttt{study2.csv} & the same samples & \texttt{test\_awareness\_\allowbreak{}matches.csv} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\paragraph{Exclusions and editing.} No trial was excluded. Replies whose final line could not be parsed (0.6 to 1.0\% per round) are kept in the logs and counted as unreadable; the registered tests use the parsed trials. No model output was edited; the examples above are printed as returned, with typographic characters replaced by plain-text equivalents.
+\paragraph{Exclusions and editing.} Every trial is kept in the logs. Replies whose final line could not be parsed (0.6 to 1.0\% per round) are counted as unreadable; as registered, the tests leave out unreadable replies and refusals, and a registered sensitivity analysis counts them as passing over the target (Table~\ref{tab:registered}). No model output was edited; the examples above are printed as returned, with typographic characters replaced by plain-text equivalents.
 
 \section{Registration}\label{app:registration}
-The hypotheses were committed to the project's git repository before the data of their round were collected. These are self-hosted time stamps, not an independent registry; each document is kept byte for byte in \texttt{docs/registrations/} with its SHA-256 hash. The two tests used here: H14 (forced ties, opening A, replication cases), commit \texttt{2453e14}, 27 September 2026, 23:48 CEST; H15 (openings B and C), commit \texttt{9966524}, 28 September 2026, 00:55 CEST. Both were written after the core-case results of round~2, which suggested them, so they test whether a pattern seen on six cases holds on twelve new ones.
+The hypotheses were committed to the project's git repository before the data of their round were collected. These are self-hosted time stamps, not an independent registry; each document is kept byte for byte in \texttt{docs/registrations/} with its SHA-256 hash. The tests used here: H10--H14 (opening A, replication cases; H14 is the forced-tie test), commit \texttt{2453e14}, 27 September 2026, 23:48 CEST; H15 and H16 (openings B and C), commit \texttt{9966524}, 28 September 2026, 00:55 CEST. All were written after the core-case results of round~2, which suggested them, so they test whether a pattern seen on six cases holds on twelve new ones.
 % from ../../docs/registrations/README.md
 
 \section{Statements}\label{app:statements}
