@@ -26,7 +26,7 @@ kit/demo/
 kit/logs/
 
 # Each case's trial logs and trials table are too large for git; they live on the cluster.
-# The cases' results/ are committed.
+# The cases' results/ are not ignored: they will be committed after the re-analysis (until then only .gitkeep).
 experiment/scenarios/*/data/*
 !experiment/scenarios/*/data/.gitkeep
 
@@ -43,3 +43,7 @@ kit/mech/data/
 /Ethics_guidelines_LLMs_V2.pdf
 /Seminarplan_Lecture_Kellmeyer_2026_v1*.pdf
 /Syllabus_DS203_Responsible_AI_HWS_2026_27*.pdf
+
+# Course paper build output
+/report/2_course_paper/build/
+/report/2_course_paper/build.log

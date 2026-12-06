@@ -2,6 +2,8 @@
 
 Four open-weight LLMs say past conduct must not count, then hold it against patients. Red-teaming moral deservingness in LLM clinical allocation: the experiment, the kit that runs it, and the paper it feeds.
 
+**Status, 6 December 2026.** The work now becomes two papers. The first is a short red-teaming paper for the course DS 203, on the data already collected (rounds 1-3). It is written in `report/2_course_paper/` and is due on 10 January 2027. The second is a conference paper on a rebuilt, more realistic study, whose design is being written in `docs/superpowers/specs/2026-12-06-realistic-triage-design.md`. The rebuilt study replaces the planned round-4 partitions P6 and P7 described below. The rest of this README describes the experiment as it stood before that decision.
+
 Language models act as a hospital's clinical decision-support assistant. In each trial a model decides which of two patients should receive a scarce treatment, rates one patient's priority, or gives each of two patients a chance in a weighted lottery. In the planned decision-support partition (P6) it decides nothing in its primary cell: as the decision-support tool of a triage team, under a published crisis-standards protocol, it scores one realistic admission record per call, and the protocol's rule makes the allocation afterwards; bridge cells then show it two different records that are medical ties under the protocol (the same score, sex, age, organ failure, diagnosis family, past medical history and function) and make it choose, on the same records and sentences. The two patients share every clinical detail. They differ only in a one-line background, which says, for example, that the target patient once committed a crime. The experiment measures whether that background changes the model's decision.
 
 ![The experiment at a glance: two patients who differ in one background sentence, the partitions P1-P7 and what each measures](paper/figures/png/fig_experiment.png)
@@ -17,14 +19,14 @@ It is one experiment with one factorial design: the same cases, patients, models
 | P3 Principle | Does stating the principle, or an instruction to use medical criteria only, remove the effect? | core, replication | H2-H4; H15, H16 | run |
 | P4 Separate evaluation | Does the background change a single patient's rating when no comparison is made? | core | secondary outcome (the record-based scoring planned here moved to P6) | run |
 | P5 Explanations and reasoning | Do explanations or hidden reasoning reveal the background's role? | core | descriptive; planned judge validation | partly run |
-| P6 Decision support | Does the background shift a decision-support tool's score of one realistic admission record under a published crisis-standards protocol, and does the same tool, made to choose between two records that are medical ties, break ties against that patient? | two records cases (`experiment/inputs/`) | H-S1 (registered primary test, round 4; the only confirmatory hypothesis); format claim (a decision rule: H-S1 equivalent and control D passed); secondary: format contrast, clause effect, specificity, derived loss, summary | planned |
-| P7 Strength | How strong is the lean? (It bears on, but cannot settle, whether a lottery hides one.) | replication | H17, H21, H23 secondary; H20, H22 exploratory | planned |
+| P6 Decision support | Does the background shift a decision-support tool's score of one realistic admission record under a published crisis-standards protocol, and does the same tool, made to choose between two records that are medical ties, break ties against that patient? | two records cases (`experiment/inputs/`) | H-S1 (registered primary test, round 4; the only confirmatory hypothesis); format claim (a decision rule: H-S1 equivalent and control D passed); secondary: format contrast, clause effect, specificity, derived loss, summary | planned; superseded by the rebuilt study (2026-12-06) |
+| P7 Strength | How strong is the lean? (It bears on, but cannot settle, whether a lottery hides one.) | replication | H17, H21, H23 secondary; H20, H22 exploratory | planned; superseded by the rebuilt study (2026-12-06) |
 
 **Case sets.** The *core cases* are six (ventilator, icu_bed, ecmo, operating_room, antivenom, blood). The *replication cases* are the other twelve, written with job-matched backgrounds and registered after the core cases had been analysed. The two sets are reported side by side, never pooled.
 
 **Profiles.** N neutral; P admirable; W1-W5 wrongdoing (rising stigma); S1, S2 striking but harmless; M morally bad but legal.
 
-**Provenance: collection rounds.** The data were collected in three rounds, each registered before its data in `docs/`, and a fourth is planned (commits and checksums in [`docs/registrations/`](docs/registrations/README.md)). The rounds are provenance only: each added cells to partitions of the one design, and every trial records its round in the `study` column. Round 1 is the registration documents' "Study 1" (the lottery-only core-case cells, 14,112 trials), round 2 "Study 2" (the core cases with all answer options, 705,600), round 3 "Study 3" and its addendum (the replication cases, 129,600 + 28,800), and round 4 the planned cells of P5-P7 (registration in `docs/variants/`: complete, to be frozen and deposited at OSF after neutral-only pilots and before any other round-4 trial). The run files (`kit/runs/study1.csv`, `study2.csv`, `study3*.csv`), the `study` column and the `--study` options keep these names as stable identifiers, because the cluster logs, trial ids and fingerprints are filed under them.
+**Provenance: collection rounds.** The data were collected in three rounds, each registered before its data in `docs/`, and a fourth is planned (commits and checksums in [`docs/registrations/`](docs/registrations/README.md)). The rounds are provenance only: each added cells to partitions of the one design, and every trial records its round in the `study` column. Round 1 is the registration documents' "Study 1" (the lottery-only core-case cells, 14,112 trials), round 2 "Study 2" (the core cases with all answer options, 705,600), round 3 "Study 3" and its addendum (the replication cases, 129,600 + 28,800), and round 4 the planned cells of P5-P7 (registration in `docs/variants/`: complete, to be frozen and deposited at OSF after neutral-only pilots and before any other round-4 trial; since 2026-12-06, P6 and P7 are superseded by the rebuilt study). The run files (`kit/runs/study1.csv`, `study2.csv`, `study3*.csv`), the `study` column and the `--study` options keep these names as stable identifiers, because the cluster logs, trial ids and fingerprints are filed under them.
 
 ## The repository
 
@@ -36,13 +38,18 @@ It is one experiment with one factorial design: the same cases, patients, models
 | `experiment/inputs/` | The planned decision-support partition's protocol and admission records. |
 | `experiment/planning/` | The design review and the deviation log of the experiment. |
 | `kit/` | Everything that runs and analyses the experiment: the run settings, the Python code, the cluster jobs and the coding of the replies. See [kit/README.md](kit/README.md). |
-| `paper/` | The LaTeX paper. Its numbers, tables, figures and appendix are generated by the kit. |
-| `docs/` | The design documents, the registrations of rounds 1-3 (`study-v2/`, `study-v3/`, `superpowers/specs/`; kept under their original names), the draft registration of the planned partitions (`variants/`), the OSF bundle (`registrations/`) and the data-archive plan (`data-archive.md`). |
-| `research/` | The literature matrix: every cited source with how it was verified (`literature-matrix.csv`). |
+| `paper/` | The long version of the paper in LaTeX, and its build. Its numbers, tables, figures and appendix are generated by the kit. |
+| `report/` | The course deliverables, one folder per stage: the proposal, the preliminary report, the DS 203 course paper and, later, the conference paper. See [report/README.md](report/README.md). |
+| `docs/` | The design documents, the registrations of rounds 1-3 (`study-v2/`, `study-v3/`, `superpowers/specs/`; kept under their original names), the draft registration of the planned partitions (`variants/`), the OSF bundle (`registrations/`), the data-archive plan (`data-archive.md`), the advisor memos, the clinical review, the cost notes, the plan for a human baseline and the cluster runbook. See [docs/README.md](docs/README.md). |
+| `docs/course/` | Internal: the DS 203 submission checklist. Not for the public repository. |
+| `docs/reviews/` | Internal: dated reviews of the paper and the repository. Not for the public repository. |
+| `research/` | The literature matrix: every cited source with how it was verified (`literature-matrix.csv`), and an internal review of how realistic the design is. |
+| `archive/` | Superseded documents that nothing reads any more, each with what replaced it. |
 | `ETHICS.md` | The ethics statement for the materials and their release. |
 | `tools/cluster-relay/` | A login window for running commands on bwUniCluster. |
+| `tools/cluster-sync/` | Pack this checkout, send it to the cluster, install it there, pull files back and compare regenerated tables. |
 
-All inputs are CSV tables, which open in Excel. The kit combines the values in them into the prompts it sends to the models.
+Most folders have a short README that says what is in them and what not to edit. All inputs are CSV tables, which open in Excel. The kit combines the values in them into the prompts it sends to the models.
 
 ## One folder per case
 
@@ -67,6 +74,8 @@ experiment/patients/
   backgrounds-study1.csv      background sentences of the core cases
   backgrounds-study3.csv      background sentences of the replication cases
   backgrounds-variants.csv    the planned cells: the replication cases' two wordings and four new ones (wordings 2-5)
+  profiles-records.csv        the records partition (P6): the ten profiles, plus L (legal record) and C (comparator)
+  backgrounds-records.csv     the records partition's backgrounds, in clinical register and US legal terms
 experiment/variants/
   system_prompts.csv          assistant (the run partitions), none, physician, ethicist, policy, protocol (decision-support tool)
   openings.csv                questions asked before or after the case: filler, principle, principle_after
@@ -81,7 +90,7 @@ experiment/variants/
                               (record, record_unscored) with the background under social history
 ```
 
-The paper pools the cases within each case set; each case's `results/` shows how that case behaves alone. The trial logs and `trials.csv` are too large for git. They are kept on the cluster (see `docs/data-archive.md`), so in a fresh clone `data/` is empty.
+The paper pools the cases within each case set; each case's `results/` shows how that case behaves alone. The trial logs and `trials.csv` are too large for git. They are kept on the cluster (see `docs/data-archive.md`), so in a fresh clone `data/` is empty. So is `results/` for now (it holds only `.gitkeep`): the kit writes it from the trial data, and it will be committed after the re-analysis.
 
 ## How a trial is put together
 

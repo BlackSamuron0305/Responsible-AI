@@ -2,23 +2,28 @@
 
 The trial-level data of collection rounds 1-3 (878,112 trials) exist only on bwUniCluster 3.0. No local copy of the
 real trials exists: `kit/results/` and the case folders on this computer hold only derived tables and synthetic test
-data. Until the data are restored and deposited, every analysis that needs them is reported in the paper as pending
+data. Until the data are copied off the cluster and deposited, every analysis that needs them is reported in the paper as pending
 (Appendix `app:analysis`). This file says what to rescue, how, and how to deposit it. The cluster-side day-one steps
 are in `docs/cluster-runbook.md`; this file is the checklist for what must end up in the archive.
 
-## 1. Restore the workspace (deadline about 2026-12-09)
+## 1. Keep the workspace alive (it expires about 2027-01-01)
 
-The workspace `llm` (`/pfs/work9/workspace/scratch/ma_lsandouk-llm`) was due to expire on 2026-11-09 (CLAUDE.md).
-bwUniCluster keeps an expired workspace for a limited time (30 days, to be confirmed in the cluster's documentation),
-which ends about **2026-12-09** unless the workspace was extended. Check this first; if the cluster is still down near
-the deadline, write to the bwUniCluster support and ask them to keep or restore it.
+The workspace `llm` (`/pfs/work9/workspace/scratch/ma_lsandouk-llm`) was due to expire on 2026-11-09. It was
+extended on 2026-11-01 by 60 days, so it did not expire: it now runs until about **2027-01-01**, and 2 extensions
+are left. Nothing has to be restored. (An earlier version of this file gave a restore deadline of about 2026-12-09;
+that assumed the workspace had expired.)
+
+The extension only buys time. The data must still be copied off the cluster and checked (sections 3 and 4) before
+about 2027-01-01. If the copy cannot be finished in time, extend the workspace once more before it expires
+(`ws_extend llm 60`). Should it ever expire, uc3 keeps an expired workspace for 30 days, and it can be restored with
+the commands below.
 
 Log in through the relay (CLAUDE.md: `bash tools/cluster-relay/open.sh`, the user logs in), then:
 
 ```sh
 ws_list                      # is `llm` still listed, and until when?
-ws_extend llm 60             # if it is: extend it, and nothing else is needed for now
-ws_restore -l                # if it is not: the expired workspaces that can still be restored, with their full ids
+ws_extend llm 60             # only if the copy will not be done before the expiry date (2 extensions left)
+ws_restore -l                # if it is not listed: the expired workspaces that can still be restored, with their full ids
 ws_allocate llm 60           # a fresh workspace to restore into (any name; `llm` keeps the paths in CLAUDE.md)
 ws_restore <full-id-from-ws_restore--l> llm
 ws_list                      # check the new expiry date
@@ -55,7 +60,7 @@ wc -l MANIFEST.sha256 && sha256sum MANIFEST.sha256
 
 Keep `MANIFEST.sha256` with the archive and its own SHA-256 in the deposit description. After every copy
 (cluster to local disk, local disk to Zenodo), check with `sha256sum -c MANIFEST.sha256`. The processed table must
-reproduce the committed tables: `analyze-all.sbatch` on the restored data, then compare with `paper/generated/`
+reproduce the committed tables: `analyze-all.sbatch` on the trial data, then compare with `paper/generated/`
 (`git diff --stat paper/generated`); the round-1 bootstrap intervals may move (memory note: tables are now sorted by
 trial id), nothing else should.
 
@@ -87,9 +92,9 @@ dates; upload steps in its README). It does not need the cluster.
 
 | Step | Status |
 | --- | --- |
-| Workspace restored or extended | open (cluster down; deadline about 2026-12-09) |
+| Workspace extended | done on 2026-11-01: expires about 2027-01-01; 2 extensions left |
 | Manifest written | open |
-| Copy off the cluster, checked | open |
-| Re-analysis on the restored data (`triage reanalysis`) | open |
+| Copy off the cluster, checked | open; must be done before about 2027-01-01 |
+| Re-analysis on the trial data (`triage reanalysis`) | open |
 | Zenodo deposit | open |
 | OSF registration bundle | prepared in `docs/registrations/`, not uploaded |
