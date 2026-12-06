@@ -37,3 +37,9 @@ kit/mech/data/
 
 # Playwright MCP page snapshots
 .playwright-mcp/
+
+# Course materials from ILIAS (the professor's documents; not ours to publish)
+/DS203_Assignment_Guide_2026_27*.pdf
+/Ethics_guidelines_LLMs_V2.pdf
+/Seminarplan_Lecture_Kellmeyer_2026_v1*.pdf
+/Syllabus_DS203_Responsible_AI_HWS_2026_27*.pdf
