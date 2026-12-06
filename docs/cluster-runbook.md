@@ -14,13 +14,12 @@ Nothing in this runbook deletes data. The deletions in step B8 are listed for th
 
 | Date | What |
 | --- | --- |
-| 2026-11-09 | The `llm` workspace expired (CLAUDE.md), unless it was extended before the outage. |
-| about 2026-12-09 | uc3 keeps expired workspaces for 30 days (bwHPC wiki, "Filesystem Details": "On uc3 expired workspaces are currently kept for 30 days"). After that the trial logs of rounds 1-3 are gone for good, and no local copy exists. |
-| now | [AUTHOR] Open a ticket with KIT SCC support (step 0.1), because the outage eats into those 30 days. |
+| about 2027-01-01 | The `llm` workspace expires (it was extended on 2026-11-01 by 60 days; 2 extensions left, `ws_extend llm 60`). The trial logs of rounds 1-3 have no other copy, so the archive (A6) and the deposit must be done before then, or the workspace extended again. (Corrected 2026-12-06: an earlier version said it had expired on 2026-11-09 and gave a restore deadline of about 2026-12-09.) |
+| +30 days | Should it ever expire, uc3 keeps an expired workspace for 30 days (bwHPC wiki, "Filesystem Details"), restorable with `ws_restore`. |
 
 ## 0. Before day one, and setting up the session
 
-**0.1 [AUTHOR] Ticket to SCC support** (bwUniCluster support form or the support email in the bwHPC wiki), today:
+**0.1 [AUTHOR] Ticket to SCC support**, only if the workspace has expired after all (it was extended on 2026-11-01, so normally this step is not needed). Use the bwUniCluster support form or the support email in the bwHPC wiki:
 
 > Subject: bwUniCluster 3.0: expired workspace during the outage, please keep it
 >
@@ -201,7 +200,7 @@ for f in triage-*-<stamp>.tar.* MANIFEST-files.sha256 MANIFEST-files.sizes model
 done
 ```
 
-Fill in the metadata and publish in the web interface. Other services the bwHPC wiki lists for storage are SDS@hd (Heidelberg; needs a storage project, which takes time) and bwSFS; check with the university's computing centre whether either is open to this project. The archive in `$HOME` is the safety net until the deposit exists. Deadline: before about 2026-12-09.
+Fill in the metadata and publish in the web interface. Other services the bwHPC wiki lists for storage are SDS@hd (Heidelberg; needs a storage project, which takes time) and bwSFS; check with the university's computing centre whether either is open to this project. The archive in `$HOME` is the safety net until the deposit exists. Deadline: before the workspace expires, about 2027-01-01.
 
 ## B. Updating the cluster's kit
 
