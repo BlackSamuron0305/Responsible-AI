@@ -1,11 +1,11 @@
-"""The revision's figures (review_figures.py): they draw only numbers the paper's files hold."""
+"""The revision's figures (analysis/review_figures.py): they draw only numbers the paper's files hold."""
 from pathlib import Path
 
 import pandas as pd
 import pytest
 
 from conftest import KIT_DIR, PAPER_DIR
-from triage_redteam import review_figures as rf
+from triage_redteam.analysis import review_figures as rf
 
 GENERATED = PAPER_DIR / "generated"
 

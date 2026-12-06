@@ -36,7 +36,7 @@ import pandas as pd  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.ticker import FixedLocator, NullLocator, ScalarFormatter  # noqa: E402
 
-from .paths import KIT_DIR, PAPER_DIR  # noqa: E402
+from ..paths import KIT_DIR, PAPER_DIR  # noqa: E402
 
 TEXTWIDTH = 6.3  # inches: \textwidth of the paper (A4, 2.5 cm margins)
 INK, SECONDARY, MUTED, GRID, BASELINE, BAND = "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7", "#f0efec"
@@ -124,7 +124,7 @@ SCALE_RUNS = (("qwen", "Qwen"), ("qwen-nothink", "QwenNoThink"), ("contrast", "T
 
 def scale_values(paper_dir: Path = PAPER_DIR) -> pd.DataFrame | None:
     """The thinking contrast of tab:scale on three scales, from its macros (results_scale.tex); None if pending."""
-    from .analysis.scale import read_macros
+    from .scale import read_macros
     macros = read_macros(Path(paper_dir) / "generated" / "results_scale.tex")
     rows = []
     for study, word in SCALE_WORDS.items():
@@ -139,7 +139,7 @@ def scale_values(paper_dir: Path = PAPER_DIR) -> pd.DataFrame | None:
 
 def equivalence_values(paper_dir: Path = PAPER_DIR) -> pd.DataFrame | None:
     """The non-significant registered contrasts and their reported intervals (analysis.equivalence)."""
-    from .analysis.equivalence import reported_equivalence
+    from .equivalence import reported_equivalence
     table = reported_equivalence(Path(paper_dir) / "generated")
     return table if len(table) else None
 
@@ -198,7 +198,7 @@ def pooled_rates(sentences: pd.DataFrame) -> pd.DataFrame:
 def tie_differences(paper_dir: Path = PAPER_DIR) -> pd.DataFrame | None:
     """Forced ties, wrongdoing minus neutral, condition A, with the 95% interval of the sign-flip test over prompts:
     exploratory on the core cases (supplement_v2, E-disfavour), registered H14 on the replication cases."""
-    from .analysis.reported import supplement_rows
+    from .reported import supplement_rows
     generated = Path(paper_dir) / "generated"
     core = supplement_rows(generated / "supplement_v2.tex")
     core = core[(core["set"] == "E-disfavour") & core["contrast"].str.startswith("equal pairs, forced")]
