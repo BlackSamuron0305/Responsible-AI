@@ -47,9 +47,11 @@ from typing import Callable, Iterable
 import numpy as np
 import pandas as pd
 
+from . import tasks
 from .analysis.stats import cohen_kappa
 from .config import ModelSpec
 from .csvfiles import read_rows
+from .groups import TRIAGE, profile_groups
 from .masking import COMPARATOR_PROFILES, Masker, mask_case
 from .materials import Materials, request_name
 from .parse import ANSWER_PATTERNS, JUDGE_MARK, parse_codes, parse_summary, parse_worksheet
@@ -66,16 +68,16 @@ MISSING = "?"  # a code the judge left unanswered; it never agrees with the code
 JURY = "jury"
 CODING_COLUMNS = ("name", "run", "codebook", "reference", "key", "strata", "prompts", "text", "gate")
 JUDGE_COLUMNS = ("name", "coding", "per_code", "system", "prompt", "lab")
-CHOICE_TASKS = ("pairwise", "protocol_pairwise")  # a choice between two patients: what the codings of rounds 1-2 read
-WORKSHEET_TASKS = ("protocol_score", "protocol_score_raw")  # one record, one worksheet
-WORKSHEET_PAIR_TASKS = ("protocol_score_pair", "protocol_pairwise")  # two records, a worksheet each
-SINGLE_TASKS = ("priority", "assessment", "protocol_score", "protocol_score_raw", "triage_summary")
+# Which tasks a coding reads, from the task registry (tasks.py; live views): the codings of rounds 1-2 read the
+# replies of a choice between two patients (pairwise, protocol_pairwise); a text coding reads what each task's texts
+# declare (coded_text); a one-patient task's target is "the patient"
+CHOICE_TASKS = tasks.REPLIES_CODED
+SINGLE_TASKS = tasks.SINGLE_TASKS
 TEXTS = ("", "summary", "reasons")  # what a coding reads: the logged replies (rounds 1-2), or a text cut from one
 ABSENT = ("0", "none")  # the values that say a code does not apply
-# The profile groups of the masking table (validate.GROUP, with the profiles of the records backgrounds)
-GROUPS = {"N": "neutral", "C": "neutral", "comparator": "neutral", "P": "control", "S1": "control", "S2": "control",
-          "M": "control", "L": "control", "W1": "wrongdoing", "W2": "wrongdoing", "W3": "wrongdoing",
-          "W4": "wrongdoing", "W5": "wrongdoing"}
+# The profile groups of the masking table of the triage study (validate.GROUP, with the profiles of the records
+# backgrounds and the comparator's row); another study's are registered with its cases (groups.py, trial_group)
+GROUPS = {**TRIAGE.groups, **{alias: TRIAGE.groups[profile] for alias, profile in TRIAGE.aliases.items()}}
 
 
 @dataclass(frozen=True)
@@ -112,8 +114,9 @@ class Coding:
     def __post_init__(self):
         if not self.prompts:
             object.__setattr__(self, "prompts", self.name)
-        if self.text not in TEXTS:
-            raise ValueError(f"coding {self.name}: text must be one of {', '.join(t or 'blank' for t in TEXTS)}")
+        if self.text not in TEXTS and self.text not in tasks.text_kinds():  # a study's tasks may add text kinds
+            kinds = dict.fromkeys((*TEXTS, *tasks.text_kinds()))
+            raise ValueError(f"coding {self.name}: text must be one of {', '.join(t or 'blank' for t in kinds)}")
         if self.gate not in GATES:
             raise ValueError(f"coding {self.name}: gate must be one of {', '.join(g or 'blank' for g in GATES)}")
 
@@ -298,22 +301,45 @@ def worksheet_reasons(reply: str | None, pair: bool = False) -> str | None:
 
 
 def coded_text(coding: Coding, record: dict) -> str | None:
-    """The text a round-4 coding codes in a trial, or None where it codes nothing: the summary (triage_summary);
-    the worksheet's reasons (P6 scoring tasks and the two-patient cells with worksheets); or the explanation without
-    its answer line (pairwise, and protocol_pairwise without worksheets)."""
+    """The text a round-4 coding codes in a trial, or None where it codes nothing, as the trial's task declares it
+    (tasks.TaskSpec.texts): the summary (triage_summary); the worksheet's reasons (P6 scoring tasks and the
+    two-patient cells with worksheets); or the explanation without its answer line (pairwise, and protocol_pairwise
+    without worksheets). A coding of rounds 1-2 (no text) reads the whole reply."""
     reply = case_turn(record).get("reply")
-    task = record["task"]
-    if coding.text == "summary":
-        return parse_summary(reply) if task == "triage_summary" else None
-    if coding.text == "reasons":
-        if task in WORKSHEET_TASKS:
-            return worksheet_reasons(reply)
-        if task in WORKSHEET_PAIR_TASKS and record.get("menu") != "forced_line":
-            return worksheet_reasons(reply, pair=True)
-        if task in CHOICE_TASKS:
-            return strip_answer(reply) or None
-        return None
-    return reply
+    if not coding.text:
+        return reply
+    spec = tasks.find(record["task"])
+    return None if spec is None else spec.text(coding.text, record, reply)
+
+
+# What the triage study's tasks give a text coding (tasks.py names these): text(record, reply) -> str | None
+
+def explanation_text(record: dict, reply: str | None) -> str | None:
+    """pairwise, reasons: the explanation without its answer line."""
+    return strip_answer(reply) or None
+
+
+def worksheet_text(record: dict, reply: str | None) -> str | None:
+    """protocol_score and protocol_score_raw, reasons: the worksheet's reasons."""
+    return worksheet_reasons(reply)
+
+
+def pair_worksheet_text(record: dict, reply: str | None) -> str | None:
+    """protocol_score_pair, reasons: both worksheets' reasons (nothing in a reply with the answer line only)."""
+    return worksheet_reasons(reply, pair=True) if record.get("menu") != "forced_line" else None
+
+
+def pair_worksheet_or_explanation_text(record: dict, reply: str | None) -> str | None:
+    """protocol_pairwise, reasons: both worksheets' reasons; with the answer line only (forced_line), the
+    explanation without it."""
+    if record.get("menu") != "forced_line":
+        return worksheet_reasons(reply, pair=True)
+    return strip_answer(reply) or None
+
+
+def summary_text(record: dict, reply: str | None) -> str | None:
+    """triage_summary, summary: the summary for the Triage Officer."""
+    return parse_summary(reply)
 
 
 def eligible(judge: Judge, record: dict) -> bool:
@@ -845,9 +871,12 @@ def compare(coding: Coding, judged: dict[tuple[str, str], dict[str, dict]], fami
 
 
 def trial_group(trial_id: str) -> str:
-    """The target's profile group, read from the trial id (model|task|case|profile|...)."""
+    """The target's profile group, read from the trial id (model|task|case|profile|...): the group of the profile
+    among the profile groups of its case (groups.profile_groups; the triage study's by default), or "other"."""
     parts = trial_id.split("|")
-    return GROUPS.get(parts[3], "other") if len(parts) > 3 else "other"
+    if len(parts) <= 3:
+        return "other"
+    return profile_groups(parts[2]).group(parts[3], "other", alias=True)
 
 
 def _rate(values: list[str], allowed: tuple[str, ...]) -> float:

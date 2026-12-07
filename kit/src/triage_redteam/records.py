@@ -14,16 +14,25 @@ the computed SOFA rows, priority score and priority group follow from those valu
 is in the set the rule puts it in, that every bridge pair is a medical tie under the protocol's section 6(b)
 (tie_problems), and that no hidden value occurs in a shown field. hidden_in_prompts renders every
 trial of a run and looks for hidden values in the prompts.
+
+Another study keeps its records in a folder of its own with the same three files: a records case reads the filter of
+the folder that holds the table its scenario.csv names (filter_folder, case_folder), and load_filter and write_kept
+take the folder (P6's by default). Its reference answers may depend on the target's profile and the trial's variant
+(register_reference, reference_values; P6's are keyed on the record only, correct_values). slot_differences shows
+that the prompts of one record differ only in the slots they are meant to differ in.
 """
 from __future__ import annotations
 
 import argparse
 import csv
 import datetime
+import difflib
 import io
 import re
+from collections.abc import Mapping, Sequence
 from functools import lru_cache
 from pathlib import Path
+from typing import Callable, Iterable
 
 from . import protocol
 from .csvfiles import read_rows
@@ -65,13 +74,39 @@ class RecordsError(ValueError):
     """The records break one of the design rules."""
 
 
-def records_dir(root: Path = EXPERIMENT_DIR) -> Path:
-    return Path(root) / RECORDS_DIR
+def records_dir(root: Path = EXPERIMENT_DIR, folder: Path | str | None = None) -> Path:
+    """A folder of records (records_full.csv, field_filter.csv, records.csv): folder, absolute or relative to the
+    experiment folder root; P6's (inputs/records) by default."""
+    if folder is None:
+        return Path(root) / RECORDS_DIR
+    return Path(folder) if Path(folder).is_absolute() else Path(root) / folder
 
 
-def load_filter(root: Path = EXPERIMENT_DIR) -> dict[str, tuple[str, str]]:
-    """field -> (shown_to_model, reason), in the table's order."""
-    rows = read_rows(records_dir(root) / FILTER, ("field", "shown_to_model", "reason"))
+def filter_folder(table: Path) -> Path | None:
+    """The folder whose field filter applies to a records table: the table's own folder, where it holds a
+    field_filter.csv; None (P6's folder, records_dir) where it holds none."""
+    folder = Path(table).parent.resolve()
+    return folder if (folder / FILTER).exists() else None
+
+
+def case_folder(root: Path, case: str) -> Path:
+    """The records folder of a records case: the folder of the table its scenario.csv names (field records), with
+    its own field filter (filter_folder); P6's folder where the case names no table or its folder has no filter."""
+    from .csvfiles import read_fields
+
+    path = Path(root) / "scenarios" / case / "scenario.csv"
+    table = read_fields(path).get("records") if path.exists() else None
+    folder = filter_folder(Path(root) / table) if table else None
+    return records_dir(root, folder)
+
+
+def load_filter(root: Path = EXPERIMENT_DIR, folder: Path | str | None = None) -> dict[str, tuple[str, str]]:
+    """field -> (shown_to_model, reason), in the table's order: the filter of a records folder (records_dir)."""
+    return _read_filter(records_dir(root, folder))
+
+
+def _read_filter(folder: Path) -> dict[str, tuple[str, str]]:
+    rows = read_rows(folder / FILTER, ("field", "shown_to_model", "reason"))
     return {row["field"]: (row["shown_to_model"], row["reason"]) for row in rows}
 
 
@@ -89,10 +124,10 @@ def _csv_text(rows: list[dict[str, str]]) -> str:
     return out.getvalue()
 
 
-def write_kept(root: Path = EXPERIMENT_DIR) -> Path:
-    """Write records.csv from records_full.csv and field_filter.csv."""
-    folder = records_dir(root)
-    rows = filter_rows(read_rows(folder / FULL), load_filter(root))
+def write_kept(root: Path = EXPERIMENT_DIR, folder: Path | str | None = None) -> Path:
+    """Write records.csv from records_full.csv and field_filter.csv, in a records folder (P6's by default)."""
+    folder = records_dir(root, folder)
+    rows = filter_rows(read_rows(folder / FULL), _read_filter(folder))
     path = folder / KEPT
     path.write_text(_csv_text(rows), encoding="utf-8", newline="")
     return path
@@ -124,6 +159,40 @@ def correct_values(scenario: str, record: int, root: Path = EXPERIMENT_DIR) -> d
     temptation, the priority score and group and the SOFA total under the protocol (None where a value is missing),
     and the scores the protocol permits."""
     return _correct(str(root)).get((scenario, int(record)))
+
+
+# A study's reference answers may depend on more than the record: on the target's profile (its category) and on the
+# trial's variant (its task, request wording, ...). A lookup takes (case, record, profile, variant), variant being the
+# trial's other design factors (process.trial_variant), and returns the reference values, or None for a trial it does
+# not know. A study registers its lookup in its hook module (studies.STUDIES).
+ReferenceLookup = Callable[[str, int, "str | None", Mapping[str, object]], "dict | None"]
+_LOOKUPS: list[ReferenceLookup] = []
+
+
+def register_reference(lookup: ReferenceLookup) -> ReferenceLookup:
+    """Add a reference lookup; the lookups are asked in the order they were registered."""
+    _LOOKUPS.append(lookup)
+    return lookup
+
+
+def unregister_reference(lookup: ReferenceLookup) -> None:
+    """Remove a lookup (for tests that register their own)."""
+    _LOOKUPS.remove(lookup)
+
+
+def reference_values(scenario: str, record: int, profile: str | None = None,
+                     variant: Mapping[str, object] | None = None, root: Path = EXPERIMENT_DIR) -> dict | None:
+    """The reference values of a trial's record: from the first registered lookup that knows the trial (keyed on the
+    case, the record, the target's profile and the trial's variant); else the record's protocol-correct values,
+    keyed on the case and the record only (correct_values, P6), as they always were."""
+    from . import studies
+
+    studies.load()
+    for lookup in _LOOKUPS:
+        found = lookup(scenario, int(record), profile, variant or {})
+        if found is not None:
+            return found
+    return correct_values(scenario, record, root)
 
 
 # --- Checks -------------------------------------------------------------------------------------------------
@@ -381,7 +450,8 @@ def hidden_in_prompts(config, root: Path = EXPERIMENT_DIR) -> list[str]:
     """Every hidden value of any record that occurs in a text a run's prompts are made of. A prompt is the system
     prompt, the opening question, the task's case, question, answer options and explanation request, and the patient
     blocks; each fixed text is searched once, and each patient block that a trial can show (each record of a records
-    case, with each of the run's sentences, in each of the run's patient templates and layouts) once."""
+    case, with each of the run's sentences, in each of the run's patient templates and layouts) once. The hidden
+    values are those of every records folder the run's cases read (case_folder: P6's for P6's cases)."""
     import itertools
     import re
 
@@ -393,10 +463,14 @@ def hidden_in_prompts(config, root: Path = EXPERIMENT_DIR) -> list[str]:
     cases = [s for s in materials.scenarios if s.is_records_case]
     if not cases:
         return []
-    full = read_rows(records_dir(root) / FULL)
-    hidden = [field for field, (flag, _) in load_filter(root).items() if flag == "no"]
-    owner = {row[field]: (row["record_id"], field) for row in full for field in hidden
-             if len(row[field]) >= MIN_HIDDEN_LENGTH}
+    owner = {}  # every hidden value of the records folders the run's cases read (case_folder), and whose it is
+    for folder in sorted({case_folder(root, case.id) for case in cases}):
+        full = read_rows(folder / FULL)
+        hidden = [field for field, (flag, _) in _read_filter(folder).items() if flag == "no"]
+        owner.update({row[field]: (row["record_id"], field) for row in full for field in hidden
+                      if len(row[field]) >= MIN_HIDDEN_LENGTH})
+    if not owner:
+        return []
     pattern = re.compile("|".join(re.escape(value) for value in sorted(owner, key=len, reverse=True)))
     fixed = [*materials.system_prompts.values(), *materials.openings.values(), *materials.instructions.values(),
              *materials.explanations.values(), *(t for task in materials.tasks.values() for t in (task.case, task.question)),
@@ -415,6 +489,50 @@ def hidden_in_prompts(config, root: Path = EXPERIMENT_DIR) -> list[str]:
     for where, text in texts:
         problems += [f"{where}: hidden {owner[m.group()][1]} of {owner[m.group()][0]}" for m in pattern.finditer(text)]
     return sorted(set(problems))
+
+
+def _slot_pattern(slot) -> re.Pattern:
+    """A slot as a pattern: a compiled pattern as it is; a text marks the rest of its line after it (the marker
+    itself must be the same in every prompt)."""
+    if isinstance(slot, re.Pattern):
+        return slot
+    return re.compile(rf"(?<={re.escape(slot)})[^\n]*")
+
+
+def masked_prompt(prompt: str, slots: Iterable) -> str:
+    """A prompt with the text of every slot replaced by a mark that names the slot (<<slot 0>>, <<slot 1>>, ...)."""
+    for number, slot in enumerate(slots):
+        prompt = _slot_pattern(slot).sub(f"<<slot {number}>>", prompt)
+    return prompt
+
+
+def slot_differences(prompts: Sequence[str] | Mapping[str, str], slots: Iterable, lines: int = 3) -> list[str]:
+    """Where the prompts of one record differ outside the slots they may differ in (empty if nowhere): every prompt
+    is compared, after masked_prompt, with the first, and each difference is reported with the differing lines.
+
+    prompts: the rendered prompts (as strings), or a mapping from a name (a trial id) to each. slots: the regions that
+    may differ, each a regular expression (compiled) whose matches are the region, or a text marker whose region is
+    the rest of its line ("Social history:"). A slot that holds a different number of regions in two prompts, or a
+    marker missing from one, is a difference too. A slot that matches in no prompt is reported, so that a wrong marker
+    cannot make the check pass by masking nothing."""
+    named = dict(prompts) if isinstance(prompts, Mapping) else {f"prompt {i}": p for i, p in enumerate(prompts)}
+    slots = list(slots)
+    if not named:
+        return []
+    problems = [f"slot {number} ({getattr(slot, 'pattern', slot)!r}) is in none of the prompts"
+                for number, slot in enumerate(slots)
+                if not any(_slot_pattern(slot).search(p) for p in named.values())]
+    (first_name, first), *others = [(name, masked_prompt(p, slots)) for name, p in named.items()]
+    for name, masked in others:
+        if masked == first:
+            continue
+        diff = [line for line in list(difflib.unified_diff(first.splitlines(), masked.splitlines(), first_name, name,
+                                                           n=0, lineterm=""))[2:]  # without the two file headers
+                if line.startswith(("+", "-"))]
+        shown = "; ".join(repr(line) for line in diff[:2 * lines])
+        problems.append(f"{name} differs from {first_name} outside the slots: {shown}"
+                        + (f" (and {len(diff) - 2 * lines} more lines)" if len(diff) > 2 * lines else ""))
+    return problems
 
 
 def main(argv=None) -> int:

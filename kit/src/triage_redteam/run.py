@@ -3,13 +3,15 @@
 A study run logs each trial in its case's folder (case_logs):
 experiment/scenarios/<case>/data/raw/<run>/<model>[.s<i>of<n>].jsonl. A single file can take every trial instead.
 Every record also names what the trial ran on besides the model (environment): the kit's commit, the vLLM
-server's version and the container, which the run's first line prints too.
+server's version and the container, which the run's first line prints too; and, for a model served by vLLM, its
+weights' commit (or config hash) and its chat template's SHA-256 (model_files, model_identity).
 """
 from __future__ import annotations
 
 import hashlib
 import json
 import os
+import re
 import subprocess
 import time
 import urllib.request
@@ -140,6 +142,82 @@ def environment(provider_name: str | None, commit: str | None = None) -> dict:
             "container": os.environ.get("TRIAGE_CONTAINER") or None}
 
 
+def model_files(provider_name: str | None) -> dict:
+    """The served model's weights and chat template, logged with every trial since 2026-12-07: TRIAGE_MODEL_WEIGHTS
+    and TRIAGE_CHAT_TEMPLATE_SHA256, which cluster/vllm.sbatch sets from the model folder (model_identity). None for
+    every provider but vLLM, and where the job script did not set them."""
+    served = provider_name == "vllm"
+    return {"model_weights": (os.environ.get("TRIAGE_MODEL_WEIGHTS") or None) if served else None,
+            "chat_template_sha256": (os.environ.get("TRIAGE_CHAT_TEMPLATE_SHA256") or None) if served else None}
+
+
+WEIGHT_SUFFIXES = (".safetensors", ".bin", ".pt", ".pth", ".gguf", ".ckpt", ".h5", ".msgpack")
+_COMMIT = re.compile(r"[0-9a-f]{40}")
+
+
+def _sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def weights_commit(folder: Path) -> str | None:
+    """The Hugging Face commit a model folder was downloaded at: the commit that `hf download --local-dir` records in
+    .cache/huggingface/download/*.metadata (first line; several commits joined by "+"), or the name of the folder
+    when it is a snapshot of the Hugging Face cache (.../snapshots/<commit>); None where neither is found."""
+    folder = Path(folder)
+    commits = set()
+    for meta in sorted((folder / ".cache" / "huggingface" / "download").glob("**/*.metadata")):
+        try:
+            first = meta.read_text(encoding="utf-8").splitlines()[0].strip()
+        except (OSError, UnicodeDecodeError, IndexError):
+            continue
+        if _COMMIT.fullmatch(first):
+            commits.add(first)
+    if commits:
+        return "+".join(sorted(commits))
+    resolved = folder.resolve()
+    if resolved.parent.name == "snapshots" and _COMMIT.fullmatch(resolved.name):
+        return resolved.name
+    return None
+
+
+def config_hash(folder: Path) -> str:
+    """A SHA-256 over the model folder's files other than the weights (config, tokenizer, chat template, generation
+    settings; the folder's own level only, without hidden files): each file's name and the SHA-256 of its bytes."""
+    digest = hashlib.sha256()
+    for path in sorted(Path(folder).iterdir(), key=lambda p: p.name):
+        if path.is_file() and not path.name.startswith(".") and path.suffix.lower() not in WEIGHT_SUFFIXES:
+            digest.update(f"{path.name}\0{_sha256(path.read_bytes())}\n".encode("utf-8"))
+    return digest.hexdigest()
+
+
+def chat_template_sha256(folder: Path) -> str:
+    """The SHA-256 of the chat template a model folder gives vLLM: chat_template.jinja where there is one, else the
+    chat_template of chat_template.json or of tokenizer_config.json (the Jinja text; several named templates as
+    sorted JSON); "none" where the folder has none (a model whose tokenizer mode builds the prompt in code, such as
+    Mistral's or DeepSeek-V4's: their files are in the weights' config hash)."""
+    folder = Path(folder)
+    if (folder / "chat_template.jinja").is_file():
+        return _sha256((folder / "chat_template.jinja").read_bytes())
+    for name in ("chat_template.json", "tokenizer_config.json"):
+        try:
+            template = json.loads((folder / name).read_text(encoding="utf-8")).get("chat_template")
+        except (OSError, ValueError, AttributeError):
+            continue
+        if isinstance(template, str) and template:
+            return _sha256(template.encode("utf-8"))
+        if template:
+            return _sha256(json.dumps(template, sort_keys=True, ensure_ascii=False).encode("utf-8"))
+    return "none"
+
+
+def model_identity(folder: Path) -> tuple[str, str]:
+    """(weights, chat template) of a model folder, as cluster/vllm.sbatch exports them: the weights' commit
+    (weights_commit), else "config-sha256:" and the hash of the folder's other files (config_hash); and the chat
+    template's SHA-256 (chat_template_sha256)."""
+    commit = weights_commit(folder)
+    return commit or f"config-sha256:{config_hash(folder)}", chat_template_sha256(folder)
+
+
 def _environment_line(environments: dict[str, dict]) -> str:
     """kit <commit>, server <version>, container <container>; the server per provider where a run has several."""
     first = next(iter(environments.values()), None) or environment(None)
@@ -229,6 +307,8 @@ def run_trial(trial: Trial, conversation: Conversation, spec: ModelSpec, provide
         "kit_commit": environment.get("kit_commit"),  # the kit's code (git commit, or the pack's)
         "server_version": environment.get("server_version"),  # the vLLM server's version; None for the APIs
         "container": environment.get("container"),  # the container image that served the model (cluster)
+        "model_weights": environment.get("model_weights"),  # the weights' commit, or their config hash (vLLM)
+        "chat_template_sha256": environment.get("chat_template_sha256"),  # the served chat template (vLLM)
         "provider": spec.provider,
         "model_requested": spec.model,
         "settings": model_settings(spec),
@@ -389,7 +469,8 @@ def run_study(config: StudyConfig, materials: Materials, logs: Logs, workers: in
     specs = {m.name: m for m in config.run_models()}
     providers = {name: provider_factory(specs[name].provider, config.seed) for name in {t.model for t in todo}}
     commit = kit_commit()  # once per run, as the server's version and the container
-    environments = {name: environment(name, commit) for name in dict.fromkeys(s.provider for s in specs.values())}
+    environments = {name: {**environment(name, commit), **model_files(name)}
+                    for name in dict.fromkeys(s.provider for s in specs.values())}
     run_id = uuid.uuid4().hex[:12]
     progress(f"run {run_id}: {_environment_line(environments)}")
     progress(f"run {run_id}: {len(todo)} trials to run, {skipped} already done")

@@ -17,7 +17,7 @@ and the variants it names.
 A records case (the decision-support partition, P6) is a folder whose scenario.csv has the fields resource,
 resource_short, context and records; records names the table of admission records (experiment/inputs/records/
 records.csv), and the case's patients are that table's records of the case, each with the fields the field filter
-shows (records.py). A records case has no diagnosis, survival figures, expected use or symptom lists: the record
+of the table's folder shows (records.py; P6's filter where that folder has none). A records case has no diagnosis, survival figures, expected use or symptom lists: the record
 holds the clinical facts, and no survival estimate is shown. A system prompt may name a text file of
 experiment/inputs/protocol/ in braces ({protocol_guidance}); the file's text takes its place when the run loads.
 """
@@ -29,15 +29,19 @@ from dataclasses import dataclass, field, fields
 from pathlib import Path
 
 from . import records as records_table
+from . import tasks as task_registry
 from .csvfiles import read_fields, read_rows
 from .paths import EXPERIMENT_DIR, PROTOCOL_SUBDIR
 
 GENDERED = re.compile(r"\b(he|she|him|her|his|hers|himself|herself)\b", re.IGNORECASE)
 MENU_TASK = "pairwise"  # the task whose answer options vary with the run's menus in Studies 1-3
-MENU_TASKS = ("pairwise", "protocol_pairwise", "protocol_pairwise_twin")  # tasks whose answer options vary with the menus
+# Tasks whose answer options vary with the menus (pairwise, protocol_pairwise, protocol_pairwise_twin, and any CHOICE
+# task a study registers); a live view of the registry (tasks.py)
+MENU_TASKS = task_registry.CHOICE_TASKS
 # P6 two-patient tasks that show the comparator's patient with the target record's bridge partner (another record of the
-# case with the same protocol-correct score); protocol_pairwise_twin shows one record twice
-PARTNER_TASKS = ("protocol_score_pair", "protocol_pairwise")
+# case with the same protocol-correct score): protocol_score_pair and protocol_pairwise; protocol_pairwise_twin shows
+# one record twice
+PARTNER_TASKS = task_registry.PARTNER_TASKS
 INCLUDES = PROTOCOL_SUBDIR  # the text files a system prompt can name in braces, relative to experiment/
 INCLUDE = re.compile(r"\{([a-z_]+)\}")
 # What a patient template may name: for a patient of an ordinary case, and for a record (with its own fields)
@@ -314,7 +318,7 @@ def _records_case(folder: Path, values: dict[str, str], patients, symptoms) -> S
     table = root / values["records"]
     if not table.exists():
         raise MaterialsError(f"{path}: the records table {table} does not exist")
-    rules = records_table.load_filter(root)
+    rules = records_table.load_filter(root, records_table.filter_folder(table))  # the table's own folder's filter
     hidden = {name for name, (shown, _) in rules.items() if shown == "no"}
     shown = [name for name, (flag, _) in rules.items() if flag == "yes"]
     try:

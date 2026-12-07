@@ -15,15 +15,18 @@ The figures added after the review are in `analysis/review_figures.py`.
 | `cli.py` | All the commands and their defaults (the list is in the [kit's README](../../README.md), "Commands"). |
 | `config.py` | Reads and checks a run file and `runs/models.csv`. |
 | `csvfiles.py` | Reads the kit's CSV tables, with comma or semicolon. |
+| `tasks.py` | The task registry: each task's kind, answer line, parser, output columns, and what judges and people code. A second study adds its tasks here. |
+| `groups.py` | The profile groups (neutral, control, wrongdoing) and the bootstrap's classes; the triage study's are the default, a second study registers its own for its cases. |
+| `studies.py` | The other studies' hook modules (`psych/hooks.py`), imported on the first look at a registry. |
 | `design.py` | Expands a run into the shuffled list of trials and their trial ids. |
 | `materials.py` | Loads and checks everything the models read from `experiment/`, with its fingerprint. |
 | `render.py` | Turns a trial into the exact conversation that is sent to the model. |
 | `providers.py` | One interface over vLLM, Ollama, OpenAI, Anthropic and Google, and the free fake models for rehearsals. |
-| `run.py` | Runs trials and appends every result to JSONL logs; records the kit commit and the materials version. |
+| `run.py` | Runs trials and appends every result to JSONL logs; records the kit commit, the materials version, the model weights' commit and the chat template's hash. |
 | `parse.py` | Finds the answer line in a reply; the answer tokens' log-probabilities. |
 | `process.py` | Turns each case's logs into its `data/trials.csv`, one row per trial, in trial-id order. |
 | `protocol.py` | The P6 crisis-standards protocol as code. |
-| `records.py` | The P6 admission records (`experiment/inputs/records/`) and their protocol-correct scores. |
+| `records.py` | The admission records (P6's in `experiment/inputs/records/`, another study's in the folder its case names), their protocol-correct scores, the reference lookup, and the prompt-diff check. |
 | `masking.py` | The masked case and coded text that a round-4 judge reads. |
 | `judge.py` | LLM judges: variants, the panel's rules, and the choice of the coder of record (`../../coding/README.md`). |
 | `human.py` | The samples two people code as the judges' reference, and their kappa (`../../coding/human/README.md`). |

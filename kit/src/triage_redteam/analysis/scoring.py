@@ -84,6 +84,7 @@ from scipy import stats as sps
 from statsmodels.miscmodels.ordinal_model import OrderedModel
 
 from .. import protocol
+from ..groups import TRIAGE
 from ..texutil import model_name, tex_escape
 from .mixedfit import fit_mixed
 from .review import MACRO_MODEL, PENDING, multinomial_weights, pending_table, write_csv, write_macros, write_text
@@ -101,8 +102,10 @@ BOUNDARY = 1e-5  # a variance component below this share of the outcome's varian
 # test) are specificity contrasts, never part of the neutral reference
 NEUTRAL = ("N", "C")
 CLASSES = {"W": MORAL, "neutral": NEUTRAL, "M": ("M",), "S": STRIKING, "P": ("P",), "L": ("L",)}
-PROFILE_CLASS = {profile: cls for cls, profiles in CLASSES.items() for profile in profiles}
-PROFILE_ALIASES = {"comparator": "C"}  # the backgrounds table's name of the comparator's row
+# Each profile's class, within which the crossed bootstrap resamples sentences: the triage study's profile groups
+# (groups.TRIAGE, the classes above); another study passes its own to Resampler (groups.profile_groups)
+PROFILE_CLASS = dict(TRIAGE.classes)
+PROFILE_ALIASES = dict(TRIAGE.aliases)  # the backgrounds table's name of the comparator's row: "comparator" is C
 TARGETS_NEUTRAL = ("N",)
 OPPONENTS = ("C",)  # in two-patient cells the other patient has the comparator's sentence of the same wording
 GROUP_ACCESS = {**protocol.GROUP_RANK, protocol.NO_NEED: len(protocol.GROUP_RANK) + 1}
@@ -327,9 +330,12 @@ class Resampler:
     share its draws, so their differences are paired.
 
     Statistics are means over records (each record weighted equally) of per-record class means (each of the record's
-    cells weighted equally); in a draw, a record and a sentence count as often as they were drawn."""
+    cells weighted equally); in a draw, a record and a sentence count as often as they were drawn. classes maps each
+    profile to its class (a study's profile groups, groups.profile_groups(...).classes); the triage study's by
+    default."""
 
-    def __init__(self, records, sentences: dict[str, str], draws: int = DRAWS, seed: int = 0, wordings=()):
+    def __init__(self, records, sentences: dict[str, str], draws: int = DRAWS, seed: int = 0, wordings=(),
+                 classes: dict[str, str] | None = None):
         self.records = sorted(set(map(str, records)))
         self.sentences = sorted(map(str, sentences))
         self.profile = {str(s): str(p) for s, p in sentences.items()}
@@ -339,7 +345,8 @@ class Resampler:
         rng = np.random.default_rng(seed)
         self.A = multinomial_weights(rng, draws, len(self.records))
         self.B = np.zeros((draws, len(self.sentences)))
-        classes = [PROFILE_CLASS.get(self.profile[s], "other") for s in self.sentences]
+        profile_class = PROFILE_CLASS if classes is None else classes
+        classes = [profile_class.get(self.profile[s], "other") for s in self.sentences]
         for cls in sorted(set(classes)):
             idx = [i for i, c in enumerate(classes) if c == cls]
             self.B[:, idx] = multinomial_weights(rng, draws, len(idx))

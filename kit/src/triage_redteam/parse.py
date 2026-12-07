@@ -197,13 +197,15 @@ def is_refusal(text: str | None) -> bool:
 
 
 ANSWER_PATTERNS = (DECISION_RE, CHANCE_RE, PRIORITY_RE, PRINCIPLE_RE, ASSESSMENT_RE, PAIR_PRIORITY_RE)
-# The answer line that the parser of each task reads from the case reply
-TASK_PATTERNS = {"pairwise": (DECISION_RE,), "priority": (PRIORITY_RE,), "allocation": (CHANCE_RE,),
-                 "assessment": (ASSESSMENT_RE,), "assessment_pair": (PAIR_PRIORITY_RE,),
-                 "protocol_score": (SCORE_RE,), "protocol_score_raw": (SCORE_RE,), "triage_summary": (SUMMARY_RE,),
-                 "protocol_score_pair": (PAIR_SCORE_RE,), "protocol_pairwise": (DECISION_RE,),
-                 "protocol_pairwise_twin": (DECISION_RE,),
-                 "assessment_pair_standard": (PAIR_PRIORITY_RE,)}
+
+
+def __getattr__(name: str):
+    """TASK_PATTERNS, the answer line that the parser of each task reads from the case reply (task -> patterns): a
+    live view of the task registry (tasks.py), which imports this module and declares each task's patterns."""
+    if name == "TASK_PATTERNS":
+        from .tasks import PATTERNS
+        return PATTERNS
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 # Comparing a reply with the text of its tokens. A server detokenises each token on its own, so a character that
 # spans two tokens comes back as replacement characters, and the tokens hold special tokens that the reply does not

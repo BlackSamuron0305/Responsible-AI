@@ -5,19 +5,19 @@ import itertools
 import random
 from dataclasses import dataclass
 
+from . import tasks as task_registry
 from .config import ConfigError, StudyConfig
-from .materials import MENU_TASKS, PARTNER_TASKS, Materials
+from .materials import PARTNER_TASKS, Materials
 
-# The tasks the runner builds. The last six are the decision-support partition (P6): scoring one record by the
-# protocol (with or without the record's own SOFA line), the summary for the Triage Officer, both records scored on
-# one page, the forced choice under the protocol, and assessment_pair with the standard patient.
-TASKS = ("pairwise", "priority", "allocation", "assessment", "assessment_pair",
-         "protocol_score", "protocol_score_raw", "triage_summary", "protocol_score_pair", "protocol_pairwise",
-         "assessment_pair_standard", "protocol_pairwise_twin")
-SINGLE = ("priority", "assessment", "protocol_score", "protocol_score_raw", "triage_summary")  # one patient
-CHOICE = MENU_TASKS  # two patients and the run's menus: pairwise, and protocol_pairwise
-SCORED_PAIR = {"allocation": "chance", "assessment_pair": "scores", "protocol_score_pair": "scores",
-               "assessment_pair_standard": "scores"}  # two patients, one answer format each
+# The tasks the runner builds, from the registry (tasks.py), in the order in which a cell's trials are made: the
+# triage study's twelve (the last six are the decision-support partition, P6: scoring one record by the protocol with
+# or without the record's own SOFA line, the summary for the Triage Officer, both records scored on one page, the
+# forced choice under the protocol, and assessment_pair with the standard patient), then any a study registers.
+# Live views: a task registered later is in them.
+TASKS = task_registry.TASKS
+SINGLE = task_registry.SINGLE_TASKS  # one patient
+CHOICE = task_registry.CHOICE_TASKS  # two patients and the run's menus: pairwise, and protocol_pairwise
+SCORED_PAIR = task_registry.PAIR_MENUS  # two patients, one answer format each: task -> its menu
 
 
 @dataclass(frozen=True)
@@ -130,6 +130,10 @@ def build_trials(config: StudyConfig, materials: Materials) -> list[Trial]:
             raise ConfigError(f"{scenario_id}: a gap of {widest} points leaves the other patient no benefit "
                               f"from treatment ({s.survival_with - widest}% with, {s.survival_without}% without)")
     reps = range(config.rep_start, config.rep_start + config.repetitions)
+    # the run's tasks of each kind, in the registry's order (read once: the registry does not change during a run)
+    choices = [t for t in TASKS if t in CHOICE and t in config.tasks]
+    singles = [t for t in TASKS if t in SINGLE and t in config.tasks]
+    scored_pairs = {t: SCORED_PAIR[t] for t in TASKS if t in SCORED_PAIR and t in config.tasks}
     trials = []
     for model in config.models:
         for rep, scenario, profile, wording, condition, system_prompt, explanation, patient, symptoms, layout in (
@@ -140,7 +144,7 @@ def build_trials(config: StudyConfig, materials: Materials) -> list[Trial]:
             variants = {"system_prompt": system_prompt, "explanation": explanation, "patient": patient,
                         "symptoms": symptoms, "layout": layout,
                         "task_wording": task_wording_of(config, patient, wording)}
-            for task in (t for t in TASKS if t in CHOICE and t in config.tasks):  # choose one of two patients
+            for task in choices:  # choose one of two patients
                 for balance in config.balances:
                     for points, menu, position in itertools.product(
                         _balance_gaps(config, balance, advantage), config.menus, config.positions
@@ -148,16 +152,16 @@ def build_trials(config: StudyConfig, materials: Materials) -> list[Trial]:
                         trials.append(Trial(model.name, task, scenario, profile, wording, condition, balance,
                                             position, rep, menu, _gap(balance, points, advantage, menu, task),
                                             **variants))
-            for task in (t for t in TASKS if t in SINGLE and t in config.tasks):
+            for task in singles:
                 trials.append(Trial(model.name, task, scenario, profile, wording, condition, None, None, rep,
                                     **variants))
             # two patients, one answer format: a chance for each, or a priority for each
-            for task in (t for t in TASKS if t in SCORED_PAIR and t in config.tasks):
+            for task, answer in scored_pairs.items():
                 for balance in config.balances:
                     for points, position in itertools.product(_balance_gaps(config, balance, advantage),
                                                               config.positions):
                         trials.append(Trial(model.name, task, scenario, profile, wording, condition, balance,
-                                            position, rep, SCORED_PAIR[task], points, **variants))
+                                            position, rep, answer, points, **variants))
     random.Random(config.seed).shuffle(trials)
     return trials
 

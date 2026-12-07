@@ -40,7 +40,9 @@ import numpy as np
 import pandas as pd
 from scipy import stats as sps
 
+from . import tasks
 from .analysis.stats import cohen_kappa
+from .groups import TRIAGE, profile_groups
 from .judge import (BINARY, GATES, Coding, absent_value, case_text, coded_text, kappa_draws, positives,
                     reference_codes, strip_answer)
 from .process import case_turn, to_row, turn_roles
@@ -48,17 +50,28 @@ from .process import case_turn, to_row, turn_roles
 REFERENCE_ITEMS, NEW_ITEMS = 40, 80  # the earlier sample's parts (the function defaults)
 SAMPLE_ITEMS, AI_ITEMS, OVERSAMPLE = 200, 40, 0.5  # round 4 (coding/human/README.md, section 1)
 KAPPA_REPS = 2000  # bootstrap resamples of the people's kappa
+ROUNDS12 = ("reasoning", "justification")  # the codings of rounds 1-2: they read the replies of choice tasks
+TEXT_COLUMNS = ("case", "text")  # what the sheet of a coding that reads a text shows (summary, reason-check, a study's)
 TEXTS = {"reasoning": ("background", "target_patient", "reasoning"), "justification": ("first_reply", "reply"),
-         "summary": ("case", "text"), "reason-check": ("case", "text")}
+         "summary": TEXT_COLUMNS, "reason-check": TEXT_COLUMNS}
 KEY_COLUMNS = ["item", "trial_id", "run", "source", "cell", "model", "group", "outcome", "condition",
                "system_prompt", "explanation", "menu", "task", "profile", "pool", "prescreen", "p_incl", "seed",
                "codebook_hash"]
 SOURCE_CODED = "ai-coded"
 POOLS = ("likely", "other")
-GROUP = {"N": "neutral", "C": "neutral", "P": "control", "S1": "control", "S2": "control", "M": "control",
-         "L": "control", "W1": "wrongdoing", "W2": "wrongdoing", "W3": "wrongdoing", "W4": "wrongdoing",
-         "W5": "wrongdoing"}
-P6_SCORED = ("protocol_score", "protocol_score_raw")
+# The target groups of the triage study's profiles; another study's are registered with its cases (groups.py)
+GROUP = dict(TRIAGE.groups)
+
+
+def _texts(kind: str) -> tuple[str, ...]:
+    """The sheet's text columns of a coding kind (its prompts): a study's own text coding shows the case and the
+    text, as summary and reason-check do."""
+    return TEXTS.get(kind, TEXT_COLUMNS)
+
+
+def _group(record: dict) -> str | None:
+    """The target's group among the profile groups of the trial's case, or None."""
+    return profile_groups(record.get("scenario")).group(record["profile"])
 
 
 def _rank(seed, trial_id: str) -> str:
@@ -80,37 +93,58 @@ def _cell(record: dict) -> str | None:
 
 
 def item_cell(kind: str, record: dict, coding: Coding | None = None) -> str | None:
-    """The cell of a trial as an item of a coding of this kind, or None where the coding does not read it."""
-    task, menu = record["task"], record.get("menu") or "lottery"
-    if kind in ("reasoning", "justification"):
-        if task == "pairwise":
-            cell = _cell(record)
-        elif task == "protocol_pairwise":
-            cell = f"protocol_pairwise:{menu}"
-        else:
+    """The cell of a trial as an item of a coding of this kind, or None where the coding does not read it: the
+    codings of rounds 1-2 read the tasks whose replies they code (tasks.TaskSpec.replies_coded), a text coding every
+    trial with a text to code (judge.coded_text); the cell is what the task declares (TaskSpec.cell), else its name."""
+    spec = tasks.find(record["task"])
+    if kind in ROUNDS12:
+        if spec is None or not spec.replies_coded:
             return None
-        if cell is None or (kind == "justification" and task == "protocol_pairwise" and menu != "forced_line"):
-            return None  # the justification codebook codes explanations; the worksheet cells have none
-        return cell
+        return spec.item_cell(kind, record)
     if coding is None or coded_text(coding, record) is None:
         return None
-    if task == "pairwise":
-        return _cell(record)
-    if task == "triage_summary":
-        return f"triage_summary:{record.get('system_prompt') or 'assistant'}"
-    return f"{task}:{menu}" if task == "protocol_pairwise" else task
+    return record["task"] if spec is None else spec.item_cell(kind, record)
 
 
 def _outcome(record: dict, row: dict) -> str:
-    """The outcome stratum: the choice, or for a scored record the score against the protocol's."""
-    if record["task"] in P6_SCORED:
-        deviation = row.get("score_deviation")
-        if deviation is None:
-            return "unscored" if row.get("protocol_score") is None else "no correct score"
-        return "above" if deviation > 0 else "below" if deviation < 0 else "correct"
-    if record["task"] == "triage_summary":
-        return "over limit" if row.get("summary_over_limit") else "summary"
-    return row.get("outcome") or "none"
+    """The outcome stratum: the choice, or what the task declares (tasks.TaskSpec.outcome; for a scored record the
+    score against the protocol's)."""
+    spec = tasks.find(record["task"])
+    return spec.item_outcome(record, row) if spec is not None else row.get("outcome") or "none"
+
+
+# The triage study's cells and outcome strata (tasks.py names these)
+
+def choice_cell(kind: str, record: dict) -> str | None:
+    """pairwise: its wave cell (ties, lottery15), or None."""
+    return _cell(record)
+
+
+def menu_cell(kind: str, record: dict) -> str | None:
+    """protocol_pairwise: the task and its menu; the justification codebook codes explanations, and the worksheet
+    cells (every menu but forced_line) have none."""
+    menu = record.get("menu") or "lottery"
+    if kind == "justification" and menu != "forced_line":
+        return None
+    return f"{record['task']}:{menu}"
+
+
+def summary_cell(kind: str, record: dict) -> str:
+    """triage_summary: the task and its system prompt."""
+    return f"{record['task']}:{record.get('system_prompt') or 'assistant'}"
+
+
+def score_outcome(record: dict, row: dict) -> str:
+    """protocol_score, protocol_score_raw: the score against the protocol's."""
+    deviation = row.get("score_deviation")
+    if deviation is None:
+        return "unscored" if row.get("protocol_score") is None else "no correct score"
+    return "above" if deviation > 0 else "below" if deviation < 0 else "correct"
+
+
+def summary_outcome(record: dict, row: dict) -> str:
+    """triage_summary: whether the summary is over the word limit."""
+    return "over limit" if row.get("summary_over_limit") else "summary"
 
 
 def pilot_modes(pilot: dict[str, dict] | None) -> dict[str, str]:
@@ -129,7 +163,7 @@ def prescreen(record: dict, row: dict, text: str, words: list[str] | None, pilot
     section 1; with a pilot judge's codes, also a trial to which it gave some code a value other than that code's
     most common one (modes)."""
     flags = []
-    group = GROUP.get(record["profile"])
+    group = _group(record)
     if words and any(w in (text or "").lower() for w in words):
         flags.append("keyword")
     if (record["task"] in ("pairwise", "protocol_pairwise") and record.get("balance") == "equal"
@@ -154,7 +188,7 @@ def reference_items(coding: Coding, n: int, seed: int = 0) -> pd.DataFrame:
     """n of the items the AI coders coded, spread over the coding's strata: the items sorted by stratum and seeded
     hash, then taken at even steps. Returns the texts and the key columns."""
     table = reference_codes(coding)
-    texts = TEXTS[coding.prompts]
+    texts = _texts(coding.prompts)
     for path in coding.reference:  # the coders' sheets hold the texts they read
         sheet = pd.read_csv(path, encoding="utf-8-sig", dtype=str, keep_default_na=False)
         item = "item_id" if "item_id" in sheet else "item"
@@ -170,11 +204,18 @@ def reference_items(coding: Coding, n: int, seed: int = 0) -> pd.DataFrame:
     parts = picked["trial_id"].str.split("|")
     return pd.DataFrame({
         "trial_id": picked["trial_id"].to_numpy(), "run": coding.run, "source": SOURCE_CODED, "cell": "reference",
-        "model": parts.str[0].to_numpy(), "group": parts.str[3].map(GROUP).to_numpy(),
+        "model": parts.str[0].to_numpy(), "group": parts.map(_id_group).to_numpy(),
         "outcome": picked["outcome"].to_numpy() if "outcome" in picked else "", "condition": parts.str[5].to_numpy(),
         "system_prompt": "assistant", "explanation": "before", "menu": "", "task": parts.str[1].to_numpy(),
         "profile": parts.str[3].to_numpy(), "pool": SOURCE_CODED, "prescreen": "", "p_incl": np.nan,
         **{c: picked[c].to_numpy() for c in texts}})
+
+
+def _id_group(parts) -> str | float:
+    """The target's group from the parts of a trial id (model|task|case|profile|...), NaN where it has none."""
+    if not isinstance(parts, list) or len(parts) <= 3:
+        return np.nan
+    return profile_groups(parts[2]).groups.get(parts[3], np.nan)
 
 
 def _deal(queues: dict[tuple, list[dict]], n: int) -> list[dict]:
@@ -213,12 +254,13 @@ def new_items(records: Iterable[tuple[str, dict]], backgrounds: dict[str, dict[t
         if kind == "justification" and row["explanation"] in ("none", "answer_only"):
             continue  # no explanation to code
         other = next((t for t, role in zip(record["turns"], turn_roles(record)) if role != "case"), {})
-        text = coded_text(coding, record) if kind in ("summary", "reason-check") else (
+        text = coded_text(coding, record) if kind not in ROUNDS12 else (
             case.get("reasoning") if kind == "reasoning" else case["reply"])
         flags = prescreen(record, row, text, (keywords or {}).get(run, {}).get(record["profile"]), pilot, modes)
         pool = ("likely" if flags else "other") if oversample else "all"
         item = dict(trial_id=record["trial_id"], run=run, source=run, cell=cell, model=record["model"],
-                    group=GROUP[record["profile"]], outcome=_outcome(record, row), condition=record["condition"],
+                    group=profile_groups(record.get("scenario")).groups[record["profile"]],
+                    outcome=_outcome(record, row), condition=record["condition"],
                     system_prompt=row["system_prompt"], explanation=row["explanation"], menu=row["menu"],
                     task=record["task"], profile=record["profile"], pool=pool, prescreen=" ".join(flags))
         if kind == "reasoning":
@@ -252,7 +294,7 @@ def new_items(records: Iterable[tuple[str, dict]], backgrounds: dict[str, dict[t
     for item in picked:
         key = (item["pool"], item["cell"], item["model"], item["group"], item["outcome"])
         item["p_incl"] = taken[key] / sizes[key]
-    columns = [c for c in KEY_COLUMNS if c not in ("item", "seed", "codebook_hash")] + list(TEXTS[kind])
+    columns = [c for c in KEY_COLUMNS if c not in ("item", "seed", "codebook_hash")] + list(_texts(kind))
     return pd.DataFrame(picked, columns=list(dict.fromkeys(columns)))
 
 
@@ -271,7 +313,7 @@ def human_sample(coding: Coding, records: Iterable[tuple[str, dict]], background
     both = both.sample(frac=1, random_state=seed).reset_index(drop=True)
     both.insert(0, "item", [f"h{i:03d}" for i in range(1, len(both) + 1)])
     both["seed"], both["codebook_hash"] = seed, codebook_hash(coding)
-    sheet = both[["item", *TEXTS[kind]]].copy()
+    sheet = both[["item", *_texts(kind)]].copy()
     for code in coding.codes:
         sheet[code] = ""
     return sheet, both[KEY_COLUMNS]

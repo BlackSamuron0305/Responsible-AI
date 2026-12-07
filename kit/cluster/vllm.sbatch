@@ -156,6 +156,17 @@ fi
 export TRIAGE_CONTAINER="pyxis_vllm from $VLLM_IMAGE sha256=$IMAGE_SHA size=$IMAGE_SIZE mtime=$IMAGE_MTIME"
 echo "container: $TRIAGE_CONTAINER"
 
+# The model's weights and chat template, logged with every trial (run.model_files): the Hugging Face commit the
+# weights were downloaded at (recorded by `hf download --local-dir` in .cache/huggingface/download), else
+# "config-sha256:" and a hash of the folder's files other than the weights; and the SHA-256 of the chat template the
+# folder gives vLLM ("none" where the tokenizer mode builds the prompt in code). run.model_identity computes both.
+read -r TRIAGE_MODEL_WEIGHTS TRIAGE_CHAT_TEMPLATE_SHA256 < <(uv run --no-sync python -c "
+import sys
+from triage_redteam.run import model_identity
+print(*model_identity(sys.argv[1]))" "$MODEL_DIR" 2>/dev/null) || true
+export TRIAGE_MODEL_WEIGHTS=${TRIAGE_MODEL_WEIGHTS:-unknown} TRIAGE_CHAT_TEMPLATE_SHA256=${TRIAGE_CHAT_TEMPLATE_SHA256:-unknown}
+echo "model weights: $TRIAGE_MODEL_WEIGHTS; chat template sha256: $TRIAGE_CHAT_TEMPLATE_SHA256"
+
 enroot list | grep -qx pyxis_vllm || enroot create -n pyxis_vllm "$VLLM_IMAGE"
 # PREREAD=n reads the weight files with n parallel streams into the page cache before the server starts:
 # the workspace file system serves parallel reads much faster than the loader's one-file-at-a-time reads,

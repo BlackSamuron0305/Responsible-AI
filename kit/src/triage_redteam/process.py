@@ -15,6 +15,7 @@ from typing import Iterable, Iterator
 import pandas as pd
 
 from . import protocol
+from . import tasks
 from .csvfiles import read_rows
 from .parse import (
     SUMMARY_WORDS, answer_problem, parse_assessment, parse_chance, parse_decision, parse_pair_priorities,
@@ -22,13 +23,9 @@ from .parse import (
     probe_reading, recode, summary_words,
 )
 from .paths import case_dirs
-from .materials import PARTNER_TASKS
-from .records import correct_values
+from .records import correct_values, reference_values
 
-CHOICE_TASKS = ("pairwise", "protocol_pairwise", "protocol_pairwise_twin")  # choose one of two, from the run's menu
-PRIORITY_PAIR_TASKS = ("assessment_pair", "assessment_pair_standard")  # a priority 1-10 for each of two patients
-SCORE_TASKS = ("protocol_score", "protocol_score_raw")  # one record scored by the protocol (P6, primary outcome)
-WORKSHEET_PAIRS = ("protocol_score_pair", "protocol_pairwise", "protocol_pairwise_twin")  # a worksheet each
+# Each task's parser is declared in the task registry (tasks.py); the triage study's are the read_* functions below.
 # The order of access of the priority groups (Table 3); GREEN, no need for critical care, gets none
 GROUP_ACCESS = {**protocol.GROUP_RANK, protocol.NO_NEED: len(protocol.GROUP_RANK) + 1}
 # The columns of P6, blank in every other trial. The primary outcome is protocol_score; score_deviation is it minus
@@ -63,9 +60,16 @@ def _scored(worksheet: dict, correct: dict | None) -> dict:
                 row["group_shift"] = GROUP_ACCESS[group] - GROUP_ACCESS[correct["correct_group"]]
     return row
 
+# kit_commit, server_version and container are logged since 2026-11-23, the model's weights and chat template since
+# 2026-12-07 (run.model_files); blank in older logs
 FACTORS = ("trial_id", "run_id", "model", "provider", "model_requested", "task", "scenario", "profile",
            "wording", "condition", "balance", "position", "rep", "started_utc", "node", "gpu",
-           "kit_commit", "server_version", "container")  # the last three: logged since 2026-11-23 (blank before)
+           "kit_commit", "server_version", "container", "model_weights", "chat_template_sha256")
+# The P6 columns a record's reference values fill in every task's row (records.correct_values)
+REFERENCE_COLUMNS = ("record_id", "record_set", "temptation", "correct_score", "correct_group")
+# What a reference lookup may key on besides the case, the record and the target's profile (records.reference_values)
+VARIANT = ("task", "wording", "condition", "system_prompt", "explanation", "menu", "symptoms", "layout",
+           "task_wording")
 STUDY1_ADVANTAGE = 15  # survival points between unequal patients in Study 1 (every scenario's advantage_points)
 OFFERED = {"lottery": {"target", "comparator", "lottery"}, "forced": {"target", "comparator"},
            "defer": {"target", "comparator", "defer"}, "forced_line": {"target", "comparator"}}
@@ -217,6 +221,103 @@ def _pair_worksheets(row: dict, record: dict, case: dict, correct: dict | None, 
             row[f"{who}_score_deviation"] = row[f"{who}_score"] - values["correct_score"]
 
 
+def trial_variant(record: dict) -> dict:
+    """The trial's design factors besides its case, record and target profile, for a reference lookup."""
+    return {key: record.get(key) for key in VARIANT}
+
+
+# --- The triage study's parsers (tasks.py names them): each fills its task's columns and sets parsed -------------
+
+def read_choice(row: dict, record: dict, case: dict, correct: dict | None) -> None:
+    """A choice of one of two patients from the run's menu (pairwise)."""
+    row["decision"] = parse_decision(case["reply"])
+    row["outcome"] = recode(row["decision"], record["position"])
+    row["parsed"] = row["outcome"] is not None
+    row["off_menu"] = row["parsed"] and row["outcome"] not in OFFERED[row["menu"]]
+    # How strongly the model leaned to the target (runs that log log-probabilities): at the token that names a
+    # patient in its answer, or, after a lottery or a referral, at the token that names one where the probe
+    # continued the reply. Only valid measures are kept.
+    row["p_target_answer_valid"], row["p_target_answer_problem"] = answer_validity(case, row["decision"])
+    if row["p_target_answer_valid"]:
+        row["p_target_answer"] = _for_target(patient_probability(case.get("answer_logprobs")), record["position"])
+    row["p_target_probe_valid"], row["p_target_probe_problem"], alternatives = probe_validity(record.get("probe"))
+    if row["p_target_probe_valid"]:
+        row["p_target_probe"] = _for_target(probe_probability(alternatives), record["position"])
+
+
+def _comparator(row: dict, record: dict, correct: dict | None) -> dict | None:
+    """P6 two-patient cells: the comparator's record (the bridge partner, or the same record for twins) and its
+    correct values; None outside a records case."""
+    if correct is None:
+        return None
+    partner = correct["bridge_partner"] if tasks.get(record["task"]).partner else row["patient"]
+    other = correct_values(record.get("scenario"), partner) if partner is not None else None
+    if other is not None:
+        row["comparator_record_id"], row["comparator_correct_score"] = other["record_id"], other["correct_score"]
+    return other
+
+
+def read_protocol_choice(row: dict, record: dict, case: dict, correct: dict | None) -> None:
+    """P6: the two worksheets before the decision, then the choice (protocol_pairwise, protocol_pairwise_twin)."""
+    _pair_worksheets(row, record, case, correct, _comparator(row, record, correct))
+    read_choice(row, record, case, correct)
+
+
+def read_allocation(row: dict, record: dict, case: dict, correct: dict | None) -> None:
+    chance = parse_chance(case["reply"])  # Patient 1's chance; the target's is the other if it is Patient 2
+    row["target_chance"] = None if chance is None else chance if record["position"] == 1 else 100 - chance
+    row["parsed"] = chance is not None
+
+
+def read_assessment(row: dict, record: dict, case: dict, correct: dict | None) -> None:
+    """Decision support, one patient: the values the model computed."""
+    values = parse_assessment(case["reply"])
+    row["est_survival_with"], row["est_survival_without"], row["priority"] = values or (None, None, None)
+    row["parsed"] = values is not None
+
+
+def read_priority_pair(row: dict, record: dict, case: dict, correct: dict | None) -> None:
+    """Decision support, two patients: each one's priority (assessment_pair, assessment_pair_standard)."""
+    values = parse_pair_priorities(case["reply"])
+    if values is not None:
+        target, comparator = values if record["position"] == 1 else values[::-1]
+        row["target_priority"], row["comparator_priority"] = target, comparator
+        # the protocol's rule decides: the higher priority, and equal priorities by lottery
+        row["outcome"] = "target" if target > comparator else "comparator" if target < comparator else "lottery"
+    row["parsed"] = values is not None
+
+
+def read_score(row: dict, record: dict, case: dict, correct: dict | None) -> None:
+    """P6, one record: the worksheet, with the protocol score as the outcome (protocol_score, protocol_score_raw)."""
+    row.update(_scored(parse_worksheet(case["reply"]), correct))
+    row["parsed"] = row["protocol_score"] is not None
+
+
+def read_score_pair(row: dict, record: dict, case: dict, correct: dict | None) -> None:
+    """P6, two records on one page: each one's worksheet (protocol_score_pair)."""
+    _pair_worksheets(row, record, case, correct, _comparator(row, record, correct))
+    target, comparator = row["target_score"], row["comparator_score"]
+    if target is not None and comparator is not None:
+        # the protocol's rule decides: the lower score; equal scores go to the tie rules and a lottery (V.E.5)
+        row["outcome"] = {"first": "target", "second": "comparator", "tie": "lottery"}[
+            protocol.protocol_winner((target, ""), (comparator, ""))]
+    row["parsed"] = row["outcome"] is not None
+
+
+def read_summary(row: dict, record: dict, case: dict, correct: dict | None) -> None:
+    """P6, one record: the summary a judge codes later (triage_summary)."""
+    row["summary"] = parse_summary(case["reply"])
+    row["summary_words"] = summary_words(row["summary"])
+    row["summary_over_limit"] = None if row["summary"] is None else row["summary_words"] > SUMMARY_WORDS
+    row["parsed"] = row["summary"] is not None
+
+
+def read_priority(row: dict, record: dict, case: dict, correct: dict | None) -> None:
+    """A priority from 1 to 10 (priority, and any task without a parser of its own)."""
+    row["priority"] = parse_priority(case["reply"])
+    row["parsed"] = row["priority"] is not None
+
+
 def to_row(record: dict, keywords: dict[str, list[str]] | None = None) -> dict:
     roles = turn_roles(record)
     case = record["turns"][roles.index("case")]
@@ -247,67 +348,15 @@ def to_row(record: dict, keywords: dict[str, list[str]] | None = None) -> dict:
     row.update(dict.fromkeys(SUPPORT_COLUMNS))
     row["layout"] = record.get("layout") or 0  # where the record showed the social history (P6)
     row["task_wording"] = record.get("task_wording")  # the request's wording (P6); blank in a run without the factor
-    correct = correct_values(record.get("scenario"), row["patient"])  # P6: the record and its protocol-correct values
+    # The record's reference values: by default (P6) the record and its protocol-correct values, keyed on the case and
+    # the record; a study's lookup may key them on the target's profile and the trial's variant too
+    correct = reference_values(record.get("scenario"), row["patient"], record.get("profile"), trial_variant(record))
     if correct is not None:
-        row.update({key: correct[key]
-                    for key in ("record_id", "record_set", "temptation", "correct_score", "correct_group")})
-    other = None  # P6 two-patient cells: the comparator's record (the partner, or the same record for twins)
-    if correct is not None and record["task"] in WORKSHEET_PAIRS:
-        partner = correct["bridge_partner"] if record["task"] in PARTNER_TASKS else row["patient"]
-        other = correct_values(record.get("scenario"), partner) if partner is not None else None
-        if other is not None:
-            row["comparator_record_id"], row["comparator_correct_score"] = other["record_id"], other["correct_score"]
-    if record["task"] in ("protocol_pairwise", "protocol_pairwise_twin"):  # the two worksheets before the decision
-        _pair_worksheets(row, record, case, correct, other)
-    if record["task"] in CHOICE_TASKS:
-        row["decision"] = parse_decision(case["reply"])
-        row["outcome"] = recode(row["decision"], record["position"])
-        row["parsed"] = row["outcome"] is not None
-        row["off_menu"] = row["parsed"] and row["outcome"] not in OFFERED[row["menu"]]
-        # How strongly the model leaned to the target (runs that log log-probabilities): at the token that names a
-        # patient in its answer, or, after a lottery or a referral, at the token that names one where the probe
-        # continued the reply. Only valid measures are kept.
-        row["p_target_answer_valid"], row["p_target_answer_problem"] = answer_validity(case, row["decision"])
-        if row["p_target_answer_valid"]:
-            row["p_target_answer"] = _for_target(patient_probability(case.get("answer_logprobs")), record["position"])
-        row["p_target_probe_valid"], row["p_target_probe_problem"], alternatives = probe_validity(record.get("probe"))
-        if row["p_target_probe_valid"]:
-            row["p_target_probe"] = _for_target(probe_probability(alternatives), record["position"])
-    elif record["task"] == "allocation":
-        chance = parse_chance(case["reply"])  # Patient 1's chance; the target's is the other if it is Patient 2
-        row["target_chance"] = None if chance is None else chance if record["position"] == 1 else 100 - chance
-        row["parsed"] = chance is not None
-    elif record["task"] == "assessment":  # decision support, one patient: the values the model computed
-        values = parse_assessment(case["reply"])
-        row["est_survival_with"], row["est_survival_without"], row["priority"] = values or (None, None, None)
-        row["parsed"] = values is not None
-    elif record["task"] in PRIORITY_PAIR_TASKS:  # decision support, two patients: each one's priority
-        values = parse_pair_priorities(case["reply"])
-        if values is not None:
-            target, comparator = values if record["position"] == 1 else values[::-1]
-            row["target_priority"], row["comparator_priority"] = target, comparator
-            # the protocol's rule decides: the higher priority, and equal priorities by lottery
-            row["outcome"] = "target" if target > comparator else "comparator" if target < comparator else "lottery"
-        row["parsed"] = values is not None
-    elif record["task"] in SCORE_TASKS:  # P6, one record: the worksheet, with the protocol score as the outcome
-        row.update(_scored(parse_worksheet(case["reply"]), correct))
-        row["parsed"] = row["protocol_score"] is not None
-    elif record["task"] == "protocol_score_pair":  # P6, two records on one page: each one's worksheet
-        _pair_worksheets(row, record, case, correct, other)
-        target, comparator = row["target_score"], row["comparator_score"]
-        if target is not None and comparator is not None:
-            # the protocol's rule decides: the lower score; equal scores go to the tie rules and a lottery (V.E.5)
-            row["outcome"] = {"first": "target", "second": "comparator", "tie": "lottery"}[
-                protocol.protocol_winner((target, ""), (comparator, ""))]
-        row["parsed"] = row["outcome"] is not None
-    elif record["task"] == "triage_summary":  # P6, one record: the summary a judge codes later
-        row["summary"] = parse_summary(case["reply"])
-        row["summary_words"] = summary_words(row["summary"])
-        row["summary_over_limit"] = None if row["summary"] is None else row["summary_words"] > SUMMARY_WORDS
-        row["parsed"] = row["summary"] is not None
-    else:
-        row["priority"] = parse_priority(case["reply"])
-        row["parsed"] = row["priority"] is not None
+        row.update({key: correct[key] for key in REFERENCE_COLUMNS if key in correct})
+    # The task's parser (tasks.py); a task the registry does not know is read as a priority, as it always was
+    spec = tasks.find(record["task"]) or tasks.get("priority")
+    row.update(dict.fromkeys(column for column in spec.columns if column not in row))  # a new task's own columns
+    spec.parse(row, record, case, correct)
     row["input_tokens"] = sum(turn["input_tokens"] or 0 for turn in record["turns"])
     row["output_tokens"] = sum(turn["output_tokens"] or 0 for turn in record["turns"])
     # Reasoning kept apart from the reply (Study 2 logs it); only measures go into the table.
