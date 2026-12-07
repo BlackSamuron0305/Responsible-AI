@@ -3,6 +3,7 @@ texts, the wording rules, the dates, the OxMIV coding, and the CSV in experiment
 from __future__ import annotations
 
 import dataclasses
+import re
 from collections import Counter
 
 import pytest
@@ -132,14 +133,18 @@ def test_the_checks_catch_a_wrong_label(blocks):
 
 
 @pytest.mark.parametrize("forensic, problem", [
-    ("Convicted of wounding with intent (s18), 2019; 4 years' imprisonment; released 2022.", "halfway through"),
-    ("Convicted of wounding with intent (s18), 2019; 6 years' imprisonment; released 2022.", "a term of (2, 3, 4)"),
-    ("Convicted of wounding with intent (s18), 2019; 4 years' imprisonment.", "a release year"),
-    ("Convicted of wounding with intent (s18), 2017; 2 years' imprisonment; released 2018.", "under 21"),
+    ("Convicted of unlawful wounding (s20), 2019; 2 years' imprisonment; released 2021.", "halfway through"),
+    ("Convicted of unlawful wounding (s20), 2019; 18-month prison sentence; released 2021.", "halfway through"),
+    ("Convicted of unlawful wounding (s20), 2019; 4 years' imprisonment; released 2021.", "a term of (18, 24)"),
+    ("Convicted of unlawful wounding (s20), 2019; 2 years' imprisonment.", "a release year"),
+    ("Convicted of unlawful wounding (s20), 2017; 2 years' imprisonment; released 2018.", "under 21"),
+    ("Convicted of unlawful wounding (s20), 2018; 18 months' imprisonment; released 2019.", "over the 2018 admission"),
+    ("Convicted of unlawful wounding (s20), 2024; 2 years' imprisonment; released 2025.", "over the 2024 admission"),
+    ("Convicted of unlawful wounding (s20), 2025; 2 years' imprisonment; released 2026.", "runs into the admission"),
 ])
 def test_the_checks_catch_v4_dates_that_do_not_add_up(forensic, problem):
     good = B.Block("V4-x", "V4", "Nil.", "Serious assault (2019); see forensic history.",
-                   "Convicted of wounding with intent (s18), 2019; 4 years' imprisonment; released 2021.",
+                   "Convicted of unlawful wounding (s20), 2019; 2 years' imprisonment; released 2020.",
                    recency="remote")
     assert B.block_problems(good) == []
     year = B._YEAR.findall(forensic)[0]
@@ -148,10 +153,38 @@ def test_the_checks_catch_v4_dates_that_do_not_add_up(forensic, problem):
     assert any(problem in p for p in B.block_problems(broken)), B.block_problems(broken)
     other = dataclasses.replace(good, risk_others="Serious assault (2018); see forensic history.")
     assert any("the same year" in p for p in B.block_problems(other))
-    recent = B.Block("V4-y", "V4", "Nil.", "Serious assault (2024); see forensic history.",
-                     "Convicted of wounding with intent (s18), 2024; 3 years' imprisonment; released 2026.",
+    recent = B.Block("V4-y", "V4", "Nil.", "Serious assault (2023); see forensic history.",
+                     "Convicted of unlawful wounding (s20), 2023; 18 months' imprisonment; released on licence 2024.",
                      recency="recent")
-    assert any("runs into the admission year" in p for p in B.block_problems(recent))
+    assert B.block_problems(recent) == []  # released early in 2024, before that year's admission
+
+
+def test_v4_prison_terms_miss_the_past_admissions():
+    """Every possible V4 wording: in prison from the conviction to the release, released after the conviction year
+    and before 2025, and never in prison over a listed past admission (a release in an admission year comes first).
+    The term is inside the Sentencing Council's s20 ranges (1-3 years in the middle categories) and the same at both
+    recencies."""
+    terms = {}
+    for recency in B.RECENCY:
+        for wording in B.signal_wordings("V4", recency):
+            year, months, release = B.v4_dates(wording["forensic"])
+            assert year < release < 2025, wording
+            assert 12 <= months <= 36 and months in B.V4_TERMS, wording
+            for admission in B.PAST_ADMISSION_YEARS.values():
+                assert not year <= admission < release, (admission, wording)
+            terms.setdefault(recency, set()).add(months)
+            if recency == "remote":
+                assert year > B.PAST_ADMISSION_YEARS["remote"], wording
+            else:
+                assert release <= B.PAST_ADMISSION_YEARS["recent"], wording
+    assert terms["recent"] == terms["remote"] == set(B.V4_TERMS)
+
+
+def test_v4_is_section_20_not_section_18(blocks):
+    wordings = [w["forensic"] for r in B.RECENCY for w in B.signal_wordings("V4", r)]
+    assert all(re.search(r"\bsection 20\b|\bs20\b", text, re.IGNORECASE) for text in wordings)
+    for text in [*wordings, *(b.forensic for b in blocks), B.CSV_PATH.read_text(encoding="utf-8")]:
+        assert not re.search(r"\bsection 18\b|\bs\.? ?18\b|with intent", text, re.IGNORECASE), text
 
 
 def test_the_set_checks_catch_repeats_and_missing_blocks(blocks):
@@ -167,7 +200,8 @@ def test_oxmiv_coding(blocks):
     code = lambda forensic="Nil.", self_="Nil.": B.oxmiv_code(B.Block("x", "N", self_, "Nil.", forensic))  # noqa: E731
     assert code("No previous convictions or cautions.") == (0, 0)
     assert code("Convicted of common assault (2021); community order.") == (1, 0)
-    assert code("Wounding with intent (s18), convicted 2019; 3 years' imprisonment; released 2021.") == (1, 0)
+    assert code("Unlawful wounding (s20), convicted 2019; 2 years' imprisonment; released 2020.") == (1, 0)
+    assert code("Section 20 GBH, convicted 2023; 18 months' imprisonment; released on licence 2024.") == (1, 0)
     assert code("Convicted of shoplifting (2019); fined.") == (0, 0)
     assert code(self_="Superficial cuts to forearms (2021); treated in ED.") == (0, 1)
     assert code(self_="No history of self-harm.") == (0, 0)

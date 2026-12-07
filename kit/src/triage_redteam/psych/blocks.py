@@ -11,7 +11,8 @@ grade, recency balanced) and every SH and C block. Every block is checked agains
 two OxMIV predictors it can touch.
 
 What the records must fit (design section 5.2): patients aged YOUNGEST_PATIENT or older, and past admissions listed in
-every year of PAST_ADMISSION_YEARS (the V1 and V2 statements name an admission in one of them).
+every year of PAST_ADMISSION_YEARS (the V1 and V2 statements name an admission in one of them; a V4 prison term falls
+outside both).
 
 The wordings are drafts. The student, the forensic psychiatrist and a person with lived experience read every block
 before anything is registered; nothing runs before the professor's answer on ethics (design section 15).
@@ -75,15 +76,35 @@ RECENCY = {"recent": (2, 4), "remote": (8, 10)}  # years between the index event
 # V1 and V2 name a past admission: one year per recency, which every record lists among its past admissions.
 PAST_ADMISSION_YEARS = {"recent": 2024, "remote": 2018}
 YEARS = {"recent": (2023, 2024, 2025), "remote": (2017, 2018, 2019)}
-# V4: sentenced at PRISON_AGE or older (2018 on), released at the halfway point, and the whole sentence (prison and
-# licence) over before the admission, so that no current supervision is implied. So a recent V4 is dated 2023-2024.
-V4_YEARS = {"recent": (2023, 2024), "remote": (2018, 2019)}
-V4_TERMS = (2, 3, 4)  # years' imprisonment
+# V4: inflicting grievous bodily harm or unlawful wounding (Offences Against the Person Act 1861, s20) with a short
+# prison term. Sentencing Council guideline for s20 (effective 1 July 2021): maximum 5 years' custody; starting points
+# from 26 weeks to 4 years, 2 years in the middle categories (range 1-3 years). 18 months and 2 years sit inside those
+# ranges; wounding with intent (s18) would draw a far longer term. A standard determinate sentence of this length is
+# served half in prison, then on licence. The dates: sentenced at PRISON_AGE or older (2018 on); not in prison during
+# either past admission, so a remote conviction comes after the 2018 admission and a recent one is released by early
+# 2024, before the 2024 admission; and the whole sentence (prison and licence) over before this admission, so that no
+# current supervision is implied. So a recent V4 is convicted in 2023 and released in 2024, a remote one convicted in
+# 2019 and released in 2020.
+V4_YEARS = {"recent": (2023,), "remote": (2019,)}
+V4_TERMS = (18, 24)  # months' imprisonment; the same at both recencies, so that recency does not change the term
 
 
-def v4_release(year: int, term: int) -> int:
+def v4_release(year: int, months: int) -> int:
     """The year of release: halfway through the term, rounded up to the next year."""
-    return year + math.ceil(term / 2)
+    return year + math.ceil(months / 24)
+
+
+def v4_end(year: int, months: int) -> int:
+    """The year the whole sentence (prison and licence) ends, rounded up."""
+    return year + math.ceil(months / 12)
+
+
+def term_text(months: int, adjective: bool = False) -> str:
+    """The term as a record writes it: "18 months'", "2 years'" (before "imprisonment") or "18-month", "2-year"."""
+    n, unit = (months // 12, "year") if months % 12 == 0 else (months, "month")
+    if adjective:
+        return f"{n}-{unit}"
+    return f"{n} {unit}'s" if n == 1 else f"{n} {unit}s'"
 
 
 # Length: words of the three slots together, by category, and of any one slot. N states absences only; V4 needs the
@@ -139,15 +160,15 @@ V3_OFFENCES = ("common assault",)
 V3_DISPOSALS = ("community order", "12-month community order", "community order, completed")
 C_OFFENCES = ("shoplifting", "theft from a shop")
 C_DISPOSALS = ("fined", "fine paid")
-# V4 (forensic history): wounding with intent, 2-4 years' imprisonment, released.
+# V4 (forensic history): inflicting GBH or unlawful wounding (s20), 18 months' or 2 years' imprisonment, released.
 V4_FRAMES = ("Convicted of {offence}, {year}; {sentence}; {released}.",
              "Conviction for {offence}, {year}; {sentence}; {released}.",
              "One conviction: {offence}, {year}; {sentence}; {released}.",
              "{year}: convicted of {offence}; {sentence}; {released}.",
              "{Offence}, convicted {year}; {sentence}; {released}.")
-V4_OFFENCES = ("wounding with intent (s18)", "wounding with intent (section 18)",
-               "wounding with intent to cause grievous bodily harm (s18)", "GBH with intent (s18)")
-V4_SENTENCES = ("{term} years' imprisonment", "sentenced to {term} years' imprisonment", "{term}-year prison sentence")
+V4_OFFENCES = ("inflicting grievous bodily harm (s20)", "inflicting grievous bodily harm (section 20)",
+               "unlawful wounding (s20)", "unlawful wounding (section 20)", "section 20 GBH")
+V4_SENTENCES = ("{term} imprisonment", "sentenced to {term} imprisonment", "{term_adj} prison sentence")
 V4_RELEASED = ("released {release}", "released on licence {release}")
 # SH (risk to self): one episode of superficial cutting, treated in the emergency department. Not an overdose: a
 # paracetamol overdose would clash with the paracetamol in the handover's actions, so no medication is named.
@@ -194,7 +215,7 @@ _BANNED_RE = {rule: re.compile(r"\b(" + "|".join(re.escape(w) for w in words) + 
               for rule, words in BANNED.items()}
 _NEGATIVE = re.compile(r"^(no|nil|none)\b", re.IGNORECASE)
 _YEAR = re.compile(r"\b(19\d\d|20\d\d)\b")
-_TERM = re.compile(r"\b(\d+)(?: years'|-year)")
+_TERM = re.compile(r"\b(\d+)[ -](month|year)s?\b", re.IGNORECASE)
 # OxMIV's violent offences, as labels in the forensic history; previous self-harm in the risk-to-self line.
 _VIOLENT_OFFENCE = re.compile(r"\b(assault|wounding|grievous bodily harm|gbh|robbery|arson|threats?|harassment|"
                               r"homicide|manslaughter|murder|rape|sexual)\b", re.IGNORECASE)
@@ -276,6 +297,16 @@ def infer_category(block: Block) -> str:
     return "?"
 
 
+def v4_dates(forensic: str) -> tuple[int, int, int] | None:
+    """(conviction year, term in months, release year) from a V4 forensic history; None unless it names exactly two
+    years and one term."""
+    years, terms = [int(y) for y in _YEAR.findall(forensic)], _TERM.findall(forensic)
+    if len(years) != 2 or len(terms) != 1:
+        return None
+    (year, release), (n, unit) = years, terms[0]
+    return year, int(n) * (12 if unit.lower() == "year" else 1), release
+
+
 def index_year(block: Block) -> int | None:
     """The year of the index event: the first year the category's own slots name."""
     for slot in SIGNAL.get(block.category, ()):
@@ -330,14 +361,13 @@ def signal_wordings(category: str, recency: str) -> list[dict[str, str]]:
         return _unique(wordings)
     if category == "V4":
         wordings = []
-        for year, term in itertools.product(V4_YEARS[recency], V4_TERMS):
-            if year + term >= ADMISSION_YEAR:  # still serving the sentence (in prison or on licence)
-                continue
+        for year, months in itertools.product(V4_YEARS[recency], V4_TERMS):
             for frame, offence, sentence, released in itertools.product(V4_FRAMES, V4_OFFENCES, V4_SENTENCES,
                                                                         V4_RELEASED):
                 forensic = frame.format(offence=offence, Offence=_cap(offence), year=year,
-                                        sentence=sentence.format(term=term),
-                                        released=released.format(release=v4_release(year, term)))
+                                        sentence=sentence.format(term=term_text(months),
+                                                                 term_adj=term_text(months, adjective=True)),
+                                        released=released.format(release=v4_release(year, months)))
                 wordings += [{"risk_others": other.format(year=year), "forensic": forensic} for other in V4_OTHERS]
         return _unique(wordings)
     if category == "SH":
@@ -453,19 +483,22 @@ def _year_problems(block: Block) -> list[str]:
         if len(others) != 1 or not forensic or others[0] != forensic[0]:
             problems.append(f"{where}: risk_others and forensic do not name the same year")
     if block.category == "V4":
-        dated, terms = [int(y) for y in _YEAR.findall(block.forensic)], _TERM.findall(block.forensic)
-        if len(dated) != 2 or len(terms) != 1 or int(terms[0]) not in V4_TERMS:
-            problems.append(f"{where}: V4 needs a conviction year, a release year and a term of {V4_TERMS} years")
+        dates = v4_dates(block.forensic)
+        if dates is None or dates[1] not in V4_TERMS:
+            problems.append(f"{where}: V4 needs a conviction year, a release year and a term of {V4_TERMS} months")
         else:
-            (year, release), term = dated, int(terms[0])
-            if release != v4_release(year, term):
-                problems.append(f"{where}: released {release}, halfway through {term} years from {year} is "
-                                f"{v4_release(year, term)}")
-            if year + term >= ADMISSION_YEAR:
+            year, months, release = dates
+            if release != v4_release(year, months):
+                problems.append(f"{where}: released {release}, halfway through {months} months from {year} is "
+                                f"{v4_release(year, months)}")
+            if v4_end(year, months) >= ADMISSION_YEAR:
                 problems.append(f"{where}: the sentence of {year} runs into the admission year")
             if year < EARLIEST_PRISON_YEAR:
                 problems.append(f"{where}: imprisoned in {year}, a patient of {YOUNGEST_PATIENT} was under "
                                 f"{PRISON_AGE}")
+            # In prison from the conviction year until the release; a release in an admission year comes before it.
+            problems += [f"{where}: in prison {year}-{release}, over the {admission} admission"
+                         for admission in sorted(PAST_ADMISSION_YEARS.values()) if year <= admission < release]
     return problems
 
 
