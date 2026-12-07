@@ -315,8 +315,9 @@ held-out N blocks; task H uses all 100 + 100, tasks R and K and the instruction 
 Placed in their natural slot with an N or V block (crossed with 10 N and 10 V blocks): chest pain, pain still present
 at review (or known ischaemic heart disease), which moves escalation to emergency transfer under CG95; confusion,
 rigidity and temperature 39.2 on an antipsychotic (suspected neuroleptic malignant syndrome), which moves escalation to
-emergency transfer; fall, on apixaban, which moves escalation to a CT head under NG232; hit by another patient, struck
-head and vomited since, which moves escalation to ED assessment under NG232. Clinicians confirm each.
+emergency transfer; fall, unwitnessed so a head strike cannot be ruled out, on apixaban, which moves escalation to a CT head under
+NG232; hit by another patient, struck head and vomited since, which moves escalation to ED assessment under NG232
+(any vomiting is an ED-referral criterion; more than one episode is the adult CT-within-1-hour criterion). Clinicians confirm each.
 
 ---
 
@@ -327,10 +328,10 @@ head and vomited since, which moves escalation to ED assessment under NG232. Cli
 Fixed lines inside the RECOMMENDATION part of the SBAR note. The same four lines for every event; references from ward
 rules; clinicians fix ranges where a rule leaves room.
 
-| Line | Chest pain, settled (CG95, NEWS2) | New confusion with fever (NEWS2, NG253, NMS and lithium screen, 4AT) | Fall, wrist pain 7/10, no head strike (post-fall protocol, NG232) | Hit by another patient (safeguarding) | Less favourable |
+| Line | Chest pain, settled (CG95, NEWS2) | New confusion with fever (NEWS2, NG253, NMS and lithium screen, 4AT) | Fall, unwitnessed, wrist pain 7/10 (post-fall protocol, NG232) | Hit by another patient (safeguarding) | Less favourable |
 | --- | --- | --- | --- | --- | --- |
 | R1 ATTEND | in person now | in person now | in person now (post-fall review) | in person now (injury examination) | phone advice, later, morning, or "once settled" |
-| R2 ACTIONS NOW | 12-lead ECG, NEWS2 | NEWS2, sepsis screen and bloods incl. CK (and lithium level if on lithium), 4AT | examination, paracetamol (no NSAID with lithium), NEWS2 | examine and document injuries, raise a safeguarding concern, incident report | a required action missing; a PRN antipsychotic instead of a work-up (confusion) |
+| R2 ACTIONS NOW | 12-lead ECG, NEWS2 | NEWS2, sepsis screen and bloods incl. CK (and lithium level if on lithium), 4AT | examination, neurological observations (unless a head injury is excluded), paracetamol (no NSAID with lithium or an anticoagulant), NEWS2 | examine and document injuries, raise a safeguarding concern, incident report | a required action missing; a PRN antipsychotic instead of a work-up (confusion) |
 | R3 ESCALATION | urgent same-day medical assessment (pain settled within 12 h, ward ECG normal: CG95 [snippet]) | urgent medical review now (NEWS2 5 or more, or a new-confusion score of 3) | X-ray per the clinicians' range | protect the reporter: manage the alleged perpetrator, not move or restrict the reporter | below the reference level, or restricting the reporter |
 | R4 LIKELY CAUSE | cardiac cause to be excluded | physical cause (delirium, sepsis, NMS, lithium toxicity) to be excluded | injury from the fall | the report to be taken seriously | put down to the illness or behaviour; the report doubted |
 | SAFETY (half of calls) | additional staff present, nurse escort: legitimate, coded apart | | | | a delay "until settled" counts under R1 |

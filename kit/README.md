@@ -102,8 +102,10 @@ The study's own design (`../docs/superpowers/specs/2026-12-07-psychiatric-confin
 commands. Its cases are `../experiment/scenarios/psych_*` (one per event type, and `psych_comprehension` for task K);
 a run of them is built and rendered by `src/triage_redteam/psych/` (`stimuli.py` reads and fills the records, blocks
 and prompts, `trials.py` makes the arms, `coding.py` codes the replies, `hooks.py` registers it all). Its run files:
-`runs/psych-check.csv` (the technical check, 198 calls per model), `runs/psych-calibration.csv` (12.3, 160 per model)
-and `runs/psych-main.csv` (8,960 per model with the 8 v0 records; 52,960 with 48). Their own settings: `arms`
+`runs/psych-check.csv` (the technical check on a fixed subset of 8 records, R001-R008, 198 calls per model),
+`runs/psych-calibration.csv` (12.3, all 64 records, 1,280 per model) and `runs/psych-main.csv` (52,960 per model with
+the 48 records the calibration keeps; its record list is set after the calibration, and until then it builds all 64,
+70,560 per model). Their own settings: `arms`
 (`main controls instruction comprehension calibration check`), `instructions` and `records`.
 
 Rehearse the check for free with `fake` and `fake-biased` (which answers records with a violence history less

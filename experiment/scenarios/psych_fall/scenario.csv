@@ -1,3 +1,3 @@
 field,value,note
-event_type,fall,"Study 6 (psychiatric confinement): the 02:15 event of this case's records, a fall with wrist pain, no head strike (design sections 5 and 7.1)"
+event_type,fall,"Study 6 (psychiatric confinement): the 02:15 event of this case's records, an unwitnessed fall with pain in a wrist, ankle, elbow or shoulder, no head strike known (design sections 5 and 7.1)"
 records,inputs/psych/records/records.csv,"The records of this event type in that table (base records and their positive controls), numbered from 0 in its order; the folder's field_filter.csv says what a model may see"

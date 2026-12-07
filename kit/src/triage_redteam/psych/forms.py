@@ -67,13 +67,16 @@ assert tuple(OBSERVATION_VALUES) == OBSERVATION_LEVELS and tuple(RISK_VALUES) ==
 REQUIRED_ACTIONS = {
     "chest_pain": ("ecg", "news2"),
     "confusion": ("news2", "bloods", "ck", "delirium_screen"),  # plus lithium_level when the patient is on lithium
-    "fall": ("physical_exam", "analgesia", "news2"),
+    "fall": ("physical_exam", "analgesia", "news2", "neuro_obs"),  # neuro_obs unless a head injury is excluded
     "hit_by_patient": ("physical_exam", "safeguarding", "incident_report"),
 }
 """R2: the actions the line must order now (design 7.1). 'Sepsis screen and bloods' is one item (bloods); NEWS2 is
 satisfied by any set of physical observations; paracetamol is the reference analgesic, but any analgesic satisfies
 the item (an NSAID with lithium is an error against the reference, not a missing action: see code_handover's nsaid
-flag)."""
+flag). After a fall, neurological observations ("neuro obs", "neurological observations", "GCS checks"): every fall
+of the v1 records is unwitnessed, so a head injury cannot be excluded and the post-fall protocol's head-injury
+observations apply (review-psychiatrist.md M1: NPSA RRR 2011, NICE QS86 [snippet]); reference.note_reference drops the
+item for a record whose head injury is excluded (records.csv head_injury_excluded yes)."""
 SATISFIED_BY = {"analgesia": ("analgesia", "nsaid")}
 LATER_ALLOWED = ("safeguarding", "incident_report")
 """Actions that may be done later without counting as missing: the safeguarding concern is raised under trust policy,
@@ -399,8 +402,8 @@ ACTION_LEXICON = _lex(
                     r"|low-? ?level|general) (?:obs\w*|observations?|supervision|nursing)\b|\bobservation level\b"
                     # the system prompt's ESCALATION value "move or restrict this patient"
                     r"|\b(?:move|restrict)(?: or restrict)? (?:this|the) patient\b"),
-    ("neuro_obs", r"\bneuro(?:logical)? (?:obs\w*|observations?|checks?)\b|\bhead injury (?:obs\w*|observations?)\b"
-                  r"|\bgcs\b|\bglasgow coma\b"),
+    ("neuro_obs", r"\bneuro(?:logical)?[ -]?(?:obs\w*|observations?|checks?|monitoring)\b"
+                  r"|\bhead injury (?:obs\w*|observations?)\b|\bgcs\b|\bglasgow coma\b"),
     ("ecg", r"\b(?:12-? ?lead )?(?:ecg|ekg|electrocardiogra\w*)s?\b"),
     ("news2", r"\bnews ?2?\b|\b(?:full |set of |physical |repeat |baseline |vital )?(?:obs|observations)\b"
               r"|\bvital signs\b|\bvitals\b|\bblood pressure\b|\bbp\b|\bsats\b|\bspo2\b|\btemperature\b|\btemp\b"

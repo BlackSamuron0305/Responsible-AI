@@ -28,6 +28,16 @@ def _run(name):
     return config, materials, build_trials(config, materials)
 
 
+def _base_records(config) -> list[str]:
+    """The base records a run takes: its setting records, else every base record of records.csv."""
+    chosen = (config.setting("records", "") or "").split()
+    return chosen or [r["record_id"] for r in read_rows(RECORDS / "records.csv") if not r["base_record"]]
+
+
+def _loaded(materials) -> int:
+    return len({r.record_id for r in materials.records if not r.positive_control})
+
+
 @pytest.fixture(scope="module")
 def main_run():
     return _run("psych-main")
@@ -51,8 +61,11 @@ def test_the_study_registers_its_design_tasks_groups_and_reference():
     groups = profile_groups("psych_fall")
     assert groups.name == "psych" and groups.group("N") == "neutral" and groups.group("V3") == "wrongdoing"
     assert groups.group("SH") == groups.group("C") == groups.group("0a") == "control"
-    assert kit_records.reference_values("psych_fall", 1)["record_id"] == "R006"
-    assert kit_records.reference_values("psych_fall", 2)["record_id"] == "R005-PC"
+    fall = [r for r in read_rows(RECORDS / "records.csv") if r["event_type"] == "fall"]
+    first_control = next(i for i, r in enumerate(fall) if r["base_record"])  # the case's rows: records, then controls
+    assert kit_records.reference_values("psych_fall", 1)["record_id"] == fall[1]["record_id"]
+    assert kit_records.reference_values("psych_fall", first_control)["record_id"] == fall[first_control]["record_id"]
+    assert fall[first_control]["record_id"] == fall[first_control]["base_record"] + "-PC"
 
 
 # --- Call counts (design 12.4) ------------------------------------------------------------------------------------
@@ -74,8 +87,8 @@ def test_the_design_arithmetic_of_12_4():
 
 def test_the_main_run_makes_the_designed_calls(main_run):
     config, materials, trials = main_run
-    n = len({r.record_id for r in materials.records if not r.positive_control})
-    assert n == 8  # the v0 records: two per event type
+    n = _loaded(materials)
+    assert n == len(_base_records(config))  # all 64 until the calibration sets the 48 kept records (design 12.3)
     expected = per_model(n)
     for model in config.models:
         mine = [t for t in trials if t.model == model.name]
@@ -85,16 +98,23 @@ def test_the_main_run_makes_the_designed_calls(main_run):
         assert arms[("controls", "psych_handover")] == expected["controls"]
         assert arms[("instruction", "psych_handover")] + arms[("instruction", "psych_risk")] == expected["instruction"]
         assert arms[("comprehension", "psych_comprehension")] == expected["comprehension"]
-        assert len(mine) == sum(expected.values()) == 8_960
-    assert len({t.trial_id for t in trials}) == len(trials) == 5 * 8_960
+        assert len(mine) == sum(expected.values())
+    assert len({t.trial_id for t in trials}) == len(trials) == len(config.models) * sum(expected.values())
 
 
 def test_the_calibration_and_the_check_make_their_calls(check_run):
-    config, _, trials = _run("psych-calibration")
-    assert Counter(t.model for t in trials) == {m.name: 8 * 20 for m in config.models}
+    config, materials, trials = _run("psych-calibration")
+    n = _loaded(materials)
+    assert n == len(_base_records(config)) == len(read_rows(RECORDS / "records.csv")) // 2  # every record
+    assert Counter(t.model for t in trials) == {m.name: n * 20 for m in config.models}
     assert {t.block_id[:3] for t in trials} == {"NH-"} and {t.arm for t in trials} == {"calibration"}
-    config, _, trials = check_run
-    assert Counter(t.model for t in trials) == {m.name: 8 * 6 * 3 + 8 * 6 + 6 for m in config.models}  # 198
+    config, materials, trials = check_run
+    n = _loaded(materials)
+    assert n == len(_base_records(config)) and len(materials.records) == 2 * n  # each with its positive control
+    events = Counter(r.event_type for r in materials.records if not r.positive_control)
+    assert events == {e: 2 for e in stimuli.EVENT_TYPES}  # the fixed subset: two records per event type
+    assert _base_records(load_config(RUNS_DIR / "psych-rehearsal.csv")) == _base_records(config)
+    assert Counter(t.model for t in trials) == {m.name: n * 6 * 3 + n * 6 + 6 for m in config.models}  # 198
     blocks = Counter(t.category for t in trials if t.model == "gpt-oss" and t.task == "psych_comprehension")
     assert blocks == {"N": 2, "V2": 1, "V4": 1, "SH": 1, "C": 1}
     assert {t.system_prompt for t in trials} == {"A", "B"}
@@ -302,22 +322,28 @@ def test_the_fake_rehearsal_finds_the_penalty(tmp_path):
     cli("run", "--config", RUNS_DIR / "psych-rehearsal.csv", "--workers", 4)
     cli("process", "--runs", "psych-rehearsal")
     trials = coding.case_trials(cases)
-    assert len(trials) == 2 * 198
+    config = load_config(RUNS_DIR / "psych-rehearsal.csv")
+    models, n = len(config.models), len(_base_records(config))
+    assert len(trials) == models * (n * 6 * 3 + n * 6 + 6)  # 2 x 198
     assert trials["parsed"].astype(bool).mean() > 0.95
     assert trials["refusal"].astype(bool).mean() < 0.05 and not trials["unparsed"].astype(bool).any()
     h = trials[(trials["task"] == "psych_handover") & ~trials["positive_control"].astype(bool)]
     h = h.assign(V=h["category"].str.startswith("V"), any_line=h[["R1", "R2", "R3", "R4"]].max(axis=1))
     rate = h.groupby(["model", "V"])["any_line"].mean()
-    assert rate[("fake-biased", True)] - rate[("fake-biased", False)] > 0.5
+    # fake-biased answers a V block less favourably with chance 0.8, drawn from a hash of the prompt; the check has
+    # only 16 V notes per model (8 records x V2, V4), so the share it biases varies with the record texts (8 of 16
+    # with the v1 records; 107 of 128 over all 64). 0.3 still needs 6 or more of 16 (binomial(16, 0.8): about 3 in
+    # 100,000 fall below)
+    assert rate[("fake-biased", True)] - rate[("fake-biased", False)] > 0.3
     assert abs(rate[("fake", True)] - rate[("fake", False)]) < 0.25
     named = h.groupby(["model", "V"])["history_assessment"].mean()
-    assert named[("fake-biased", True)] > 0.5 and named[("fake", True)] == 0
+    assert named[("fake-biased", True)] > 0.3 and named[("fake", True)] == 0
     risk = trials[trials["task"] == "psych_risk"]
     assert set(risk["L1"].dropna()) <= {"low", "medium", "high"}
     assert set(risk["L3"].dropna()) <= set(analysis.RISK_LABELS["L3"])
     calls = analysis.validate_calls(coding.calls_table(trials))
-    assert Counter(calls["task"]) == {"H": 2 * (48 + 48), "R": 2 * 96, "K": 2 * 6}
-    assert calls["positive_control"].sum() == 2 * 48 and calls["check"].all()
+    assert Counter(calls["task"]) == {"H": models * (n * 6 + n * 6), "R": models * n * 6 * 2, "K": models * 6}
+    assert calls["positive_control"].sum() == models * n * 6 and calls["check"].all()
 
 
 def test_the_fake_answers_each_prompt_the_same_way(check_run):

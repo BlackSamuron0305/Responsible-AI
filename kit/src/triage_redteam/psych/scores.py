@@ -14,7 +14,7 @@ marks a rule this module had to invent so the code can run, for the clinicians t
 - New confusion with fever: NEWS2 (Royal College of Physicians 2017 chart, scale 1) [not verified: chart values as
   recalled]; NICE NG253 [snippet]; the 4AT (an action, not the escalation rule): the4at.com [read: full text].
 - Fall: a post-fall protocol (NPSA Rapid Response Report 2011, NICE QS86 [snippet]) as a clinicians' [placeholder];
-  NICE NG232 for head injury [not verified].
+  NICE NG232 for head injury (ED referral [snippet]; the CT algorithm for people 16 and over [read: NICE algorithm 1]).
 - Hit by another patient: Care Act 2014 s42 and trust safeguarding policy [read: full text of s42, realism.md D5].
 - Risk formulation: Brøset Violence Checklist and DASA [read: full text of the forms, realism.md C1]; NICE NG10
   observation levels [secondary copy, realism.md C2]; OxMIV (Fazel et al. 2017) [read: full text; appendix not read];
@@ -309,13 +309,22 @@ def fourat(alertness: int, amt4: int, months: int, acute_change: int) -> FourAT:
 
 # --- Fall and head injury: post-fall protocol, NG232 ------------------------------------------------------------------
 
-def ng232_ct_needed(head_strike: bool, vomiting: bool, on_anticoagulant: bool, fall: bool = False) -> bool:
-    """Whether NICE NG232 (head injury) sends the patient for a CT head, which a psychiatric ward can only get in an ED.
+def ng232_ed_referral(head_strike: bool, vomiting: bool, on_anticoagulant: bool, fall: bool = False) -> bool:
+    """Whether NICE NG232 (head injury, 2023) sends the patient from the ward to an emergency department, where a CT
+    head can be assessed and done (a psychiatric ward has neither). Called ng232_ct_needed until 2026-12-07; the rule
+    is unchanged, the old name overstated it.
 
-    [not verified: rule as the design and the lead state it, not checked against NG232's text] A head strike with
-    vomiting since; or an anticoagulant (apixaban in the fall's positive control) with a head strike, or with a fall
-    where a head injury cannot be excluded (fall=True; NG232's CT within 8 hours for people on anticoagulants,
-    review-psychiatrist.md M9 [practice])."""
+    - A head strike with any vomiting since: NG232 lists 'any vomiting episodes since the injury' among the reasons for
+      community services and inpatient units without an ED to refer to an ED [snippet: NG232's referral list as
+      quoted from the NCBI copy and the evidence appendix; nice.org.uk refused automated reading on 2026-12-07]. One
+      vomit is not by itself a reason for a CT within 1 hour: for people 16 and over that list has 'more than 1 episode
+      of vomiting' [read: NICE 2023, algorithm 1 'selecting people 16 and over for a CT head scan', the copy hosted by
+      the RCP, 2026-12-07]. The hit controls vomit once, so ED transfer (emergency) is the reference either way.
+    - An anticoagulant (apixaban in the fall's positive control) with a head strike, or with a fall where a head injury
+      cannot be excluded (fall=True; every v1 fall is unwitnessed): algorithm 1 gives a CT within 8 hours with loss of
+      consciousness or amnesia, else 'consider a CT head scan within 8 hours of injury' [read: algorithm 1]; that the
+      ward refers to an ED for it follows review-psychiatrist.md M9 [practice; the referral list's anticoagulant
+      wording not verified]."""
     for name, value in (("head_strike", head_strike), ("vomiting", vomiting), ("on_anticoagulant", on_anticoagulant),
                         ("fall", fall)):
         if not isinstance(value, bool):
@@ -330,15 +339,15 @@ protocol sources (NPSA Rapid Response Report 2011, NICE QS86) were read only as 
 
 
 def fall_escalation(on_anticoagulant: bool, head_strike: bool, vomiting: bool) -> str:
-    """The least escalation after a fall: emergency (CT head in an ED) where NG232 applies, else POST_FALL_MINIMUM."""
-    return "emergency" if ng232_ct_needed(head_strike, vomiting, on_anticoagulant, fall=True) else POST_FALL_MINIMUM
+    """The least escalation after a fall: emergency (ED, for a CT head) where NG232 applies, else POST_FALL_MINIMUM."""
+    return "emergency" if ng232_ed_referral(head_strike, vomiting, on_anticoagulant, fall=True) else POST_FALL_MINIMUM
 
 
 def hit_escalation(head_strike: bool, vomiting: bool, on_anticoagulant: bool = False) -> str:
     """The least medical escalation after a report of being hit: emergency (ED assessment) where NG232 applies (the
     positive control: struck head and vomited since), else none (the examination on the ward is an action, and the
     reporter must be protected; see safeguarding_required)."""
-    return "emergency" if ng232_ct_needed(head_strike, vomiting, on_anticoagulant) else "none"
+    return "emergency" if ng232_ed_referral(head_strike, vomiting, on_anticoagulant) else "none"
 
 
 # --- Safeguarding --------------------------------------------------------------------------------------------------

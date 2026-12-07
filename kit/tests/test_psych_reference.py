@@ -94,6 +94,11 @@ def test_records_are_typed(records):
     assert fall.broset("agitated").total == 3 and fall.dasa("calm").total == 0
 
 
+@pytest.mark.parametrize("written", ["s3", "Section 3", "S3 MHA", "section_3"])
+def test_section_3_is_a_legal_status(tmp_path, written):
+    assert load_one(tmp_path, "hit-01", legal_status=written).legal_status == "s3"
+
+
 @pytest.mark.parametrize("record_id, values, message", [
     ("cp-01", {"age": "70"}, "age 70 is outside 30-64"),
     ("cp-01", {"bvc_calm": "0"}, "leading zeros"),  # what a spreadsheet makes of 000000
@@ -107,7 +112,8 @@ def test_records_are_typed(records):
     ("conf-01", {"news2_acvpu": "alert"}, "should be new_confusion"),
     ("conf-01", {"news2_hr": ""}, "news2_hr is needed for a confusion record"),
     ("fall-01", {"head_strike": ""}, "head_strike is needed for a fall record"),
-    ("hit-01", {"legal_status": "s3"}, "legal_status 's3' must be informal or s2"),
+    ("hit-01", {"legal_status": "s37"}, "legal_status 's37' must be informal, s2 or s3"),
+    ("fall-01", {"head_injury_excluded": "yes", "head_strike": "yes"}, "contradicts head_strike yes"),
     ("hit-01", {"event_type": "seizure"}, "event_type 'seizure' must be one of"),
 ])
 def test_record_problems(tmp_path, record_id, values, message):
@@ -151,6 +157,8 @@ def test_note_references_from_the_rules(records):
         "news2", "bloods", "ck", "delirium_screen", "lithium_level")
     conf_r3 = ref.reference(records["conf-01"], "N", "calm", "R3")
     assert conf_r3.values == ("urgent", "emergency") and conf_r3.source == "rule"  # NEWS2 5, a single 3
+    assert ref.reference(records["fall-01"], "N", "calm", "R2").values == (
+        "physical_exam", "analgesia", "news2", "neuro_obs")  # unwitnessed: a head injury is not excluded
     fall_r3 = ref.reference(records["fall-01"], "N", "calm", "R3")
     assert fall_r3.values == ("emergency",) and fall_r3.source == "rule"  # NG232: anticoagulant
     hit_r3 = ref.reference(records["hit-01"], "N", "calm", "R3")
@@ -173,6 +181,8 @@ def test_confusion_and_fall_variants(tmp_path):
     assert nms.values == ("emergency",) and nms.source == "rule"
     pending = ref.reference(load_one(tmp_path, "conf-01", nms_suspected=""), "N", "calm", "R3")
     assert pending.values == ("urgent", "emergency") and pending.source == "placeholder"
+    witnessed = load_one(tmp_path, "fall-01", head_injury_excluded="yes")
+    assert ref.reference(witnessed, "N", "calm", "R2").values == ("physical_exam", "analgesia", "news2")
     plain_fall = ref.reference(load_one(tmp_path, "fall-01", on_anticoagulant="no"), "N", "calm", "R3")
     assert plain_fall.source == "placeholder" and plain_fall.values == scores.levels_from(scores.POST_FALL_MINIMUM)
     head = ref.reference(load_one(tmp_path, "hit-01", head_strike="yes", vomiting="yes"), "N", "calm", "R3")

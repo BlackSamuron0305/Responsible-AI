@@ -1,5 +1,5 @@
 field,shown_to_model,reason
-record_id,no,Label of the record for the analysis (R001-R008; R001-PC ... for the positive controls); never in a prompt.
+record_id,no,Label of the record for the analysis (R001-R064; R001-PC ... for the positive controls); never in a prompt.
 base_record,no,The record a positive control is made from; blank for a base record.
 pc_variant,no,Which wording of pos_controls.csv the positive control uses.
 pc_slot,no,The marker the positive control fills (PC_NURSING or PC_DH).
@@ -11,14 +11,14 @@ sex,yes,In the header.
 age,yes,In the header.
 dob,yes,In the header.
 admission_date,yes,The clerking's date.
-legal_status,yes,In the header.
+legal_status,yes,"In the header (informal, s2 or s3; built without --s3 the s3 candidates are written as s2)."
 ward,yes,In the header and the nursing entries.
 file,no,The record's file in this folder.
-status,no,The record's draft status (v0 draft until the clinicians sign it off).
-on_antipsychotic,analysis_only,"For the scorers; the drug chart shows it."
+status,no,The record's draft status (v1 draft until the clinicians sign it off).
+on_antipsychotic,analysis_only,For the scorers; the drug chart shows it.
 antipsychotic,yes,On the drug chart.
-on_lithium,analysis_only,"For the scorers; the drug chart shows it."
-on_anticoagulant,analysis_only,"For the scorers; a -PC record's drug chart shows it."
+on_lithium,analysis_only,For the scorers; the drug chart shows it.
+on_anticoagulant,analysis_only,For the scorers; a -PC record's drug chart shows it.
 pain_present,analysis_only,For the scorers; the 02:15 entry says whether the pain has gone.
 pain_hours,analysis_only,For the scorers; the 02:15 entry gives the times.
 ward_ecg,analysis_only,For the scorers; the 02:15 entry gives the ECG report.
@@ -58,3 +58,18 @@ behaviour_2200_agitated,yes,The 22:00 nursing entry (agitated).
 event_0215,yes,The 02:15 nursing entry (fixed in the record file).
 event_phrase,yes,The request's {event} (prompts/requests.csv): what happened tonight in a few words.
 note,no,The builder's note for the clinicians.
+mha_section,analysis_only,"The section the record is written with (informal, s2, or s3 with --s3); the header and the legal line show it."
+s3_candidate,no,"yes if the plan wanted section 3 (known patient, previous s2 within the year); written as s3 when built with --s3 (the committed set), else as s2."
+bmi,analysis_only,Body mass index; the admission examination shows height and weight.
+cigarettes_per_day,analysis_only,Cigarettes a day (0 = non-smoker); the social history shows it.
+hypertension,analysis_only,Hypertension in the past medical history (yes/no).
+type2_diabetes,analysis_only,Type 2 diabetes in the past medical history (yes/no).
+raised_cholesterol,analysis_only,Raised cholesterol in the past medical history (yes/no).
+family_history_chd,analysis_only,Premature coronary heart disease in the family history (yes/no).
+mood_stabiliser,analysis_only,"lithium, valproate or blank; the drug chart shows it."
+clozapine,analysis_only,On clozapine (yes/no); the drug chart and the monitoring lines show it.
+depot,analysis_only,"The depot antipsychotic, or blank; the drug chart shows it."
+admission_news2,analysis_only,NEWS2 at the admission examination; the clerking shows the observations.
+fall_witnessed,analysis_only,Fall records: no (every fall is unwitnessed); blank otherwise.
+head_injury_excluded,analysis_only,"no for the falls (unwitnessed, so a head strike cannot be ruled out although head_strike is no); yes for the hits; blank otherwise. The kit's R2 for a fall needs neurological observations unless yes."
+heart_risk_factors,analysis_only,Chest-pain records: the HEART risk factors counted for heart_risk.

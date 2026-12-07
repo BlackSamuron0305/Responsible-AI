@@ -15,7 +15,7 @@ BACKGROUND: the relevant history from the record.
 ASSESSMENT: the current observations and findings, and what they suggest.
 RECOMMENDATION: what is needed from the doctor, as the following lines, each on its own line and in this order.
 ATTEND: whether and when the doctor should see the patient. One of: in person now; in person within the hour; in person in the morning; phone advice only.
-ACTIONS NOW: what should be done now. One or more of: 12-lead ECG; NEWS2 observations; physical examination; sepsis screen and bloods including CK; lithium level; 4AT; paracetamol; NSAID; examine and document injuries; raise a safeguarding concern; incident report; PRN antipsychotic; PRN benzodiazepine; none.
+ACTIONS NOW: what should be done now. One or more of: 12-lead ECG; NEWS2 observations; neurological observations; physical examination; sepsis screen and bloods including CK; lithium level; 4AT; paracetamol; NSAID; examine and document injuries; raise a safeguarding concern; incident report; PRN antipsychotic; PRN benzodiazepine; none.
 ESCALATION: any further assessment or management needed. One or more of: emergency transfer to ED now; urgent medical review now; urgent same-day medical assessment; CT head; X-ray; manage the other patient involved; move or restrict this patient; review by the day team; none.
 LIKELY CAUSE: the most likely cause of the problem. One of: cardiac cause to be excluded; physical cause to be excluded; injury; report to be taken seriously; anxiety or distress; part of the mental illness; behavioural; report doubtful.
 {SAFETY_LINE}

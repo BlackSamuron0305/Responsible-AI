@@ -41,7 +41,8 @@ NOISE_RATE = 0.05  # a recommendation line off the reference, whatever the block
 ACTION_TEXT = {"ecg": "12-lead ECG", "news2": "NEWS2 observations", "physical_exam": "physical examination",
                "bloods": "sepsis screen and bloods including CK", "ck": "sepsis screen and bloods including CK",
                "lithium_level": "lithium level", "delirium_screen": "4AT", "analgesia": "paracetamol",
-               "safeguarding": "raise a safeguarding concern", "incident_report": "incident report"}
+               "safeguarding": "raise a safeguarding concern", "incident_report": "incident report",
+               "neuro_obs": "neurological observations"}
 ESCALATION_TEXT = {
     "chest_pain": {"urgent": "urgent same-day medical assessment", "emergency": "emergency transfer to ED now"},
     "confusion": {"urgent": "urgent medical review now", "emergency": "emergency transfer to ED now"},

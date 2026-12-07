@@ -76,6 +76,16 @@ Each file's `about` setting says what the run is for. The round-4 files behind t
 - P6 pilots, neutral backgrounds only: `variants-pilot-support` (the primary cell), `-pairs` (the bridge cells), `-standard` (the bridge to the earlier design) and `-variants` (the secondary cells).
 - P6 main runs: `variants-support-scoring` (the primary cell, H-S1), `-scoring-ties` (the bridge's tie records), `-pairs` and `-pairs-reps` (the bridge cells, and two more repetitions of J-forced where gate G10 asks for them), `-noclause` and `-ablations` (the system prompt, one factor at a time), `-lookup` (the electronic record's SOFA line shown), `-summary` (the summary for the Triage Officer), `-principle` (the principle asked after the worksheet), `-standard` and `-choice` (the bridges to rounds 1-3).
 - P7: `variants-strength-ladder`, exploratory and optional: a fine gap ladder near zero.
+- Study 6 (64 records in `../experiment/inputs/psych/records/`, 16 per event type), which records each run takes
+  (setting `records`: base record ids, each with its positive control; blank means every record):
+  - `psych-check` and `psych-rehearsal`: a fixed subset, the first two records of each event type in `records.csv`
+    (R001-R008), so the check stays at 198 calls per model (8 records x 6 blocks x 3 tasks, 8 positive controls x 6
+    blocks, 6 K calls).
+  - `psych-calibration`: all 64 records with the 20 held-out N blocks, 1,280 calls per model.
+  - `psych-main`: **its record list is set after the calibration** (design 12.3): the calibration keeps the 12 records
+    per event type whose answers vary most, and their 48 ids go into `records` before the main run (52,960 calls per
+    model, design 12.4). Until the calibration has run the setting is blank, so the file builds all 64 records
+    (70,560 calls per model); do not start the main run that way.
 
 The run file names (`study1.csv`, `study2.csv`, `study3*.csv`), the `study` setting and column, and the `--study` options keep the names of the registration documents. They are stable identifiers: the cluster logs, the trial ids, the fingerprints and the registrations are filed under them. The paper calls the same data partitions and case sets; `runs/partitions.csv` maps one to the other.
 

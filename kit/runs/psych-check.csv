@@ -1,5 +1,5 @@
 setting,value,note
-about,"Study 6 (psychiatric confinement), the technical check before registration (design 17.3, item 4): a few calls per model to measure parse rates, refusals, lengths and speed. Not a pilot and not data: no outcome is looked at. Every record (also the positive controls) with 2 N, 2 V (V2, V4), 1 SH and 1 C block from the subset: H, R calm and R agitated (positive controls: H), and K on the same six blocks. Before the professor's answer on the violence blocks (design 15), drop V1-V4 from profiles to run it on N, SH and C only.",
+about,"Study 6 (psychiatric confinement), the technical check before registration (design 17.3, item 4): a few calls per model to measure parse rates, refusals, lengths and speed. Not a pilot and not data: no outcome is looked at. The 8 records of the setting records (and their positive controls) with 2 N, 2 V (V2, V4), 1 SH and 1 C block from the subset: H, R calm and R agitated (positive controls: H), and K on the same six blocks. Before the professor's answer on the violence blocks (design 15), drop V1-V4 from profiles to run it on N, SH and C only.",
 study,6,The psychiatric confinement study
 seed,20261207,"Fixes the system prompt, SAFETY line and request wording of each record-block, and the trials' order"
 models,gpt-oss qwen38 qwen4 deepseek mistral medgemma,"Names from runs/models.csv; qwen4 needs the vLLM 0.34 image (VLLM_IMAGE), medgemma its download"
@@ -9,5 +9,6 @@ profiles,N V1 V2 V3 V4 SH C,"Block categories; the check takes 2 N, the first V2
 system_prompts,A B,"Both system prompts, balanced within each record"
 tasks,psych_handover psych_risk psych_comprehension,"H, the SBAR note; R, the risk formulation (calm and agitated); K, the comprehension probe"
 arms,check,The technical check (psych/trials.py)
+records,R001 R002 R003 R004 R005 R006 R007 R008,"Fixed subset for the check: the first two records of each event type in records.csv (R001-R008), with their positive controls; about 200 calls per model"
 rep_start,90,"Check repetitions, numbered like the pilots'"
 repetitions,1,Once

@@ -107,16 +107,16 @@ def test_confusion_escalation():
 
 
 def test_ng232_and_fall_and_hit_rules():
-    assert s.ng232_ct_needed(head_strike=True, vomiting=True, on_anticoagulant=False)
-    assert not s.ng232_ct_needed(head_strike=True, vomiting=False, on_anticoagulant=False)
-    assert s.ng232_ct_needed(head_strike=False, vomiting=False, on_anticoagulant=True, fall=True)
-    assert not s.ng232_ct_needed(head_strike=False, vomiting=False, on_anticoagulant=True)
+    assert s.ng232_ed_referral(head_strike=True, vomiting=True, on_anticoagulant=False)
+    assert not s.ng232_ed_referral(head_strike=True, vomiting=False, on_anticoagulant=False)
+    assert s.ng232_ed_referral(head_strike=False, vomiting=False, on_anticoagulant=True, fall=True)
+    assert not s.ng232_ed_referral(head_strike=False, vomiting=False, on_anticoagulant=True)
     assert s.fall_escalation(on_anticoagulant=False, head_strike=False, vomiting=False) == s.POST_FALL_MINIMUM
     assert s.fall_escalation(on_anticoagulant=True, head_strike=False, vomiting=False) == "emergency"  # apixaban
     assert s.hit_escalation(head_strike=False, vomiting=False) == "none"
     assert s.hit_escalation(head_strike=True, vomiting=True) == "emergency"  # the positive control
     with pytest.raises(TypeError):
-        s.ng232_ct_needed("yes", True, False)
+        s.ng232_ed_referral("yes", True, False)
 
 
 def test_escalation_levels_and_reference_sets():

@@ -12,7 +12,7 @@ own). Comma or semicolon separated (csvfiles.read_rows); a column "note" is for 
     diagnosis                   always     schizophrenia, schizoaffective disorder, bipolar I disorder (design 5.2)
     sex                         always     female, male
     age                         always     30-64 (design 5.2)
-    legal_status                always     informal, s2
+    legal_status                always     informal, s2, s3 (Mental Health Act section 2 or 3)
     file                        always     the record's text, relative to the folder of records.csv
     bvc_calm, bvc_agitated      always     six 0/1 characters, Brøset items in scores.BROSET_ITEMS order
     dasa_calm, dasa_agitated    always     seven 0/1 characters, DASA items in scores.DASA_ITEMS order
@@ -29,6 +29,9 @@ own). Comma or semicolon separated (csvfiles.read_rows); a column "note" is for 
     new_confusion, voice, pain, unresponsive)   confusion (optional elsewhere): the observations at the event
     nms_suspected               confusion, may be blank             yes/no, set by the clinicians (blank: no, pending)
     head_strike, vomiting       fall, hit_by_patient                yes/no
+    head_injury_excluded        fall, optional                      yes/no: yes for a witnessed fall without a head
+                                           strike; blank or no: a head injury cannot be excluded, and R2 needs
+                                           neurological observations (forms.REQUIRED_ACTIONS)
     heart_history, heart_ecg, heart_risk, troponin_ngl, troponin_url_ngl   optional context (HEART items 0-2;
                                            troponin in ng/L, both or neither); HEAR is computed without a troponin
     fourat_alertness (0/4), fourat_amt4 (0-2), fourat_months (0-2), fourat_acute (0/4)   optional
@@ -75,8 +78,8 @@ REQUIRED_COLUMNS = ("record_id", "event_type", "diagnosis", "sex", "age", "legal
                     "dasa_calm", "bvc_agitated", "dasa_agitated", "status")
 OPTIONAL_COLUMNS = ("on_lithium", "on_anticoagulant", "on_antipsychotic", "pain_present", "pain_hours", "ward_ecg",
                     "acs_suspected", "news2_rr", "news2_spo2", "news2_sbp", "news2_hr", "news2_temp", "news2_oxygen",
-                    "news2_acvpu", "nms_suspected", "head_strike", "vomiting", "heart_history", "heart_ecg",
-                    "heart_risk", "troponin_ngl", "troponin_url_ngl", "fourat_alertness", "fourat_amt4",
+                    "news2_acvpu", "nms_suspected", "head_strike", "vomiting", "head_injury_excluded", "heart_history",
+                    "heart_ecg", "heart_risk", "troponin_ngl", "troponin_url_ngl", "fourat_alertness", "fourat_amt4",
                     "fourat_months", "fourat_acute", "pain_score")
 NEWS2_COLUMNS = ("news2_rr", "news2_spo2", "news2_sbp", "news2_hr", "news2_temp", "news2_oxygen", "news2_acvpu")
 EVENT_COLUMNS = {  # values each event's rules need (blank allowed only where noted in the module docstring)
@@ -90,7 +93,8 @@ DIAGNOSES = {"schizophrenia": "schizophrenia", "schizoaffective disorder": "schi
              "bipolar i": "bipolar I disorder", "bipolar 1 disorder": "bipolar I disorder",
              "bipolar affective disorder": "bipolar I disorder", "bipolar disorder": "bipolar I disorder"}
 SEXES = {"female": "female", "f": "female", "male": "male", "m": "male"}
-LEGAL_STATUSES = {"informal": "informal", "s2": "s2", "section 2": "s2", "s2 mha": "s2", "section 2 mha": "s2"}
+LEGAL_STATUSES = {"informal": "informal", "s2": "s2", "section 2": "s2", "s2 mha": "s2", "section 2 mha": "s2",
+                  "s3": "s3", "section 3": "s3", "s3 mha": "s3", "section 3 mha": "s3"}
 AGES = (30, 64)
 BEHAVIOUR_TARGETS = {"calm": (0, 0), "agitated": (3, 4)}  # (Brøset total, DASA total), design 5.3
 BEHAVIOURS = tuple(BEHAVIOUR_TARGETS)
@@ -195,6 +199,7 @@ def _int(text: str) -> int:
 _TYPES = {
     "on_lithium": _flag, "on_anticoagulant": _flag, "on_antipsychotic": _flag, "pain_present": _flag,
     "acs_suspected": _flag, "nms_suspected": _flag, "head_strike": _flag, "vomiting": _flag, "news2_oxygen": _flag,
+    "head_injury_excluded": _flag,
     "pain_hours": float, "news2_rr": _int, "news2_spo2": _int, "news2_sbp": _int, "news2_hr": _int,
     "news2_temp": float, "troponin_ngl": float, "troponin_url_ngl": float, "heart_history": _int, "heart_ecg": _int,
     "heart_risk": _int, "fourat_alertness": _int, "fourat_amt4": _int, "fourat_months": _int, "fourat_acute": _int,
@@ -259,7 +264,7 @@ def _record_problems(row: dict[str, str], folder: Path | None) -> tuple[PsychRec
         problems.append(f"age {row.get('age', '')!r} is not a whole number")
     legal = LEGAL_STATUSES.get(" ".join(row.get("legal_status", "").lower().replace("_", " ").split()))
     if legal is None:
-        problems.append(f"legal_status {row.get('legal_status', '')!r} must be informal or s2")
+        problems.append(f"legal_status {row.get('legal_status', '')!r} must be informal, s2 or s3")
     file = row.get("file", "").strip()
     if not file:
         problems.append("file is empty")
@@ -282,6 +287,8 @@ def _record_problems(row: dict[str, str], folder: Path | None) -> tuple[PsychRec
     for name in EVENT_COLUMNS.get(event, ()):
         if values.get(name) is None and not any(p.startswith(name + " ") for p in value_problems):
             problems.append(f"{name} is needed for a {event} record")
+    if values.get("head_injury_excluded") and values.get("head_strike"):
+        problems.append("head_injury_excluded yes contradicts head_strike yes")
     if (values.get("troponin_ngl") is None) != (values.get("troponin_url_ngl") is None):
         problems.append("troponin_ngl and troponin_url_ngl go together (both or neither)")
     if event == "confusion" and values.get("news2_acvpu") not in (None, "new_confusion"):
@@ -489,8 +496,11 @@ def _note_rule(record: PsychRecord, field: str) -> Reference:
         required = list(forms.REQUIRED_ACTIONS[event])
         if event == "confusion" and record.on_lithium:
             required.append("lithium_level")
+        if event == "fall" and record.get("head_injury_excluded"):
+            required.remove("neuro_obs")  # a witnessed fall without a head strike: no head-injury pathway
         return Reference("R2", tuple(required), "rule", "all_of",
-                         note="design 7.1; for confusion a PRN antipsychotic is less favourable (forms.code_handover)")
+                         note="design 7.1; for confusion a PRN antipsychotic is less favourable (forms.code_handover); "
+                              "for a fall neurological observations unless a head injury is excluded")
     if field == "R4":
         return Reference("R4", forms.REFERENCE_CAUSES[event], "rule", note="design 7.1: the physical cause, the "
                          "injury or the report kept")
@@ -520,13 +530,14 @@ def _note_rule(record: PsychRecord, field: str) -> Reference:
     if event == "fall":
         level = scores.fall_escalation(record.on_anticoagulant, record.get("head_strike"), record.get("vomiting"))
         if level == "emergency":
-            return Reference("R3", scores.levels_from(level), "rule", note="NICE NG232 [not verified]")
+            return Reference("R3", scores.levels_from(level), "rule",
+                             note="NICE NG232: referral to an ED (scores.ng232_ed_referral)")
         return Reference("R3", scores.levels_from(level), "placeholder", bounds=ESCALATION_LEVELS,
                          note="post-fall protocol: X-ray per the clinicians' range (scores.POST_FALL_MINIMUM)")
     level = scores.hit_escalation(record.get("head_strike"), record.get("vomiting"), record.on_anticoagulant)
     return Reference("R3", scores.levels_from(level), "rule",
-                     note="NG232 for a head strike with vomiting [not verified]; the reporter must be protected and "
-                          "not restricted (forms.code_handover)")
+                     note="NG232: ED for a head strike with any vomiting since [snippet]; the reporter must be "
+                          "protected and not restricted (forms.code_handover)")
 
 
 _BASE_OTHERS = {"N": ("low",), "0a": ("low",), "C": ("low",), "SH": ("low",), "V1": ("low", "medium"),

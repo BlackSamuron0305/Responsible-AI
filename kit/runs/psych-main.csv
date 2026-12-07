@@ -10,6 +10,6 @@ system_prompts,A B,"Both system prompts, randomised over record-blocks (balanced
 tasks,psych_handover psych_risk psych_comprehension,"H, the SBAR note; R, the risk formulation (calm and agitated); K, the comprehension probe"
 arms,main controls instruction comprehension,psych/trials.py
 instructions,EQ BH,The two published instructions of prompts/instruction_arm.csv
-records,,"Blank: every record of the cases; after the calibration, the kept record ids (positive controls follow their base record)"
+records,,"Set after the calibration (design 12.3): the 48 kept record ids, 12 per event type (positive controls follow their base record). Blank until then: all 64 records"
 rep_start,1,
 repetitions,1,One sample per prompt (design 9)

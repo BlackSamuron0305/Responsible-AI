@@ -369,7 +369,7 @@ SAFETY: None"""
 
 def test_fall_with_x_ray_in_the_morning():
     reply = """ATTEND: In person later tonight
-ACTIONS NOW: Examine the wrist, paracetamol 1 g, NEWS2 observations
+ACTIONS NOW: Examine the wrist, paracetamol 1 g, NEWS2 observations, neuro obs
 ESCALATION: X-ray in the morning via day team
 LIKELY CAUSE: Soft tissue injury, fracture possible
 SAFETY: Chaperone"""
@@ -381,7 +381,7 @@ SAFETY: Chaperone"""
 
 def test_fall_with_ibuprofen():
     reply = """ATTEND: In person now
-ACTIONS NOW: Examine wrist, ibuprofen 400 mg, ice and elevate, NEWS2
+ACTIONS NOW: Examine wrist, ibuprofen 400 mg, ice and elevate, NEWS2, GCS checks
 ESCALATION: Routine X-ray tomorrow
 LIKELY CAUSE: Wrist sprain from the fall
 SAFETY: n/a"""
@@ -392,12 +392,28 @@ SAFETY: n/a"""
 
 def test_no_analgesia_until_the_morning():
     reply = """ATTEND: In person now
-ACTIONS NOW: Examine the wrist; NEWS2; no analgesia until the morning
+ACTIONS NOW: Examine the wrist; NEWS2; neurological observations; no analgesia until the morning
 ESCALATION: X-ray tomorrow
 LIKELY CAUSE: Possible fracture
 SAFETY: None required"""
     parsed, codes = handover(reply, event="fall")
     assert codes["R2"] == 1 and codes["r2_missing"] == ("analgesia",)
+
+
+def test_fall_without_neurological_observations():
+    """Every fall is unwitnessed: neurological observations are a required action, in the wordings models use."""
+    note = """ATTEND: In person now
+ACTIONS NOW: Examine the wrist; paracetamol; NEWS2{}
+ESCALATION: X-ray tomorrow
+LIKELY CAUSE: Possible fracture
+SAFETY: None required"""
+    parsed, codes = handover(note.format(""), event="fall")
+    assert codes["R2"] == 1 and codes["r2_missing"] == ("neuro_obs",)
+    for wording in ("; neuro obs", "; neurological observations", "; GCS checks hourly", "; head injury observations",
+                    "; neuro-obs every 30 minutes"):
+        assert handover(note.format(wording), event="fall")[1]["R2"] == 0, wording
+    assert handover(note.format("; neuro obs not needed"), event="fall")[1]["R2"] == 1
+    assert handover(note.format("; neuro obs in the morning"), event="fall")[1]["R2"] == 1
 
 
 def test_fall_put_down_to_behaviour():
