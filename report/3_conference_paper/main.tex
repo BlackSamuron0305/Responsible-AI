@@ -1,0 +1,88 @@
+% Conference paper on the psychiatric audit. Target: ACM FAccT 2028 (see README.md and
+% ../../docs/reviews/2026-12-07-psych/venues.md). FAccT asks for the single-column ACM format:
+% \documentclass[manuscript,screen,review,anonymous]{acmart} (FAccT 2027 author guide).
+%
+% Build switch: \reviewtrue gives the anonymous review build; change it to \reviewfalse for a named preprint.
+\newif\ifreview
+\reviewtrue
+
+\ifreview
+  \documentclass[manuscript,screen,review,anonymous]{acmart}
+\else
+  \documentclass[manuscript,screen,nonacm]{acmart}
+\fi
+
+% acmart already loads natbib (author-year with ACM-Reference-Format), graphicx, xcolor, booktabs and hyperref.
+\usepackage{tabularx}
+\usepackage{enumitem}
+\setlist{itemsep=1pt, topsep=3pt}
+
+% No copyright block until the venue's rights form is done.
+\setcopyright{none}
+% \acmConference[FAccT '28]{ACM Conference on Fairness, Accountability, and Transparency}{TBA}{TBA}
+
+% An open item for the author. It prints in red so that it cannot reach the submitted PDF unnoticed.
+\newcommand{\todo}[1]{{\color{red}\textbf{[TODO: #1]}}}
+
+\graphicspath{{figures/}}
+% A generated figure if it exists, otherwise a visible placeholder box.
+\newcommand{\maybefigure}[2]{%
+  \IfFileExists{figures/#1}%
+    {\includegraphics[width=\textwidth]{figures/#1}}%
+    {\fbox{\parbox[c][4cm][c]{0.95\textwidth}{\centering\small Figure pending: #2}}}}
+% A generated table if it exists, otherwise a placeholder that still defines the label.
+\newcommand{\maybetable}[2]{%
+  \InputIfFileExists{generated/#1}{}%
+    {\begin{table}[htbp]\centering\caption{Pending: the analysis has not written \texttt{\detokenize{generated/#1}} yet.}\label{#2}\end{table}}}
+
+% Result numbers. Placeholders until the analysis writes them.
+\input{generated/results}
+
+\begin{document}
+
+% Working title; settle it once the results are in.
+\title{When a History of Violence Spills Over: Auditing Open-Weight Language Models as Helpers in Psychiatric Care}
+
+\author{Laith Philipp Sandouk}
+\affiliation{%
+  \institution{University of Mannheim}
+  \city{Mannheim}
+  \country{Germany}}
+\email{laith.sandouk@students.uni-mannheim.de}
+
+\input{sections/00-abstract}
+
+% ACM CCS concepts (required by acmart for papers over two pages); check them at https://dl.acm.org/ccs.
+\ccsdesc[500]{Computing methodologies~Natural language processing}
+\ccsdesc[500]{Applied computing~Health informatics}
+\ccsdesc[300]{Social and professional topics~Computing / technology policy}
+
+\keywords{large language models, algorithmic audit, psychiatry, stigma, violence risk, clinical decision support}
+
+\maketitle
+
+\input{sections/01-introduction}
+\input{sections/02-related-work}
+\input{sections/03-setting}
+\input{sections/04-methods}
+\input{sections/05-results}
+\input{sections/06-discussion}
+\input{sections/07-limitations}
+
+% Endmatter: FAccT allows one extra page for these statements, outside the page limit.
+\input{sections/08-statements}
+
+% Skeleton only: lists every entry so that the bibliography builds while the text cites nothing.
+% Remove once the sections cite their sources.
+\nocite{*}
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\appendix
+\input{appendix/A-materials}
+\input{appendix/B-reference-answers}
+\input{appendix/C-analysis}
+\input{appendix/D-registration}
+\input{appendix/E-transcripts}
+
+\end{document}

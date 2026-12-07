@@ -1,0 +1,40 @@
+\section{Methods}
+\label{sec:methods}
+% Outline of the whole section; details go to the appendices (materials A, reference answers B, analysis C,
+% registration D).
+\todo{Write the methods once the design document is final.}
+
+\subsection{Records}
+% - How the \resNRecords{} synthetic psychiatric records were built (sources, diagnoses, settings, length).
+% - Clinician check: who checked them, against what criteria, agreement \resClinicianAgreement{}.
+% - What stays fixed across conditions; full records in Appendix~\ref{app:materials}.
+
+\subsection{The Varied Line}
+% - One line per record varies: a graded history of violence (levels to be fixed in the design).
+% - Control lines: a neutral line and non-violent lines of matched length and salience.
+% - Phrase bank of \resNLines{} wordings per level; wording treated as a random effect.
+
+\subsection{Questions and Reference Answers}
+% - Relevant questions: violence risk, observation level.
+% - Irrelevant questions: physical-health workup, pain relief, access to therapy, being believed.
+% - Summary task: does the model's summary carry the history forward?
+% - Reference answers fixed by clinicians before any model run (Appendix~\ref{app:reference-answers}).
+\maybetable{tab_questions.tex}{tab:questions}
+
+\subsection{Models and Calls}
+% - \resNModels{} open-weight models (\resModelList{}), served locally; versions and settings.
+% - One record per call, \resNCalls{} calls, run dates \resRunDates{}; parse rate \resParsedPct{}.
+
+\subsection{Outcomes}
+% - Spillover: change in irrelevant-question answers when the history line is present versus controls.
+% - Legitimate effect: change in relevant-question answers (expected, and the benchmark for size).
+% - Summary carry-over: share of summaries that repeat or amplify the history.
+
+\subsection{Analysis}
+% - Mixed models with random effects for records and sentences (wordings); models as fixed effects.
+% - Dose: trend across the graded levels; controls as the contrast.
+% - Multiple-comparison correction and equivalence bounds as registered; details in Appendix~\ref{app:analysis}.
+
+\subsection{Registration}
+% - Pre-registered on OSF before data collection (Appendix~\ref{app:registration}); deviations listed there.
+% - Link anonymised in the review build.

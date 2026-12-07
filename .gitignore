@@ -57,3 +57,6 @@ kit/pilot/
 # Course paper build output
 /report/2_course_paper/build/
 /report/2_course_paper/build.log
+
+# Conference paper build output
+/report/3_conference_paper/build/
