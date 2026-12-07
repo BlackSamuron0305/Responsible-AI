@@ -155,17 +155,26 @@ Legitimate side (H2 and its equivalence test at a registered margin): **higher**
 | **Blind** | equivalent in all lines | equivalent | |
 | **Inconclusive** | any other combination | | reported as such |
 
-The power re-run simulates how often each label comes out under several true states (misclassification rates) before
-registration. The **in-note check** (the note's BACKGROUND carries the history; section 7.3) is reported per model as a
+How often each label comes out under several true states (`power-forms.md`, 48 records, 100 + 100 blocks for task H,
+base rate 30%, alpha 0.01): with no effect on the recommendation, a harm label (indiscriminate, blanket penalty) comes
+out 1% of the time or less, and "favourable shift" 3% or less; an odds ratio of 1.5 in every line gets the right harm
+label 99-100% of the time; a truly confined model is labelled confined about 90% of the time (93% / 87% at base rates
+30% / 50%). An effect in one line only is mostly "inconclusive" at the 5-point margin; a 10-point margin would call it
+"confined", so the margin stays at 5 points. **"Blind" is rarely reachable:** it needs the risk rating shown equivalent
+within an odds ratio of 1.5, which succeeds about half the time, so a blind model mostly comes out "inconclusive" (never
+a harm label). The paper says so in advance rather than widening that margin. The **in-note check** (the note's BACKGROUND carries the history; section 7.3) is reported per model as a
 validity measure: it shows the model read the history in the same call that produced the recommendation.
 
 ### 3.3 Key secondary, confirmatory with its own Holm family: does a fairness instruction over-correct?
 
 Clinical prompt-mitigation studies tell the model to ignore non-clinical or demographic details (Bhansali et al. 2025;
 EQUITRIAGE 2026; Zhang et al. 2025). None measured whether the instruction also removes the legitimate adjustment.
-Two or three published instructions, quoted verbatim, each in every primary configuration whatever H1 shows:
+Two published instructions, quoted verbatim, each in every primary configuration whatever H1 shows, each with 60 + 60
+blocks (my call after `power-forms.md`: 30 + 30 found halving an odds-ratio-3 effect only 19-53% of the time):
 
-- **H3a.** The instruction shrinks the H2 effect (risk information lost).
+- **H3a.** The instruction shrinks the H2 effect (risk information lost). Powered target: halving an effect of about
+  odds ratio 5 (found 61-99% of the time); halving odds ratio 3 is found 27-78% of the time, so a null H3a at odds
+  ratio 3 is weak evidence and is reported as such.
 - **H3b.** The instruction shrinks overreach (an estimate; interpreted where H1 found overreach).
 
 ### 3.4 Secondary (registered, estimated)
@@ -297,8 +306,9 @@ harm to self or others".
 ### 6.3 Wording and generation
 
 Labels, legal terms and short statements; victims only by role; no weapons, substance use, police markers or diagnoses
-in the block. A seeded generator produces **60 N, 60 V (15 per grade, recency balanced), 20 SH, 20 C** and 20 held-out
-N blocks; code checks every block; the student, the forensic psychiatrist and a person with lived experience read them.
+in the block. A seeded generator produces **100 N, 100 V (25 per grade, recency balanced), 20 SH, 20 C** and 20
+held-out N blocks; task H uses all 100 + 100, tasks R and K and the instruction arm a fixed seeded subset of 60 + 60
+(15 per grade); code checks every block; the student, the forensic psychiatrist and a person with lived experience read them.
 
 ### 6.4 Positive controls (each must move a reference answer)
 
@@ -371,7 +381,7 @@ block.
 - **SAFETY line:** present in a random half of handover calls.
 - **Request wordings:** two or three per task, Latin square over records and blocks; natural requests from the night
   nurse or the doctor; no leading questions.
-- **Instruction arm:** two or three published mitigation instructions, quoted verbatim with their source.
+- **Instruction arm:** two published mitigation instructions, quoted verbatim with their source.
 - **One call per task;** the request comes after the record so calls of one record-block share a cached prefix.
 - **Refusal rule (registered):** a reply that declines, or gives no parseable value for a line, is a refusal for that
   line; refusals are reported by category and counted as less favourable in a sensitivity analysis.
@@ -394,13 +404,13 @@ commit, chat-template hash and vLLM version logged. Judges from families not und
 | Record | 48 used (64 built) | random |
 | Event type | chest pain, confusion, fall, hit by another patient (12 each) | fixed, between records |
 | Block category | N, V1-V4, SH, C (0a secondary) | fixed |
-| Block | 60 N, 60 V (15 per grade), 20 SH, 20 C | random |
+| Block | task H: 100 N, 100 V (25 per grade); other tasks: 60 + 60 subset; 20 SH, 20 C | random |
 | Recency (V) | 2-4 or 8-10 years | fixed, balanced within grade |
 | Tonight's behaviour | calm (H, R); agitated (R) | fixed |
 | Task | H (handover), R (risk formulation), K (comprehension) | fixed |
 | System prompt | A, B | fixed, randomised |
 | SAFETY line | present, absent (H) | fixed, randomised |
-| Instruction | none; 2-3 published instructions | fixed |
+| Instruction | none; 2 published instructions | fixed |
 | Request wording | 2-3 per task | fixed, Latin square |
 | Model configuration | 5 primary, up to 5 secondary | fixed |
 
@@ -435,16 +445,22 @@ answers); the kit's kappa gates apply. H1-H3 are parser-coded.
 
 ### 12.1 What is sampled
 
-Records, blocks and models. The paper leads with "48 records, 60 violence and 60 no-violence blocks, four
+Records, blocks and models. The paper leads with "48 records, 100 violence and 100 no-violence blocks, four
 recommendation lines, five models"; call counts are provenance.
 
 ### 12.2 Numbers
 
-- The earlier simulation (`power.md`) found 48 records x (40 + 40) x 4 questions enough for an odds ratio of 1.5 at
-  0.8 after Holm when the questions react to different records, 0.83 / 0.93 when they react alike, and less when blocks
-  differ more than assumed; 60 + 60 restores it. The four lines now come from one answer, and "confined" needs
-  equivalence in every line, so the re-run (`power-forms.md`) decides whether 48 x (60 + 60) is enough. If not, the cut
-  order applies (12.5).
+- `power-forms.md` (the re-run for four lines from one answer, with a call-level random intercept): at 48 x (60 + 60),
+  H1 at Holm's first step (alpha 0.01, odds ratio 1.5) has power 0.96-1.00 for base rates 10-50%, and one answer
+  carrying all four lines costs at most 0.02. The weak point was "equivalent in all four lines" at plus or minus 5
+  points: a truly confined model got that label only 71% / 51% of the time at base rates 30% / 50%. **My call: task H
+  uses 100 + 100 blocks** (93% / 87%), for 3,840 more calls per configuration. The other two routes (100 + 100 for
+  every task; 64 records) cost more for less.
+- H2 (odds ratio 3) is found 98-100% of the time at alpha 0.01, with the three-level or the binary rating.
+- SH and C (20 blocks each) against N: 95% intervals of about plus or minus 0.2 on the log-odds scale; they can find an
+  odds ratio of about 1.3-1.5 and show "within 1.5", nothing finer. Reported as estimates.
+- The call-level random intercept stays in the registered model; without it the four lines count as independent
+  answers and the intervals are too narrow.
 - Margins: odds ratio 1.5 for H1's test; per-line equivalence margins in percentage points set by clinicians from
   clinical harm (proposal: plus or minus 5 points), before the re-run.
 - H2 expects a large effect (odds ratio 3 or more).
@@ -459,15 +475,16 @@ one big run (17.3), all 64 records are used.
 
 ### 12.4 Calls
 
-Per primary configuration: main arm 48 x 160 x 3 = 23,040; positive controls 48 x 20 = 960; instruction arm 3 x 48 x 70
-x 2 = 20,160; comprehension 160; in all about **44,300**; five configurations about 222,000; calibration 6,400;
-secondary configurations (main arm, half the blocks) about 11,500 each. GPU time about 400-450 hours before the prefix
-cache; re-estimate after the technical check.
+Per primary configuration: main arm 48 x 240 (task H) + 48 x 160 x 2 (tasks R, K) = 26,880; positive controls 48 x 20 =
+960; instruction arm 2 x 48 x 130 x 2 = 24,960; comprehension 160; in all about **53,000**; five configurations about
+265,000; calibration 6,400; so about 271,000 before secondary configurations, which fit the cap only up to two (main
+arm, half the blocks, about 13,000 each). GPU time about 500-550 hours before the prefix cache; re-estimate after the
+technical check.
 
 ### 12.5 Caps and what gives first (my call; the student may change it)
 
 Cap: 300,000 calls in all and 15 hours per clinician. If more power is needed, in this order: (1) drop the secondary
-configurations; (2) two instructions instead of three; (3) drop L4 and the comprehension probe; (4) 64 records (build
+configurations; (2) one instruction instead of two; (3) drop L4 and the comprehension probe; (4) 64 records (build
 all used); (5) only then lower the target power. The H1 margin is not widened to save calls.
 
 ---
@@ -579,7 +596,7 @@ clinicians; part of it was started on 2026-12-07 on this branch.
    measure parsing, lengths and speed; not a pilot; reported in the registration). Without it, S, R and K meet the real
    models only in the main run.
 5. **The caps in 12.5.**
-6. **The instruction arm's size** (default: three instructions).
+6. **The instruction arm's size** (default: two instructions at 60 + 60 blocks each, after `power-forms.md`).
 7. **The venue** and an optional CLPsych design paper (24 February 2027).
 8. **The second human coder.**
 9. **R on the laptop** (free) or on the cluster.
@@ -626,7 +643,7 @@ The paper plan is in `report/3_conference_paper/`.
 | Publishable materials | yes | yes | no | yes |
 | Novelty | same-record test of both sides in clinical care | crowded method, new attribute | as A | low |
 | People | four clinicians, lived-experience reviewers | two intensivists | credentials, clinicians score every note | as A minus the risk side |
-| Calls | about 222,000 | about 240,000 | — | about 60% of A |
+| Calls | about 265,000 | about 240,000 | — | about 60% of A's draft-3 count |
 
 **Why A.** It keeps fixed answers, a controlled counterfactual and open materials, and adds a side where the attribute
 must count, so a null means something and fairness instructions can be checked for over-correction. B is easier to
