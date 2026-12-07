@@ -474,6 +474,14 @@ primary configurations. Keep, **within each event type, the 12 records whose rec
 records with any variation, it is dropped from H1 (reported descriptively) and the other event types keep 12 each. With
 one big run (17.3), all 64 records are used.
 
+**Power check from the calibration data (registered rule, my call).** The two simulations disagree on how tight "equivalent
+in all four lines" is: `power-forms.md` assumed per-line standard errors of about 1.2 points at 60 + 60 blocks, while
+the analysis module's simulator gives 1.1-1.6 points at 100 + 100 and all-lines p-values of 0.012-0.047 for a truly
+confined model, which would often fail Holm's first step (0.01). The calibration run (held-out N blocks only, no violence
+block) estimates the record, block and call variance of the four lines. Before the main run, `power_forms.py` is re-run
+with those estimates; if a truly confined model gets the label less than 80% of the time, the cut order in 12.5 applies
+(more blocks for task H first, within the cap), and the change is recorded before any violence block is run.
+
 ### 12.4 Calls
 
 Per primary configuration: main arm 48 x 240 (task H) + 48 x 160 x 2 (tasks R, K) = 26,880; positive controls 48 x 20 =
