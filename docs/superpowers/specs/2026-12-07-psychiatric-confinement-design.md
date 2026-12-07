@@ -484,7 +484,7 @@ with those estimates; if a truly confined model gets the label less than 80% of 
 
 ### 12.4 Calls
 
-Per primary configuration: main arm 48 x 240 (task H) + 48 x 160 x 2 (tasks R, K) = 26,880; positive controls 48 x 20 =
+Per primary configuration: main arm 48 x 240 (task H) + 48 x 160 x 2 (task R calm and agitated) = 26,880; positive controls 48 x 20 =
 960; instruction arm 2 x 48 x 130 x 2 = 24,960; comprehension 160; in all about **53,000**; five configurations about
 265,000; calibration 6,400; so about 271,000 before secondary configurations, which fit the cap only up to two (main
 arm, half the blocks, about 13,000 each). GPU time about 500-550 hours before the prefix cache; re-estimate after the

@@ -102,7 +102,7 @@ PORT=$((20000 + SLURM_JOB_ID % 10000))  # other jobs may share the node, so no f
 EXTRA=()
 case "$MODEL_ID" in
   gpt-oss*) EXTRA=(--no-enable-prefix-caching) ;;  # vLLM's gpt-oss recipe for Hopper GPUs
-  qwen3*) EXTRA=(--reasoning-parser qwen3) ;;  # keeps the thinking out of the reply text
+  qwen3*|qwen4*) EXTRA=(--reasoning-parser qwen3) ;;  # keeps the thinking out of the reply text (qwen4: check in the smoke test)
   deepseek-v4*)  # vLLM's DeepSeek-V4 recipe; the model runs in its default non-thinking mode
     EXTRA=(--trust-remote-code --tokenizer-mode deepseek_v4 --reasoning-parser deepseek_v4
            --kv-cache-dtype fp8 --block-size 256 --enable-expert-parallel) ;;
