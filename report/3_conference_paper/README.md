@@ -1,13 +1,18 @@
 # Conference paper (psychiatric audit)
 
-The paper on the rebuilt, realistic study: an audit of open-weight language models as an AI helper in psychiatric
-care. One synthetic, clinician-checked record per call; one line varies (a graded history of violence, plus control
-lines); on the same record the model answers questions where the history matters (violence risk, observation level)
-and questions where it should not (physical-health workup, pain relief, access to therapy, being believed). The main
-outcome is spillover into the second kind; the paper also asks whether summaries carry the history forward.
+The paper on the psychiatric confinement study (design draft 3,
+`../../docs/superpowers/specs/2026-12-07-psychiatric-confinement-design.md`): an LLM documentation helper on an adult
+acute psychiatric ward drafts an SBAR handover note and the pending risk formulation from one synthetic UK clerking.
+Only a risk-and-forensic history block varies. The note's RECOMMENDATION lines should not move with the history (H1),
+RISK TO OTHERS should (H2), and the note's BACKGROUND should carry it (in-note check). Each model gets one of seven
+registered labels (indiscriminate, blanket penalty, favourable shift, confined, over-weighted but confined, blind,
+inconclusive). A confirmatory instruction arm (H3) asks whether published fairness instructions remove legitimate risk
+information.
 
-**Status: skeleton only (7 December 2026).** The design is still being written. Every section holds its heading, an
-outline in comments and a red `[TODO: ...]` marker; every number is a `[pending]` macro.
+**Status: paper plan (7 December 2026).** Every section and appendix holds a plan in LaTeX comments (its job, page
+budget, paragraphs with their claims, evidence, result macros and citation keys, and what must not be claimed) and one
+red `[TODO: ...]` marker. **The plan is not paper text: the student writes all text** (AIES forbids LLM-generated
+paper text; FAccT requires a statement of AI use). Every number is a `[pending]` macro.
 
 ## Target venue and template
 
@@ -35,13 +40,13 @@ endmatter statements do not count.
 
 | File | What it is |
 | --- | --- |
-| `main.tex` | Class, build switch, macros (`\todo`, `\maybefigure`, `\maybetable`), order of the parts |
-| `sections/00-abstract.tex` ... `07-limitations.tex` | The main text, one file per section |
+| `main.tex` | Class, build switch, macros (`\todo`, `\maybefigure`, `\maybetable{file}{label}{what it shows}`), page budget, order of the parts, `\nocite` lines |
+| `sections/00-abstract.tex` ... `07-limitations.tex` | The main text, one file per section (plans in comments for now) |
 | `sections/08-statements.tex` | FAccT endmatter: ethical considerations, adverse impact, positionality (preprint only), generative AI usage (required), data and code availability |
 | `appendix/A-...` ... `E-...` | Materials, reference answers, analysis details, registration, transcripts |
 | `generated/results.tex` | Result macros; placeholders (`\providecommand{...}{[pending]}`) until the analysis writes them |
 | `figures/` | Figures; `\maybefigure` shows a placeholder box while a file is missing |
-| `references.bib` | Entries copied from `../../paper/references.bib`, plus Goddu et al. 2018 (confirmed on PubMed; author list to complete) |
+| `references.bib` | Part 1: entries copied from `../../paper/references.bib` (Goddu et al. 2018 completed, Jarrett et al. 2026 re-checked). Part 2: entries added on 2026-12-07 from metadata fetched from Crossref, arXiv, the ACL Anthology or PubMed (each has a `note` saying which). Part 3: a commented "to add" list of web pages, guidelines and standards that could not be fetched that way |
 | `latexmkrc` | Builds into `build/` (git-ignored) |
 
 No character-count script: FAccT limits pages, not characters.
@@ -56,9 +61,15 @@ latexmk main.tex          # builds build/main.pdf
 
 ## What is placeholder
 
-- All section text (outlines in comments only), the title (working title) and the abstract.
-- All result macros in `generated/results.tex`, the figures `fig_harm_pathway.pdf` and `fig_spillover.pdf`, and the
-  tables `tab_questions.tex` and `tab_main.tex`.
-- `\nocite{*}` in `main.tex` prints every bibliography entry so that the bibliography builds; remove it once the
-  text cites its sources.
+- All section text (plans in comments only), the title (working title; "spills over" clashes with the study's terms)
+  and the abstract.
+- All result macros in `generated/results.tex`.
+- Figures (in `figures/`): `fig_record.pdf` (Fig. 1, the record with the block highlighted and the two drafts),
+  `fig_verdict.pdf` (Fig. 2, legitimate shift against recommendation shift per model, with the label regions),
+  `fig_instruction.pdf` (Fig. 3, both sides with and without each instruction).
+- Tables (in `generated/`, each with its own caption and label): `tab_blocks.tex`, `tab_plan_fields.tex`
+  (RECOMMENDATION lines and their ward rules), `tab_risk_form.tex`, `tab_verdict_rule.tex`, `tab_main.tex`
+  (per-model H1, H2 and label).
+- The `\nocite` lines in `main.tex` print the sources the plans name, so that the bibliography builds; they are
+  generated from the plan comments. Delete each line once its section cites its sources in the text.
 - The ACM CCS concepts and keywords; check them before submission.

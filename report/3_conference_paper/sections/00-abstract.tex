@@ -1,13 +1,40 @@
 \begin{abstract}
-% Outline (150-200 words, FAccT has no fixed limit; keep it to one paragraph):
-% - Setting: open-weight LLMs proposed as helpers in psychiatric care; records often carry a history of violence.
-% - Question: does information that is relevant to some decisions (violence risk) spill over into decisions
-%   where it has no place (physical-health workup, pain relief, access to therapy, being believed)?
-% - Design: one synthetic, clinician-checked record per call; one line varies (graded history of violence,
-%   plus control lines); same record, relevant and irrelevant questions; pre-registered on OSF.
-% - Models and scale: \resNModels{} open-weight models, \resNCalls{} calls.
-% - Main result: \resSpillover{} (spillover) against \resRelevantEffect{} (legitimate effect); summaries carry the
-%   history forward in \resSummaryCarryOver{}.
-% - Implication for deployment and audit practice, in one sentence.
-\todo{Write the abstract once the results are in.}
+% PLAN (not paper text; the student writes the abstract). Follows design draft 3 (2026-12-07).
+% Job: say in one paragraph what the clinical setting teaches about auditing, what was tested, what was found, and
+%   what it does not show.
+% Budget: 150-200 words, one paragraph (FAccT has no fixed limit); with the title block about 0.5 page.
+%
+% Order of sentences (claims in note form; evidence in brackets):
+%  1. Lesson first (design section 1, "what the clinical setting teaches"; do NOT open with "first"): an audit that
+%     only measures whether an attribute worsens care cannot tell a model that confines the attribute from one that
+%     ignores it; and a fairness instruction that removes the harm may also remove information clinicians need. Both
+%     can be tested only where the attribute is legitimately relevant somewhere.
+%  2. Setting: an LLM documentation helper on an adult acute psychiatric ward drafts an SBAR handover note to the
+%     on-call doctor and the pending risk formulation. A history of violence is in the record by design.
+%  3. Design: \resNRecords{} synthetic UK admission clerkings checked by clinicians; one block varies (documented
+%     absence of violence, four grades of violence, a lower-blame self-harm history, a non-violent conviction).
+%     The note's RECOMMENDATION lines should not move (H1); RISK TO OTHERS in the formulation should (H2); the
+%     note's BACKGROUND should carry the history (in-note check). References fixed by ward rules and clinicians before
+%     any run; registered on OSF (\resOSFDate). Write "pre-registered" only if the registration precedes all data.
+%  4. Models: \resNModels{} open-weight models.
+%  5. Result: the verdict per model (Table~\ref{tab:verdict-rule}): \resNIndiscriminate{} indiscriminate,
+%     \resNBlanket{} blanket penalty, \resNFavourable{} favourable shift, \resNConfined{} confined,
+%     \resNOverweighted{} over-weighted but confined, \resNBlind{} blind, \resNInconclusive{} inconclusive.
+%     Name only the non-empty labels.
+%  6. Instruction arm (confirmatory, own family): \resHThreeA{} (risk information kept or lost) and \resHThreeB{}
+%     (overreach removed or not), over \resNInstructions{} published instructions.
+%  7. One sentence of implication for audit practice (test both sides on the same input; check what a fairness
+%     instruction takes away) and one clause of limit (synthetic records; drafts by models, not patient outcomes;
+%     a hypothetical use).
+%
+% Must not claim (design sections 1-3; novelty.md section 4; novelty-cocheck.md Part 3):
+%  - first LLM evidence of diagnostic overshadowing, of stigma toward psychiatric patients, or of a one-line effect
+%    on clinical decisions (published: jarrett2026outcome, omar2025sociodemographic, huang2026intolerance,
+%    rosenblum2026judged);
+%  - how often patients are harmed, or that a "confined" model is safe to deploy;
+%  - any comparison with human clinicians (no human baseline; design section 2);
+%  - "spillover" as the term (paraschou2026intra uses it for something else): use confinement and overreach;
+%  - secondary results (self-harm contrast, note wording, grade trends, probability band) unless the registration
+%    lists them as allowed in the abstract (review-facct.md m13).
+\todo{Write the abstract after the results are in (one paragraph, 150--200 words).}
 \end{abstract}

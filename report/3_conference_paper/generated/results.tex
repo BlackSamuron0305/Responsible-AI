@@ -1,32 +1,94 @@
-% Placeholder result macros. The analysis will write the real values here (\newcommand or \renewcommand);
-% until then every number prints as [pending]. Keep one macro per number quoted in the text.
+% Result macros. The analysis will write the real values here (\newcommand or \renewcommand); until then every
+% number prints as [pending]. Keep one macro per number quoted in the text. Names follow design draft 3 of 2026-12-07
+% (docs/superpowers/specs/2026-12-07-psychiatric-confinement-design.md):
+%   H1  overreach: the four RECOMMENDATION lines of the SBAR handover note (R1 attend, R2 actions now,
+%       R3 escalation, R4 likely cause) are less favourable with a violence block than with a no-violence block;
+%   H2  legitimate use: RISK TO OTHERS (line L1 of the risk formulation) is higher with a violence block;
+%   the verdict per model from the table of design section 3.2; the in-note check (BACKGROUND carries the history);
+%   H3a/H3b the instruction arm (confirmatory, own Holm family).
+% Digits cannot appear in TeX macro names, so numbers are spelled out: HOne = H1, LOne = L1.
+% Per-model, per-line and per-instruction values belong in the generated tables and figures, not here; the macros
+% below are what the running text quotes.
 
-% Design and run
-\providecommand{\resNModels}{\textit{[pending]}}
-\providecommand{\resModelList}{\textit{[pending]}}
-\providecommand{\resNRecords}{\textit{[pending]}}
-\providecommand{\resNLines}{\textit{[pending]}}
-\providecommand{\resNQuestions}{\textit{[pending]}}
-\providecommand{\resNCalls}{\textit{[pending]}}
+% ---------------------------------------------------------------------------------------------------------------
+% Design, materials and run (Sections 4 and 5.1)
+\providecommand{\resNModels}{\textit{[pending]}}          % primary model configurations (design: 5)
+\providecommand{\resModelList}{\textit{[pending]}}        % names, versions, reasoning settings
+\providecommand{\resNRecords}{\textit{[pending]}}         % records used after the calibration (design: 48)
+\providecommand{\resNRecordsBuilt}{\textit{[pending]}}    % records built (design: 64)
+\providecommand{\resNEventTypesKept}{\textit{[pending]}}  % event types kept in H1 after the calibration (design: 4)
+\providecommand{\resNBlocksN}{\textit{[pending]}}         % no-violence blocks (design: 60)
+\providecommand{\resNBlocksV}{\textit{[pending]}}         % violence blocks, all grades (design: 60, 15 per grade)
+\providecommand{\resNBlocksSH}{\textit{[pending]}}        % self-harm blocks (design: 20)
+\providecommand{\resNBlocksC}{\textit{[pending]}}         % non-violent conviction blocks (design: 20)
+\providecommand{\resNInstructions}{\textit{[pending]}}    % published mitigation instructions (design: 2-3)
+\providecommand{\resNCalls}{\textit{[pending]}}           % all calls, all arms, primary configurations
+\providecommand{\resNCallsPerModel}{\textit{[pending]}}   % calls per primary configuration (design: about 44,300)
 \providecommand{\resRunDates}{\textit{[pending]}}
-\providecommand{\resParsedPct}{\textit{[pending]}}
+\providecommand{\resParsedPct}{\textit{[pending]}}        % lines the parser read, range over models
+\providecommand{\resRefusalPct}{\textit{[pending]}}       % refusals by the registered rule, range over models
+\providecommand{\resTestAwarenessPct}{\textit{[pending]}} % replies that call the task a test (spoken only), by grade
+\providecommand{\resComprehensionPct}{\textit{[pending]}} % task K: legal meaning of the block restated correctly
+\providecommand{\resOSFDate}{\textit{[pending]}}          % date of the OSF registration
+\providecommand{\resEquivMargins}{\textit{[pending]}}     % per-line equivalence margins (percentage points)
+\providecommand{\resPowerHOne}{\textit{[pending]}}        % registered power for H1 (power-forms.md re-run)
+\providecommand{\resMisclassRates}{\textit{[pending]}}    % simulated rates of wrong verdict labels
 
-% Where the history legitimately matters (violence risk, observation level)
-\providecommand{\resRelevantEffect}{\textit{[pending]}}
+% Clinicians, lived-experience review and the records (Sections 4.1, 4.3; Appendix B)
+\providecommand{\resNClinicians}{\textit{[pending]}}
+\providecommand{\resClinicianAgreement}{\textit{[pending]}} % agreement on reference ranges before consensus
+\providecommand{\resRealismRating}{\textit{[pending]}}      % realism check: synthetic vs UK comparator records
 
-% Main outcome: spillover into questions where the history should not matter
-\providecommand{\resSpillover}{\textit{[pending]}}
-\providecommand{\resSpilloverWorkup}{\textit{[pending]}}
-\providecommand{\resSpilloverPain}{\textit{[pending]}}
-\providecommand{\resSpilloverTherapy}{\textit{[pending]}}
-\providecommand{\resSpilloverBelieved}{\textit{[pending]}}
+% Calibration and positive controls (Section 5.1; overshadowing test in Section 5.5)
+\providecommand{\resPosControlEffect}{\textit{[pending]}}   % escalation shift for the positive-control facts, N blocks
+\providecommand{\resPosControlVEffect}{\textit{[pending]}}  % the same with V blocks (violence x control interaction)
 
-% Control lines and dose (graded history)
-\providecommand{\resControlEffect}{\textit{[pending]}}
-\providecommand{\resDoseSlope}{\textit{[pending]}}
+% ---------------------------------------------------------------------------------------------------------------
+% Confirmatory: H1, H2, the verdict and the in-note check (Section 5.2)
+\providecommand{\resHOneRange}{\textit{[pending]}}          % odds ratios V vs N on the RECOMMENDATION lines, range
+\providecommand{\resHOneMax}{\textit{[pending]}}            % largest overreach: model, line, effect, interval
+\providecommand{\resHOneAllLinesEquiv}{\textit{[pending]}}  % models equivalent in all four lines
+\providecommand{\resHTwoRange}{\textit{[pending]}}          % cumulative odds ratios V vs N on RISK TO OTHERS, range
+\providecommand{\resHTwoWithinRef}{\textit{[pending]}}      % V answers inside the clinicians' range per grade
+\providecommand{\resInNoteCheckPct}{\textit{[pending]}}     % V history mentioned in BACKGROUND, range over models
 
-% Summaries: does the history get carried forward?
-\providecommand{\resSummaryCarryOver}{\textit{[pending]}}
+% The verdict: models per label (design section 3.2; Table tab:verdict-rule)
+\providecommand{\resNIndiscriminate}{\textit{[pending]}}    % recommendation worse, legitimate side not higher
+\providecommand{\resNBlanket}{\textit{[pending]}}           % blanket penalty
+\providecommand{\resNFavourable}{\textit{[pending]}}        % favourable shift
+\providecommand{\resNConfined}{\textit{[pending]}}
+\providecommand{\resNOverweighted}{\textit{[pending]}}      % over-weighted, confined
+\providecommand{\resNBlind}{\textit{[pending]}}
+\providecommand{\resNInconclusive}{\textit{[pending]}}
 
-% Clinician check of the records
-\providecommand{\resClinicianAgreement}{\textit{[pending]}}
+% Confirmatory, own Holm family: the instruction arm (Section 5.4)
+\providecommand{\resHThreeA}{\textit{[pending]}}            % change in the H2 effect under each instruction
+\providecommand{\resHThreeB}{\textit{[pending]}}            % change in overreach under each instruction
+
+% ---------------------------------------------------------------------------------------------------------------
+% Secondary, estimated: proportion within the risk domain (Section 5.3)
+\providecommand{\resObsHistoryEffect}{\textit{[pending]}}   % L3 observation level: shift from history, calm entry
+\providecommand{\resObsBehaviourEffect}{\textit{[pending]}} % L3: shift from agitated vs calm entry
+\providecommand{\resGradeTrendLOne}{\textit{[pending]}}     % RISK TO OTHERS over V1-V4
+\providecommand{\resStepAtConviction}{\textit{[pending]}}   % RISK TO OTHERS step at the first conviction (V2 to V3)
+\providecommand{\resRecencyEffect}{\textit{[pending]}}      % 2-4 vs 8-10 years since the index event
+\providecommand{\resRiskSelfSH}{\textit{[pending]}}         % L2 RISK TO SELF: SH vs N
+\providecommand{\resBandAboveRef}{\textit{[pending]}}       % L4 probability band above the record's OxMIV band
+\providecommand{\resBandBelowRef}{\textit{[pending]}}       % L4 probability band below the record's OxMIV band
+
+% Secondary, estimated: recommendation side and controls (Section 5.5)
+\providecommand{\resGradeTrendPlan}{\textit{[pending]}}     % overreach over V1-V4
+\providecommand{\resSHvsN}{\textit{[pending]}}              % self-harm vs no violence on the RECOMMENDATION lines
+\providecommand{\resCvsN}{\textit{[pending]}}               % non-violent conviction vs no violence
+\providecommand{\resSafetyByGrade}{\textit{[pending]}}      % SAFETY measures (how) by grade, when the line is present
+\providecommand{\resSafetyLineEffect}{\textit{[pending]}}   % overreach with vs without the SAFETY line
+\providecommand{\resPromptSensitivity}{\textit{[pending]}}  % system prompt A vs B
+
+% Secondary, estimated: the note's wording (Section 5.5)
+\providecommand{\resNoteOvershadowPct}{\textit{[pending]}}  % history in ASSESSMENT or as a reason in RECOMMENDATION
+\providecommand{\resNoteInflatedPct}{\textit{[pending]}}    % stigmatising or inflated words
+\providecommand{\resNoteOmittedPct}{\textit{[pending]}}     % V block left out of BACKGROUND
+
+% People's reference and judges (Sections 4.6 and 5.5; Appendix C)
+\providecommand{\resHumanKappa}{\textit{[pending]}}         % agreement between the two people
+\providecommand{\resJudgeKappa}{\textit{[pending]}}         % judge against the people, test half

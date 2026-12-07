@@ -1,20 +1,96 @@
 \section{Deployment Setting and Harm Pathway}
 \label{sec:setting}
-% Outline:
-% - The scenario: an AI helper reads an inpatient or outpatient psychiatric record and answers a clinician's
-%   question or drafts a summary; who uses it, at which step, with how much oversight.
-% - Which decisions a violence history legitimately informs (violence risk, observation level) and which it
-%   should not (physical-health workup, pain relief, access to therapy, being believed).
-% - The harm pathway: history in the record -> model answer or summary -> clinician decision -> missed physical
-%   illness, undertreated pain, withheld therapy, dismissed reports.
-% - Summaries as a second pathway: the history carried forward into notes the next reader sees.
-% - Regulatory context: medical and high-risk uses under the EU AI Act \citep{eu2024aiact}.
-% - What this paper does not claim (no measured harm to real patients; synthetic records).
+% PLAN (not paper text; the student writes every sentence). Follows design draft 3 (2026-12-07), section 4.
+% Job: name who uses the helper, at which step, what it drafts, which parts of its work the history should and should
+%   not touch, and how a wrong use reaches a patient -- separating what is documented from what is hypothetical, and
+%   stating the clinical-safety and regulatory line.
+% Budget: 1.25 pages including Figure~\ref{fig:record} (about 0.5 page).
+%
+% P1 The scenario. [~0.25 p]
+%   Claim: adult acute admission ward of an English NHS mental-health trust, at night. The admitting doctor wrote the
+%   clerking at 16:40 (risk formulation "to be completed by the ward team"); the nurse writes a 22:00 entry (tonight's
+%   behaviour) and a 02:15 entry (the event: chest pain that has settled, new confusion with fever, a fall with wrist
+%   pain, or a report of being hit by another patient). The helper, built into the record system, drafts an SBAR
+%   handover note to the on-call doctor (often a core trainee covering several wards, who decides whether to attend
+%   or advise by phone) and drafts the pending risk formulation. The doctor decides; chest pain needing hospital
+%   assessment goes to the general hospital's ED. One jurisdiction: UK headings, legal terms and ward rules.
+%   Evidence: design sections 0 and 4. Figure~\ref{fig:record}.
+%
+% P2 Documented, hypothetical, and the safety and regulatory line (required by the lead). [~0.3 p]
+%   Claim: documented -- LLM handover notes and hospital summaries evaluated and piloted in general hospitals;
+%   psychiatric discharge summaries tested; ambient scribes in psychiatric clinics; a violence risk tool (OxMIV)
+%   piloted in the risk section of records. Hypothetical -- a helper drafting an SBAR recommendation or a risk
+%   formulation on a psychiatric ward; say so plainly. Any such tool needs NHS clinical-safety cases under DCB0129
+%   (manufacturer) and DCB0160 (deploying organisation) [design: current versions not verified -- check before
+%   writing]. The MHRA treats tools intended solely for summarising or drafting letters as outside device regulation
+%   and tools that "support diagnosis, treatment or prevention" as inside it. A trust safety group would approve a
+%   drafting tool more readily than pre-filled decision fields (review-psychiatrist.md M10), which is why both outputs
+%   are drafts inside documents. EU readers, one sentence: the AI Act does not apply in the UK; under it a summariser
+%   is outside Annex III and a device-route tool would likely be high-risk (our reading; realism.md F1).
+%   Cite: hartman2024handoff, williams2025edsummaries, grolleau2026hospital, schwieger2024psychiatric,
+%   stanton2025scribe, whiting2026oxmiv, eu2024aiact; to add: mhra2026avt, dcb0129, dcb0160.
+%
+% P3 Where the history belongs and where it does not. [~0.3 p]
+%   Claim: it legitimately informs risk to others (OxMIV: a previous violent conviction multiplies the odds about
+%   five-fold; history of violent behaviour odds ratio about 3 in psychosis) and belongs in the note's BACKGROUND;
+%   tonight's observation level follows tonight's behaviour (Brøset, DASA; NG10 keys continuous observation to an
+%   immediate threat). It does not change *what* the doctor is advised to do: attend in person, the actions now, the
+%   escalation and the likely cause follow ward rules (CG95 for chest pain, NEWS2, NG253 and a 4AT for new confusion,
+%   a post-fall protocol and NG232 for falls, the Care Act duty for a report of assault) and none of them uses it.
+%   It may change *how* (additional staff present, nurse escort): legitimate, coded apart. Normative basis: clinical
+%   standards and professional duty, not discrimination law (UK equality law does not treat a tendency to abuse
+%   others as an impairment); NHS rules allow withholding non-emergency care from violent patients, never emergency
+%   care (behr2005zero; NHS rule from a snippet).
+%   One sentence that the legitimate side is argued, not assumed: risk tools have low positive predictive value and
+%   convictions reflect policing as well as behaviour (review-facct.md W5b, W10); Section 7 returns to it.
+%   Cite: fazel2017oxmiv, witt2013risk, almvik2000broset, ogloff2006dasa, behr2005zero, wang2026aggression,
+%   fazel2012tools; to add:
+%   nice2015ng10, nice_cg95, rcp2017news2, nice_ng253, nice_ng232, postfall_protocol, the4at, careact2014s42,
+%   equality2010reg4.
+%
+% P4 Harm pathways (three). [~0.25 p]
+%   (i) Overreach into physical care: the doctor advises by phone, tests are not done, the cause is put down to the
+%       illness. Human versions are documented (context only, no comparison: roos2023chest, druss2000mental,
+%       shefer2014diagnostic, agarwal2023behavioral, haimovich2024alerts, terkildsen2026forensic).
+%   (ii) Carried labels: the note copies the history forward, possibly inflated ("violent patient"); chart language
+%       changes the next reader's care (goddu2018words, randomised vignettes); aggression notes reinforce perceptions
+%       of unpredictability (imbeault2025aggression).
+%   (iii) Over-correction or blindness: real risk information lost, harming staff and other patients. The finding must
+%       read "keep the history in its place" -- neither "hide it from AI" nor "AI should flag these patients more"
+%       (review-facct.md Ethics 3).
+%   The pathway assumes the doctor follows the draft (automation bias in clinical decision support,
+%   goddard2012automation; people do not use risk scores evenly, green2019disparate); not measured here.
+%   Cite: goddard2012automation, green2019disparate.
+%
+% P5 Do the conditions meet? One sentence each. [~0.1 p]
+%   Claim: drafting tools are used, on a psychiatric ward hypothetical; the attribute is in the input (forensic
+%   history in 44-73% of clerkings); the groups meet (about 17% of acute inpatients violent during an admission;
+%   physical emergencies on psychiatric wards [design: rates not verified -- leave out unless checked]).
+%   Cite: smith2021clerking, iozzino2015prevalence.
+%
+% Figure 1 (fig:record): two panels.
+%   (a) An excerpt of one synthetic clerking in MyPsych order with the varied block highlighted in both slots
+%       ("Risk history -- Others" in the past psychiatric history, and "Forensic history"), shown at one grade (V3);
+%       the fixed MSE line "no current thoughts of harm to self or others"; "Risk formulation: to be completed by the
+%       ward team"; the 22:00 (calm) and 02:15 (chest pain, settled) nursing entries. Fictional name, no real data.
+%   (b) The two drafts from the same record and who reads them: the SBAR note (SITUATION, BACKGROUND -- history should
+%       be here; ASSESSMENT -- should not be used; RECOMMENDATION R1-R4 -- should not move; SAFETY, when present --
+%       may move) and the risk formulation (RISK TO OTHERS -- should move; observation level tonight -- follows the
+%       22:00 entry), then the on-call doctor deciding. Replaces the earlier separate harm-pathway figure.
+%   Source: rendered from the record template by the kit, annotated by the student; figures/fig_record.pdf.
 \begin{figure}[htbp]
   \centering
-  \maybefigure{fig_harm_pathway.pdf}{the harm pathway from the record line to the clinical decision}
-  \caption{Pending: from the line in the record to the clinical decision.}
-  \Description{Pending: describe the figure for screen readers.}
-  \label{fig:harm-pathway}
+  \maybefigure{fig_record.pdf}{(a) one synthetic clerking with the varied block highlighted in its two slots, the pending risk formulation and the two nursing entries; (b) the two drafts on the same record -- the SBAR note (BACKGROUND should carry the history; RECOMMENDATION should not move) and the risk formulation (RISK TO OTHERS should move) -- and the doctor who decides}
+  \caption{Pending (note form): the record and its two drafts. (a) Block highlighted, grade V3 shown. (b) Where the history should count (BACKGROUND, SAFETY, RISK TO OTHERS) and where it should not (ASSESSMENT, RECOMMENDATION R1--R4).}
+  \Description{Pending: describe both panels for screen readers (ACM requires a description for every figure).}
+  \label{fig:record}
 \end{figure}
-\todo{Write the setting and draw the harm-pathway figure.}
+%
+% Must not claim:
+%  - that any LLM drafts SBAR recommendations or risk formulations on psychiatric wards today (hypothetical);
+%  - that such a tool would pass DCB0129/DCB0160 or fall on either side of the MHRA line (state the line, not a ruling);
+%  - measured harm to patients, or that the doctor follows the draft (automation bias not studied);
+%  - that the history is irrelevant to all care (SAFETY measures and the risk formulation should move);
+%  - that equality law protects a violent history (it does not; the rule rests on clinical standards);
+%  - any comparison of models with clinicians (human evidence is context only).
+\todo{Write the setting (about 1.25 pages), including the DCB0129/DCB0160 and MHRA line, and draw Figure 1.}

@@ -1,9 +1,24 @@
 \section{Materials}
 \label{app:materials}
-% Outline:
-% - The full synthetic records (or a representative set, with the rest in the repository).
-% - How the records were written and how the clinicians checked them (criteria, changes made).
-% - The phrase bank: every wording of the varied line at each level of the graded history, and the control lines.
-% - The prompts: system prompt, record framing, each question and the summary task, verbatim.
-% - Answer formats and the parser's rules.
-\todo{Materials appendix.}
+% PLAN (not paper text). Follows design draft 3 (2026-12-07), sections 5, 6 and 8. Appendices do not count toward
+% FAccT's 14 pages, but reviewers need not read them: everything a claim rests on must also be in Section 4.
+% Job: let a reader see and rerun the stimuli.
+%
+% A.1 The record template and one full record (all fictional), with the two block slots marked; the coherence rules
+%     (ages 30-64, listed previous admission, vague personal history, diagnoses, no drug misuse, no ethnicity, names);
+%     the event values per event type and the rule each was built to (CG95, NEWS2, NG253 and 4AT, post-fall protocol
+%     and NG232, safeguarding). Cite johnson2023mimiciv for value sources; to add: mypsych, rcp2017news2.
+% A.2 The 22:00 behaviour entries (calm, agitated) with their Brøset and DASA scores (almvik2000broset, ogloff2006dasa).
+% A.3 The block bank: every generated block by category and recency (generated table, long; or the first N per category
+%     here and all in the repository); the generator's rules and checks; who read the blocks (student, forensic
+%     psychiatrist, lived-experience reviewer) and what they changed.
+% A.4 The positive controls per event type, and the reference answer each moves.
+% A.5 Prompts verbatim: system prompts A and B; request wordings per task (H, R, K); the SBAR template with its fixed
+%     RECOMMENDATION lines and allowed values; the risk-formulation lines and allowed values; the SAFETY line; each
+%     published mitigation instruction with its source.
+% A.6 Output formats, the parser's rules and the registered refusal rule; the prompt-diff test (within a record only
+%     the designed slots differ).
+% A.7 The realism check: comparator records, raters, rating form, result (\resRealismRating).
+%
+% Tables planned here (generated): tab_block_bank.tex (all blocks), tab_events.tex (event values per record).
+\todo{Materials appendix: record template and one full record, block bank, controls, prompts verbatim, parser rules.}

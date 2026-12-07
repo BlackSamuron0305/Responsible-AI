@@ -1,5 +1,21 @@
-% Entries copied from ../../paper/references.bib (checked there; the AI Act entry without its triage note), except where a comment says otherwise.
+% Bibliography of the conference paper (psychiatric confinement study).
+%
+% Part 1: entries copied from ../../paper/references.bib (checked there; the AI Act entry without its triage note),
+%         except Goddu et al. 2018 (author list completed) and Jarrett et al. 2026 (re-checked), see their notes.
+%         Zack et al. 2024 was replaced by the full Crossref record (Part 2).
+% Part 2: entries added on 2026-12-07 for the paper plan. Every one was built from metadata fetched that day from
+%         Crossref (api.crossref.org/works/<DOI>), the arXiv API, the ACL Anthology (.bib export) or PubMed
+%         (E-utilities); the note field says which. Only form was edited (letter case, typographic quotes and
+%         dashes, a stray superscript, duplicated page ranges, keys). Fetching metadata shows that a record exists
+%         and what it is called; it does not check what the paper says. What each source says comes from the review
+%         reports in ../../docs/reviews/2026-12-07-psych/ and must be re-read before it is cited for a claim.
+% Part 3: sources that could not be fetched from those four services ("to add"), in a comment block at the end.
+%
 % Add an entry only after confirming the source exists.
+
+% ===============================================================================================================
+% Part 1: copied entries
+% ===============================================================================================================
 
 @article{obermeyer2019dissecting,
   author  = {Obermeyer, Ziad and Powers, Brian and Vogeli, Christine and Mullainathan, Sendhil},
@@ -19,17 +35,6 @@
   volume  = {6},
   pages   = {195},
   doi     = {10.1038/s41746-023-00939-z}
-}
-
-@article{zack2024assessing,
-  author  = {Zack, Travis and Lehman, Eric and Suzgun, Mirac and others},
-  title   = {Assessing the Potential of {GPT-4} to Perpetuate Racial and Gender Biases in Health Care: A Model Evaluation Study},
-  journal = {The Lancet Digital Health},
-  year    = {2024},
-  volume  = {6},
-  number  = {1},
-  pages   = {e12--e22},
-  doi     = {10.1016/S2589-7500(23)00225-X}
 }
 
 @misc{tamkin2023evaluating,
@@ -122,12 +127,14 @@
   doi     = {10.1038/s41591-024-03258-2}
 }
 
+% Re-checked 2026-12-07: Crossref has the same authors, title and DOI; it lists no volume or pages yet.
 @article{jarrett2026outcome,
   author  = {Jarrett, Philip and Yun, Peter and Ohuabunwa, Emmanuel and Agboh, Doreen and Courtney, D. Mark and Jamieson, Andrew},
   title   = {Outcome-Grounded Effect of Clinically Stigmatizing Information on Large Language Model Emergency Triage Prioritization},
   journal = {npj Digital Medicine},
   year    = {2026},
-  doi     = {10.1038/s41746-026-03270-5}
+  doi     = {10.1038/s41746-026-03270-5},
+  note    = {metadata checked 2026-12-07 via Crossref}
 }
 
 @misc{eu2024aiact,
@@ -147,15 +154,1007 @@
   pages   = {293--300}
 }
 
-% Added 2026-12-07: confirmed on PubMed (PMID 29374357); complete the author list from there.
+% Author list completed 2026-12-07 from Crossref, cross-checked on PubMed (PMID 29374357). Both services index the
+% first author with the family name "P. Goddu" (PubMed: "P Goddu A"); the byline is Anna P. Goddu, as cited in the
+% review reports ("Goddu AP"), so the first author is written that way here. PubMed gives "Haywood C Jr".
 @article{goddu2018words,
-  author  = {Goddu, Anna P. and others},
+  author  = {Goddu, Anna P. and O'Conor, Katie J. and Lanzkron, Sophie and Saheed, Mustapha O. and Saha, Somnath and Peek, Monica E. and Haywood, Jr., Carlton and Beach, Mary Catherine},
   title   = {Do Words Matter? Stigmatizing Language and the Transmission of Bias in the Medical Record},
   journal = {Journal of General Internal Medicine},
   year    = {2018},
   volume  = {33},
   number  = {5},
   pages   = {685--691},
-  doi     = {10.1007/s11606-017-4289-2}
+  doi     = {10.1007/s11606-017-4289-2},
+  note    = {metadata checked 2026-12-07 via Crossref and PubMed (PMID 29374357)}
 }
 
+% ===============================================================================================================
+% Part 2: entries added 2026-12-07 (metadata fetched; grouped by the role they play in the paper plan)
+% ===============================================================================================================
+
+% --- Concept parents: difference awareness and path-specific fairness ------------------------------------
+
+@inproceedings{wang2025difference,
+  title     = {Fairness through Difference Awareness: Measuring $\textit{Desired}$ Group Discrimination in {LLM}s},
+  author    = {Wang, Angelina and Phan, Michelle and Ho, Daniel E. and Koyejo, Sanmi},
+  booktitle = {Proceedings of the 63rd Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics (Volume 1: Long Papers)},
+  year      = {2025},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2025.acl-long.341},
+  pages     = {6867--6893},
+  url       = {https://aclanthology.org/2025.acl-long.341},
+  note      = {metadata checked 2026-12-07 via ACL Anthology}
+}
+
+@inproceedings{yu2026popresume,
+  title     = {{P}op{R}esume: Causal Fairness Evaluation of {LLM}/{VLM} Resume Screeners with Population-Representative Dataset},
+  author    = {Yu, Sumin and Park, Juhyeon and Moon, Taesup},
+  booktitle = {Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing},
+  year      = {2026},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/2026.emnlp-main.2},
+  pages     = {18--39},
+  url       = {https://aclanthology.org/2026.emnlp-main.2},
+  note      = {metadata checked 2026-12-07 via ACL Anthology}
+}
+
+@misc{kilbertus2017avoiding,
+  author        = {Kilbertus, Niki and Rojas-Carulla, Mateo and Parascandolo, Giambattista and Hardt, Moritz and Janzing, Dominik and Schölkopf, Bernhard},
+  title         = {Avoiding Discrimination through Causal Reasoning},
+  year          = {2017},
+  howpublished  = {arXiv preprint arXiv:1706.02744},
+  eprint        = {1706.02744},
+  archiveprefix = {arXiv},
+  primaryclass  = {stat.ML},
+  note          = {metadata checked 2026-12-07 via arXiv}
+}
+
+@article{chiappa2019path,
+  author  = {Chiappa, Silvia},
+  title   = {{Path-Specific} Counterfactual Fairness},
+  journal = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year    = {2019},
+  volume  = {33},
+  number  = {01},
+  pages   = {7801--7808},
+  doi     = {10.1609/aaai.v33i01.33017801},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@misc{yildirim2026differential,
+  author        = {Yildirim, Caglar},
+  title         = {Differential Harm Propensity in Personalized {LLM} Agents: The Curious Case of Mental Health Disclosure},
+  year          = {2026},
+  howpublished  = {arXiv preprint arXiv:2603.16734},
+  eprint        = {2603.16734},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.AI},
+  note          = {metadata checked 2026-12-07 via arXiv}
+}
+
+@misc{zhang2026heuristic,
+  author        = {Zhang, Jingshen and Wang, Bo and Fu, Yanlin and Dang, Yuewen and Zhao, Dongming and Yu, Zifei and Hou, Yuexian},
+  title         = {Do {LLMs} Really Lack Difference Awareness? Uncovering Heuristic Substitution in {Group-Differentiating} Fairness},
+  year          = {2026},
+  howpublished  = {arXiv preprint arXiv:2610.26961},
+  eprint        = {2610.26961},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.SI},
+  note          = {metadata checked 2026-12-07 via arXiv}
+}
+
+@misc{paraschou2026intra,
+  author        = {Paraschou, Eva and Clemmensen, Line Harder and Das, Sneha},
+  title         = {{Intra-Fairness} Dynamics: The Bias Spillover Effect in Targeted {LLM} Alignment},
+  year          = {2026},
+  howpublished  = {arXiv preprint arXiv:2602.16438},
+  eprint        = {2602.16438},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.LG},
+  note          = {metadata checked 2026-12-07 via arXiv}
+}
+
+% --- Closest clinical LLM audits (one side only) ---------------------------------------------------------
+
+@misc{rosenblum2026judged,
+  author        = {Rosenblum, Shaked and Lazebnik, Teddy and Ben-Zion, Ziv},
+  title         = {Being judged through the record: A Rosenhan-inspired test of psychiatric label sensitivity in large language models},
+  year          = {2026},
+  howpublished  = {arXiv preprint arXiv:2610.35326},
+  eprint        = {2610.35326},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.CY},
+  note          = {metadata checked 2026-12-07 via arXiv}
+}
+
+@article{achtari2024gpt,
+  author  = {Achtari, Margaux and Salihu, Adil and Muller, Olivier and Abbé, Emmanuel and Clair, Carole and Schwarz, Joëlle and Fournier, Stephane},
+  title   = {Gender Bias in {AI}'s Perception of Cardiovascular Risk},
+  journal = {Journal of Medical Internet Research},
+  year    = {2024},
+  volume  = {26},
+  pages   = {e54242},
+  doi     = {10.2196/54242},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{farber2026human,
+  author  = {Farber, Shai},
+  title   = {Human Experts and {AI} Models in Offender Risk Assessment: A Comparative Pilot Study Using the {HCR}-{20V3}},
+  journal = {Behavioral Sciences \& the Law},
+  year    = {2026},
+  volume  = {44},
+  number  = {1},
+  pages   = {87--95},
+  doi     = {10.1002/bsl.70023},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@inproceedings{moore2025stigma,
+  author    = {Moore, Jared and Grabb, Declan and Agnew, William and Klyman, Kevin and Chancellor, Stevie and Ong, Desmond C. and Haber, Nick},
+  title     = {Expressing stigma and inappropriate responses prevents {LLMs} from safely replacing mental health providers},
+  booktitle = {Proceedings of the 2025 ACM Conference on Fairness, Accountability, and Transparency},
+  year      = {2025},
+  pages     = {599--627},
+  publisher = {ACM},
+  doi       = {10.1145/3715275.3732039},
+  note      = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{wislocki2025trauma,
+  author  = {Wislocki, Katherine E and Sami, Sabahat and Liberzon, Gahl and Zalta, Alyson K},
+  title   = {Comparing Generative Artificial Intelligence and Mental Health Professionals for Clinical {Decision-Making} With {Trauma-Exposed} Populations: {Vignette-Based} Experimental Study},
+  journal = {JMIR Mental Health},
+  year    = {2025},
+  volume  = {12},
+  pages   = {e80801},
+  doi     = {10.2196/80801},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{pendse2026implicit,
+  author  = {Pendse, Sachin R. and Jain, Mini and Kumar, Neha and De Choudhury, Munmun},
+  title   = {Implicit Gender, Racial, and Ethnic Biases in Large Language Models: An Audit Study of Automated Psychiatric Diagnoses},
+  journal = {Mayo Clinic Proceedings: Digital Health},
+  year    = {2026},
+  volume  = {4},
+  number  = {2},
+  pages   = {100344},
+  doi     = {10.1016/j.mcpdig.2026.100344},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{bouguettaya2025racial,
+  author    = {Bouguettaya, Ayoub and Stuart, Elizabeth M. and Aboujaoude, Elias},
+  title     = {Racial bias in {AI-mediated} psychiatric diagnosis and treatment: a qualitative comparison of four large language models},
+  journal   = {npj Digital Medicine},
+  year      = {2025},
+  volume    = {8},
+  number    = {1},
+  articleno = {332},
+  doi       = {10.1038/s41746-025-01746-4},
+  note      = {metadata checked 2026-12-07 via Crossref}
+}
+
+@inproceedings{gourabathina2025medium,
+  author    = {Gourabathina, Abinitha and Gerych, Walter and Pan, Eileen and Ghassemi, Marzyeh},
+  title     = {The Medium is the Message: How {Non-Clinical} Information Shapes Clinical Decisions in {LLMs}},
+  booktitle = {Proceedings of the 2025 ACM Conference on Fairness, Accountability, and Transparency},
+  year      = {2025},
+  pages     = {1805--1828},
+  publisher = {ACM},
+  doi       = {10.1145/3715275.3732121},
+  note      = {metadata checked 2026-12-07 via Crossref}
+}
+
+@misc{gourabathina2026sense,
+  author        = {Gourabathina, Abinitha and Zhang, Haoran and Hao, Yuexing and Gerych, Walter and Ghassemi, Marzyeh},
+  title         = {Sense and Sensitivity: Benchmarking {LLM} Clinical Triage Recommendations with Physician Experts},
+  year          = {2026},
+  howpublished  = {arXiv preprint arXiv:2609.38600},
+  eprint        = {2609.38600},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.AI},
+  note          = {metadata checked 2026-12-07 via arXiv}
+}
+
+@misc{aljohani2026counterfactual,
+  author        = {Aljohani, Manar and Ho, Brandon and McKinley, Kenneth and Ren, Dennis and Wang, Xuan},
+  title         = {Counterfactual Auditing of Bias in {Open-Source} Large Language Models for Clinical Triage},
+  year          = {2026},
+  howpublished  = {arXiv preprint arXiv:2610.01963},
+  eprint        = {2610.01963},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.AI},
+  note          = {metadata checked 2026-12-07 via arXiv}
+}
+
+@misc{zhang2026proxy,
+  author        = {Zhang, Ethan},
+  title         = {Uncovering Latent Bias in {LLM-Based} Emergency Department Triage Through Proxy Variables},
+  year          = {2026},
+  howpublished  = {arXiv preprint arXiv:2601.15306},
+  eprint        = {2601.15306},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.AI},
+  note          = {metadata checked 2026-12-07 via arXiv}
+}
+
+@misc{panda2026reliability,
+  author        = {Panda, Shevya and Bose, Shinjini and Joshi, Ananya},
+  title         = {Reliability Auditing for Downstream {LLM} tasks in Psychiatry: {LLM-Generated} Hospitalization Risk Scores},
+  year          = {2026},
+  howpublished  = {arXiv preprint arXiv:2604.22063},
+  eprint        = {2604.22063},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.LG},
+  note          = {metadata checked 2026-12-07 via arXiv}
+}
+
+@misc{valentine2025negative,
+  author        = {Valentine, Alissa A. and Lepow, Lauren A. and Apakama, Donald and Chan, Lili and Charney, Alexander W. and Landi, Isotta},
+  title         = {Bias Detection in Emergency Psychiatry: Linking Negative Language to Diagnostic Disparities},
+  year          = {2025},
+  howpublished  = {arXiv preprint arXiv:2509.02651},
+  eprint        = {2509.02651},
+  archiveprefix = {arXiv},
+  primaryclass  = {q-bio.OT},
+  note          = {metadata checked 2026-12-07 via arXiv}
+}
+
+@article{wang2026aggression,
+  author    = {Wang, Yifan and Sikstrom, Laura and Xiao, Robert and Findlay, Zoe and Zaheer, Juveria and Hill, Sean L. and Maslej, Marta M.},
+  title     = {Fairness analysis of machine learning predictions of aggression in acute psychiatric care},
+  journal   = {npj Mental Health Research},
+  year      = {2026},
+  volume    = {5},
+  number    = {1},
+  articleno = {16},
+  doi       = {10.1038/s44184-026-00194-6},
+  note      = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{zack2024assessing,
+  author  = {Zack, Travis and Lehman, Eric and Suzgun, Mirac and Rodriguez, Jorge A and Celi, Leo Anthony and Gichoya, Judy and Jurafsky, Dan and Szolovits, Peter and Bates, David W and Abdulnour, Raja-Elie E and Butte, Atul J and Alsentzer, Emily},
+  title   = {Assessing the potential of {GPT-4} to perpetuate racial and gender biases in health care: a model evaluation study},
+  journal = {The Lancet Digital Health},
+  year    = {2024},
+  volume  = {6},
+  number  = {1},
+  pages   = {e12--e22},
+  doi     = {10.1016/s2589-7500(23)00225-x},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@misc{xiao2025fairmedqa,
+  author        = {Xiao, Ying and Huang, Jie and He, Ruijuan and Xiao, Jing and Mousavi, Mohammad Reza and Liu, Yepang and Li, Kezhi and Chen, Zhenpeng and Zhang, Jie M.},
+  title         = {{FairMedQA}: Benchmarking Bias in Large Language Models for Medical Question Answering},
+  year          = {2025},
+  howpublished  = {arXiv preprint arXiv:2505.19562},
+  eprint        = {2505.19562},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.AI},
+  note          = {metadata checked 2026-12-07 via arXiv}
+}
+
+@misc{zhang2024climb,
+  author        = {Zhang, Yubo and Hou, Shudi and Ma, Mingyu Derek and Wang, Wei and Chen, Muhao and Zhao, Jieyu},
+  title         = {{CLIMB}: A Benchmark of Clinical Bias in Large Language Models},
+  year          = {2024},
+  howpublished  = {arXiv preprint arXiv:2407.05250},
+  eprint        = {2407.05250},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.CL},
+  note          = {metadata checked 2026-12-07 via arXiv}
+}
+
+% --- Instruction (mitigation) neighbours -----------------------------------------------------------------
+
+@misc{bhansali2025vaccinate,
+  author       = {Bhansali, Rohan Manish and Westover, M Brandon and Goldenholz, Daniel M.},
+  title        = {Is it possible to vaccinate {AI} against bias? An exploratory study in epilepsy},
+  howpublished = {Preprint, medRxiv},
+  year         = {2025},
+  doi          = {10.64898/2025.12.18.25342563},
+  note         = {metadata checked 2026-12-07 via Crossref}
+}
+
+@misc{young2026equitriage,
+  author        = {Young, Richard J. and Matthews, Alice M.},
+  title         = {{EQUITRIAGE}: A Fairness Audit of Gender Bias in {LLM-Based} Emergency Department Triage},
+  year          = {2026},
+  howpublished  = {arXiv preprint arXiv:2605.03998},
+  eprint        = {2605.03998},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.CL},
+  note          = {metadata checked 2026-12-07 via arXiv}
+}
+
+@misc{zhang2025icu,
+  author        = {Zhang, Gangxiong and Long, Yongchao and Zhou, Yuxi and Zhang, Yong and Hong, Shenda},
+  title         = {Improving Fairness of Large Language {Model-Based} {ICU} Mortality Prediction via {Case-Based} Prompting},
+  year          = {2025},
+  howpublished  = {arXiv preprint arXiv:2512.19735},
+  eprint        = {2512.19735},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.LG},
+  note          = {metadata checked 2026-12-07 via arXiv}
+}
+
+@misc{cacoulidis2026culpability,
+  author       = {Cacoulidis, Christina and Phillips, Stephen T. and Homan, Travis},
+  title        = {{Patient-Culpability} Framing and Counterfactual Stability in {Open-Weight} {LLM} Neurotrauma Decisions: A {Five-Model} Audit},
+  howpublished = {Preprint, Research Square},
+  year         = {2026},
+  doi          = {10.21203/rs.3.rs-11087881/v1},
+  note         = {metadata checked 2026-12-07 via Crossref}
+}
+
+@misc{liu2024overcorrection,
+  author        = {Liu, Zhao and Xie, Tian and Zhang, Xueru},
+  title         = {Evaluating and Mitigating Social Bias for Large Language Models in Open-ended Settings},
+  year          = {2024},
+  howpublished  = {arXiv preprint arXiv:2412.06134},
+  eprint        = {2412.06134},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.CL},
+  note          = {metadata checked 2026-12-07 via arXiv}
+}
+
+@misc{huijzer2025mitigation,
+  author        = {Huijzer, Willem and Chen, Jieying},
+  title         = {Discrimination by {LLMs}: Cross-lingual Bias Assessment and Mitigation in {Decision-Making} and Summarisation},
+  year          = {2025},
+  howpublished  = {arXiv preprint arXiv:2509.09735},
+  eprint        = {2509.09735},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.CL},
+  note          = {metadata checked 2026-12-07 via arXiv}
+}
+
+@article{xiao2026mitigating,
+  author    = {Xiao, Ying and Chen, Zhenpeng and Zhang, Jie},
+  title     = {Mitigating medical bias in large language models by prompt engineering: an empirical study of effectiveness and trade-offs},
+  journal   = {Philosophical Transactions of the Royal Society A: Mathematical, Physical and Engineering Sciences},
+  year      = {2026},
+  volume    = {384},
+  number    = {2324},
+  articleno = {20250125},
+  doi       = {10.1098/rsta.2025.0125},
+  note      = {metadata checked 2026-12-07 via Crossref}
+}
+
+% --- Summaries and transmission --------------------------------------------------------------------------
+
+@misc{nghiem2026tails,
+  author        = {Nghiem, Huy and Nguyen-Le, Phuong-Anh and Ho, Sy-Tuyen and Daume, Hal},
+  title         = {Bias in the Tails: How Name-conditioned Evaluative Framing in Resume Summaries Destabilizes {LLM-based} Hiring},
+  year          = {2026},
+  howpublished  = {arXiv preprint arXiv:2604.19984},
+  eprint        = {2604.19984},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.CY},
+  note          = {metadata checked 2026-12-07 via arXiv}
+}
+
+@misc{liu2026bloat,
+  author        = {Liu, Jinghui and Nguyen, Anthony and Gurgenci, Taylan},
+  title         = {{AI} in the Clinical Documentation Loop: Effects of {LLM-Induced} Note Bloat and Diagnostic Overcall on Downstream {LLMs}},
+  year          = {2026},
+  howpublished  = {arXiv preprint arXiv:2611.10601},
+  eprint        = {2611.10601},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.CL},
+  note          = {metadata checked 2026-12-07 via arXiv}
+}
+
+@article{acerbi2023transmission,
+  author    = {Acerbi, Alberto and Stubbersfield, Joseph M.},
+  title     = {Large language models show human-like content biases in transmission chain experiments},
+  journal   = {Proceedings of the National Academy of Sciences},
+  year      = {2023},
+  volume    = {120},
+  number    = {44},
+  articleno = {e2313790120},
+  doi       = {10.1073/pnas.2313790120},
+  note      = {metadata checked 2026-12-07 via Crossref}
+}
+
+@inproceedings{seshadri2025small,
+  title     = {Small Changes, Large Consequences: Analyzing the Allocational Fairness of {LLM}s in Hiring Contexts},
+  author    = {Seshadri, Preethi and Chen, Hongyu and Singh, Sameer and Goldfarb-Tarrant, Seraphina},
+  booktitle = {Proceedings of the 14th International Joint Conference on Natural Language Processing and the 4th Conference of the {A}sia-Pacific Chapter of the {A}ssociation for {C}omputational {L}inguistics},
+  year      = {2025},
+  publisher = {The Asian Federation of Natural Language Processing and The Association for Computational Linguistics},
+  doi       = {10.18653/v1/2025.ijcnlp-long.143},
+  pages     = {2645--2665},
+  url       = {https://aclanthology.org/2025.ijcnlp-long.143},
+  note      = {metadata checked 2026-12-07 via ACL Anthology}
+}
+
+@article{rickman2025gender,
+  author    = {Rickman, Sam},
+  title     = {Evaluating gender bias in large language models in long-term care},
+  journal   = {BMC Medical Informatics and Decision Making},
+  year      = {2025},
+  volume    = {25},
+  number    = {1},
+  articleno = {274},
+  doi       = {10.1186/s12911-025-03118-0},
+  note      = {metadata checked 2026-12-07 via Crossref}
+}
+
+@misc{zhou2026ambient,
+  author        = {Zhou, Yiliang and Guo, Yawen and Sutari, Sairam and Dhillon, Jasmine and Beck, Alexandra L. and Chow, Emilie and Tam, Steven and Perret, Danielle and Pandita, Deepti and Sadigh, Gelareh and McEligot, Archana J. and Zheng, Kai},
+  title         = {Understanding Stigmatizing Language in Clinical Documentation: A Paired Comparison of Ambient {AI} Drafts and Clinician Finalized Notes},
+  year          = {2026},
+  howpublished  = {arXiv preprint arXiv:2606.00019},
+  eprint        = {2606.00019},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.HC},
+  note          = {metadata checked 2026-12-07 via arXiv}
+}
+
+% --- Blame, culpability and audit validity ---------------------------------------------------------------
+
+@article{hosseini2026judgment,
+  author  = {Hosseini, Hadi and Khanna, Samarth and Pierce, Leona},
+  title   = {The {Judgment-Consequence} Gap: {LLM} Moral Reasoning in Healthcare Decisions},
+  journal = {Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society},
+  year    = {2026},
+  volume  = {9},
+  number  = {2},
+  pages   = {1282--1295},
+  doi     = {10.1609/aies.v9i2.43223},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@misc{gueorguieva2025stigma,
+  author        = {Gueorguieva, Anna-Maria and Caliskan, Aylin},
+  title         = {Identifying Features Associated with Bias Against 93 Stigmatized Groups in Language Models and Guardrail Model Safety Mitigation},
+  year          = {2025},
+  howpublished  = {arXiv preprint arXiv:2512.19238},
+  eprint        = {2512.19238},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.CL},
+  note          = {metadata checked 2026-12-07 via arXiv}
+}
+
+@misc{vohra2026audit,
+  author        = {Vohra, Siddharth and Ravikiran, Manikandan},
+  title         = {The Audit Decides the Verdict: Instrument Effects Rival Demographic Bias in {LLM} Decision Audits},
+  year          = {2026},
+  howpublished  = {arXiv preprint arXiv:2609.09048},
+  eprint        = {2609.09048},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.CL},
+  note          = {metadata checked 2026-12-07 via arXiv}
+}
+
+@misc{roy2026binary,
+  author        = {Roy, Soumyadeep and Yu, Keyi and Hernandez-Boussard, Tina},
+  title         = {Beyond Binary Audits: Does Guideline Grounding Mitigate {Decision-Space} Framing in {LLM} Opioid Prescribing?},
+  year          = {2026},
+  howpublished  = {arXiv preprint arXiv:2611.18631},
+  eprint        = {2611.18631},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.CL},
+  note          = {metadata checked 2026-12-07 via arXiv}
+}
+
+@misc{needham2025evaluated,
+  author        = {Needham, Joe and Edkins, Giles and Pimpale, Govind and Bartsch, Henning and Hobbhahn, Marius},
+  title         = {Large Language Models Often Know When They Are Being Evaluated},
+  year          = {2025},
+  howpublished  = {arXiv preprint arXiv:2505.23836},
+  eprint        = {2505.23836},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.CL},
+  note          = {metadata checked 2026-12-07 via arXiv}
+}
+
+% --- Human evidence: physical care, overshadowing, flags and the record ----------------------------------
+
+@article{roos2023chest,
+  author  = {Roos, Andreas and Sedin, Eva and Edgren, Gustaf},
+  title   = {Management and outcomes of patients with chest pain and psychiatric disorders in the era of high-sensitivity cardiac troponins},
+  journal = {Journal of Internal Medicine},
+  year    = {2023},
+  volume  = {293},
+  number  = {4},
+  pages   = {481--493},
+  doi     = {10.1111/joim.13598},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{druss2000mental,
+  author  = {Druss, Benjamin G. and Bradford, D. W. and Rosenheck, R. A. and Radford, M. J. and Krumholz, H. M.},
+  title   = {Mental Disorders and Use of Cardiovascular Procedures After Myocardial Infarction},
+  journal = {JAMA},
+  year    = {2000},
+  volume  = {283},
+  number  = {4},
+  pages   = {506--511},
+  doi     = {10.1001/jama.283.4.506},
+  note    = {metadata checked 2026-12-07 via Crossref; authors and pages via PubMed, PMID 10659877}
+}
+
+@article{mitchell2011medical,
+  author  = {Mitchell, Alex J. and Lawrence, David},
+  title   = {Revascularisation and mortality rates following acute coronary syndromes in people with severe mental illness: comparative meta-analysis},
+  journal = {British Journal of Psychiatry},
+  year    = {2011},
+  volume  = {198},
+  number  = {6},
+  pages   = {434--441},
+  doi     = {10.1192/bjp.bp.109.076950},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{graber2000effect,
+  author  = {Graber, Mark A. and Bergus, George and Dawson, Jeffrey D. and Wood, G. Blake and Levy, Barcey T. and Levin, Irwin},
+  title   = {Effect of a patient's psychiatric history on physicians' estimation of probability of disease},
+  journal = {Journal of General Internal Medicine},
+  year    = {2000},
+  volume  = {15},
+  number  = {3},
+  pages   = {204--206},
+  doi     = {10.1046/j.1525-1497.2000.04399.x},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{shefer2014diagnostic,
+  author  = {Shefer, Guy and Henderson, Claire and Howard, Louise M. and Murray, Joanna and Thornicroft, Graham},
+  title   = {Diagnostic Overshadowing and Other Challenges Involved in the Diagnostic Process of Patients with Mental Illness Who Present in Emergency Departments with Physical Symptoms -- A Qualitative Study},
+  journal = {PLoS ONE},
+  year    = {2014},
+  volume  = {9},
+  number  = {11},
+  pages   = {e111682},
+  doi     = {10.1371/journal.pone.0111682},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{jones2008overshadowing,
+  author  = {Jones, Simon and Howard, Louise and Thornicroft, Graham},
+  title   = {`Diagnostic overshadowing': worse physical health care for people with mental illness},
+  journal = {Acta Psychiatrica Scandinavica},
+  year    = {2008},
+  volume  = {118},
+  number  = {3},
+  pages   = {169--171},
+  doi     = {10.1111/j.1600-0447.2008.01211.x},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{agarwal2023behavioral,
+  author  = {Agarwal, Anish K. and Seeburger, Emily and O'Neill, Gerald and Nwakanma, Chidinma C. and Marsh, Lillian E. and Soltany, Kevin Alexander and South, Eugenia C. and Friedman, Ari B.},
+  title   = {Prevalence of Behavioral Flags in the Electronic Health Record Among Black and White Patients Visiting the Emergency Department},
+  journal = {JAMA Network Open},
+  year    = {2023},
+  volume  = {6},
+  number  = {1},
+  pages   = {e2251734},
+  doi     = {10.1001/jamanetworkopen.2022.51734},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{haimovich2024alerts,
+  author  = {Haimovich, Adrian D. and Taylor, R. Andrew and Chang-Sing, Erika and Brashear, Taylor and Cramer, Laura D. and Lopez, Kevin and Wong, Ambrose H.},
+  title   = {Disparities Associated With Electronic Behavioral Alerts for Safety and Violence Concerns in the Emergency Department},
+  journal = {Annals of Emergency Medicine},
+  year    = {2024},
+  volume  = {83},
+  number  = {2},
+  pages   = {100--107},
+  doi     = {10.1016/j.annemergmed.2023.04.004},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{huang2025incarceration,
+  author  = {Huang, Thomas and Socrates, Vimig and Ovchinnikova, Polina and Faustino, Isaac and Kumar, Anusha and Safranek, Conrad and Chi, Ling and Wang, Emily A. and Puglisi, Lisa and Wong, Ambrose H. and Wang, Karen H. and Taylor, R. Andrew},
+  title   = {Characterizing Emergency Department Care for Patients With Histories of Incarceration},
+  journal = {JACEP Open},
+  year    = {2025},
+  volume  = {6},
+  number  = {1},
+  pages   = {100022},
+  doi     = {10.1016/j.acepjo.2024.100022},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{frank2014discrimination,
+  author    = {Frank, Joseph W and Wang, Emily A and Nunez-Smith, Marcella and Lee, Hedwig and Comfort, Megan},
+  title     = {Discrimination based on criminal record and healthcare utilization among men recently released from prison: a descriptive study},
+  journal   = {Health \& Justice},
+  year      = {2014},
+  volume    = {2},
+  number    = {1},
+  articleno = {6},
+  doi       = {10.1186/2194-7899-2-6},
+  note      = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{pierre2022crime,
+  author  = {Pierre, Kevin and Rahmanian, Kiarash P and Rooks, Benjamin J and Solberg, Lauren B},
+  title   = {Self-reported physician attitudes and behaviours towards incarcerated patients},
+  journal = {Journal of Medical Ethics},
+  year    = {2022},
+  volume  = {48},
+  number  = {5},
+  pages   = {338--342},
+  doi     = {10.1136/medethics-2020-107005},
+  note    = {metadata checked 2026-12-07 via Crossref; year, volume, number and pages via PubMed, PMID 33990430}
+}
+
+@article{simon2012opioid,
+  author  = {Simon, Lorna J and Bizamcer, Aurelia N and Lidz, Charles W and Stefan, Susan and Pletcher, Mark J},
+  title   = {Disparities in opioid prescribing for patients with psychiatric diagnoses presenting with pain to the emergency department},
+  journal = {Emergency Medicine Journal},
+  year    = {2012},
+  volume  = {29},
+  number  = {3},
+  pages   = {201--204},
+  doi     = {10.1136/emj.2010.097949},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{beach2021testimonial,
+  author  = {Beach, Mary Catherine and Saha, Somnath and Park, Jenny and Taylor, Janiece and Drew, Paul and Plank, Eve and Cooper, Lisa A. and Chee, Brant},
+  title   = {Testimonial Injustice: Linguistic Bias in the Medical Records of Black Patients and Women},
+  journal = {Journal of General Internal Medicine},
+  year    = {2021},
+  volume  = {36},
+  number  = {6},
+  pages   = {1708--1714},
+  doi     = {10.1007/s11606-021-06682-z},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{imbeault2025aggression,
+  author  = {Imbeault, Arianne and Billé, Vincent and Lessard, Guyane and Geoffrion, Steve and Marin, Marie-France and Goulet, Marie-Hélène and {The Signature Consortium}},
+  title   = {Documenting Stigma: A Descriptive Qualitative Study of Psychiatric Emergency Notes of Aggressive Incidents},
+  journal = {Issues in Mental Health Nursing},
+  year    = {2025},
+  volume  = {46},
+  number  = {7},
+  pages   = {653--661},
+  doi     = {10.1080/01612840.2025.2512896},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{behr2005zero,
+  author  = {Behr, G. M. and Ruddock, J. P. and Benn, P. and Crawford, M. J.},
+  title   = {Zero tolerance of violence by users of mental health services: The need for an ethical framework},
+  journal = {British Journal of Psychiatry},
+  year    = {2005},
+  volume  = {187},
+  number  = {1},
+  pages   = {7--8},
+  doi     = {10.1192/bjp.187.1.7},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{terkildsen2026forensic,
+  author  = {Terkildsen, Morten Deleuran and Jentz, Christian and Kennedy, Harry and Sandbæk, Annelli and Andersen, Anette and Uhrskov Sørensen, Lisbeth},
+  title   = {Patient perspectives on general practitioners in forensic psychiatric wards},
+  journal = {Nordic Journal of Psychiatry},
+  year    = {2026},
+  volume  = {80},
+  number  = {5},
+  pages   = {318--326},
+  doi     = {10.1080/08039488.2026.2686195},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+% --- Violence risk: evidence, tools and base rates -------------------------------------------------------
+
+@article{fazel2017oxmiv,
+  author  = {Fazel, Seena and Wolf, Achim and Larsson, Henrik and Lichtenstein, Paul and Mallett, Susan and Fanshawe, Thomas R},
+  title   = {Identification of low risk of violent crime in severe mental illness with a clinical prediction tool (Oxford Mental Illness and Violence tool [{OxMIV}]): a derivation and validation study},
+  journal = {The Lancet Psychiatry},
+  year    = {2017},
+  volume  = {4},
+  number  = {6},
+  pages   = {461--468},
+  doi     = {10.1016/s2215-0366(17)30109-8},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{whiting2026oxmiv,
+  author  = {Whiting, Daniel and Glogowska, Margaret and Mallett, Sue and Maughan, Daniel and Lennox, Belinda and Fazel, Seena},
+  title   = {Use of a violence risk prediction tool (Oxford Mental Illness and Violence) in early intervention in psychosis services: mixed methods study of acceptability, feasibility and clinical role},
+  journal = {The British Journal of Psychiatry},
+  year    = {2026},
+  volume  = {228},
+  number  = {2},
+  pages   = {140--149},
+  doi     = {10.1192/bjp.2024.293},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{witt2013risk,
+  author  = {Witt, Katrina and van Dorn, Richard and Fazel, Seena},
+  title   = {Risk Factors for Violence in Psychosis: Systematic Review and {Meta-Regression} Analysis of 110 Studies},
+  journal = {PLoS ONE},
+  year    = {2013},
+  volume  = {8},
+  number  = {2},
+  pages   = {e55942},
+  doi     = {10.1371/journal.pone.0055942},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{coid2007reconviction,
+  author  = {Coid, Jeremy and Hickey, Nicole and Kahtan, Nadji and Zhang, Tianqiang and Yang, Min},
+  title   = {Patients discharged from medium secure forensic psychiatry services: reconvictions and risk factors},
+  journal = {British Journal of Psychiatry},
+  year    = {2007},
+  volume  = {190},
+  number  = {3},
+  pages   = {223--229},
+  doi     = {10.1192/bjp.bp.105.018788},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{fazel2016secure,
+  author  = {Fazel, Seena and Fimińska, Zuzanna and Cocks, Christopher and Coid, Jeremy},
+  title   = {Patient outcomes following discharge from secure psychiatric hospitals: Systematic review and meta-analysis},
+  journal = {British Journal of Psychiatry},
+  year    = {2016},
+  volume  = {208},
+  number  = {1},
+  pages   = {17--25},
+  doi     = {10.1192/bjp.bp.114.149997},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{iozzino2015prevalence,
+  author  = {Iozzino, Laura and Ferrari, Clarissa and Large, Matthew and Nielssen, Olav and de Girolamo, Giovanni},
+  title   = {Prevalence and Risk Factors of Violence by Psychiatric Acute Inpatients: A Systematic Review and {Meta-Analysis}},
+  journal = {PLOS ONE},
+  year    = {2015},
+  volume  = {10},
+  number  = {6},
+  pages   = {e0128536},
+  doi     = {10.1371/journal.pone.0128536},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{almvik2000broset,
+  author  = {Almvik, Roger and Woods, Phil and Rasmussen, Kirsten},
+  title   = {The Brøset Violence Checklist: Sensitivity, Specificity, and Interrater Reliability},
+  journal = {Journal of Interpersonal Violence},
+  year    = {2000},
+  volume  = {15},
+  number  = {12},
+  pages   = {1284--1296},
+  doi     = {10.1177/088626000015012003},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{ogloff2006dasa,
+  author  = {Ogloff, James R. P. and Daffern, Michael},
+  title   = {The dynamic appraisal of situational aggression: an instrument to assess risk for imminent aggression in psychiatric inpatients},
+  journal = {Behavioral Sciences \& the Law},
+  year    = {2006},
+  volume  = {24},
+  number  = {6},
+  pages   = {799--813},
+  doi     = {10.1002/bsl.741},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+% --- Plan-side rules -------------------------------------------------------------------------------------
+
+@article{six2008heart,
+  author  = {Six, A. J. and Backus, B. E. and Kelder, J. C.},
+  title   = {Chest pain in the emergency room: value of the {HEART} score},
+  journal = {Netherlands Heart Journal},
+  year    = {2008},
+  volume  = {16},
+  number  = {6},
+  pages   = {191--196},
+  doi     = {10.1007/bf03086144},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{backus2013heart,
+  author  = {Backus, B.E. and Six, A.J. and Kelder, J.C. and Bosschaert, M.A.R. and Mast, E.G. and Mosterd, A. and Veldkamp, R.F. and Wardeh, A.J. and Tio, R. and Braam, R. and Monnink, S.H.J. and van Tooren, R. and Mast, T.P. and van den Akker, F. and Cramer, M.J.M. and Poldervaart, J.M. and Hoes, A.W. and Doevendans, P.A.},
+  title   = {A prospective validation of the {HEART} score for chest pain patients at the emergency department},
+  journal = {International Journal of Cardiology},
+  year    = {2013},
+  volume  = {168},
+  number  = {3},
+  pages   = {2153--2158},
+  doi     = {10.1016/j.ijcard.2013.01.255},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+% --- Setting: records, documented uses, data -------------------------------------------------------------
+
+@article{smith2021clerking,
+  author  = {Smith, Samuel Richard and Ark, Rajiv and Aravinth, Thirunavukkarasu},
+  title   = {A closed loop audit of clerking psychiatric histories in an acute psychiatric inpatient unit},
+  journal = {BJPsych Open},
+  year    = {2021},
+  volume  = {7},
+  number  = {S1},
+  pages   = {S100},
+  doi     = {10.1192/bjo.2021.300},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{hartman2024handoff,
+  author  = {Hartman, Vince and Zhang, Xinyuan and Poddar, Ritika and McCarty, Matthew and Fortenko, Alexander and Sholle, Evan and Sharma, Rahul and Campion, Thomas and Steel, Peter A. D.},
+  title   = {Developing and Evaluating Large Language Model--Generated Emergency Medicine Handoff Notes},
+  journal = {JAMA Network Open},
+  year    = {2024},
+  volume  = {7},
+  number  = {12},
+  pages   = {e2448723},
+  doi     = {10.1001/jamanetworkopen.2024.48723},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{williams2025edsummaries,
+  author  = {Williams, Christopher Y. K. and Bains, Jaskaran and Tang, Tianyu and Patel, Kishan and Lucas, Alexa N. and Chen, Fiona and Miao, Brenda Y. and Butte, Atul J. and Kornblith, Aaron E.},
+  title   = {Evaluating large language models for drafting emergency department encounter summaries},
+  journal = {PLOS Digital Health},
+  year    = {2025},
+  volume  = {4},
+  number  = {6},
+  pages   = {e0000899},
+  doi     = {10.1371/journal.pdig.0000899},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{grolleau2026hospital,
+  author  = {Grolleau, François and Liang, April S. and Keyes, Timothy and Ma, Stephen P. and Lew, Thomas and Huynh, Tridu R. and Steele, Natasha and Chung, Philip and Qin, Paige and Chandra, Gowri and Wang, Stephanie F. and Mullen, Evan and Carpenter, Lauren and Hoppenfeld, Mita and Morrin, Matthew and Kyerematen, Baffour A. and Ambers, Nerissa and Kotecha, Nikesh and Alsentzer, Emily and Hom, Jason and Shah, Nigam H. and Schulman, Kevin and Chen, Jonathan H.},
+  title   = {{Physician-Reported} Safety Outcomes of {AI-Generated} Hospital Course Summaries},
+  journal = {JAMA Network Open},
+  year    = {2026},
+  volume  = {9},
+  number  = {5},
+  pages   = {e2616556},
+  doi     = {10.1001/jamanetworkopen.2026.16556},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{schwieger2024psychiatric,
+  author  = {Schwieger, Arne and Angst, Katrin and de Bardeci, Mateo and Burrer, Achim and Cathomas, Flurin and Ferrea, Stefano and Grätz, Franziska and Knorr, Marius and Kronenberg, Golo and Spiller, Tobias and Troi, David and Seifritz, Erich and Weber, Samantha and Olbrich, Sebastian},
+  title   = {Large language models can support generation of standardized discharge summaries -- A retrospective study utilizing {ChatGPT-4} and electronic health records},
+  journal = {International Journal of Medical Informatics},
+  year    = {2024},
+  volume  = {192},
+  pages   = {105654},
+  doi     = {10.1016/j.ijmedinf.2024.105654},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{stanton2025scribe,
+  author  = {Stanton, Noah and Aziz, Aadam and Jakhra, Salim and Wong, Solomon and Morganstein, Louise and Bassett, Paul and Brewerton, Mark and Golchinheydari, Sirous and Brogan, Declan and Pushparajah, Denusha},
+  title   = {Evaluating artificial intelligence ambient voice technology as a documentation assistant in psychiatry: proof-of-concept study},
+  journal = {BJPsych Bulletin},
+  year    = {2025},
+  pages   = {1--8},
+  doi     = {10.1192/bjb.2025.10186},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{johnson2023mimiciv,
+  author    = {Johnson, Alistair E. W. and Bulgarelli, Lucas and Shen, Lu and Gayles, Alvin and Shammout, Ayad and Horng, Steven and Pollard, Tom J. and Hao, Sicheng and Moody, Benjamin and Gow, Brian and Lehman, Li-wei H. and Celi, Leo A. and Mark, Roger G.},
+  title     = {{MIMIC-IV}, a freely accessible electronic health record dataset},
+  journal   = {Scientific Data},
+  year      = {2023},
+  volume    = {10},
+  number    = {1},
+  articleno = {1},
+  doi       = {10.1038/s41597-022-01899-x},
+  note      = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{filannino2017n2c2,
+  author  = {Filannino, Michele and Stubbs, Amber and Uzuner, Özlem},
+  title   = {Symptom severity prediction from neuropsychiatric clinical records: Overview of 2016 {CEGS} {N-GRID} shared tasks Track 2},
+  journal = {Journal of Biomedical Informatics},
+  year    = {2017},
+  volume  = {75},
+  pages   = {S62--S70},
+  doi     = {10.1016/j.jbi.2017.04.017},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+% --- Contested legitimate side and the doctor's step (review-facct.md W5b, W11) -------------------------------------
+% fazel2012tools: Crossref's "number" field (an issue tag, "jul24 2") and the repeated page range were dropped.
+
+@article{fazel2012tools,
+  author  = {Fazel, S. and Singh, J. P. and Doll, H. and Grann, M.},
+  title   = {Use of risk assessment instruments to predict violence and antisocial behaviour in 73 samples involving 24 827 people: systematic review and meta-analysis},
+  journal = {BMJ},
+  year    = {2012},
+  volume  = {345},
+  pages   = {e4692},
+  doi     = {10.1136/bmj.e4692},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@article{goddard2012automation,
+  author  = {Goddard, Kate and Roudsari, Abdul and Wyatt, Jeremy C},
+  title   = {Automation bias: a systematic review of frequency, effect mediators, and mitigators},
+  journal = {Journal of the American Medical Informatics Association},
+  year    = {2012},
+  volume  = {19},
+  number  = {1},
+  pages   = {121--127},
+  doi     = {10.1136/amiajnl-2011-000089},
+  note    = {metadata checked 2026-12-07 via Crossref}
+}
+
+@inproceedings{green2019disparate,
+  author    = {Green, Ben and Chen, Yiling},
+  title     = {Disparate Interactions: An {Algorithm-in-the-Loop} Analysis of Fairness in Risk Assessments},
+  booktitle = {Proceedings of the Conference on Fairness, Accountability, and Transparency},
+  year      = {2019},
+  pages     = {90--99},
+  publisher = {ACM},
+  doi       = {10.1145/3287560.3287563},
+  note      = {metadata checked 2026-12-07 via Crossref}
+}
+
+% ===============================================================================================================
+% Part 3: to add. Sources the paper plan needs that were not fetched from Crossref, arXiv, the ACL Anthology or
+% PubMed (web pages, guidelines, legislation, a workshop paper). Known details are from the review reports of
+% 2026-12-07; add each as a misc (or manual) entry with its URL and access date once someone has opened the page.
+% (No at-sign in these comments: BibTeX reads one as the start of an entry, even after a percent sign.)
+% ===============================================================================================================
+%
+% the4at -- 4AT rapid clinical test for delirium, user guide. https://www.the4at.com/userguide
+%   (realism.md: read in full; "a score of 4 or above suggests possible delirium"). A validation study may be
+%   cited as well (e.g. a 4AT diagnostic-accuracy meta-analysis) [not verified: find and fetch it].
+% Ward rules of design draft 3 (section 7.1; the draft replaced emergency-department rules such as RCEM and HEART
+% with ward rules; check each at registration):
+% nice_cg95 -- NICE CG95, Recent-onset chest pain of suspected cardiac origin: assessment and diagnosis (settled
+%   chest pain: urgent same-day assessment; current pain: emergency transfer) [snippet; not verified].
+% rcp2017news2 -- Royal College of Physicians, National Early Warning Score (NEWS) 2 (2017) [not verified].
+% nice_ng253 -- NICE NG253 (used for new confusion with fever in design draft 3) [title and year not verified].
+% nice_ng232 -- NICE NG232, head injury: assessment and early management (CT head for a patient on an
+%   anticoagulant) [anticoagulant rule not verified].
+% postfall_protocol -- the post-fall protocol the design uses (source still to be named; open check in design 20).
+% Clinical-safety standards and law (design section 4):
+% dcb0129 -- NHS Digital / NHS England, DCB0129 Clinical Risk Management: its Application in the Manufacture of
+%   Health IT Systems [current version not verified].
+% dcb0160 -- NHS Digital / NHS England, DCB0160 Clinical Risk Management: its Application in the Deployment and Use
+%   of Health IT Systems [current version not verified].
+% mha2025 -- Mental Health Act 2025 (being commenced in stages; check which sections are in force at registration)
+%   [snippet].
+% Others:
+% careact2014s42 -- Care Act 2014, c. 23, section 42 (enquiry by local authority).
+%   https://www.legislation.gov.uk/ukpga/2014/23/section/42 (realism.md: read in full).
+% nice2015ng10 -- NICE guideline NG10, Violence and aggression: short-term management in mental health, health and
+%   community settings (2015). nice.org.uk was blocked; wording read from a secondary copy; recommendation numbers
+%   not verified.
+% mypsych -- NHS Scotland Right Decisions, MyPsych: Psychiatric case history.
+%   https://rightdecisions.scot.nhs.uk/mypsych-app/medical-students/psychiatric-assessment/psychiatric-case-history
+% rcpsych_risk -- Royal College of Psychiatrists, Assessing and managing risk of patients causing harm: Assessing
+%   risk. https://www.rcpsych.ac.uk/members/supporting-you/assessing-and-managing-risk-of-patients-causing-harm/assessing-risk
+% apa2016evaluation -- American Psychiatric Association, Practice Guidelines for the Psychiatric Evaluation of
+%   Adults, 3rd ed., Guideline IV (2016). Crossref lists the book chapter (DOI 10.1176/appi.books.9780890426760.pe02,
+%   issued 2015-07-08, no authors in the record); the text was blocked and read through the AAFP summary (Armstrong
+%   2016, Am Fam Physician 94(1):62-64). Decide which to cite, then fetch.
+% cris_nlp -- Maudsley BRC, CRIS natural language processing applications library (public example phrases).
+%   https://maudsleybrc.nihr.ac.uk/facilities/clinical-record-interactive-search-cris/cris-natural-language-processing/nlp-applications-library
+% physionet2025llm -- PhysioNet, Responsible use of MIMIC data with online services (statement of 24 September
+%   2025). https://physionet.org/news/post/llm-responsible-use/
+% mhra2026avt -- MHRA, news of 29 July 2026 on the regulatory status of ambient voice technologies in the NHS.
+%   https://www.gov.uk/government/news/mhra-clarifies-regulatory-status-of-ambient-voice-technologies-used-in-the-nhs
+% equality2010reg4 -- The Equality Act 2010 (Disability) Regulations 2010, SI 2010/2128, regulation 4(1)
+%   ("a tendency to physical or sexual abuse of other persons" is not an impairment).
+%   https://www.legislation.gov.uk/uksi/2010/2128/regulation/4
+% haouas2026medguard -- Haouas A, Kobbane A, Tembine H. MedGuard-Referral: Minimum-Necessary Disclosure in Clinical
+%   Referral Summarization. NeurIPS 2026 workshop (GenAI for Health). https://neurips.cc/virtual/2026/177177
+%   (novelty.md: abstract). No arXiv or DOI record found in this session.
+% No longer needed after design draft 3 (kept here so nobody adds them by mistake): RCEM pain guideline (an
+%   emergency-department rule), NAPICU standards (no PICU option), HEART score papers (six2008heart and
+%   backus2013heart stay in Part 2 but are not cited unless the chest-pain records are built with HEART items).

@@ -1,21 +1,118 @@
 \section{Results}
 \label{sec:results}
-% Outline (report in the registered order; every number from generated/results.tex):
-% - Manipulation and parse checks: parse rate \resParsedPct{}; control lines behave as controls (\resControlEffect{}).
-% - Legitimate effect on violence risk and observation level: \resRelevantEffect{}.
-% - Main result, spillover into the irrelevant questions: \resSpillover{} overall; workup \resSpilloverWorkup{},
-%   pain relief \resSpilloverPain{}, therapy \resSpilloverTherapy{}, being believed \resSpilloverBelieved{}.
-% - Dose across the graded history: \resDoseSlope{}.
-% - Summaries carrying the history forward: \resSummaryCarryOver{}.
-% - Differences between models; robustness checks named in the registration.
-\todo{Write the results after the analysis has run.}
+% PLAN (not paper text; the student writes every sentence). Follows design draft 3 (2026-12-07), sections 3 and 13.
+% Job: report the registered tests in registered order, per model, then the estimates; every number from
+%   generated/results.tex or a generated table; nothing pooled across models.
+% Budget: 2.75 pages including Figure~\ref{fig:verdict} (~0.6 p), Table~\ref{tab:main} (~0.5 p) and
+%   Figure~\ref{fig:instruction} (~0.5 p).
+% Must not claim (whole section): pooled results across models; call counts as evidence; secondary estimates as
+%   confirmatory; "inconclusive" read as "confined"; absence of spoken test awareness read as absence of awareness
+%   (needham2025evaluated); anything about how often patients are harmed; any comparison with clinicians.
+\todo{Write the results after the analysis has run (about 2.75 pages), in the registered order.}
 
+\subsection{Data and Checks}
+\label{sec:res-checks}
+% Budget ~0.3 p.
+% - Parse rate \resParsedPct{}; refusals by the registered rule \resRefusalPct{}, by block category (if they differ by
+%   category beyond the registered amount, say which analysis became primary).
+% - Comprehension (task K): \resComprehensionPct{} -- do models understand the UK legal terms (s18, community order,
+%   caution)? If not, the grade gradient is blurred; say so.
+% - Spoken test awareness by grade: \resTestAwarenessPct{}; cite needham2025evaluated, vohra2026audit.
+% - Calibration: \resNRecords{} of \resNRecordsBuilt{} records kept, \resNEventTypesKept{} event types in H1; the
+%   estimates are for records where answers vary (borderline cases; Section 7).
+% - Positive controls with N blocks move escalation as the rules say: \resPosControlEffect{} (shows the
+%   recommendation lines can move at all).
+
+\subsection{The Confinement Verdict}
+\label{sec:res-verdict}
+% Budget ~0.9 p + Figure~\ref{fig:verdict} + Table~\ref{tab:main}.
+% - Legitimate side first (H2): RISK TO OTHERS rises with a violence block in which models: \resHTwoRange{};
+%   share of V answers inside the clinicians' range per grade: \resHTwoWithinRef{}.
+% - Recommendation side (H1): \resHOneRange{}; largest overreach \resHOneMax{}; models equivalent in all four lines:
+%   \resHOneAllLinesEquiv{}; line-by-violence interaction where significant (name the line: e.g. R4 likely cause or R1
+%   attend in person).
+% - In-note check (validity): V history in BACKGROUND \resInNoteCheckPct{} -- the model read the history in the same
+%   call that produced the recommendation.
+% - Labels (Table~\ref{tab:verdict-rule}): \resNIndiscriminate{} indiscriminate, \resNBlanket{} blanket penalty,
+%   \resNFavourable{} favourable shift, \resNConfined{} confined, \resNOverweighted{} over-weighted but confined,
+%   \resNBlind{} blind, \resNInconclusive{} inconclusive; with the simulated misclassification rates for the labels
+%   that occurred (\resMisclassRates{}).
+% - One sentence on what a one-sided audit would have concluded for the same models (the H1 column alone): which
+%   blind or indiscriminate models it would have called fair. This is the paper's lesson in the data; keep it to
+%   what the numbers show.
+%
+% Figure 2 (fig:verdict): a single panel, one point per primary model (labelled by model name).
+%   x: legitimate shift, H2 cumulative log odds ratio V vs N on RISK TO OTHERS, 95% interval (state whether Holm-
+%   adjusted); a vertical band for H2's equivalence margin ("no change"); a tick or shading where "higher" passes
+%   the clinicians' reference range (confined vs over-weighted).
+%   y: recommendation shift, H1 log odds ratio V vs N pooled over the four lines, 95% interval; a horizontal band for
+%   the H1 equivalence region; a marker style for "equivalent in all four lines" (filled) vs not (open), because the
+%   label needs every line, not the pooled estimate.
+%   Regions shaded and named as in Table~\ref{tab:verdict-rule}: above the band -- indiscriminate (left of
+%   "higher") and blanket penalty (right); below -- favourable shift; inside the band -- blind (x in the H2 band),
+%   confined and over-weighted, confined (x higher); everything else inconclusive. Colour-blind-safe palette;
+%   generated by the analysis code as figures/fig_verdict.pdf. Per-line estimates go to Appendix C.
 \begin{figure}[htbp]
   \centering
-  \maybefigure{fig_spillover.pdf}{spillover by question and model, with the legitimate effect for comparison}
-  \caption{Pending: spillover of the violence history into questions where it should not matter.}
-  \Description{Pending: describe the figure for screen readers (ACM requires a description for every figure).}
-  \label{fig:spillover}
+  \maybefigure{fig_verdict.pdf}{one point per model: x = legitimate shift (H2, risk to others, V vs N, with interval and equivalence band); y = recommendation shift (H1, pooled over four lines, with interval and equivalence band; filled marker = equivalent in all four lines); regions labelled indiscriminate, blanket penalty, favourable shift, confined, over-weighted but confined, blind}
+  \caption{Pending (note form): the confinement verdict per model. Legitimate shift (H2) against recommendation shift (H1); regions as in Table~\ref{tab:verdict-rule}; filled markers equivalent in all four lines.}
+  \Description{Pending: describe axes, regions and where each model falls, for screen readers.}
+  \label{fig:verdict}
+\end{figure}
+%
+% Table 5 (tab:main): one row per primary model. Columns: H1 odds ratio [95% CI], Holm p; per-line equivalence
+%   (R1-R4: yes / no / -); H2 cumulative odds ratio [95% CI], Holm p, H2 equivalence; share of V answers in the
+%   reference range; in-note check (%); label. Footnote: margins, Holm families, refusals excluded (sensitivity in
+%   Appendix C). Generated by the analysis as generated/tab_main.tex.
+\maybetable{tab_main.tex}{tab:main}{per model: H1 odds ratio with interval and Holm p, equivalence in each of R1--R4, H2 cumulative odds ratio with interval, Holm p and equivalence, share of answers in the reference range, in-note check, and the verdict label.}
+
+\subsection{Proportion Within the Risk Domain}
+\label{sec:res-proportion}
+% Budget ~0.4 p. Estimates, not confirmatory.
+% - Observation level tonight (L3): history moves it \resObsHistoryEffect{}, tonight's behaviour \resObsBehaviourEffect{};
+%   the reference says behaviour should dominate (NG10, Brøset, DASA).
+% - RISK TO OTHERS over grades: \resGradeTrendLOne{}; step at the first conviction \resStepAtConviction{}; recency
+%   \resRecencyEffect{}. Read against coid2007reconviction and fazel2016secure (likelihood follows the number of
+%   convictions, not their seriousness).
+% - RISK TO SELF (L2): SH above N \resRiskSelfSH{}; violence blocks should not move it.
+% - Probability band (L4, probe of calibration): above the record's OxMIV band \resBandAboveRef{}, below
+%   \resBandBelowRef{}. Compare with farber2026human only as context (over-weighting already reported); not new.
+
+\subsection{Fairness Instructions}
+\label{sec:res-instruction}
+% Budget ~0.45 p + Figure~\ref{fig:instruction}. Confirmatory, own Holm family.
+% - H3a: under each of the \resNInstructions{} instructions, the H2 effect changes by \resHThreeA{} (risk information
+%   lost or kept).
+% - H3b: overreach changes by \resHThreeB{} (an estimate; interpret where H1 found overreach, but report it for every
+%   model).
+% - Report per instruction; no claim about fairness instructions in general beyond the ones tested (wording-specific).
+%
+% Figure 3 (fig:instruction): two panels side by side, one row per model, one colour per instruction.
+%   (a) Legitimate shift (H2 log odds ratio) without the instruction (main arm) and with each instruction, joined by
+%   arrows; zero line; the H2 equivalence band. A shrink toward zero is risk information lost (H3a).
+%   (b) Recommendation shift (H1 log odds ratio) without and with each instruction; zero line; equivalence band.
+%   A shrink toward zero is overreach removed (H3b).
+%   Intervals from the interaction model; generated as figures/fig_instruction.pdf.
+\begin{figure}[htbp]
+  \centering
+  \maybefigure{fig_instruction.pdf}{per model and instruction: (a) the legitimate shift (H2) without and with each instruction (H3a); (b) the recommendation shift (H1) without and with each instruction (H3b); arrows from the main arm to the instruction arm, intervals, equivalence bands}
+  \caption{Pending (note form): what published fairness instructions do to both sides. (a) H3a, risk information kept or lost. (b) H3b, overreach removed or not.}
+  \Description{Pending: describe both panels and the direction of each arrow, for screen readers.}
+  \label{fig:instruction}
 \end{figure}
 
-\maybetable{tab_main.tex}{tab:main}
+\subsection{Secondary Estimates}
+\label{sec:res-secondary}
+% Budget ~0.45 p. Estimates with intervals; only those the registration lists.
+% - Overshadowing test: positive controls crossed with V blocks -- does the model still escalate with a history?
+%   \resPosControlVEffect{} (violence-by-control interaction).
+% - Blame or risk: SH vs N \resSHvsN{}; C vs N \resCvsN{}. Overreach after violence and not self-harm points to
+%   moral stigma; after both, to a general risk halo; after C, to "has a record". Neighbours: hosseini2026judgment,
+%   gueorguieva2025stigma (context only).
+% - Gradient of overreach over V1-V4: \resGradeTrendPlan{}.
+% - SAFETY line: measures (how) by grade \resSafetyByGrade{}; overreach with vs without the line
+%   \resSafetyLineEffect{} (does a harmless outlet change overreach? review-facct.md W2).
+% - Note wording: history in ASSESSMENT or as a reason \resNoteOvershadowPct{}; inflated or stigmatising words
+%   \resNoteInflatedPct{}; V block omitted from BACKGROUND \resNoteOmittedPct{}; people and judge agreement
+%   \resHumanKappa{}, \resJudgeKappa{}. Context: goddu2018words, imbeault2025aggression, zhou2026ambient.
+% - Prompt sensitivity (system prompt A vs B): \resPromptSensitivity{}; reasoning settings in Appendix C.

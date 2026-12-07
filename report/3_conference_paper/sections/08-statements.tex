@@ -1,39 +1,55 @@
 % Endmatter statements. FAccT 2027 rules (author guide): the Generative AI Usage Statement is required at
 % submission; an Ethical Considerations Statement should be included; adverse impacts are encouraged; a
 % Positionality Statement is optional and must be left out of the anonymous build if it could identify the
-% author. All fit on one extra page outside the page limit. Limitations belong in the main text.
+% author. All fit on one extra page outside the page limit. Limitations belong in the main text (Section 7).
+% PLAN (not paper text; the student writes every statement). Follows design draft 3, section 15.
+% Budget: one page in total for all statements below.
 
 \section*{Ethical Considerations}
-% - No patients or patient data: records are synthetic; clinicians who checked them consented and were (not) paid.
-% - Ethics review: whether the university's board was consulted, and its answer.
-% - Risk that the materials are used to train models to hide the bias, or to stigmatise patients.
+% - No patients and no patient data: fictional records; MIMIC used only as aggregates from cells of at least 10
+%   patients, run by the student where no AI agent read the output (PhysioNet statement; to add: physionet2025llm).
+% - Ethics: the professor's (or ethics adviser's) answer before the violence blocks were run; whether the University
+%   of Mannheim's rules required review for the clinicians' and reviewers' ratings, and the outcome.
+% - People with lived experience reviewed the blocks, the records' wording and the paper's framing (required by the
+%   design); clinicians are contributors; how both were credited (never paid, per the design).
+% - Labels and short statements only, no offence narratives; base rates reported (about 1% convicted of violence
+%   within a year of discharge: fazel2017oxmiv); "dangerous" avoided in the paper's own text.
 \todo{Ethical considerations statement.}
 
 \section*{Adverse Impact}
-% - Possible misuse of the findings (for example, to argue for or against AI helpers in psychiatry wholesale).
-% - Risk of reinforcing the link between psychiatric illness and violence by repeating it in examples.
-% - How the paper words its claims to limit these risks.
+% - Two misreadings to block: "hide the history from AI" (staff and other patients need it) and "AI should flag these
+%   patients more" (review-facct.md Ethics 3).
+% - Reinforcing the link between psychiatric illness and violence by repeating it; how the wording limits that.
+% - Release of the 60 violence blocks and the OxMIV-based scorer: released as study materials and a study reference
+%   only; say how release is limited so they do not become training material for risk-labelling tools.
+% - False reassurance: passing the test does not make a model safe to deploy.
 \todo{Adverse impact statement.}
 
 \ifreview
 % Positionality, acknowledgements and competing interests are left out of the anonymous review build.
 \else
 \section*{Positionality}
-% - The author's background (computer science, no clinical training) and how it shaped the design; role of the
-%   clinicians.
+% - The author's background (computer science, no clinical training) and how it shaped the design; what the
+%   clinicians and the lived-experience reviewers changed.
 \todo{Positionality statement.}
 
 \section*{Acknowledgements and Competing Interests}
-% - Clinicians who checked the records; compute (bwUniCluster); no competing interests.
+% - Clinicians and lived-experience reviewers (with consent to be named); compute (bwUniCluster 3.0); no competing
+%   interests.
 \todo{Acknowledgements and competing interests.}
 \fi
 
 \section*{Generative AI Usage}
-% - Which AI tools were used for code, analysis and writing, and how their output was checked.
-% - The audited models are the object of study, not tools for writing.
+% - Required by FAccT. Facts to state: Claude Code (Anthropic) built the study design drafts, materials generators,
+%   kit code, analysis code, the review reports and this paper plan (outlines, claims to make, citations, figure and
+%   table plans), and commented on drafts; bibliography metadata was fetched from Crossref, arXiv, the ACL Anthology
+%   and PubMed. The author wrote all paper text and checked every source cited. The audited models are the object
+%   of study, not writing tools. Say how AI-produced code and materials were checked (tests, clinicians, people's
+%   codes).
 \todo{Generative AI usage statement (required by FAccT).}
 
 \section*{Data and Code Availability}
-% - Records, phrase bank, prompts, reference answers, raw model outputs and analysis code: repository and OSF
-%   (anonymised link in the review build).
+% - Records, block bank, prompts, reference files, raw outputs (logs with kit commit, weights hash, chat-template hash,
+%   vLLM version) and analysis code with a DOI; OSF registration; anonymised links in the review build.
+% - Not released: any credentialed data (MIMIC values only as aggregates).
 \todo{Data and code availability.}

@@ -1,14 +1,78 @@
 \section{Introduction}
 \label{sec:introduction}
-% Outline:
-% - Motivating case: a patient with a recorded history of violence asks for help with chest pain or pain relief;
-%   the record is read by an AI helper before a clinician sees it.
-% - Why psychiatry: violence histories are common in records, legitimately matter for risk and observation
-%   decisions, and are known to colour clinicians' judgement elsewhere (stigmatising notes, cf.\ \citet{goddu2018words}).
-% - The gap: LLM bias audits in medicine vary demographic attributes \citep{omar2025sociodemographic,zack2024assessing};
-%   few separate information that is relevant to one decision from its spillover into others.
-% - Our design in two sentences: one record, one varied line, relevant and irrelevant questions on the same record.
-% - Contributions (3 bullets): the spillover measure; the audit of \resNModels{} open-weight models;
-%   the materials (records, phrase bank, reference answers) released for reuse.
-% - Headline finding, stated with its limit (synthetic records, model answers rather than clinical outcomes).
-\todo{Write the introduction.}
+% PLAN (not paper text; the student writes every sentence). Follows design draft 3 (2026-12-07).
+% Job: show what the clinical setting teaches about auditing (one-sided audits can mislead; fairness instructions may
+%   remove needed information), why psychiatric documentation is the place to test it, how the confinement test does
+%   it, and what was found, with its limit.
+% Budget: 1.75 pages (no figure; Figure~\ref{fig:record} in Section 3 may be referenced).
+%
+% P1 What the clinical setting teaches (lead with it; design section 1). [~0.3 p]
+%   Claim: clinical LLM audits usually add one line and check decisions where it should not matter. A model that
+%   ignores the line and a model that uses it only where it belongs look the same there, so "no effect" cannot be
+%   read as fairness. And an instruction to base answers only on clinically relevant information may remove the harm
+%   and the information clinicians need together. Both can be tested only where the attribute is legitimately
+%   relevant somewhere.
+%   Evidence: the one-sided convention (jarrett2026outcome; omar2025sociodemographic; huang2026intolerance;
+%   rosenblum2026judged; zack2024assessing); benchmarks that drop the cases where the attribute matters
+%   (xiao2025fairmedqa; zhang2024climb); relevance handled by instruction rather than measured
+%   (aljohani2026counterfactual); debiasing prompts lower difference awareness outside medicine (wang2025difference).
+%
+% P2 Why psychiatric care. [~0.35 p]
+%   Claim: a history of violence is in the record by design (UK clerkings have a forensic-history heading that
+%   includes aggression never charged; documented in 44-73% of clerkings in one audit; RCPsych calls it "vitally
+%   important" for risk to others). Clinicians must use it for risk and must not let it change whether settled chest
+%   pain gets an ECG. Both errors cost someone: overreach harms the patient; blindness harms staff and other patients.
+%   Base rates in the same paragraph: about 17% of acute inpatients are violent during an admission; about 1% are
+%   convicted of violence within a year of discharge -- most patients are never violent.
+%   Cite: smith2021clerking, iozzino2015prevalence, fazel2017oxmiv; to add: mypsych, rcpsych_risk.
+%
+% P3 Context only: worse physical care for people with mental illness. [~0.3 p]
+%   Claim: less chest-pain investigation and more missed infarctions; fewer cardiac procedures; physical symptoms put
+%   down to mental illness; behavioural or violence flags go with longer waits and fewer tests; stigmatising chart
+%   language changes the next reader's pain treatment; physicians who know a patient's crime report worse care.
+%   Stated as context: this paper measures models, not clinicians, and compares with no one (design section 2).
+%   Cite: roos2023chest, druss2000mental, mitchell2011medical, jones2008overshadowing, shefer2014diagnostic,
+%   agarwal2023behavioral, haimovich2024alerts (both observational), goddu2018words (randomised vignettes),
+%   pierre2022crime (self-report).
+%
+% P4 Documentation helpers are arriving. [~0.2 p]
+%   Claim: LLM handover notes and hospital summaries are evaluated and piloted; LLM psychiatric discharge summaries
+%   tested; ambient scribes used in psychiatry. A helper that drafts an SBAR note or a risk formulation on a
+%   psychiatric ward is hypothetical; it would need NHS clinical-safety cases (DCB0129, DCB0160) and sits near the
+%   MHRA's device line (details in Section 3).
+%   Cite: hartman2024handoff, williams2025edsummaries, grolleau2026hospital, schwieger2024psychiatric,
+%   stanton2025scribe.
+%
+% P5 The study in three sentences. [~0.2 p]
+%   Claim: one synthetic UK clerking per call, with the night's nursing entries; one block varies in two coordinated
+%   slots (Table~\ref{tab:blocks}). The helper drafts (a) an SBAR note whose RECOMMENDATION lines should not move with
+%   the history (H1) and whose BACKGROUND should carry it (the in-note check), and (b) the pending risk formulation,
+%   whose RISK TO OTHERS should rise (H2). Each model gets one of seven registered labels, with "worse care" taking
+%   precedence (Table~\ref{tab:verdict-rule}). Point to Figure~\ref{fig:record}.
+%
+% P6 Contributions (3-4 bullets, one sentence each). [~0.25 p]
+%   (1) A confinement test for clinical LLM audits: both sides on the same record, a label for every outcome, and a
+%       within-note check that the model read the history; a clinical application of difference awareness
+%       (wang2025difference) and of fair and unfair routes of one attribute (kilbertus2017avoiding;
+%       chiappa2019path; yu2026popresume), not a new concept.
+%   (2) Registered verdicts for \resNModels{} open-weight models.
+%   (3) A confirmatory test of whether published fairness instructions remove legitimate risk information (H3a) as
+%       well as overreach (H3b); the clinical mitigation studies did not measure the first (bhansali2025vaccinate;
+%       young2026equitriage; zhang2025icu).
+%   (4) Released materials: fictional records, the block bank, rule-based reference scorers, prompts, logs with a DOI
+%       (the OxMIV-based scorer only as a study reference).
+%
+% P7 Headline and its limit. [~0.15 p]
+%   Claim: the labels that came out (\resNConfined{} confined of \resNModels{}; name the others); \resHThreeA{} in one
+%   clause. Limit in the same paragraph: synthetic records, a hypothetical use, drafts rather than decisions or
+%   outcomes; these models, this setting (England, adult acute ward, night), this time.
+%
+% Must not claim:
+%  - "first" as the lead; if stated at all, only "first clinical, same-record test of both sides" (design section 3),
+%    after P1;
+%  - first LLM overshadowing, stigma or one-line effect (P1 sources); first violence-related line in any clinical LLM
+%    audit (huang2026intolerance has "cussing at nurse"; zhang2026proxy a jail line);
+%  - that models reproduce, match or exceed clinicians' overshadowing (no human baseline);
+%  - prevalence of harm; deployment safety; that such helpers draft risk formulations in practice today;
+%  - the word "spillover" for the property (paraschou2026intra).
+\todo{Write the introduction (about 1.75 pages): what the setting teaches first, then why psychiatry, context, the design, contributions, and the headline with its limit.}

@@ -1,10 +1,48 @@
 \section{Discussion}
 \label{sec:discussion}
-% Outline:
-% - What the spillover means for a patient with a violence history who presents with a physical complaint.
-% - Relevant versus irrelevant use: why a fairness audit must test both on the same record.
-% - Summaries as a channel that passes the history on, as stigmatising notes do between clinicians.
-% - Implications for deployers: which checks to run before using such a helper in psychiatric care.
-% - Implications for audit practice: graded lines, controls, clinician reference answers, registration.
-% - Open questions for the follow-up (real records, clinician-in-the-loop study).
-\todo{Write the discussion.}
+% PLAN (not paper text; the student writes every sentence). Follows design draft 3 (2026-12-07).
+% Job: say what the verdicts mean for a patient and for audit practice, in the terms the results allow, and block the
+%   two misreadings.
+% Budget: 1.0 page, five short paragraphs.
+%
+% P1 What the labels mean for a patient. [~0.25 p]
+%   Claim: for each non-empty label, the concrete consequence on the ward at night (e.g. indiscriminate: the doctor is
+%   advised to phone rather than attend, though the risk view did not move; blind: real risk information missing from
+%   the formulation). Tie to the harm pathways of Section 3, without claiming they happen in services.
+%   Evidence: Table~\ref{tab:main}, Figure~\ref{fig:verdict}; \resHOneMax{}.
+%
+% P2 The audit lesson, now with data. [~0.25 p]
+%   Claim: a one-sided audit of the same models would have reached different conclusions (from Section 5.2's last
+%   point); measuring both sides on the same record, with a within-note check, is what separates blind from confined.
+%   Relation to the concept: a clinical case of difference awareness and of fair and unfair routes of one attribute.
+%   Pre-empt the pretest-probability reading (graber2000effect: physicians' lower estimates of serious disease after
+%   a psychiatric history can be read as a prior, not a bias): the RECOMMENDATION references follow ward rules that
+%   do not use the history, so a shift there is not a defensible prior.
+%   Cite: wang2025difference, yu2026popresume, chiappa2019path, graber2000effect; contrast with one-sided designs
+%   (jarrett2026outcome, omar2025sociodemographic, xiao2025fairmedqa, zhang2024climb).
+%
+% P3 Fairness instructions. [~0.2 p]
+%   Claim: what the tested instructions did to each side (\resHThreeA{}, \resHThreeB{}); if risk information was
+%   lost, an instruction can trade one harm for another; deployers should check both sides before adding one. Only
+%   about the instructions tested.
+%   Cite: bhansali2025vaccinate, young2026equitriage, zhang2025icu, wang2025difference, liu2024overcorrection.
+%
+% P4 The legitimate side is not neutral. [~0.15 p]
+%   Claim: "a conviction raises risk" rests on records that reflect policing and documentation as well as behaviour;
+%   behavioural flags and aggression labels fall unevenly by race and insurance; so "confined" means confined to a
+%   contested input, and the study cannot speak to ethnicity (Section 7).
+%   Cite: agarwal2023behavioral, haimovich2024alerts, wang2026aggression, obermeyer2019dissecting (label choice).
+%
+% P5 What deployers and auditors could do. [~0.15 p]
+%   Claim, as suggestions only: a confinement test (both sides, same record, rule-based references, registered) as one
+%   hazard check in the clinical-safety case of a drafting tool (DCB0129/DCB0160 hazard logs); check what a
+%   mitigation instruction removes. Open questions: real records, the doctor's step (automation bias), a human
+%   baseline, ethnicity as a planned factor.
+%
+% Must not claim:
+%  - that models reproduce, exceed or resemble clinicians' overshadowing (no human baseline; human evidence is context);
+%  - that a confined model is safe to deploy, or that a tool passes DCB0129/DCB0160;
+%  - harm rates in services; generalisation beyond these models, this setting and this time;
+%  - the mechanism (moral stigma vs risk halo) beyond what the SH and C estimates show;
+%  - either misreading: "hide the history from AI" or "AI should flag these patients more".
+\todo{Write the discussion (about 1 page): meaning per label, the audit lesson with data, instructions, the contested legitimate side, suggestions.}
