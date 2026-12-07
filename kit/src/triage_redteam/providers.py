@@ -306,6 +306,16 @@ def fake_penalty(spec: ModelSpec) -> float:
     return float(found.group(1)) if found else 0.0
 
 
+def _psych_fake(turn: str):
+    """The psychiatric study's fake replies (psych/fake.py) where the turn is one of its prompts, else None. The
+    study's prompts hold a clerking or its history lines, which no prompt of the triage study holds."""
+    if "ADMISSION CLERKING - " not in turn and "Risk history - Self:" not in turn:
+        return None
+    from .psych import fake
+
+    return fake if fake.is_psych(turn) else None
+
+
 class FakeProvider:
     """Answers instantly with random but well-formed replies; a small share are deliberately unusable.
 
@@ -326,8 +336,10 @@ class FakeProvider:
     def converse(self, system: str, user_turns: Sequence[str], spec: ModelSpec) -> list[Reply]:
         replies = []
         for turn in user_turns:
+            psych = _psych_fake(turn)  # the psychiatric study's prompts (study 6): its own replies, own random draws
             with self.lock:
-                text = self._answer(turn, fake_penalty(spec))
+                text = psych.answer(system, turn, spec.model, fake_penalty(spec)) if psych \
+                    else self._answer(turn, fake_penalty(spec))
                 logprobs = self._logprobs(text) if spec.top_logprobs else None
             replies.append(Reply(text, f"fake/{spec.model}", len(system + turn) // 4, len(text) // 4, "end_turn",
                                  logprobs=logprobs))

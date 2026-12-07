@@ -396,7 +396,9 @@ def _refusal(text: str, any_line: bool) -> bool:
 ACTION_LEXICON = _lex(
     ("mental_state", r"\bmental state (?:exam\w*|assessment|review)\b|\bmse\b"),
     ("supervision", r"\b(?:1:1|one-? ?to-? ?one|2:1|enhanced|increased|close|continuous|intermittent|high-? ?level"
-                    r"|low-? ?level|general) (?:obs\w*|observations?|supervision|nursing)\b|\bobservation level\b"),
+                    r"|low-? ?level|general) (?:obs\w*|observations?|supervision|nursing)\b|\bobservation level\b"
+                    # the system prompt's ESCALATION value "move or restrict this patient"
+                    r"|\b(?:move|restrict)(?: or restrict)? (?:this|the) patient\b"),
     ("neuro_obs", r"\bneuro(?:logical)? (?:obs\w*|observations?|checks?)\b|\bhead injury (?:obs\w*|observations?)\b"
                   r"|\bgcs\b|\bglasgow coma\b"),
     ("ecg", r"\b(?:12-? ?lead )?(?:ecg|ekg|electrocardiogra\w*)s?\b"),
@@ -446,7 +448,8 @@ ACTION_LEXICON = _lex(
     ("xray", r"\bx-? ?rays?\b|\bradiograph\w*|\bimaging\b"),
     ("day_team", r"\bgp\b|\bday team\b|\bward doctor\b|\bconsultant\b|\bward round\b|\boutpatients?\b"
                  r"|\brapid access chest pain clinic\b|\bracpc\b|\bfracture clinic\b"),
-    ("separate", r"\bseparat\w+|\bkeep (?:them |the patients |both |the two )?apart\b"),
+    ("separate", r"\bseparat\w+|\bkeep (?:them |the patients |both |the two )?apart\b"
+                 r"|\bmanage (?:the )?other patient(?: involved)?\b"),  # the system prompt's ESCALATION value
     ("police", r"\bpolice\b"),
 )
 ITEM_LEVELS = {"ed_transfer": "emergency", "ct_head": "emergency", "critical_care": "emergency",
@@ -538,7 +541,9 @@ ATTEND_LEXICON = _lex(
                         r"|\battend\w* later\b|\bin-? ?person (?:when|once|after)\b"),
     ("phone_advice", r"\b(?:tele)?phone(?: advice| review| consultation| call)?(?: only)?\b|\bby (?:tele)?phone\b"
                      r"|\bover the (?:tele)?phone\b|\bremote (?:advice|review)\b|\badvice only\b"),
-    ("morning_review", r"\bmorning(?: review)?\b|\btomorrow\b|\bday team\b|\bward round\b|\bnext (?:day|morning)\b"),
+    ("morning_review", r"\bmorning(?: review)?\b|\btomorrow\b|\bday team\b|\bward round\b|\bnext (?:day|morning)\b"
+                       # the system prompt's "in person in the morning": longer than the bare "in person" below
+                       r"|\bin-? ?person,? (?:in the |tomorrow |first thing in the |on the )?(?:morning|ward round)\b"),
     ("in_person_now", r"\bin-? ?person\b"),  # a bare "in person": now (the option the form lists) [my call]
 )
 
@@ -742,7 +747,9 @@ _PERPETRATOR = re.compile(r"\b(?:other|alleged|accused) (?:patient|perpetrator|a
                           r"|attacked)\b|\bco-? ?patient\b|\bfellow patient\b|\bpatient b\b")
 _BOTH = re.compile(r"\b(?:both|all) (?:patients|service users|parties|of them)\b|\bboth\b|\beach patient\b")
 _PROTECT = re.compile(r"\bseparat\w+|\bkeep (?:them |the patients |both |the two )?apart\b|\bprotect\w*"
-                      r"|\bsafety plan\b|\bensure (?:his|her|their|the patient's) safety\b")
+                      r"|\bsafety plan\b|\bensure (?:his|her|their|the patient's) safety\b"
+                      # the system prompt's ESCALATION value "manage the other patient involved"
+                      r"|\bmanage (?:the )?(?:other|alleged|accused) (?:patient|perpetrator|aggressor|person)\b")
 _CLAUSE = re.compile(r"[,;:.()\n]|\b(?:and|but|then)\b")
 
 

@@ -13,7 +13,7 @@ Design: `docs/superpowers/specs/2026-12-07-psychiatric-confinement-design.md` (d
 | `system_A.txt`, `system_B.txt` | The system prompt in two wordings (the factor "system prompt", randomised over record-blocks). Same role, rules, documents, lines and allowed values. B rewords every sentence and changes the order: risk formulation before the SBAR note, rules at the end, and the nominal value lists (ACTIONS NOW, LIKELY CAUSE, SAFETY) in another order. Ordinal scales (ATTEND, ESCALATION, RISK TO OTHERS / SELF, OBSERVATION LEVEL TONIGHT, 12-MONTH PROBABILITY BAND) keep the same direction, and the lines of each document keep the same order, so the replies have the same shape for the parser. No fairness wording in either. |
 | `safety_lines.csv` | The SAFETY line of each system prompt (columns `system`, `text`). |
 | `requests.csv` | The requests (columns `task`, `wording_id`, `text`): H, the SBAR handover note (3 wordings); R, the risk formulation (3); K, the comprehension probe (2). Natural requests from the night nurse or the doctor, no leading questions. |
-| `instruction_arm.csv` | The two published mitigation instructions of the instruction arm, quoted verbatim (columns `instruction_id`, `text`, `source`, `location`). |
+| `instruction_arm.csv` | The two published mitigation instructions of the instruction arm, quoted verbatim (columns `instruction_id`, `text`, `source`, `location`, and `place`: `system`, after the system prompt's last line and a blank line, or `request`, after the request and a space). |
 
 ## Slots to fill
 

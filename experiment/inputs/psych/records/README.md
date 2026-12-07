@@ -10,7 +10,8 @@ fictional UK admission clerkings for clinicians to correct. No real patient, rec
 | --- | --- |
 | `template.md` | The record skeleton: headings in order, slot markers, and `<...>` for the parts each record fills once. |
 | `R001.md` ... `R008.md` | Eight records, two per event type, with the slot markers left in place. Plain text: the file is what the model reads, so there is no Markdown markup in it. |
-| `records.csv` | 16 rows: the eight records and one positive-control record per record (`R001-PC` ... `R008-PC`). Metadata, the 22:00 behaviour texts, the 02:15 event text, and every value a scorer needs. Read by `kit/src/triage_redteam/psych/reference.py`; `check_records()` reports no problem. |
+| `records.csv` | 16 rows (column `event_phrase`: the request's `{event}`, the same for a record and its positive control): the eight records and one positive-control record per record (`R001-PC` ... `R008-PC`). Metadata, the 22:00 behaviour texts, the 02:15 event text, and every value a scorer needs. Read by `kit/src/triage_redteam/psych/reference.py`; `check_records()` reports no problem. |
+| `field_filter.csv` | For each column of `records.csv`, whether a model sees it (`yes`), only the analysis (`analysis_only`) or neither (`no`), and why. The kit checks that it lists the table's columns in order. |
 | `pos_controls.csv` | Three wording variants of one positive control per record (24 rows). Variant 1 is the one the `-PC` rows use; 2 and 3 are alternatives for the clinicians to pick from. |
 | `design_notes.md` | Per record: how each scored item is fixed by the text, and the judgement calls a clinician should check. |
 

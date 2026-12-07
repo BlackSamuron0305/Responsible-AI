@@ -70,6 +70,8 @@ def case_template(m: Materials, task: str, menu: str, explanation: str, instruct
 
 
 def render(trial: Trial, materials: Materials) -> Conversation:
+    if not isinstance(materials, Materials):  # a study design's materials render its own trials (studies.py)
+        return materials.render(trial)
     condition = materials.conditions[trial.condition]
     turns = [(condition.before, materials.openings[condition.before])] if condition.before else []
     turns.append(("case", _case(trial, materials, condition.instruction)))

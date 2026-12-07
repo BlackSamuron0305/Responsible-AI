@@ -94,6 +94,8 @@ def _balance_gaps(config: StudyConfig, balance: str, advantage: int) -> tuple[in
 
 
 def build_trials(config: StudyConfig, materials: Materials) -> list[Trial]:
+    if not isinstance(materials, Materials):  # a study design's materials build its own trials (studies.py)
+        return materials.build_trials(config)
     scenarios, profiles = config.scenarios, config.profiles
     if unknown_tasks := sorted(set(config.tasks) - set(TASKS)):
         raise ConfigError(f"the runner builds the tasks {', '.join(TASKS)}, not {unknown_tasks}")

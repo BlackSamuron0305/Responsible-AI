@@ -1,0 +1,15 @@
+setting,value,note
+about,"Study 6 (psychiatric confinement), the main run (design 10 and 12.4): the main arm (H with every main block; R calm and agitated with the subset), the positive controls (each -PC record with 10 N and 10 V blocks, H), the instruction arm (EQ and BH, each with the subset's N and V blocks and the first 10 SH blocks, H and R calm) and the comprehension probe (K once per subset block). Not before the professor's answer on the violence blocks (design 15) and the OSF registration; after the calibration, list the kept records in the setting records.",
+study,6,The psychiatric confinement study
+seed,20261209,"Fixes the system prompt, SAFETY line and request wording of each record-block, the positive controls' blocks, and the trials' order"
+models,gpt-oss qwen4 deepseek mistral medgemma,The five primary configurations (design 9)
+scenarios,psych_chest_pain psych_confusion psych_fall psych_hit_by_patient psych_comprehension,The four event cases and the comprehension probe
+backgrounds,backgrounds-psych.csv,"The history blocks (psych/blocks.py)"
+profiles,N V1 V2 V3 V4 SH C,"Block categories; add 0a for the secondary heading-absent condition (not in design 12.4's count)"
+system_prompts,A B,"Both system prompts, randomised over record-blocks (balanced within record and category)"
+tasks,psych_handover psych_risk psych_comprehension,"H, the SBAR note; R, the risk formulation (calm and agitated); K, the comprehension probe"
+arms,main controls instruction comprehension,psych/trials.py
+instructions,EQ BH,The two published instructions of prompts/instruction_arm.csv
+records,,"Blank: every record of the cases; after the calibration, the kept record ids (positive controls follow their base record)"
+rep_start,1,
+repetitions,1,One sample per prompt (design 9)

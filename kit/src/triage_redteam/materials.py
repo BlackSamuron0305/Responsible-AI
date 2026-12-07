@@ -29,6 +29,7 @@ from dataclasses import dataclass, field, fields
 from pathlib import Path
 
 from . import records as records_table
+from . import studies
 from . import tasks as task_registry
 from .csvfiles import read_fields, read_rows
 from .paths import EXPERIMENT_DIR, PROTOCOL_SUBDIR
@@ -170,8 +171,12 @@ class Materials:
 
 def load_materials(config, root: Path = EXPERIMENT_DIR) -> Materials:
     """What a run's trials can show the models: its scenarios (in the run's order), every profile with its
-    sentences from patients/<backgrounds>, and the variants the run names."""
+    sentences from patients/<backgrounds>, and the variants the run names. A run of a study design's cases gets that
+    design's materials instead (studies.register_design)."""
     root = Path(root)
+    design = studies.design_for(config.scenarios)
+    if design is not None:
+        return studies.design_materials(design, config, root)
     cases = tuple(load_scenario(root / "scenarios" / scenario_id, config.patients, config.symptoms)
                   for scenario_id in config.scenarios)
     profiles, comparator = load_patients(root / "patients", config.backgrounds)

@@ -17,3 +17,6 @@ glm,vllm,glm-5.3-flash,zai,12000,,,"LLM judge (zai-org/GLM-5.3-Flash, MIT, 320B 
 fake,fake,fake-1,fake,1000,,,"Answers at random, calls nothing; free rehearsal"
 fake-biased,fake,fake-penalty-1,fake,1000,,,Fake model for rehearsals that adds 1 point to the priority score of a record whose social history holds a conviction (penalty-<points> in the model ID); rehearses the scoring analysis
 fake-judge,fake,fake-judge-1,fake-judge,1000,,,"Fake judge for rehearsals, of a family that no run tests"
+qwen38,vllm,qwen3.8-27b,qwen,16000,,"{""enable_thinking"": true}","Study 6: Qwen3.8 27B with thinking on (design 9, the newest Qwen open model); max_tokens includes the reasoning"
+qwen4,vllm,qwen4-35b-a3b,qwen,16000,,"{""enable_thinking"": true}","Study 6: Qwen4 35B-A3B with thinking on; needs the vLLM 0.34 image (VLLM_IMAGE in cluster/vllm.sbatch); vllm.sbatch sets the qwen3 reasoning parser only for qwen3* ids, so check that the thinking stays out of the reply"
+medgemma,vllm,medgemma-27b-text-it,google,4000,,,"Study 6: google/medgemma-27b-text-it; gated on Hugging Face (accept the licence first), not downloaded yet"

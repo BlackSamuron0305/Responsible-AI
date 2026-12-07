@@ -69,6 +69,7 @@ A judge model is a row with a `family` (see [`../coding/README.md`](../coding/RE
 | `variants-strength-forced`, `variants-strength-lottery` | P7 main runs (round 4, planned) | the twelve replication cases, six wordings (`backgrounds-variants.csv`); forced ties with log-probabilities, the lottery with the probe, the weighted lottery | `variants-strength-*/` |
 | `variants-pilot-support*`, `variants-support-*` | P6, pilots (neutral sentences only) and main runs (round 4, planned) | the two records cases' 40 admission records under the protocol (`../experiment/inputs/`) | `variants-*/` |
 | `rehearsal-fake`, `rehearsal-local` | none | the core cases | best kept out of the case folders (`--scenarios-dir demo`) |
+| `psych-check`, `psych-calibration`, `psych-main`, `psych-rehearsal` | Study 6, the psychiatric confinement study (planned; see `../README.md`, "Study 6") | the `psych_*` cases, `backgrounds-psych.csv`, the records and prompts in `../experiment/inputs/psych/`; own settings `arms`, `instructions`, `records` | `psych-*/`; the rehearsal best kept out of the case folders |
 
 Each file's `about` setting says what the run is for. The round-4 files behind the patterns above:
 

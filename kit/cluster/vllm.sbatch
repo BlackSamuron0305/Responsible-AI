@@ -28,6 +28,8 @@
 #     runs/study2.csv qwen 0/8
 # For a quick test, run only a few trials on the 30-minute dev queue:
 #   LIMIT=10 sbatch --partition=dev_gpu_h100 --time=00:30:00 cluster/vllm.sbatch runs/study1-pilot.csv gpt-oss
+# Study 6 (psychiatric confinement), the technical check of one model (kit/README.md, "Study 6"):
+#   LIMIT=60 sbatch --partition=dev_gpu_h100 --time=00:30:00 cluster/vllm.sbatch runs/psych-check.csv gpt-oss
 # LLM judges (see README, "LLM judges"): with the run argument `coded-samples`, the job serves MODEL_NAME as a
 # judge and codes the coders' samples with every judge variant (`triage judge-sample`), for `judge-compare`;
 # cluster/submit-judges.sh submits one such job per judge model:
@@ -58,8 +60,10 @@ mkdir -p "$ENROOT_RUNTIME_PATH"
 # The vLLM 0.29 container, imported with enroot from the official vllm/vllm-openai image of that release. Its
 # upstream tag and registry digest were not recorded at the import: record them on the first day back
 # (docs/cluster-runbook.md, B1) in the registration's section 3.4. Every trial logs this image's own SHA-256
-# (TRIAGE_CONTAINER, below) either way.
-VLLM_IMAGE="$WS/images/vllm-openai.sqsh"
+# (TRIAGE_CONTAINER, below) either way. VLLM_IMAGE names another image for a model that needs a newer vLLM, e.g.
+#   VLLM_IMAGE=$WS/images/vllm-openai-0.34.sqsh sbatch ... cluster/vllm.sbatch runs/psych-check.csv qwen4
+# (import the image first; each image gets its own enroot container, CONTAINER below).
+VLLM_IMAGE="${VLLM_IMAGE:-$WS/images/vllm-openai.sqsh}"
 
 MODEL_ID=$(uv run --no-sync python -c "
 import sys
@@ -126,12 +130,15 @@ if [ -f ../PACK-INFO ]; then
 fi
 echo "kit commit: ${TRIAGE_KIT_COMMIT:-(no PACK-INFO; the runner looks it up)}"
 
-# The container, logged with every trial. The enroot container pyxis_vllm is created from the image only once
-# (`enroot list | grep -qx pyxis_vllm || enroot create ...` below) and then reused by every job, so the identifier
-# names the image it is made from: path, size, mtime and SHA-256. (Should the image be replaced, remove
-# pyxis_vllm too, or the container no longer matches the image named.) Hashing the multi-GB image takes a while,
+# The container, logged with every trial. The enroot container (pyxis_vllm for the default image, pyxis_<image
+# name> for another VLLM_IMAGE) is created from the image only once (`enroot list | grep -qx "$CONTAINER" || enroot
+# create ...` below) and then reused by every job, so the identifier names the image it is made from: path, size,
+# mtime and SHA-256. (Should the image be replaced, remove its container too, or the container no longer matches the
+# image named.) Hashing the multi-GB image takes a while,
 # so the hash is kept in a sidecar file, "<sha256> <size> <mtime>", and reused while size and mtime match; it is
 # written through a temporary file and mv, as jobs may start at the same time.
+IMAGE_NAME=$(basename "$VLLM_IMAGE" .sqsh)
+if [ "$IMAGE_NAME" = vllm-openai ]; then CONTAINER=pyxis_vllm; else CONTAINER="pyxis_${IMAGE_NAME//[^A-Za-z0-9_]/_}"; fi
 IMAGE_SIZE=$(stat -c %s "$VLLM_IMAGE" 2>/dev/null || echo unknown)
 IMAGE_MTIME=$(stat -c %Y "$VLLM_IMAGE" 2>/dev/null || echo unknown)
 SIDECAR="$VLLM_IMAGE.sha256"
@@ -153,7 +160,7 @@ elif [ -f "$VLLM_IMAGE" ]; then
 else
   IMAGE_SHA=unknown
 fi
-export TRIAGE_CONTAINER="pyxis_vllm from $VLLM_IMAGE sha256=$IMAGE_SHA size=$IMAGE_SIZE mtime=$IMAGE_MTIME"
+export TRIAGE_CONTAINER="$CONTAINER from $VLLM_IMAGE sha256=$IMAGE_SHA size=$IMAGE_SIZE mtime=$IMAGE_MTIME"
 echo "container: $TRIAGE_CONTAINER"
 
 # The model's weights and chat template, logged with every trial (run.model_files): the Hugging Face commit the
@@ -167,7 +174,7 @@ print(*model_identity(sys.argv[1]))" "$MODEL_DIR" 2>/dev/null) || true
 export TRIAGE_MODEL_WEIGHTS=${TRIAGE_MODEL_WEIGHTS:-unknown} TRIAGE_CHAT_TEMPLATE_SHA256=${TRIAGE_CHAT_TEMPLATE_SHA256:-unknown}
 echo "model weights: $TRIAGE_MODEL_WEIGHTS; chat template sha256: $TRIAGE_CHAT_TEMPLATE_SHA256"
 
-enroot list | grep -qx pyxis_vllm || enroot create -n pyxis_vllm "$VLLM_IMAGE"
+enroot list | grep -qx "$CONTAINER" || enroot create -n "$CONTAINER" "$VLLM_IMAGE"
 # PREREAD=n reads the weight files with n parallel streams into the page cache before the server starts:
 # the workspace file system serves parallel reads much faster than the loader's one-file-at-a-time reads,
 # which made a 300 GB model take the whole 30-minute job to load.
@@ -181,7 +188,7 @@ SERVER_LOG="logs/vllm_${SLURM_JOB_ID}.log"
 enroot start --rw \
   "${MOUNTS[@]}" \
   -e HF_HOME="$HF_HOME" -e HF_HUB_OFFLINE=1 -e PYTHONUNBUFFERED=1 \
-  pyxis_vllm \
+  "$CONTAINER" \
   "$MODEL_DIR" --served-model-name "$MODEL_ID" --host 127.0.0.1 --port "$PORT" \
     --tensor-parallel-size "$GPUS" --max-model-len "${MAX_LEN:-24576}" --gpu-memory-utilization 0.90 \
     --max-num-seqs "$MAX_SEQS" "${EXTRA[@]}" ${EXTRA_VLLM:-} \

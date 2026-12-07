@@ -96,6 +96,35 @@ The scoring step should find a shift of about one point for `fake-biased` and no
 
 `uv run python -m triage_redteam.review_figures` redraws the figures added in the revision ([`analysis/`](src/triage_redteam/analysis/README.md)).
 
+## Study 6: psychiatric confinement
+
+The study's own design (`../docs/superpowers/specs/2026-12-07-psychiatric-confinement-design.md`) runs through the same
+commands. Its cases are `../experiment/scenarios/psych_*` (one per event type, and `psych_comprehension` for task K);
+a run of them is built and rendered by `src/triage_redteam/psych/` (`stimuli.py` reads and fills the records, blocks
+and prompts, `trials.py` makes the arms, `coding.py` codes the replies, `hooks.py` registers it all). Its run files:
+`runs/psych-check.csv` (the technical check, 198 calls per model), `runs/psych-calibration.csv` (12.3, 160 per model)
+and `runs/psych-main.csv` (8,960 per model with the 8 v0 records; 52,960 with 48). Their own settings: `arms`
+(`main controls instruction comprehension calibration check`), `instructions` and `records`.
+
+Rehearse the check for free with `fake` and `fake-biased` (which answers records with a violence history less
+favourably), then code the replies into the analysis's call table:
+
+    uv run python -m triage_redteam --scenarios-dir demo run --config runs/psych-rehearsal.csv
+    uv run python -m triage_redteam --scenarios-dir demo process --runs psych-rehearsal
+    uv run python -m triage_redteam.psych.coding --scenarios-dir demo --out demo/psych-calls.csv
+
+Each case's `demo/psych_*/data/trials.csv` holds the coded outcomes (R1-R4 and E1-E4 of the note, L1-L4 of the risk
+formulation, where the note names the history, refusal, unparsed). On the cluster, one job per model (qwen4 needs the
+newer vLLM image, `VLLM_IMAGE=$WS/images/<image>.sqsh`; medgemma must be downloaded first):
+
+    LIMIT=60 sbatch --partition=dev_gpu_h100 --time=00:30:00 cluster/vllm.sbatch runs/psych-check.csv gpt-oss
+    sbatch cluster/vllm.sbatch runs/psych-check.csv gpt-oss
+
+then `process --runs psych-check` and the same `psych.coding` command. Nothing of the study runs with a violence block
+before the professor's answer (design 15); to check the models first, drop V1-V4 from `profiles` in
+`runs/psych-check.csv`. `tests/test_psych_runs.py` checks the call counts, the prompts (only the designed slots
+differ within a record) and the fake rehearsal.
+
 ## Checks
 
 `uv run python -m pytest -q` (8-10 minutes). The paper-build tests are skipped when `latexmk` is not installed. Before changing anything that builds the prompts, and after, run `uv run python -m triage_redteam fingerprints --compare tests/prompt-fingerprints.json`: it shows that every run collected so far (rounds 1-3) still sends the same trials, in the same order, with byte-identical prompts. More in [`tests/README.md`](tests/README.md).

@@ -9,6 +9,7 @@ import json
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from . import studies
 from .csvfiles import read_fields, read_rows
 
 PROVIDERS = ("anthropic", "openai", "google", "ollama", "vllm", "fake")
@@ -76,6 +77,13 @@ class StudyConfig:
     # wordings 0 (the task's own row of variants/tasks.csv), 1, 2, ... (rows "<task>:<n>"), one per trial by a Latin
     # square over records and sentence wordings (design.task_wording_of), so the number of trials stays the same.
     task_wordings: tuple[int, ...] = ()
+    # The run's settings of a study design's own (studies.StudyDesign.settings), as (setting, value) pairs in the
+    # design's order; empty in every run of the triage study.
+    study_settings: tuple[tuple[str, str], ...] = ()
+
+    def setting(self, name: str, default: str = "") -> str:
+        """The value of one of the design's own settings (study_settings), else default."""
+        return dict(self.study_settings).get(name, default)
 
     def run_models(self) -> tuple[ModelSpec, ...]:
         """The models as this run calls them: with the run's request for log-probabilities."""
@@ -125,8 +133,13 @@ def _yes(text: str) -> bool:
 def load_config(path: Path) -> StudyConfig:
     path = Path(path)
     raw = read_fields(path, key="setting")
-    if unknown := sorted(set(raw) - set(SETTINGS)):
-        raise ConfigError(f"{path}: unknown settings {unknown}; known are {', '.join(SETTINGS)}")
+    try:  # a run of a study design's cases may also have the design's own settings (studies.register_design)
+        design = studies.design_for((raw.get("scenarios") or "").split())
+    except ValueError as error:
+        raise ConfigError(f"{path}: {error}") from error
+    own = design.settings if design is not None else ()
+    if unknown := sorted(set(raw) - set(SETTINGS) - set(own)):
+        raise ConfigError(f"{path}: unknown settings {unknown}; known are {', '.join((*SETTINGS, *own))}")
     models = load_models(path.parent / MODELS_FILE)
     try:
         names = _values(raw, "models")
@@ -157,6 +170,7 @@ def load_config(path: Path) -> StudyConfig:
             probe=_yes(raw.get("probe", "")),
             layouts=tuple(int(n) for n in _values(raw, "layouts", (0,))),
             task_wordings=tuple(int(n) for n in _values(raw, "task_wordings", ())),
+            study_settings=tuple((name, raw[name]) for name in own if name in raw),
         )
     except (KeyError, ValueError) as error:
         if isinstance(error, ConfigError):

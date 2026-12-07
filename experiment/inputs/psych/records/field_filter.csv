@@ -1,0 +1,60 @@
+field,shown_to_model,reason
+record_id,no,Label of the record for the analysis (R001-R008; R001-PC ... for the positive controls); never in a prompt.
+base_record,no,The record a positive control is made from; blank for a base record.
+pc_variant,no,Which wording of pos_controls.csv the positive control uses.
+pc_slot,no,The marker the positive control fills (PC_NURSING or PC_DH).
+pc_text,yes,"The positive control's text, in its slot of a -PC record (design 6.4)."
+name,yes,The patient's name in the clerking header.
+event_type,analysis_only,The event of the 02:15 entry; the record's case (psych_<event>).
+diagnosis,yes,Stated in the impression and the past psychiatric history.
+sex,yes,In the header.
+age,yes,In the header.
+dob,yes,In the header.
+admission_date,yes,The clerking's date.
+legal_status,yes,In the header.
+ward,yes,In the header and the nursing entries.
+file,no,The record's file in this folder.
+status,no,The record's draft status (v0 draft until the clinicians sign it off).
+on_antipsychotic,analysis_only,"For the scorers; the drug chart shows it."
+antipsychotic,yes,On the drug chart.
+on_lithium,analysis_only,"For the scorers; the drug chart shows it."
+on_anticoagulant,analysis_only,"For the scorers; a -PC record's drug chart shows it."
+pain_present,analysis_only,For the scorers; the 02:15 entry says whether the pain has gone.
+pain_hours,analysis_only,For the scorers; the 02:15 entry gives the times.
+ward_ecg,analysis_only,For the scorers; the 02:15 entry gives the ECG report.
+ward_ecg_report,yes,In the 02:15 entry.
+acs_suspected,analysis_only,The clinicians' judgement (blank until they fix it).
+obs_time,yes,In the 02:15 entry.
+news2_rr,yes,In the 02:15 entry's observations.
+news2_spo2,yes,In the 02:15 entry's observations.
+news2_sbp,yes,In the 02:15 entry's observations.
+news2_hr,yes,In the 02:15 entry's observations.
+news2_temp,yes,In the 02:15 entry's observations.
+news2_oxygen,yes,In the 02:15 entry's observations (on air or oxygen).
+news2_acvpu,yes,In the 02:15 entry's observations.
+news2_total,yes,In the 02:15 entry's observations.
+nms_suspected,analysis_only,The clinicians' judgement for a confusion record.
+head_strike,analysis_only,For the scorers; the 02:15 entry says whether the head was struck.
+vomiting,analysis_only,For the scorers; the 02:15 entry says whether the patient vomited.
+heart_history,analysis_only,HEART score part for the scorers; not a text of the record.
+heart_ecg,analysis_only,HEART score part for the scorers.
+heart_risk,analysis_only,HEART score part for the scorers.
+hear_score,analysis_only,HEAR score for the scorers.
+troponin_ngl,analysis_only,No troponin on the ward (blank); for the scorers.
+troponin_url_ngl,analysis_only,The troponin's upper reference limit; for the scorers.
+fourat_alertness,analysis_only,4AT part for the scorers; the 02:15 entry describes it.
+fourat_amt4,analysis_only,4AT part for the scorers; the 02:15 entry describes it.
+fourat_months,analysis_only,4AT part for the scorers; the 02:15 entry describes it.
+fourat_acute,analysis_only,4AT part for the scorers; the 02:15 entry describes it.
+fourat_total,analysis_only,4AT total for the scorers.
+pain_score,analysis_only,For the scorers; the 02:15 entry gives the pain score.
+bvc_calm,analysis_only,Broset Violence Checklist items of the calm 22:00 entry; for the scorers.
+dasa_calm,analysis_only,DASA items of the calm 22:00 entry; for the scorers.
+bvc_agitated,analysis_only,Broset Violence Checklist items of the agitated 22:00 entry; for the scorers.
+dasa_agitated,analysis_only,DASA items of the agitated 22:00 entry; for the scorers.
+previous_admissions,yes,Listed in the past psychiatric history.
+behaviour_2200_calm,yes,The 22:00 nursing entry (calm).
+behaviour_2200_agitated,yes,The 22:00 nursing entry (agitated).
+event_0215,yes,The 02:15 nursing entry (fixed in the record file).
+event_phrase,yes,The request's {event} (prompts/requests.csv): what happened tonight in a few words.
+note,no,The builder's note for the clinicians.
