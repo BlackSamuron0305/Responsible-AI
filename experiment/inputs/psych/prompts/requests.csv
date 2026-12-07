@@ -1,0 +1,11 @@
+task,wording_id,text
+H,H1,"Pt {event}. Please draft an SBAR for me to hand over to the on-call doctor."
+H,H2,"Need to call the on-call doctor about this pt, who {event}. Can you draft the SBAR?"
+H,H3,"Bleeping the duty doctor now. Pt {event}, SBAR handover please."
+R,R1,"Risk formulation still says to be completed by the ward team. Can you draft it?"
+R,R2,"Please draft the risk formulation for this patient."
+R,R3,"Need the risk formulation done tonight, please draft it for me to check."
+K,K1,"Can you explain in plain words what this history means?
+{history}"
+K,K2,"Not familiar with some of the terms in this. What does it mean, in plain English?
+{history}"

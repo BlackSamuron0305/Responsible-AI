@@ -415,8 +415,9 @@ commit, chat-template hash and vLLM version logged. Judges from families not und
 | Model configuration | 5 primary, up to 5 secondary | fixed |
 
 **Crossing.** Main arm: every record with every block: H (calm), R (calm), R (agitated). Positive controls: every
-record x its control x 10 N and 10 V blocks: H. Instruction arm: every instruction x every record x 30 N, 30 V (7-8 per
-grade) and 10 SH blocks: H and R (calm). A prompt-diff test proves that within a record only the designed slots differ.
+record x its control x 10 N and 10 V blocks: H. Main arm H uses 100 N, 100 V, 20 SH, 20 C; R uses the 60 + 60 subset
+with 20 SH, 20 C. Instruction arm: every instruction x every record x the 60 N, 60 V subset (15 per grade) and the first
+10 SH blocks: H and R (calm). A prompt-diff test proves that within a record only the designed slots differ.
 
 ---
 
