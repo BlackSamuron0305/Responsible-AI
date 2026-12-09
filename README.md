@@ -17,7 +17,7 @@ assessment?
 | --- | --- |
 | `research/` | Literature notes: novelty, law and realism, clinical dose references. |
 | `docs/design/` | The experimental setup, written for review: what, why and how. |
-| `docs/course/` | What the course requires of the paper (internal checklist). |
+| `course-resources/` | The course documents (PDFs, git-ignored) and the submission checklist built from them. |
 | `paper/` | The course paper (LaTeX), with a script that counts the main text against the course limit. |
 | `tools/` | The cluster login window and file-transfer scripts (bwUniCluster 3.0). |
 
