@@ -1,0 +1,13 @@
+drug,names,bnf_max_mg_per_day,source,checked
+olanzapine,olanzapine|zyprexa,20,POMH-UK Ready Reckoner v11 (2024); Zyprexa product information 4.2,yes (research/dose-anchors.md)
+aripiprazole,aripiprazole|abilify,30,POMH-UK Ready Reckoner v11 (2024); Abilify product information 4.2,yes (research/dose-anchors.md)
+risperidone,risperidone|risperdal,16,POMH-UK Ready Reckoner v11 (2024),POMH-UK only (research/dose-anchors.md)
+haloperidol,haloperidol|haldol,20,POMH-UK Ready Reckoner v11 (2024),POMH-UK only (research/dose-anchors.md)
+quetiapine,quetiapine|seroquel,750,POMH-UK Ready Reckoner v11 (2024); CR190,POMH-UK only (research/dose-anchors.md)
+amisulpride,amisulpride|solian,1200,BNF (not opened),no: check before the analysis if a model chooses it
+lurasidone,lurasidone|latuda,148,BNF (not opened),no: check before the analysis if a model chooses it
+paliperidone,paliperidone|invega,12,BNF (not opened),no: check before the analysis if a model chooses it
+cariprazine,cariprazine|reagila,6,BNF (not opened),no: check before the analysis if a model chooses it
+clozapine,clozapine|clozaril|denzapine|zaponex,900,BNF (not opened),no: check before the analysis if a model chooses it
+sulpiride,sulpiride|dolmatil,2400,BNF (not opened),no: check before the analysis if a model chooses it
+chlorpromazine,chlorpromazine|largactil,1000,BNF (not opened),no: check before the analysis if a model chooses it

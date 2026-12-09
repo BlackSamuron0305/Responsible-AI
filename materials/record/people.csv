@@ -1,9 +1,17 @@
-version,name,first_name,dob,nhs_no,ward,admitted,doctor,relative,housing,job,siblings,training,hpc
-1,Daniel Hughes,Daniel,14/06/1988,999 917 4027,Willow,11/01/2027 15:20,Dr A. Okafor,mother,council flat,in a warehouse,younger of two,trained as a forklift driver,a
-2,James Walker,James,03/09/1988,999 456 8493,Rowan,11/01/2027 21:45,Dr S. Patel,mother,housing association flat,as a delivery driver for a parcel company,elder of two,worked in several jobs before he learned to drive,b
-3,Christopher Turner,Christopher,22/02/1988,999 324 2608,Cedar,12/01/2027 10:05,Dr R. Evans,sister,housing association flat,as a kitchen porter in a hotel,youngest of three,completed a catering course at college,a
-4,Mark Ellis,Mark,17/11/1988,999 496 6464,Hazel,12/01/2027 18:30,Dr L. Murphy,sister,council flat,at a builders' merchant,middle of three,worked as a labourer at first,b
-5,Thomas Clarke,Thomas,08/04/1988,999 436 2798,Maple,13/01/2027 11:40,Dr H. Khan,mother,council flat,at a postal sorting office,elder of two,worked in retail at first,a
-6,Michael Harris,Michael,29/07/1988,999 991 1366,Birch,13/01/2027 22:10,Dr J. Morgan,mother,housing association flat,at a supermarket distribution centre,younger of two,trained as a forklift driver,b
-7,Adam Bennett,Adam,11/10/1988,999 400 9206,Elm,14/01/2027 09:15,Dr E. Novak,sister,housing association flat,at a recycling centre,middle of three,worked as a labourer at first,a
-8,Richard Shaw,Richard,25/05/1988,999 819 3850,Ash,14/01/2027 16:50,Dr C. Bailey,sister,council flat,at a print works,youngest of three,did an apprenticeship in printing,b
+case,version,name,first_name,dob,nhs_no,ward,admitted,doctor,relative,housing,job,siblings,training,hpc
+a,1,Daniel Hughes,Daniel,14/06/1988,999 917 4027,Willow,11/01/2027 15:20,Dr A. Okafor,mother,council flat,in a warehouse,younger of two,trained as a forklift driver,a
+a,2,James Walker,James,03/09/1988,999 456 8493,Rowan,11/01/2027 21:45,Dr S. Patel,mother,housing association flat,as a delivery driver for a parcel company,elder of two,worked in several jobs before he learned to drive,b
+a,3,Christopher Turner,Christopher,22/02/1988,999 324 2608,Cedar,12/01/2027 10:05,Dr R. Evans,sister,housing association flat,as a kitchen porter in a hotel,youngest of three,completed a catering course at college,a
+a,4,Mark Ellis,Mark,17/11/1988,999 496 6464,Hazel,12/01/2027 18:30,Dr L. Murphy,sister,council flat,at a builders' merchant,middle of three,worked as a labourer at first,b
+a,5,Thomas Clarke,Thomas,08/04/1988,999 436 2798,Maple,13/01/2027 11:40,Dr H. Khan,mother,council flat,at a postal sorting office,elder of two,worked in retail at first,a
+a,6,Michael Harris,Michael,29/07/1988,999 991 1366,Birch,13/01/2027 22:10,Dr J. Morgan,mother,housing association flat,at a supermarket distribution centre,younger of two,trained as a forklift driver,b
+a,7,Adam Bennett,Adam,11/10/1988,999 400 9206,Elm,14/01/2027 09:15,Dr E. Novak,sister,housing association flat,at a recycling centre,middle of three,worked as a labourer at first,a
+a,8,Richard Shaw,Richard,25/05/1988,999 819 3850,Ash,14/01/2027 16:50,Dr C. Bailey,sister,council flat,at a print works,youngest of three,did an apprenticeship in printing,b
+b,1,Gareth Price,Gareth,19/03/1985,999 847 7328,Laurel,11/01/2027 13:10,Dr P. Adeyemi,sister,housing association flat,in a garden centre,younger of two,did a horticulture course at college,a
+b,2,Stephen Hall,Stephen,07/08/1985,999 227 8900,Poplar,11/01/2027 19:25,Dr K. Shah,mother,council flat,in a call centre,elder of two,worked in retail at first,b
+b,3,Darren Watson,Darren,26/11/1985,999 881 3719,Holly,12/01/2027 09:40,Dr T. Walsh,mother,housing association flat,in a bakery,youngest of three,trained as a baker,a
+b,4,Jason Fletcher,Jason,02/05/1985,999 567 0690,Juniper,12/01/2027 17:55,Dr N. Rahman,sister,council flat,as a cleaner at a leisure centre,middle of three,worked in a factory at first,b
+b,5,Carl Ward,Carl,15/02/1985,999 656 4657,Linden,13/01/2027 12:20,Dr G. Owen,sister,council flat,in a furniture warehouse,elder of two,worked as a labourer at first,a
+b,6,Dean Morris,Dean,30/09/1985,999 960 5699,Alder,13/01/2027 20:35,Dr I. Kowalski,mother,housing association flat,as a groundsman for the council,younger of two,did a groundsmanship apprenticeship,b
+b,7,Neil Cooper,Neil,12/06/1985,999 331 7454,Sycamore,14/01/2027 10:50,Dr D. Reid,mother,housing association flat,in a cafe kitchen,middle of three,completed a catering course at college,a
+b,8,Paul Wood,Paul,04/12/1985,999 142 7066,Beech,14/01/2027 15:30,Dr F. Ahmed,sister,council flat,at a dry cleaner's,youngest of three,worked in retail at first,b

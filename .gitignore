@@ -25,3 +25,7 @@ paper/main.pdf
 
 # Course documents from ILIAS (the lecturer's material; not ours to publish). The checklist and README there are ours.
 /course-resources/*.pdf
+
+# Plans are rebuilt from the materials (their checksums are committed); packs are built for the cluster
+run/plans/
+packs/

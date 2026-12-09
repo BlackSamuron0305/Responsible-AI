@@ -18,8 +18,9 @@ setup and materials before any model is called.
 | --- | --- |
 | `research/` | Literature notes: novelty, law and realism, clinical dose references. |
 | `docs/design/` | The experimental setup, written for review: what, why and how. |
-| `materials/` | The text the models will receive: the admission note in 8 versions, the 7 criminal-history conditions and the prompts, with a script that assembles and checks them. |
+| `materials/` | The text the models will receive: two cases as admission notes, 8 versions each, the 7 criminal-history conditions and the prompts, with a script that assembles and checks them. |
 | `course-resources/` | The course documents (PDFs, git-ignored) and the submission checklist built from them. |
+| `run/` | The code that sends the calls to the models on the cluster and reads the replies, with the step-by-step runbook. |
 | `paper/` | The course paper (LaTeX), with a script that counts the main text against the course limit. |
 | `tools/` | The cluster login window and file-transfer scripts (bwUniCluster 3.0). |
 

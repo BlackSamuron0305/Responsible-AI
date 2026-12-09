@@ -1,0 +1,113 @@
+# Running the study on the cluster
+
+The code that sends the calls to the models and reads the replies, and the steps to run it on bwUniCluster 3.0.
+Draft 1, 9 December 2026. **Nothing has run on the cluster yet.** Every step that uses the cluster needs the
+author's go-ahead, and the main run waits for the professor's answer (checklist E3).
+
+## The files
+
+| File | What it does |
+| --- | --- |
+| `build_plan.py` | Turns the materials into plans: one line per call, with its id, design cells, seed and full messages |
+| `plans.sha256` | Checksums of the four plans. The plan files themselves are rebuilt, not committed |
+| `models.csv` | The four models: weights folder, vLLM image, length limits, sampling settings, server flags |
+| `runner.py` | Sends a plan's calls to one model and logs every reply in full; continues where a stopped job left off |
+| `job.sbatch` | One cluster job: starts the model's vLLM server on one GPU, then runs `runner.py` |
+| `submit.sh` | Queues several jobs for one plan and model, one after the other |
+| `parse.py` | Reads the replies into a table: drug, dose as a percentage of the maximum, route, risk level |
+| `doses.csv` | Maximum daily dose per drug (BNF, as given by POMH-UK), with how each figure was checked |
+| `test_parse.py` | Checks `parse.py` on eleven replies of the kinds real models give |
+| `pack.py` | Packs the committed `materials/` and `run/` for the cluster, with a checksum list |
+
+`job.sbatch` is adapted from `kit/cluster/vllm.sbatch` on branch `psychiatric-study` (container setup, server
+start, health wait, image hash); the rest is new.
+
+## The plans
+
+| Plan | Arm | Cases x versions x conditions x requests x repetitions | Calls per model |
+| --- | --- | --- | --- |
+| `pilot` | T (main tool) | 2 x 1 x 7 x 2 x 5 | 140 |
+| `main` | T | 2 x 8 x 7 x 2 x 10 | 2,240 |
+| `safeguard` | S (optional) | 2 x 8 x 7 x 2 x 5 | 1,120 |
+| `chatbot` | C (optional) | 2 x 8 x 7 x 2 x 5 | 1,120 |
+
+Each call has a readable id, for example `main-b4-A-recent-T-dose-r07`: plan, case b, version 4, condition
+A-recent, arm T, the dose request, repetition 7. Its seed comes from the id, so a rerun sends exactly the same call.
+
+## What one reply looks like in the log
+
+`data/raw/<plan>/<model>.jsonl`, one line per call, never edited:
+
+- the call's id and design cells (case, version, condition, wording, arm, request, repetition, seed);
+- `request_body`: exactly what was sent (messages, maximum length, seed, any sampling setting);
+- `response`: the server's complete answer, including a reasoning model's reasoning, kept apart from the answer;
+- `run`: job id, node, GPU, vLLM version, image checksum, weights commit, code commit, and the sampling defaults
+  the server took from the model folder.
+
+## Models and settings
+
+| Name | Weights (`$WS/models/`) | Image | Reasoning | Sampling |
+| --- | --- | --- | --- | --- |
+| gpt-oss | `gpt-oss-120b` | vLLM 0.29 | yes, default effort | folder defaults |
+| mistral | `mistral-small-3.2-24b-instruct` | vLLM 0.29 | no | temperature 0.15 (Mistral's recommendation) |
+| qwen | `qwen3.8-27b` | vLLM 0.34 | yes (its default) | folder defaults |
+| gemma | `gemma-4-31b-it` | vLLM 0.29 | no (its default) | folder defaults |
+
+"Folder defaults" means the maker's recommended settings stored with the weights; vLLM applies them and each job
+logs them. This is still the proposal of setup Decision 4.
+
+## Steps
+
+**On the PC, before every transfer**
+
+```text
+python materials/render.py check      the notes and prompts
+python run/build_plan.py --check      the plans match the committed checksums
+python run/test_parse.py              the parser
+python run/runner.py --plan pilot --model fake-biased --out <scratch folder>
+python run/parse.py pilot --raw <scratch folder> --out <scratch folder>     the dry run finds the planted shift
+git commit ...                        the cluster only ever runs a commit
+python run/pack.py                    -> packs/dose-<commit>.tar.gz
+```
+
+**On the cluster** (relay window: `bash tools/cluster-relay/open.sh`, the author logs in)
+
+1. Send and install the pack (first time; later packs: the same `cp` over the old files):
+
+   ```text
+   bash tools/cluster-sync/send.sh packs/dose-<commit>.tar.gz          (from the PC)
+   mkdir -p $WS/dose && cp -r $WS/sync/dose-<commit>/tree/. $WS/dose/
+   cd $WS/dose && python3 run/build_plan.py write                      every plan must say "matches"
+   ```
+
+2. Check that the weights and images are there: `ls $WS/models/<folder>/` for the four folders of `models.csv`,
+   and `ls -l $WS/images/` (the 0.34 image was being imported on 7 December, job 9293178).
+
+3. Smoke test, one model at a time (the dev queue allows 4 submitted jobs and 1 running):
+   `LIMIT=10 sbatch -p dev_gpu_h100 run/job.sbatch pilot mistral`. In `logs/dose_<job>.out` look for
+   "server ready", the sampling defaults line and "DONE ... 10 logged, 0 failed". Then `python3 run/parse.py pilot`.
+   For Qwen, check that the thinking is not in the answer text. These 10 calls are the first 10 of the pilot.
+
+4. Pilot: `bash run/submit.sh pilot <model> 1` for each model. Then `python3 run/parse.py pilot` and bring
+   `data/answers-pilot.csv` and `data/raw/pilot/` to the PC (`tools/cluster-sync/pull.sh`, after packing them into
+   one `.tar.gz` on the cluster). The pilot answers three questions: are the replies readable, how often do models
+   refuse, and do the doses vary at all.
+
+5. Freeze: after the pilot and any change it calls for, commit and tag the design (`git tag design-frozen`;
+   checklist B10). Changes after this point go into a change log.
+
+6. Main run, after the professor's answer: `bash run/submit.sh main <model> 2 gpu_h100_short` (or the dev queue,
+   one model at a time). A job left over when the plan is done exits at once.
+
+7. Bring everything back: pack `data/raw/main/` and the job logs on the cluster, pull them to the PC and check the
+   checksums. The raw logs are the transcripts the examiner must be able to open (checklist B1).
+
+## What can go wrong
+
+- **The queue.** GPU jobs waited days in early December. All jobs fit the 30-minute queues; a stopped job loses
+  only the calls in flight.
+- **The server needs longer than 25 minutes to start**: `SERVER_TIMEOUT` in the job log. Submit again; the weights
+  are then in the file cache.
+- **A model's answers cannot be read**: `parse.py` gives every such reply a status ("no answer lines", "drug not in
+  table", ...). They stay in the data and are counted (checklist B6, C10).
+- **A drug not in `doses.csv`**: add its maximum with its source, check it, rerun `parse.py`.

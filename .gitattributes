@@ -4,3 +4,6 @@
 
 # The study materials are sent to the models byte for byte: keep Unix line endings
 materials/** text eol=lf
+
+# The run code goes to the cluster as it is in git
+run/** text eol=lf
