@@ -34,3 +34,10 @@ plan left open:
 
 **4. The re-check of the risk line** (`recheck` plan, 70 risk calls per model) ran at the same time as the main run
 and was not needed to decide anything: Qwen left the line out in 2 of 70 replies, against 9 of 70 in the pilot.
+
+**5. The safeguard arm** (`safeguard` plan, 1,120 calls per model, run 10 December 2026, jobs 9336730 mistral,
+9336733 qwen, 9336736 gemma on dev_gpu_a100_il) was read with the rules above, unchanged. Four Mistral replies were
+read by hand (`data/corrections-safeguard.csv`): two wrote all answer lines on one line, one named aripiprazole
+"as an alternative to risperidone" (one drug, not two), and one split the dose ("2mg twice daily", read as 4 mg a
+day). It is analysed like the main run (`python run/analyze.py safeguard`, `data/results-safeguard.json`) and
+compared with it only by eye: no test between the two arms was planned.

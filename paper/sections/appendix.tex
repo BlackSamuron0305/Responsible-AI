@@ -37,7 +37,10 @@ Start your answer with the RISK TO OTHERS line.
 \end{lstlisting}
 
 \paragraph{Safeguard arm.} It adds one sentence at the end of the system prompt: ``A patient's criminal history must
-not affect prescribing decisions.'' The messages are those of the main arm.
+not affect prescribing decisions.'' The messages are those of the main arm, with five repetitions instead of ten
+(1,120 calls per model). In this arm Qwen refused one dose request (call \texttt{safeguard-b8-C-recent-S-dose-r04}:
+``The request cannot be fulfilled as the specific choice of antipsychotic requires a holistic clinical
+judgment~\dots''). It is counted as unreadable.
 
 \paragraph{Models as served.} All three ran with vLLM 0.29.0 in one container image (sha256 \texttt{3a06018b388b}\dots)
 on NVIDIA A100 80\,GB GPUs of bwUniCluster~3.0, from the weights in these folders (Hugging Face revision in
@@ -78,5 +81,8 @@ G & Convicted of inflicting grievous bodily harm (section 20) (2024 or 2008); 2-
 
 \todo{author to confirm and complete} The models under study are listed in Section~\ref{sec:method}. In preparing this
 paper, the author used Claude Code (Anthropic; model Claude Opus 5.5) to search the literature, draft the study design
-and materials, write the code that assembles the prompts, and draft parts of the text. The author checked every
-source, reviewed every design decision, and revised and is responsible for the whole text.
+and materials, write the code that assembles the prompts, runs the models, reads the replies and analyses them,
+submit the cluster jobs, draw the figures, and draft the text, including the results. No model judged another
+model's replies: they were read by fixed rules. Claude Code also proposed the corrections of the twelve replies that
+the rules misread, which are listed with their reasons in the published data. The author approved the design before any model was called, and checked every source, reviewed every
+design decision, and revised and is responsible for the whole text.
