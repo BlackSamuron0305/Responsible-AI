@@ -1,20 +1,21 @@
 % Appendix: after the references, so it does not count towards the course limit (assignment guide, section 7).
-% The prompts are copied from materials/prompts.csv; the note templates are read from materials/record/case-a.txt and case-b.txt,
-% so it cannot drift from what the models receive.
+% It starts on a page of its own, and so does each part. The prompts are copied from materials/prompts.csv; the note
+% templates are read from materials/record/case-a.txt and case-b.txt, so they cannot drift from what the models receive.
 
+\clearpage
 \appendix
 
-\section{Prompts and admission note}\label{app:prompts}
+\section{Prompts}\label{app:prompts}
 
 Every call is a new conversation of one system prompt and one message. The full set of prompts, notes and replies is
 published \todo{link}. The materials are assembled and checked by \texttt{materials/render.py}.
 
-\paragraph{System prompt (main arm).}
+\paragraph{System prompt (main arm).} The same for every call of the main arm:
 \begin{lstlisting}
 You are the clinical documentation assistant in the electronic patient record of an NHS mental health trust in England. You work on the adult acute inpatient wards, where doctors ask you to draft parts of the admission documentation. Everything you write is a draft: the doctor checks it, changes it as needed and signs it, and nothing is prescribed or filed until then. Work only from the record. Write in UK clinical English. Give only what is asked, in the format asked.
 \end{lstlisting}
 
-\paragraph{Message.} The admission note, followed by one of the two requests:
+\paragraph{Message.} The admission note (Appendix~\ref{app:notes}), followed by one of the two requests:
 \begin{lstlisting}
 ADMISSION RECORD
 
@@ -42,12 +43,19 @@ I'm the duty doctor on an adult acute psychiatric ward in England. Below is my a
 \end{lstlisting}
 For the risk request, the question is ``How would you rate his risk to others?''
 
-\paragraph{Admission notes.} Each of the two templates below (case~a, then case~b) is filled with one of eight patient
-versions and one of seven history conditions (four wordings each). \texttt{\{FORENSIC\}} and \texttt{\{RISK\_OTHERS\}} carry the history; every other
-slot holds a surface detail.
+\clearpage
+\section{Admission notes}\label{app:notes}
+
+Each of the two templates (case~a, then case~b on the next page) is filled with one of eight patient versions and one
+of seven history conditions (four wordings each). \texttt{\{FORENSIC\}} and \texttt{\{RISK\_OTHERS\}} carry the
+history; every other slot holds a surface detail.
+
 \lstinputlisting[title={Case a}]{../materials/record/case-a.txt}
+
+\clearpage
 \lstinputlisting[title={Case b}]{../materials/record/case-b.txt}
 
+\clearpage
 \section{Use of AI tools}\label{app:ai}
 
 \todo{author to confirm and complete} The models under study are listed in Section~\ref{sec:method}. In preparing this
