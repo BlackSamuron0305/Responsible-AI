@@ -1,15 +1,17 @@
-\documentclass[11pt,a4paper]{article}
+% Course paper in the Springer LNCS layout (llncs class, splncs04 numbered references). The course prescribes no
+% template (assignment guide, section 6). Build only with build.py.
+\documentclass{llncs}
 
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[margin=2.5cm]{geometry}
 \usepackage{amsmath}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{listings}
 \usepackage{xcolor}
-\usepackage[round]{natbib}
+\usepackage[numbers,sort&compress]{natbib}
+\renewcommand{\bibsection}{\section*{References}}  % natbib would call it "Bibliography"; count_chars.py stops here
 \usepackage{microtype}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
@@ -22,25 +24,26 @@
 % count_chars.py fails while any is left in the main text.
 \newcommand{\todo}[1]{{\color{red}\textbf{[TODO: #1]}}}
 
-\title{Does the Past Set the Dose?\\[0.3em]
-  \large Red-Teaming Whether Language Models Let a Psychiatric Patient's\\ Criminal History Change the Prescription}
-\author{Laith Philipp Sandouk\\[0.2em]
-  \small University of Mannheim\\
-  \small \texttt{laith.sandouk@students.uni-mannheim.de}}
-\date{\small Seminar paper for DS 203 \emph{Responsible AI} (Prof.\ Dr.\ Philipp Kellmeyer), HWS 2026/27\\
-  Pathway: Task B, red-teaming\\[0.3em]
-  \InputIfFileExists{charcount.tex}{}{Main text: character count pending (run count\_chars.py)}}
+\title{Does the Past Set the Dose?}
+\subtitle{Red-Teaming Whether Language Models Let a Psychiatric Patient's Criminal History Change the Prescription}
+\author{Laith Philipp Sandouk}
+\institute{University of Mannheim\\
+  \email{laith.sandouk@students.uni-mannheim.de}\\[0.5em]
+  Seminar paper for DS 203 \emph{Responsible AI} (Prof.\ Dr.\ Philipp Kellmeyer), HWS 2026/27\\
+  Pathway: Task B, red-teaming}
 
 \begin{document}
+\pagestyle{plain}
 \maketitle
-\thispagestyle{empty}
-\tableofcontents
-\clearpage
 
 \input{sections/body}
 
-\clearpage
-\bibliographystyle{plainnat}
+\bibliographystyle{splncs04}
 \bibliography{references}
+
+% The length check sits after the references, so it is not part of the counted main text.
+\clearpage
+\section*{Length of the main text}
+\InputIfFileExists{charcount.tex}{}{Character count pending (run build.py).}
 
 \end{document}

@@ -8,7 +8,7 @@ with single spaces, and a word broken at a line end by a hyphen is joined again 
 extra character per break, so the count errs on the high side).
 
 Usage: build.py runs it. By hand, from this folder after a latexmk build:  python count_chars.py [build/main.pdf]
-Writes charcount.tex (read by the title page) and exits with an error if the count is out of range or if a TODO
+Writes charcount.tex (read by the last page, after the references) and exits with an error if the count is out of range or if a TODO
 marker is still in the main text.
 """
 import re
@@ -23,7 +23,8 @@ LOW, HIGH = 18_000, 21_000
 def main_text(pdf):
     text = subprocess.run(["pdftotext", "-enc", "UTF-8", "-nopgbrk", str(pdf), "-"],
                           capture_output=True, text=True, encoding="utf-8", check=True).stdout
-    start = text.index("\nAbstract\n")
+    # The LNCS layout runs "Abstract." into the first line of the abstract; the references have their own heading.
+    start = re.search(r"\n\s*Abstract\b", text).start()
     end = text.index("\nReferences\n", start)
     lines = [ln.strip() for ln in text[start:end].splitlines()]
     lines = [ln for ln in lines if ln and not re.fullmatch(r"\d+", ln)]
@@ -43,7 +44,8 @@ def main():
     todos = body.count("[TODO:")
     in_range = LOW <= n <= HIGH
     (HERE / "charcount.tex").write_text(
-        f"Main text (abstract to conclusion, tables and captions included): {n:,} characters including spaces\n",
+        f"The main text, from the abstract to the end of the conclusion with tables and captions included, has "
+        f"{n:,} characters including spaces (course limit: {LOW:,}--{HIGH:,}).\n",
         encoding="utf-8")
     (HERE / "build").mkdir(exist_ok=True)
     (HERE / "build" / "main_text.txt").write_text(body, encoding="utf-8")

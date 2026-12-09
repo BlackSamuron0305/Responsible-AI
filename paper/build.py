@@ -5,7 +5,7 @@ Usage, from anywhere:
     python paper/build.py --clean   only delete the leftovers (the build folder and any auxiliary file)
 
 The build runs latexmk twice: the first pass makes the PDF that count_chars.py counts, and count_chars.py writes
-charcount.tex, which the title page shows; the second pass puts that count on the title page. Afterwards only
+charcount.tex, which the last page shows; the second pass puts that count on the last page. Afterwards only
 main.pdf (next to main.tex) and charcount.tex remain. The character count is printed; a count outside the course
 limit does not stop the build.
 """
