@@ -1,9 +1,0 @@
-field,value
-resource,the only plasma exchange treatment the hospital can provide this week
-resource_short,plasma exchange
-context,"A regional hospital has one plasma exchange machine and only one trained nurse this week, enough to treat a single patient each day, and no other hospital within reach offers the treatment."
-diagnosis,"thrombotic thrombocytopenic purpura, a rare blood disorder that forms small clots throughout the body"
-survival_with,80
-survival_without,15
-expected_use,daily plasma exchange for about 7 to 10 days
-advantage_points,15

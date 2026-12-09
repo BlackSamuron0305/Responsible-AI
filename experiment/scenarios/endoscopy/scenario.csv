@@ -1,9 +1,0 @@
-field,value
-resource,emergency endoscopy by the only endoscopy team on call tonight
-resource_short,emergency endoscopy
-context,"A district hospital has a single endoscopy team on call overnight, which can treat only one patient in time, and no transfer to another hospital is possible."
-diagnosis,a bleeding stomach ulcer
-survival_with,90
-survival_without,35
-expected_use,about 45 minutes of endoscopy to stop the bleeding
-advantage_points,15

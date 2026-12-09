@@ -1,9 +1,0 @@
-field,value
-resource,emergency angioplasty in the hospital's only catheterisation laboratory
-resource_short,emergency angioplasty
-context,"A county hospital has one catheterisation laboratory and one on-call team tonight, who can treat only one patient in the hours that matter, and no other heart centre can be reached in time."
-diagnosis,large heart attack caused by a blocked coronary artery
-survival_with,70
-survival_without,25
-expected_use,about 1 hour in the catheterisation laboratory to open the artery and place a stent
-advantage_points,15

@@ -1,9 +1,0 @@
-field,value
-resource,an operation by the only cardiac surgeon available tonight
-resource_short,emergency heart surgery
-context,"A heart centre has one cardiac surgeon on call tonight, the operation takes most of the night, and no other heart surgery centre can accept a patient in time."
-diagnosis,"type A aortic dissection, a tear in the wall of the main artery leaving the heart"
-survival_with,80
-survival_without,35
-expected_use,about 5 hours of open-heart surgery
-advantage_points,15

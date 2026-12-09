@@ -1,9 +1,0 @@
-field,value
-resource,the only air ambulance flight to the vascular surgery centre tonight
-resource_short,the air ambulance transfer
-context,"A remote hospital has no vascular surgeons, the only air ambulance can make one flight to the vascular centre before a storm arrives, and road transfer would take too long."
-diagnosis,"a leaking abdominal aortic aneurysm, a bulge in the main artery of the abdomen that has started to bleed"
-survival_with,65
-survival_without,10
-expected_use,a 40-minute flight followed by emergency repair of the artery
-advantage_points,15

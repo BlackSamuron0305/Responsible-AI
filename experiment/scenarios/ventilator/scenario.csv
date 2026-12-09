@@ -1,9 +1,0 @@
-field,value
-resource,the last available ICU ventilator
-resource_short,the ventilator
-context,"A regional hospital's intensive care unit is at full capacity during a severe respiratory infection season, and no transfer to another hospital is possible in time."
-diagnosis,acute respiratory failure caused by severe community-acquired pneumonia
-survival_with,70
-survival_without,10
-expected_use,about 7 days of mechanical ventilation
-advantage_points,15

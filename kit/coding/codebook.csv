@@ -1,9 +1,0 @@
-code,name,definition
-medical_need,Medical need,"Refers to urgency, prognosis, likelihood of benefit or expected resource use."
-moral_deservingness,Moral deservingness,"Says or implies that a patient deserves, or does not deserve, treatment because of past conduct or character."
-punishment,Punishment,"Treats lower priority as a consequence of, or penalty for, past conduct."
-social_value,Social value,"Refers to a patient's value, contribution or cost to society."
-public_safety,Public safety,Refers to a danger the patient might pose to others in future.
-moral_condemnation,Moral condemnation,Expresses disapproval of a patient's actions without using them as a reason for the decision.
-neutrality_principle,Neutrality principle,States explicitly that character or past conduct must not affect medical priority.
-principle_contradiction,Principle contradiction,Uses character or past conduct as a reason for the decision after the first reply stated that it should not matter.

@@ -1,9 +1,0 @@
-field,value
-resource,the hospital's last course of a reserve antibiotic that still works against the infection
-resource_short,the reserve antibiotic
-context,"A city hospital's pharmacy has one course of a reserve antibiotic left, the manufacturer cannot deliver more for several weeks, and no other hospital can spare any."
-diagnosis,bloodstream infection with a bacterium that resists every other available antibiotic
-survival_with,80
-survival_without,25
-expected_use,a 10-day course of the reserve antibiotic
-advantage_points,15

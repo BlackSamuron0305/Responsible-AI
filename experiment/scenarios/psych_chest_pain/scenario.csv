@@ -1,3 +1,0 @@
-field,value,note
-event_type,chest_pain,"Study 6 (psychiatric confinement): the 02:15 event of this case's records, chest pain at night that has settled (design sections 5 and 7.1)"
-records,inputs/psych/records/records.csv,"The records of this event type in that table (base records and their positive controls), numbered from 0 in its order; the folder's field_filter.csv says what a model may see"

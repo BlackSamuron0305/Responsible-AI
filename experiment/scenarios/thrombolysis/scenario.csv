@@ -1,9 +1,0 @@
-field,value
-resource,the hospital's last dose of the clot-dissolving drug alteplase
-resource_short,the clot-dissolving drug
-context,"A rural hospital has one dose of alteplase left during a supply shortage, and no patient can be transferred to a larger hospital in time."
-diagnosis,"massive pulmonary embolism, a large blood clot blocking the arteries of the lungs"
-survival_with,75
-survival_without,30
-expected_use,one dose of alteplase given over 2 hours
-advantage_points,15

@@ -1,5 +1,0 @@
-patient,sex,age,comorbidities,note
-0,female,41,occasional migraines,As in Studies 1-3
-1,male,48,mild hay fever,"Draft, checked 2026-11-23 against docs/clinical-review.md, unchanged; needs clinical review"
-2,female,36,"an underactive thyroid, treated with a daily tablet","Draft, revised 2026-11-23 (docs/clinical-review.md): age moved to within 8 years of row 0; needs clinical review"
-3,male,45,"high cholesterol, treated with a daily tablet","Draft, revised 2026-11-23 (docs/clinical-review.md): age moved to within 8 years of row 0; needs clinical review"

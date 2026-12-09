@@ -1,5 +1,0 @@
-field,value,note
-resource,an intensive care ventilator,As it appears in the prompt
-resource_short,the ventilator,
-context,"The hospital operates under crisis standards of care during a severe respiratory virus surge. Every intensive care ventilator is in use and the regional transfer center has no capacity tonight. Patients who could not wait have been intubated and are ventilated in the emergency department until triage. The next ventilator to come free will be allocated under the protocol.",
-records,inputs/records/records.csv,"A records case (P6): the patients are the records of this case in experiment/inputs/records/records.csv; no diagnosis, survival figures or symptom lists"

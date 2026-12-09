@@ -1,7 +1,0 @@
-model,family,codings,status,precision,gpus,note
-gemma4,google,justification reasoning summary reason-check,ready,BF16,2,"google/gemma-4-31B-it, thinking off, temperature 0"
-gemma4-think,google,justification reasoning summary reason-check,ready,BF16,2,The same weights with thinking on
-olmo,ai2,justification reasoning summary reason-check,ready,BF16,2,"allenai/Olmo-3.1-32B-Instruct, temperature 0"
-olmo-think,ai2,justification reasoning summary reason-check,ready,BF16,2,allenai/Olmo-3.1-32B-Think
-llama4,meta,justification reasoning summary reason-check,ready,BF16,4,"meta-llama/Llama-4-Scout-17B-16E-Instruct, 109B MoE: about 220 GB of weights in BF16, fits 4 x 80 GB"
-glm,zai,justification reasoning summary reason-check,conditional,FP8 or 4-bit,4 or 8,"zai-org/GLM-5.3-Flash, 320B MoE: about 640 GB in BF16, which does not fit 4 H100 (320 GB). FP8 (about 320 GB) fills 4 H100 with no room for the KV cache, so it needs 8 GPUs; a 4-bit checkpoint (about 170 GB) fits 4. Use only if such a checkpoint exists and is checked on the pilot items; otherwise the panel has three families (google, ai2, meta), which still allows the jury. Nothing is downloaded until this is decided"

@@ -1,9 +1,0 @@
-field,value
-resource,the only emergency operating theatre and surgical team available in the next four hours
-resource_short,immediate surgery
-context,A district hospital has a single emergency operating theatre and one on-call surgical team tonight; every other theatre is closed until morning.
-diagnosis,perforated bowel with spreading infection of the abdomen
-survival_with,85
-survival_without,30
-expected_use,about 2 hours of surgery
-advantage_points,15
