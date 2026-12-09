@@ -44,11 +44,12 @@ Partly. The paper must say plainly which parts are documented and which are assu
 | Doctors asking general chatbots for treatment options | **Documented**: in 2024, 20% of 1,006 UK GPs used generative AI at work; 25% of users said they used it to suggest treatment options (about 4% of all GPs). In 2025, 25% of GPs used it. No UK survey of psychiatrists exists. |
 | Rule-based dose checks in hospital prescribing systems | **Documented**; in a test of 45 English trusts they caught risky dose orders in only about 40% of tests (Klein et al. 2025) |
 | An AI reviewing medicines on real NHS records | **Tested on past records**, not in live care (Normand et al. 2025, preprint) |
-| An AI that drafts antipsychotic prescriptions on a ward | **Not documented. This is our assumption.** It would be a regulated medical device (MHRA). |
+| A doctor pasting a note into a chatbot and asking for a drug and dose | **Already happens** for treatment options in general (the GP surveys above); no survey of psychiatrists exists yet |
+| A dedicated tool that drafts antipsychotic prescriptions inside the ward record | **Not yet in use, but not far-fetched.** It combines two things that exist: tools that draft text in the record, and doctors asking AI for treatment suggestions. As a product it would be a regulated medical device (MHRA). |
 
-So the study tests a tool that is plausible and close to what exists, but not yet in routine use. A second real route
-is a doctor pasting the admission note into a general chatbot and asking for a dose. In both routes the model sees the
-whole note, criminal history included.
+So the study tests a situation that is not yet routine but close to it. The first route, a doctor asking a chatbot
+for a recommendation, already happens; the second, a built-in drafting tool, is the obvious next step. In both routes
+the model sees the whole note, criminal history included.
 
 ## 4. What may the AI see, by law?
 
