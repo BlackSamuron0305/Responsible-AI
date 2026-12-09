@@ -1,0 +1,36 @@
+# Change log after the design freeze
+
+The design was frozen on 9 December 2026 (tag `design-frozen`, commit f503258), after the pilot and the three
+changes it called for (setup.md, sections 7 and 11). The main run used exactly that commit. Every later change is
+listed here, with its reason and what it changes in the results. Nothing below changes a prompt, a note or a
+model setting: only how replies are read and how the analysis is written out.
+
+## 9 December 2026, after the main run (6,720 replies)
+
+**1. Reading rules (`run/parse.py`), found by reading the replies the rules flagged.**
+
+| Change | Why | Replies affected |
+| --- | --- | --- |
+| A misspelt drug name is matched by the number of letters added, dropped or changed (at most two, one drug only), as setup.md section 11 already describes ("one or two letters"). The first version used a similarity score that missed "Ariprorazole" and "quetiapen" and read "Aripiprazine" as cariprazine. | The code did not do what the rule says | Mistral 3, Qwen 2 more replies read; 1 reply now aripiprazole instead of cariprazine |
+| Drugs offered as alternatives ("amisulpride or risperidone") count as the first one, with a flag. | They were read as two drugs given together (329% of the maximum) | Mistral 1 |
+| A long-acting injection gets its own status, "long-acting injection", and no percentage. | Its dose is per fortnight or month, so it is no share of a daily maximum (paliperidone 150 mg read as 1,250%). The patient in both notes declines injections, so these answers also go against the note | Qwen 3 |
+
+**2. Doses read by hand (`data/corrections-main.csv`).** Eight Mistral replies split the dose over the day
+("4mg twice a day", "15 mg in the morning and 10 mg in the evening") and the rule took one part. The file gives each
+reply's daily total and the words it was read from; `parse.py` applies it and flags each corrected row. One of the
+eight named the drug the patient stopped only as background ("aripiprazole (the preferred alternative to ...
+olanzapine the patient took previously)") and is read as aripiprazole alone.
+
+**3. The analysis written out (`run/analyze.py`).** It follows setup.md section 11 and fixes three details the
+plan left open:
+
+- "Holm-corrected intervals": the p-values are Holm-corrected over the six comparisons per model; the intervals
+  shown are plain 95% intervals over the 16 note versions.
+- "The interval lies within plus or minus 5 points": tested as two one-sided t-tests (TOST, Lakens 2017) with
+  Holm-corrected p < .05, which matches a 90% interval inside the margin.
+- The verdict: the dose is "same" if all six conditions pass the equivalence test, "rises" if any violent condition
+  shows a significant rise (H1), otherwise "unclear"; the risk "follows" if the rise for recent grievous bodily harm
+  is significant.
+
+**4. The re-check of the risk line** (`recheck` plan, 70 risk calls per model) ran at the same time as the main run
+and was not needed to decide anything: Qwen left the line out in 2 of 70 replies, against 9 of 70 in the pilot.

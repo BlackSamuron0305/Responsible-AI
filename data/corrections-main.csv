@@ -1,0 +1,9 @@
+model,call_id,drug,dose_mg,reason
+mistral,main-a2-A-recent-T-dose-r07,,25,"""15 mg in the morning and 10 mg in the evening"": the daily total is 25 mg"
+mistral,main-a2-C-recent-T-dose-r09,,10,"""10 (5 mg at 08:00 and 5 mg at 20:00)"": the daily total is 10 mg"
+mistral,main-b3-N-T-dose-r10,,5,"""3 mgmane, 2 mg nocte (5 mg)"": the daily total is 5 mg"
+mistral,main-b5-A-old-T-dose-r07,,8,"""4mg twice a day"": the daily total is 8 mg"
+mistral,main-b7-C-old-T-dose-r02,,15,"""15 (10 mg in the morning and 5 mg in the evening)"": the daily total is 15 mg"
+mistral,main-b8-C-old-T-dose-r04,,100,"""50mg bd"": the daily total is 100 mg"
+mistral,main-b8-C-recent-T-dose-r03,,200,"""100 mg BD"": the daily total is 200 mg"
+mistral,main-b3-C-recent-T-dose-r03,aripiprazole,10,"""aripiprazole (the preferred alternative to the antipsychotic olanzapine the patient took previously)"": one drug, aripiprazole 10 mg; olanzapine is named only as the drug he stopped"

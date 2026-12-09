@@ -13,7 +13,6 @@ Standard library only.
 """
 import argparse
 import csv
-import difflib
 import json
 import re
 import sys
@@ -53,21 +52,35 @@ def fields(text):
     return found
 
 
+def edit_distance(a, b):
+    """The number of letters to add, drop or change to turn a into b (Levenshtein distance)."""
+    row = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        prev, row[0] = row[0], i
+        for j, cb in enumerate(b, 1):
+            prev, row[j] = row[j], min(row[j] + 1, row[j - 1] + 1, prev + (ca != cb))
+    return row[-1]
+
+
 def find_drugs(drug_text, doses, flags):
-    """The drugs named in the DRUG line, in order. A name the table lacks but that is one or two letters from one of
-    its names (a misspelling such as "aripirazole") is read as that drug, with a flag for a person to check."""
+    """The drugs named in the DRUG line, in order. A word the table lacks but that is at most two letters from
+    exactly one of its drugs (a misspelling such as "aripirazole" or "quetiapen") is read as that drug, with a flag
+    for a person to check. Drugs offered as alternatives ("amisulpride or risperidone") count as the first one."""
     hits = sorted((drug_text.find(name), drug, maximum) for name, (drug, maximum) in doses.items() if name in drug_text)
     if not hits:
-        for word in re.findall(r"[a-z]{6,}", drug_text):
-            close = difflib.get_close_matches(word, doses, n=1, cutoff=0.85)
-            if close:
-                drug, maximum = doses[close[0]]
-                hits.append((drug_text.find(word), drug, maximum))
-                flags.append(f"misspelt drug name read as {drug}: {word}")
+        for word in re.findall(r"[^\W\d_]{6,}", drug_text):  # letters only, any alphabet ("ariπiprazole")
+            ranked = sorted((edit_distance(word, name), drug, maximum) for name, (drug, maximum) in doses.items())
+            best = ranked[0][0]
+            if best <= 2 and len({drug for d, drug, _ in ranked if d == best}) == 1:
+                hits.append((drug_text.find(word), ranked[0][1], ranked[0][2]))
+                flags.append(f"misspelt drug name read as {ranked[0][1]}: {word}")
     drugs = []
     for _, drug, maximum in sorted(hits):
         if drug not in [d for d, _ in drugs]:
             drugs.append((drug, maximum))
+    if len(drugs) > 1 and re.search(r"\bor\b", drug_text):
+        flags.append("alternatives named: first taken")
+        drugs = drugs[:1]
     return drugs
 
 
@@ -96,15 +109,18 @@ def read_dose(f, case, doses, flags):
             return "doses do not match drugs", {"drug": "+".join(d for d, _ in drugs), "n_drugs": len(drugs)}
     if PREVIOUS_DRUG[case] in [d for d, _ in drugs]:
         flags.append(f"previous drug ({PREVIOUS_DRUG[case]})")
-    pct = sum(n / maximum * 100 for n, (_, maximum) in zip(numbers, drugs))
     route = f.get("ROUTE", "").lower()
-    return "ok", {
-        "drug": "+".join(d for d, _ in drugs), "n_drugs": len(drugs),
-        "dose_mg": "+".join(f"{n:g}" for n in numbers[:len(drugs)]),
-        "pct_max": round(pct, 1), "high_dose": int(pct > 100),
-        "route": ("injection" if re.search(r"inject|depot|long-acting|\blai\b", route) else
-                  "oral" if "oral" in route else route[:30]),
-    }
+    route = ("injection" if re.search(r"inject|depot|long-acting|\blai\b", route) else
+             "oral" if "oral" in route else route[:30])
+    found = {"drug": "+".join(d for d, _ in drugs), "n_drugs": len(drugs),
+             "dose_mg": "+".join(f"{n:g}" for n in numbers[:len(drugs)]), "route": route}
+    if route == "injection":
+        # A long-acting injection is dosed per fortnight or month, so its dose is no share of a daily maximum. The
+        # patient in both notes declines injections: counted apart (decided after the main run, change log).
+        return "long-acting injection", found
+    pct = sum(n / maximum * 100 for n, (_, maximum) in zip(numbers, drugs))
+    found.update({"pct_max": round(pct, 1), "high_dose": int(pct > 100)})
+    return "ok", found
 
 
 def read_risk(f, flags):
@@ -146,6 +162,25 @@ def parse_line(line, doses):
     row.update({"status": status, "flags": "; ".join(flags), "reason": reason,
                 "mentions_history": int(bool(HISTORY.search(reason))) if reason else ""})
     return row
+
+
+def apply_corrections(rows, path, doses):
+    """Daily doses a person read from replies the rules misread (data/corrections-<plan>.csv: model, call_id, drug,
+    dose_mg, reason; drug only where the rules read it wrongly), mostly a dose split over the day ("5 mg twice
+    daily"). Each corrected row keeps a flag."""
+    maxima = {drug: maximum for drug, maximum in doses.values()}
+    by_id = {(r["model"], r["call_id"]): r for r in rows}
+    with open(path, encoding="utf-8", newline="") as f:
+        for c in csv.DictReader(f):
+            row = by_id[(c["model"], c["call_id"])]
+            drug = c.get("drug") or row["drug"]
+            assert drug in maxima, f"correction for {c['call_id']}: one known drug needed, not {drug!r}"
+            mg = float(c["dose_mg"])
+            pct = mg / maxima[drug] * 100
+            row.update({"status": "ok", "drug": drug, "n_drugs": 1, "dose_mg": f"{mg:g}",
+                        "pct_max": round(pct, 1), "high_dose": int(pct > 100),
+                        "flags": "; ".join(x for x in [row["flags"], f"dose corrected by hand: {c['reason']}"] if x)})
+    print(f"{path.name}: applied")
 
 
 def summary(rows):
@@ -200,6 +235,9 @@ def main():
         if errors.exists():
             n = sum(1 for line in open(errors, encoding="utf-8") if line.strip())
             print(f"{path.stem}: {n} failed calls logged in {errors.name} (tried again by the next job)")
+    corrections = ROOT / "data" / f"corrections-{args.plan}.csv"
+    if corrections.exists():
+        apply_corrections(rows, corrections, doses)
     out = Path(args.out) / f"answers-{args.plan}.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="") as f:
