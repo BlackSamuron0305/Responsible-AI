@@ -9,6 +9,9 @@ __pycache__/
 
 # LaTeX build output (paper/build.py deletes the auxiliary files; the PDF is rebuilt, not committed)
 paper/build/
+
+# Notes written by materials/render.py all (rebuilt from the CSV files, not committed)
+materials/rendered/
 paper/main.pdf
 *.aux
 *.bbl

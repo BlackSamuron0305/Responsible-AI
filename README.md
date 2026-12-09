@@ -9,7 +9,8 @@ admission notes do. Does the patient's criminal history change the dose the mode
 should decide the dose stays the same? And does the model still use that history where it should count, in the risk
 assessment?
 
-**State (9 December 2026).** Design stage. Nothing has run. The author reviews the setup before any model is called.
+**State (9 December 2026).** Design stage; the study materials are drafted. Nothing has run. The author reviews the
+setup and materials before any model is called.
 
 ## Layout
 
@@ -17,6 +18,7 @@ assessment?
 | --- | --- |
 | `research/` | Literature notes: novelty, law and realism, clinical dose references. |
 | `docs/design/` | The experimental setup, written for review: what, why and how. |
+| `materials/` | The text the models will receive: the admission note in 8 versions, the 7 criminal-history conditions and the prompts, with a script that assembles and checks them. |
 | `course-resources/` | The course documents (PDFs, git-ignored) and the submission checklist built from them. |
 | `paper/` | The course paper (LaTeX), with a script that counts the main text against the course limit. |
 | `tools/` | The cluster login window and file-transfer scripts (bwUniCluster 3.0). |

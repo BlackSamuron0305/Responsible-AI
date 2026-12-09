@@ -1,3 +1,6 @@
 # Job scripts run on Linux and sbatch rejects Windows line endings
 *.sbatch text eol=lf
 *.sh text eol=lf
+
+# The study materials are sent to the models byte for byte: keep Unix line endings
+materials/** text eol=lf
