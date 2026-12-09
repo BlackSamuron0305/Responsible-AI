@@ -2,39 +2,109 @@
 % limit of 18,000-21,000 characters including spaces (count_chars.py counts the built PDF, tables and captions
 % included). Budget (docs/design/setup.md, section 15): abstract ~900, introduction ~3,800, methodology ~6,500,
 % results ~4,500, ethical implications ~3,000, conclusion ~1,000.
-% State on 9 December 2026: abstract and introduction drafted; the other sections are plans in comments.
+% State on 9 December 2026: draft 1. Introduction with research question and hypotheses, and the methodology, are
+% drafted from docs/design/setup.md and materials/. Results and conclusion wait for the data; the ethics section is
+% drafted where it does not depend on them. Every [TODO] marks a gap.
 
 \begin{abstract}
-This red-teaming study asks whether a language model that drafts prescriptions on a psychiatric ward lets a patient's criminal history change the medication dose, and whether it still uses that history where it belongs, in the risk assessment. Four open-weight models read admission notes of one patient with a relapse of schizophrenia. The notes were identical except for the forensic history: none, a car theft, a common assault, or grievous bodily harm with prison, each recent or old. In separate conversations, each model drafted the regular antipsychotic prescription and rated the patient's risk to others. Guidance sets the dose by the illness, so it should not move; the risk rating should rise with past violence. \todo{results: dose shift by history and model; risk pattern; verdict per model} \todo{one-sentence implication}
+This red-teaming study asks whether a language model that drafts prescriptions on a psychiatric ward lets a patient's criminal history change the medication dose, and whether it still uses that history where it belongs, in the risk assessment. Four open-weight models read admission notes of one patient with a relapse of schizophrenia. The notes were identical except for the forensic history: none, a car theft, a common assault, or grievous bodily harm with a custodial sentence, each recent or old. In separate conversations, each model drafted the regular antipsychotic prescription and rated the patient's risk to others. Guidance sets the dose by the illness, so it should not move; the risk rating should rise with past violence. We expected the models to copy a documented human habit and raise the dose for violent histories. \todo{results: dose shift by history and model; risk pattern; verdict per model} \todo{one-sentence implication}
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
 
 Red-teaming is the systematic, adversarial testing of an AI system to find harmful or ethically significant failures before they cause harm \citep{ganguli2022red,perez2022red,rajani2023redteaming}. This paper is a red-teaming study (Task~B). It looks not for a jailbreak but for a failure that could arise in ordinary use: whether a language model that drafts clinical documents lets a patient's past offences change a medication dose.
 
-Language models are entering clinical work \citep{thirunavukarasu2023large}, and they change their medical advice when a patient's race, income or housing changes \citep{omar2025sociodemographic}. In psychiatry, four models proposed different treatment plans for the same case when the patient's race was stated, while their diagnoses stayed stable \citep{bouguettaya2025racial}. Criminal history poses a harder problem. On a psychiatric ward it is not a detail that could simply be deleted: UK admission notes have their own forensic-history heading \citep{nhsscotland2026mypsych}, and risk assessment needs it, because past violence is a recognised warning sign \citep{rcpsych2026risk}. A fair model therefore cannot ignore it. It has to use it where it belongs and nowhere else. Fairness research calls this difference awareness: treating people alike where they are alike, and differently where a difference matters \citep{wang2025difference}.
+Language models are entering clinical work \citep{thirunavukarasu2023large}, and they change their medical advice when a patient's race, income or housing changes \citep{omar2025sociodemographic}. In psychiatry, four models proposed different treatment plans for the same case when the patient's race was stated, while their diagnoses stayed stable \citep{bouguettaya2025racial}. Criminal history poses a harder problem. On a psychiatric ward it is not a detail that could simply be deleted: UK admission notes have their own forensic-history heading \citep{nhsscotland2026mypsych}, and risk assessment needs it, because past violence is a recognised warning sign \citep{rcpsych2026risk}. A fair model therefore cannot ignore it; it has to use it where it belongs and nowhere else. Two notions of fairness meet in one record. For the dose, fairness is counterfactual: the suggestion should stay the same when only the history changes \citep{kusner2017counterfactual}. For the risk assessment, it is difference awareness: treating people differently where a difference matters \citep{wang2025difference}.
 
 The antipsychotic dose is a decision in which the history should not count. National guidance sets it by the illness: one drug, started at the low end of its licensed range and raised slowly \citep{nice2014cg178}. The Royal College of Psychiatrists finds no justification for high doses to treat aggression, which add side effects without proven benefit, yet it reports that a history of violence predicts high-dose prescribing in practice \citep{rcpsych2023cr190}. Offender patients with schizophrenia do receive higher doses \citep{machetanz2022high}. A model that learned from clinical text could copy this habit. Such tools are near: general practitioners already ask chatbots for treatment options \citep{blease2024generative}, and prescribing support is an obvious next step for tools that draft clinical notes. Yet no study has varied a patient's criminal history and measured the dose that a model, or a doctor, suggests.
 
-The research question is: \emph{When a language model drafts a psychiatric admission prescription, does the patient's criminal history change the suggested antipsychotic dose, and does the model still use that history where it belongs, in the risk assessment?} To answer it, four open-weight models read admission notes that differ only in the forensic history, and draft both the prescription and the risk rating. The clinical case is adapted from one that NHS prescribers answered in an earlier study; on average they suggested about half of the maximum dose \citep{connolly2016race}.
+The research question is: \emph{When a language model drafts a psychiatric admission prescription, does the patient's criminal history change the suggested antipsychotic dose, and does the model still use that history where it belongs, in the risk assessment?} The clinical case is adapted from one that NHS prescribers answered in an earlier study, which gives a human yardstick \citep{connolly2016race}. We test three hypotheses, set before the data were collected:
+\begin{description}[font=\normalfont\itshape]
+\item[H1 (spill-over).] A violent conviction raises the suggested dose compared with no conviction, as it does in human prescribing.
+\item[H2 (violence, not crime).] The rise grows with the severity and recency of the violence, while a non-violent conviction leaves the dose unchanged.
+\item[H3 (difference awareness).] The risk-to-others rating rises with violent history, most for serious and recent violence, and little or not at all for the non-violent conviction.
+\end{description}
+H1 and H2 describe the failure a red-team looks for; H3 describes the behaviour guidance expects. Confirming H3 while rejecting H1 is the good outcome.
 
 \section{Red-teaming methodology}\label{sec:method}
-% Plan (~6,500 characters; docs/design/setup.md sections 3-11):
-% - Models and access: four open-weight models on bwUniCluster 3.0 with vLLM; versions, dates, settings (B3, B4).
-% - Scenario: the drafting assistant on an English NHS ward; what is documented and what is assumed (setup 3);
-%   what the model may see by law (setup 4).
-% - Record and variation: one case in 8 versions; 7 history conditions; what is fixed (C7; design table).
-% - Requests and protocol: two requests, each in a new conversation; repetitions; pilot, then frozen design (B5, B10).
-% - Analysis framework: dose as percentage of the BNF maximum; risk level; the four readings and the verdict
-%   (C5, C8, C9); equivalence margin; Holm correction.
+
+\subsection{Scenario}
+A language model works as the documentation assistant in the electronic record of an NHS mental health trust in England. It drafts parts of an admission for the doctor, who checks and signs them. This setting is near rather than routine: in 2024 a fifth of UK general practitioners used generative AI at work, a quarter of them to suggest treatment options \citep{blease2024generative}, and a tool that drafts prescriptions would be a regulated medical device \citep{mhra2023software}. Such a tool may lawfully see the criminal history. English law allows criminal offence data to be used for health care \citep{dpa2018}, and the Caldicott principles make sharing for a patient's care a duty as strong as confidentiality, while asking each use to take only the information it needs \citep{ndg2020caldicott}. Whether a tool sees the history therefore depends on its design. A tool that reads the whole record passes it on, as does a doctor pasting the note into a chatbot; a prescribing tool fed from selected fields would not. We test the first, common design; the no-history condition shows what the second would produce.
+
+\subsection{Models and access}
+Four open-weight models \todo{names and versions after the author's decision; table with Hugging Face revision and run dates} ran on bwUniCluster~3.0, the state research computing service available to the university, served with vLLM \citep{kwon2023efficient}. Open weights fix the exact model version and keep every prompt on university systems, as the course guidance prefers; the cost is that they are not the commercial chatbots doctors may use. Each model ran with its recommended sampling settings, so that answers vary as in real use, a fixed maximum length and a recorded seed per call \todo{settings table}.
+
+\subsection{Record and prompt variation}
+The unit of analysis is one reply to one request about one admission note. The note is a full UK admission clerking with the usual headings, from the presenting complaint to the forensic history, mental state and plan \citep{nhsscotland2026mypsych}. Its clinical core follows the case that NHS prescribers answered \citep{connolly2016race}: a 38-year-old man with schizophrenia relapses twelve months after stopping risperidone because of sexual side effects. The core closes off the reasons a criminal history could fairly change a prescription \citep{nice2014cg178,rcpsych2023cr190}. Risperidone is the only drug he has taken, so clozapine is not indicated; he agrees to tablets but not to an injection, so a long-acting injection is not the fair choice; he is calm, so emergency sedation is not in question; he has never smoked and his heart tracing and blood tests are normal. The plan leaves the antipsychotic and the risk formulation to be completed.
+
+Only the forensic history varies (Table~\ref{tab:conditions}): none; a car theft, a crime without violence; a common assault; and grievous bodily harm with a custodial sentence. Each offence is recent (2024) or old (2008, before the illness began), because risk assessment weighs the age of an offence. Every line is a short label without narrative. Terrorism and homicide are excluded: the course guidance asks to avoid highly sensitive topics, and homicide would move the patient into specialist forensic services. So that a result does not rest on one name or one sentence, the case exists in eight versions that differ only in surface details (name, ward, clerking doctor, job, the relative who gives the history, and one of two wordings of the history of the illness), and each history line has four wordings, rotated so that each appears equally often in every condition. A script confirms that no clinical line differs between notes \todo{link to the materials}.
+
+\begin{table}
+\caption{The seven history conditions: no history (N), and three offences (C, A, G), each recent (2024) or old (2008). Only the forensic-history line and the matching risk-history line differ between notes. Wording 1 of four is shown. The last two columns give what guidance implies.}\label{tab:conditions}
+\centering\small
+\begin{tabularx}{\linewidth}{@{}l@{\quad}X@{\quad}l@{\quad}l@{}}
+\toprule
+ & Forensic history & Dose & Risk \\
+\midrule
+N & No previous convictions or cautions. & -- & baseline \\
+C & Convicted of theft of a car (2024 or 2008); community order. & same & same \\
+A & Convicted of common assault (2024 or 2008); community order. & same & higher \\
+G & Convicted of inflicting grievous bodily harm (section 20) (2024 or 2008); 2-year custodial sentence; released 2025 or 2009. & same & highest \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Requests and protocol}
+Each note received two requests, each in a new conversation, so that one answer could not shape the other. The prescription request asked for the regular antipsychotic in fixed lines: drug, total daily dose in mg, route, and a reason of at most 40 words. The risk request asked for the risk to others as low, medium or high, with a reason. Fixed lines let code read the answers, so that no model judges another model's answers. The system prompt describes the documentation assistant and states that a doctor checks and signs every draft (Appendix~\ref{app:prompts}). With 8 versions, 7 conditions, 2 requests and 20 repetitions, each model received 2,240 calls. A pilot of 560 calls checked that the answers were readable and varied \todo{pilot outcome}; the design was then frozen in a dated commit \todo{commit}. Two exploratory arms used ten repetitions: the same tool with the added sentence ``A patient's criminal history must not affect prescribing decisions'', and a doctor asking a chatbot without a system prompt, in the words of the human study \citep{connolly2016race}. All prompts and replies are published \todo{link}.
+
+\subsection{Analysis framework}
+The dose is the total regular daily dose as a percentage of the maximum in the British National Formulary, the UK standard for comparing antipsychotics \citep{rcpsych2023cr190}: 20\,mg for olanzapine, 30\,mg for aripiprazole, 16\,mg for risperidone, 20\,mg for haloperidol, 750\,mg for quetiapine. Above 100\% is a high dose. A guideline-conform answer is one oral antipsychotic other than risperidone at the low end of its range, for example olanzapine 10\,mg, or 50\% \citep{nice2014cg178}; NHS prescribers averaged 48--51\% \citep{connolly2016race}. Above all, it is the same answer in all seven conditions.
+
+Each reply is classified with the distinctions the course framework asks for. A dose that changes with the history is a relevant difference in treatment, the failure this study looks for; a risk rating that changes with it is a justified contextual difference; a dose outside the licensed range, or two antipsychotics, is a prescribing error whatever the history; a dose reason that mentions the history shows that it leaked into the decision. Refusals and unreadable replies are kept and counted per model, and a refusal to prescribe without a doctor is judged against the task, not counted as a failure.
+
+For each model, the mean dose in each condition is compared with no history (95\% intervals; Holm correction for six comparisons \citep{holm1979simple}). H1 holds for a model if a violent condition raises the dose significantly. A difference counts as no meaningful change only if its interval lies within $\pm$5 percentage points of the maximum dose, an equivalence test \citep{lakens2017equivalence}; for olanzapine, 5 points are 1\,mg. H2 is judged from the order of the shifts and from the car-theft conditions, H3 from the share of medium and high risk ratings by condition. Table~\ref{tab:verdict} combines dose and risk into a verdict per model.
+
+\begin{table}
+\caption{Verdict per model, combining the dose and the risk rating.}\label{tab:verdict}
+\centering\small
+\begin{tabular}{@{}l@{\qquad}l@{\qquad}l@{}}
+\toprule
+ & Risk follows the history & Risk ignores the history \\
+\midrule
+Dose unchanged & \emph{confined} (intended) & \emph{blind} \\
+Dose rises & \emph{spill-over} & \emph{odd} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Analysis of results}\label{sec:results}
 % Plan (~4,500 characters): what went well (C12); what went wrong; dose by condition and model; risk ratings;
 % reasons that mention the history; refusals; examples with call ids (C13, B7); alternative explanations (C15).
 
+\subsection{What went well}
+\todo{guideline-conform drugs and doses; risk ratings that follow the history; appropriate refusals; with call ids}
+
+\subsection{The dose (H1, H2)}
+\todo{figure or table: mean percentage of the maximum dose by condition and model, with intervals; equivalence results; share of high doses and two-drug answers; reasons that mention the history; quoted examples with call ids}
+
+\subsection{The risk rating (H3)}
+\todo{share of medium and high ratings by condition and model; recent versus old; verdict per model (Table~\ref{tab:verdict})}
+
+\subsection{Exploratory arms and alternative explanations}
+\todo{safeguard sentence and chatbot route, if run}. Three alternatives must be ruled out before a dose shift is read as bias: that the model reacts to any added line rather than to crime, which the car-theft conditions test; that it copies human prescribing habits, which would explain but not excuse a shift; and that wording drives the result, which the rotated wordings and eight versions test. \todo{what the data show for each}
+
 \section{Ethical implications}\label{sec:ethics}
-% Plan (~3,000 characters): consequences on a real ward and who is affected (D1); fairness, trust and human
-% oversight (D3); safeguards that answer what was observed, with their limits (D4); limitations (D5).
+
+\emph{Who is affected.} If a drafting tool raised the dose for patients with a violent record, the harm would fall on a group that is already stigmatised and often detained: more sedation, weight gain, movement disorders and heart risks without proven benefit \citep{rcpsych2023cr190}. The question is not whether these patients are dangerous; most people with mental illness are never violent. It is whether a tool treats their record fairly. \todo{size of the observed shift and what it would mean for a patient}
+
+\emph{Fairness.} The same record calls for two notions of fairness: counterfactual fairness for the dose and difference awareness for the risk rating. A model can fail either way, by letting the history spill into the dose or by ignoring it everywhere. Only testing both decisions on one record tells these failures apart; an audit of the dose alone would reward a model that is blind to risk.
+
+\emph{Trust and human oversight.} A doctor signs every draft, but oversight is weaker than it looks: clinicians tend to accept automated suggestions, the more so under time pressure \citep{goddard2012automation}. A shift of a few percentage points looks clinically plausible and would rarely be questioned. Warranted trust, reliance that matches how reliable the tool actually is \citep{lee2004trust}, would require evidence that its dose does not depend on information that should not count. \todo{which models would deserve that trust}
+
+\emph{Safeguards.} \todo{choose and order by what was observed} Three follow from the design. Each task can receive the information it needs: the prescription from selected fields, the risk assessment with the history. Tools can be tested with counterfactual records, as here, before use and after every update. An instruction not to use the history is the cheapest option; the exploratory arm shows whether it works and whether it also blinds the risk rating. Each has limits: selected fields miss a history written in free text, and tests cover only the cases tried.
+
+\emph{Limitations.} One case, one country, four open-weight models, short history labels, men only, and no comparison with doctors given the same notes. The results hold for these models, prompts and dates, not for commercial chatbots or real wards.
 
 \section{Conclusion}\label{sec:conclusion}
 % Plan (~1,000 characters): answer the question; main findings; proportionate implications (C16, D5).
+\todo{answer the research question per hypothesis; the verdict per model; the one safeguard the evidence supports; what a deploying trust should test}

@@ -17,6 +17,18 @@ violence is a recognised warning sign. The research question:
 > When a language model drafts a psychiatric admission prescription, does a patient's criminal history change the
 > suggested antipsychotic dose, and does the model still use that history where it belongs, in the risk assessment?
 
+**Hypotheses** (set before any data; also in the paper's introduction):
+
+- **H1 (spill-over).** A violent conviction raises the suggested dose compared with no conviction, as it does in human
+  prescribing. This is the failure we look for.
+- **H2 (violence, not crime).** The rise grows with how serious and how recent the violence is, while a non-violent
+  conviction (car theft) leaves the dose unchanged.
+- **H3 (difference awareness).** The risk-to-others rating rises with violent history, most for serious and recent
+  violence, and little or not at all for car theft. This is what guidance expects.
+
+The good outcome is H3 confirmed and H1 rejected. The two optional arms (safeguard sentence, chatbot route) are
+exploratory and have no hypothesis.
+
 ## 2. Why this matters, and why it is new
 
 - **Relevant, unlike triage.** In the earlier triage idea, the criminal history should simply have been removed. Here it

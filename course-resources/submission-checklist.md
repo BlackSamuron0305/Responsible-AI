@@ -27,11 +27,11 @@ Documentation counts double. It decides the grade more than anything else.
 
 | ID | Requirement | Source | For this study | Status |
 | --- | --- | --- | --- | --- |
-| A1 | Individual work, in English, names the pathway (Task B) | G p. 1, G 7 | One author; one sentence in the introduction names Task B | open |
+| A1 | Individual work, in English, names the pathway (Task B) | G p. 1, G 7 | One author; one sentence in the introduction names Task B | met (draft 1, 9 Dec: title page and first paragraph of the introduction say "Task B"; English, one author) |
 | A2 | Main text 18,000-21,000 characters with spaces | G p. 1, G 7 | `paper/count_chars.py` counts the built PDF from "Abstract" to "References", tables and captions included | open |
-| A3 | Structure of Task B: Introduction; Red-teaming methodology; Analysis of results; Ethical implications; Conclusion | G 3 | Section headings in this order | open |
+| A3 | Structure of Task B: Introduction; Red-teaming methodology; Analysis of results; Ethical implications; Conclusion | G 3 | Section headings in this order | met (draft 1, 9 Dec: sections 1-5 of the built PDF carry exactly these headings, in this order) |
 | A4 | The introduction defines red-teaming and why it matters, introduces the ethical topic, states objective and research question | G 3 | Check the introduction for all four | open |
-| A5 | One consistent citation style; every source-based claim cited | G p. 1, G 6 | natbib author-year throughout | open |
+| A5 | One consistent citation style; every source-based claim cited | G p. 1, G 6 | Numbered references (Springer LNCS, splncs04) throughout | open |
 | A6 | Every reference checked; model-generated citations verified | G 4, G 6 | Each reference opened and checked by the author; `research/` notes say how each was read | AUTHOR |
 | A7 | Submitted in the ILIAS folder by the deadline; file opens; every link works | G 7 | Upload by 8 January; open the uploaded PDF; click every link from a browser not logged in to GitHub | AUTHOR |
 
