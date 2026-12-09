@@ -13,7 +13,8 @@
 #   sbatch -p dev_gpu_h100 run/job.sbatch pilot mistral
 #   LIMIT=10 sbatch -p dev_gpu_h100 run/job.sbatch pilot gpt-oss      smoke test: 10 calls only
 # A job stopped by its time limit loses only the calls in flight: submit it again, or queue several with
-# run/submit.sh, and it continues. All four models fit on one H100 (94 GB).
+# run/submit.sh, and it continues. All four models fit on one H100 (94 GB) or one A100 80 GB; on the A100 40 GB nodes
+# (gpu_a100_short) give two or four GPUs (--gres=gpu:N, or GPUS=N with submit.sh): the server splits the model over them.
 #
 # Adapted from kit/cluster/vllm.sbatch on branch psychiatric-study (container setup, server start and health wait,
 # image hash), cut down to what this study needs. The nodes excluded above failed jobs of that study at launch.
@@ -26,11 +27,32 @@ export WS=${WS:-/pfs/work9/workspace/scratch/ma_lsandouk-llm}
 export XDG_DATA_HOME="$WS" ENROOT_DATA_PATH="$WS/enroot" ENROOT_CACHE_PATH="$WS/enroot-cache" HF_HOME="$WS/hf-cache"
 # A private runtime folder: another of our jobs on the same node could otherwise remove the shared one when it ends.
 export ENROOT_RUNTIME_PATH="${TMPDIR:-/tmp}/enroot-runtime-${SLURM_JOB_ID:-$$}"
-mkdir -p "$ENROOT_RUNTIME_PATH" logs
+mkdir -p "$ENROOT_RUNTIME_PATH" logs locks
+
+# Jobs for the same plan and model may wait in several queues at once (whichever GPU frees first). Only one may run:
+# the first to start takes this lock, a later one exits, so two jobs never append to the same reply log. A lock whose
+# job no longer runs (node failure) is taken over.
+LOCK="locks/$PLAN-$NAME"
+if ! mkdir "$LOCK" 2>/dev/null; then
+  HOLDER=$(cat "$LOCK/job" 2>/dev/null || true)
+  [ -z "$HOLDER" ] && { sleep 10; HOLDER=$(cat "$LOCK/job" 2>/dev/null || true); }
+  if [ -n "$HOLDER" ] && squeue -h -j "$HOLDER" -t RUNNING 2>/dev/null | grep -q .; then
+    echo "ANOTHER_JOB_RUNNING $HOLDER"; exit 0
+  fi
+  echo "stale lock of job ${HOLDER:-unknown} taken over"; rm -rf "$LOCK"; mkdir "$LOCK"
+fi
+echo "$SLURM_JOB_ID" > "$LOCK/job"
+trap 'rm -rf "$LOCK"' EXIT
+trap 'exit 143' TERM  # the time limit sends TERM: run the EXIT trap, so the lock goes
+
+# Spare jobs of this plan and model still waiting are not needed once nothing is left (only with submit.sh's names).
+cancel_spares() {
+  [ "${SLURM_JOB_NAME:-}" = "dose-$PLAN-$NAME" ] && scancel -u "$USER" -t PENDING -n "$SLURM_JOB_NAME" 2>/dev/null || true
+}
 
 LEFT=$(python3 run/runner.py --plan "$PLAN" --model "$NAME" --remaining)
 echo "calls left for $NAME in $PLAN: $LEFT"
-[ "$LEFT" -eq 0 ] && { echo "NOTHING_LEFT"; exit 0; }
+[ "$LEFT" -eq 0 ] && { echo "NOTHING_LEFT"; cancel_spares; exit 0; }
 
 eval "$(python3 run/runner.py --model "$NAME" --config)"  # sets FOLDER, IMAGE, MAX_LEN, VLLM_ARGS
 MODEL_DIR=$(readlink -f "$WS/models/$FOLDER")
@@ -70,7 +92,7 @@ enroot start --rw -m "$WS:$WS" -m "${TMPDIR:-/tmp}:/tmp" \
     --max-num-seqs "$WORKERS" $VLLM_ARGS \
   > "$SERVER_LOG" 2>&1 &
 SERVER=$!
-trap 'kill $SERVER 2>/dev/null || true' EXIT
+trap 'kill $SERVER 2>/dev/null || true; rm -rf "$LOCK"' EXIT
 
 echo "waiting for the server (up to 25 minutes)"
 for i in $(seq 1 300); do
@@ -92,4 +114,6 @@ echo "sampling defaults from the model folder: $DOSE_SAMPLING_DEFAULTS"
 export PYTHONUNBUFFERED=1
 python3 run/runner.py --plan "$PLAN" --model "$NAME" --workers "$WORKERS" \
   --base-url "http://127.0.0.1:$PORT/v1" ${LIMIT:+--limit "$LIMIT"}
-echo "RUN_DONE finished=$(date -Is)"
+LEFT=$(python3 run/runner.py --plan "$PLAN" --model "$NAME" --remaining)
+[ "$LEFT" -eq 0 ] && [ -z "${LIMIT:-}" ] && cancel_spares
+echo "RUN_DONE calls_left=$LEFT finished=$(date -Is)"

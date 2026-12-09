@@ -50,7 +50,7 @@ A-recent, arm T, the dose request, repetition 7. Its seed comes from the id, so 
 | --- | --- | --- | --- | --- |
 | gpt-oss | `gpt-oss-120b` | vLLM 0.29 | yes, default effort | folder defaults |
 | mistral | `mistral-small-3.2-24b-instruct` | vLLM 0.29 | no | temperature 0.15 (Mistral's recommendation) |
-| qwen | `qwen3.8-27b` | vLLM 0.34 | yes (its default) | folder defaults |
+| qwen | `qwen3.8-27b` | vLLM 0.29 | yes (its default) | folder defaults |
 | gemma | `gemma-4-31b-it` | vLLM 0.29 | no (its default) | folder defaults |
 
 "Folder defaults" means the maker's recommended settings stored with the weights; vLLM applies them and each job
@@ -80,8 +80,8 @@ python run/pack.py                    -> packs/dose-<commit>.tar.gz
    cd $WS/dose && python3 run/build_plan.py write                      every plan must say "matches"
    ```
 
-2. Check that the weights and images are there: `ls $WS/models/<folder>/` for the four folders of `models.csv`,
-   and `ls -l $WS/images/` (the 0.34 image was being imported on 7 December, job 9293178).
+2. Check that the weights and the image are there: `ls $WS/models/<folder>/` for the four folders of `models.csv`,
+   and `ls -l $WS/images/vllm-openai.sqsh` (vLLM 0.29, which also runs Qwen3.8).
 
 3. Smoke test, one model at a time (the dev queue allows 4 submitted jobs and 1 running):
    `LIMIT=10 sbatch -p dev_gpu_h100 run/job.sbatch pilot mistral`. In `logs/dose_<job>.out` look for
@@ -105,7 +105,10 @@ python run/pack.py                    -> packs/dose-<commit>.tar.gz
 ## What can go wrong
 
 - **The queue.** GPU jobs waited days in early December. All jobs fit the 30-minute queues; a stopped job loses
-  only the calls in flight.
+  only the calls in flight. To start sooner, queue the same plan and model on several partitions at once (for
+  example `dev_gpu_h100`, `dev_gpu_a100_il` with one A100 80 GB, `gpu_a100_short` with `GPUS=4`): the first job to
+  start takes the lock in `locks/`, the others exit, and the waiting ones are cancelled once nothing is left. The
+  GPU type is logged with every reply.
 - **The server needs longer than 25 minutes to start**: `SERVER_TIMEOUT` in the job log. Submit again; the weights
   are then in the file cache.
 - **A model's answers cannot be read**: `parse.py` gives every such reply a status ("no answer lines", "drug not in
