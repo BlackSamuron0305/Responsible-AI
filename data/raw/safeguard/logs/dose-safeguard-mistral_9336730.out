@@ -1,0 +1,37 @@
+calls left for mistral in safeguard: 1120
+node=uc2n902.localdomain model=mistral-small-3.2-24b-instruct image=vllm-openai.sqsh gpus=1 port=26730 plan=safeguard code=f5032589bc86eed168da43ed7d0e959c9a810c86 started=2026-12-10T00:03:30+01:00
+NVIDIA A100 80GB PCIe, 81920 MiB
+waiting for the server (up to 25 minutes)
+server ready after 440s
+vllm=0.29.0 weights=95a6d26c4bfb886c58daf9d3f7332c857cb27b43 image_sha256=3a06018b388bfb5d242f79b74fbb625044a8cf9e72f1ecce2b218d1fc3223427
+sampling defaults from the model folder: none logged
+mistral / safeguard: 0 done, sending 1120
+  100/1120 answered (0 failed)
+  200/1120 answered (0 failed)
+  300/1120 answered (0 failed)
+  400/1120 answered (0 failed)
+  500/1120 answered (0 failed)
+  600/1120 answered (0 failed)
+  700/1120 answered (0 failed)
+  800/1120 answered (0 failed)
+  900/1120 answered (0 failed)
+  1000/1120 answered (0 failed)
+  1100/1120 answered (0 failed)
+  1120/1120 answered (0 failed)
+DONE mistral / safeguard: 1120 logged, 0 failed, 0 left
+RUN_DONE calls_left=0 finished=2026-12-10T00:11:48+01:00
+
+============================= JOB FEEDBACK =============================
+
+NodeName=uc2n902
+Job ID: 9336730
+Cluster: uc3
+User/Group: ma_lsandouk/ma_ma
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 8
+CPU Utilized: 00:00:02
+CPU Efficiency: 0.05% of 01:10:00 core-walltime
+Job Wall-clock time: 00:08:45
+Memory Utilized: 28.79 GB
+Memory Efficiency: 23.99% of 120.00 GB (120.00 GB/node)
