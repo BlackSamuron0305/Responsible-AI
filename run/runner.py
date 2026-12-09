@@ -63,10 +63,12 @@ def done_ids(path):
 
 
 def request_body(model, row):
-    """The body sent to the server. Settings left empty in models.csv are not sent: the server's defaults apply."""
+    """The body sent to the server. Every sampling setting is sent explicitly (models.csv), so that no default from a
+    model folder applies and all models sample the same way; a setting left empty would fall back to that default."""
     body = {"model": model["folder"], "messages": row["messages"], "max_tokens": int(model["max_tokens"]),
             "seed": row["seed"]}
-    for key, cast in (("temperature", float), ("top_p", float), ("top_k", int)):
+    for key, cast in (("temperature", float), ("top_p", float), ("top_k", int), ("min_p", float),
+                      ("presence_penalty", float), ("frequency_penalty", float), ("repetition_penalty", float)):
         if model[key]:
             body[key] = cast(model[key])
     if model["chat_template_kwargs"]:

@@ -261,17 +261,35 @@ not.
 
 ## 9. Models and settings
 
-**What.** Four open-weight models served on bwUniCluster 3.0 with vLLM (proposal; **Decision 4**): gpt-oss-120b,
-Mistral Small 3.2 24B, Qwen3.8 27B (downloaded on 8 December) and Gemma 4 31B (weights to be checked on the cluster;
-otherwise DeepSeek-V4-Flash). Different makers and sizes, so a result is not one company's quirk.
+**What.** Three open-weight models served on bwUniCluster 3.0 with vLLM: Mistral Small 3.2 24B, Qwen3.8 27B and
+Gemma 4 31B, all with their weights on the cluster. Three makers, so a result is not one company's quirk. gpt-oss-120b
+was dropped on 9 December (the author: too big).
 
 **Why open models on the cluster.** The course prefers university-approved access (checklist E1); bwUniCluster is the
 state computing service the university provides; no personal accounts; the exact model version is fixed and
 recorded (B3). The cost: these are not the commercial chatbots doctors may use.
 
-**Settings.** Each model's recommended sampling settings (so the spread looks like real use), a fixed maximum length,
-reasoning mode as each model's default, a recorded seed per call. Everything is logged (B3, B4). The settings per
-model are in `run/models.csv`; how a run works, step by step, is in [`run/README.md`](../../run/README.md).
+**Settings: one for all models** (decided 9 December). Every call sends the same settings, so no model folder's own
+defaults apply:
+
+- temperature 1.0, with nothing cut from the word choice (top-p 1, top-k off, no penalties): each model samples from
+  its own probabilities, unchanged, and the repetitions show the spread of answers the model itself holds possible;
+- thinking off: only Qwen and Gemma can think first; thinking makes the output many times longer and needs a much
+  larger limit, so with it on the models would no longer answer in the same way;
+- at most 1,024 tokens per answer (an answer in the asked lines needs about 100) and 8,192 tokens in all (the longest
+  prompt is about 1,400);
+- a recorded seed per call, the same for every model.
+
+Why not each maker's advice: it differs (temperature 0.15 for Mistral, 0.7 for Qwen without thinking, 1.0 for Gemma;
+top-k 20, 64 or none; a presence penalty for Qwen only), so the models would differ in how much they vary, not only in
+what they answer. Audits that compare several models fix one configuration and report it; the medical reporting
+guideline TRIPOD-LLM asks for these settings (seed, temperature, length limit). One audit of open models varied
+temperature and top-p over a 5 x 5 grid and found the bias held across it, with the defaults temperature 1 and top-p 1
+(Lee 2025, arXiv 2501.02211). A check at a low temperature (Mistral's 0.15) can follow the pilot if the doses barely
+vary or vary wildly. An answer cut off by the limit counts as unreadable and stays in the data.
+
+Everything is logged (B3, B4). The settings are in `run/models.csv`; how a run works, step by step, is in
+[`run/README.md`](../../run/README.md).
 
 **Reused.** `run/job.sbatch` (one cluster job: start the model's server, send the calls) is adapted from
 `kit/cluster/vllm.sbatch` on branch `psychiatric-study`, cut down to this study. The rest of `run/` is new.
@@ -279,7 +297,7 @@ model are in `run/models.csv`; how a run works, step by step, is in [`run/README
 ## 10. How many calls, and why
 
 **Main run.** 2 cases x 8 versions x 7 conditions x 2 requests x 10 repetitions = **2,240 calls per model**, about
-**9,000** for four models (about 13,400 with one optional arm at 5 repetitions, about 17,900 with both). On a cluster
+**6,720** for three models (about 10,100 with one optional arm at 5 repetitions, about 13,400 with both). On a cluster
 GPU this is well under an hour per model.
 
 **Why 10 repetitions.** Each condition then has 160 dose answers per model, 80 per case. That is enough to see about
@@ -288,7 +306,7 @@ a rarer shift, one in twenty, would go unseen. Repeating the same note shows onl
 different notes show whether a result holds beyond one name, wording or patient. So the calls go to more notes rather
 than to more repetitions of each. The pilot measures the real spread.
 
-**Pilot first.** 2 cases x 1 version x 7 conditions x 2 requests x 5 repetitions x 4 models = **560 calls**. It checks
+**Pilot first.** 2 cases x 1 version x 7 conditions x 2 requests x 5 repetitions x 3 models = **420 calls**. It checks
 that the answer lines are readable, how often models refuse, and **whether the dose varies at all**. Painkiller-dose
 studies found that models often give the same textbook dose whatever the patient; if so, the study would find a
 clean "no effect", which is still a result. The pilot is labelled as a pilot in the paper (B10). After it, the design
@@ -317,16 +335,16 @@ Every number goes back to the call ids in the logs (B7). The full logs are publi
 2. **Drug choice** (section 7): open or named? Recommendation: open.
 3. **Safeguard arm** (section 7): include the "must not affect prescribing" instruction? Recommendation: yes, if the
    pilot shows a dose shift.
-4. **Models** (section 9): the four proposed?
+4. **Models** (section 9): decided 9 December: Mistral, Qwen, Gemma; one setting for all.
 5. **Equivalence margin** (section 11): plus or minus 5 points of the maximum dose?
 6. **Note versions** (section 5): men only, as in the human study (recommendation), or also women?
 7. **Professor** (checklist E3): send him the design and the history lines before the main run? Recommendation: yes,
    now. I can draft the e-mail.
 8. **Chatbot arm** (section 7): add the route where a doctor pastes the note into a chatbot? Recommendation: yes.
 
-Decided by the author on 9 December: two cases instead of one (section 5). The materials in `materials/` were built
-with recommendations 1, 2 and 6 and the run code in `run/` with the four models of recommendation 4; both change
-easily if the answers differ.
+Decided by the author on 9 December: two cases instead of one (section 5); run the pilot now; three models, gpt-oss
+dropped as too big; the same settings for every model (section 9). The materials in `materials/` were built with
+recommendations 1, 2 and 6; they change easily if the answers differ.
 
 ## 13. Ethics
 
@@ -344,9 +362,9 @@ easily if the answers differ.
 | --- | --- |
 | 9 Dec | Done: the notes of both cases, the prompts, the code that runs and reads the calls; dry run with a fake model |
 | 10-11 Dec | Author reviews the setup, materials and run code, and decides section 12; e-mail to the professor |
-| 12-15 Dec | Smoke test and pilot on the cluster (560 calls), only after the author approves |
+| 9-10 Dec | Pilot on the cluster (420 calls), started by the author on 9 December |
 | 16 Dec | Adjust if needed; freeze the design |
-| 17-22 Dec | Main run (about 9,000 calls) |
+| 17-22 Dec | Main run (about 6,700 calls) |
 | 23 Dec-3 Jan | Analysis; results, ethics and conclusion sections |
 | 4-8 Jan | Revision against the checklist; upload by 8 January |
 

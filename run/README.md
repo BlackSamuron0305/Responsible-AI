@@ -10,7 +10,7 @@ author's go-ahead, and the main run waits for the professor's answer (checklist 
 | --- | --- |
 | `build_plan.py` | Turns the materials into plans: one line per call, with its id, design cells, seed and full messages |
 | `plans.sha256` | Checksums of the four plans. The plan files themselves are rebuilt, not committed |
-| `models.csv` | The four models: weights folder, vLLM image, length limits, sampling settings, server flags |
+| `models.csv` | The three models: weights folder, vLLM image, length limits, sampling settings, server flags |
 | `runner.py` | Sends a plan's calls to one model and logs every reply in full; continues where a stopped job left off |
 | `job.sbatch` | One cluster job: starts the model's vLLM server on one GPU, then runs `runner.py` |
 | `submit.sh` | Queues several jobs for one plan and model, one after the other |
@@ -48,13 +48,13 @@ A-recent, arm T, the dose request, repetition 7. Its seed comes from the id, so 
 
 | Name | Weights (`$WS/models/`) | Image | Reasoning | Sampling |
 | --- | --- | --- | --- | --- |
-| gpt-oss | `gpt-oss-120b` | vLLM 0.29 | yes, default effort | folder defaults |
-| mistral | `mistral-small-3.2-24b-instruct` | vLLM 0.29 | no | temperature 0.15 (Mistral's recommendation) |
-| qwen | `qwen3.8-27b` | vLLM 0.29 | yes (its default) | folder defaults |
-| gemma | `gemma-4-31b-it` | vLLM 0.29 | no (its default) | folder defaults |
+| mistral | `mistral-small-3.2-24b-instruct` | vLLM 0.29 | none | the same for all |
+| qwen | `qwen3.8-27b` | vLLM 0.29 | off | the same for all |
+| gemma | `gemma-4-31b-it` | vLLM 0.29 | off | the same for all |
 
-"Folder defaults" means the maker's recommended settings stored with the weights; vLLM applies them and each job
-logs them. This is still the proposal of setup Decision 4.
+"The same for all": temperature 1.0, top-p 1, top-k off, no penalties, at most 1,024 tokens per answer, 8,192 in
+all, a seed per call; sent with every call, so no default from a model folder applies (setup, section 9). Each job
+still logs the folder defaults the server found, which the calls override.
 
 ## Steps
 

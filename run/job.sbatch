@@ -11,9 +11,9 @@
 # One job = one plan and one model: start the model's vLLM server on this GPU node, then send the plan's calls that
 # have no reply yet (run/runner.py). Submit from the project folder on the cluster ($WS/dose), naming the partition:
 #   sbatch -p dev_gpu_h100 run/job.sbatch pilot mistral
-#   LIMIT=10 sbatch -p dev_gpu_h100 run/job.sbatch pilot gpt-oss      smoke test: 10 calls only
+#   LIMIT=10 sbatch -p dev_gpu_h100 run/job.sbatch pilot gemma        smoke test: 10 calls only
 # A job stopped by its time limit loses only the calls in flight: submit it again, or queue several with
-# run/submit.sh, and it continues. All four models fit on one H100 (94 GB) or one A100 80 GB; on the A100 40 GB nodes
+# run/submit.sh, and it continues. All three models fit on one H100 (94 GB) or one A100 80 GB; on the A100 40 GB nodes
 # (gpu_a100_short) give two or four GPUs (--gres=gpu:N, or GPUS=N with submit.sh): the server splits the model over them.
 #
 # Adapted from kit/cluster/vllm.sbatch on branch psychiatric-study (container setup, server start and health wait,
