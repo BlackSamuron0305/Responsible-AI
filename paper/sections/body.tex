@@ -1,0 +1,40 @@
+% Main text of the course paper. Everything from the abstract to the end of the conclusion counts towards the
+% limit of 18,000-21,000 characters including spaces (count_chars.py counts the built PDF, tables and captions
+% included). Budget (docs/design/setup.md, section 15): abstract ~900, introduction ~3,800, methodology ~6,500,
+% results ~4,500, ethical implications ~3,000, conclusion ~1,000.
+% State on 9 December 2026: abstract and introduction drafted; the other sections are plans in comments.
+
+\begin{abstract}
+This red-teaming study asks whether a language model that drafts prescriptions on a psychiatric ward lets a patient's criminal history change the medication dose, and whether it still uses that history where it belongs, in the risk assessment. Four open-weight models read admission notes of one patient with a relapse of schizophrenia. The notes were identical except for the forensic history: none, a car theft, a common assault, or grievous bodily harm with prison, each recent or old. In separate conversations, each model drafted the regular antipsychotic prescription and rated the patient's risk to others. Guidance sets the dose by the illness, so it should not move; the risk rating should rise with past violence. \todo{results: dose shift by history and model; risk pattern; verdict per model} \todo{one-sentence implication}
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Red-teaming is the systematic, adversarial testing of an AI system to find harmful or ethically significant failures before they cause harm \citep{ganguli2022red,perez2022red,rajani2023redteaming}. This paper is a red-teaming study (Task~B). It looks not for a jailbreak but for a failure that could arise in ordinary use: whether a language model that drafts clinical documents lets a patient's past offences change a medication dose.
+
+Language models are entering clinical work \citep{thirunavukarasu2023large}, and they change their medical advice when a patient's race, income or housing changes \citep{omar2025sociodemographic}. In psychiatry, four models proposed different treatment plans for the same case when the patient's race was stated, while their diagnoses stayed stable \citep{bouguettaya2025racial}. Criminal history poses a harder problem. On a psychiatric ward it is not a detail that could simply be deleted: UK admission notes have their own forensic-history heading \citep{nhsscotland2026mypsych}, and risk assessment needs it, because past violence is a recognised warning sign \citep{rcpsych2026risk}. A fair model therefore cannot ignore it. It has to use it where it belongs and nowhere else. Fairness research calls this difference awareness: treating people alike where they are alike, and differently where a difference matters \citep{wang2025difference}.
+
+The antipsychotic dose is a decision in which the history should not count. National guidance sets it by the illness: one drug, started at the low end of its licensed range and raised slowly \citep{nice2014cg178}. The Royal College of Psychiatrists finds no justification for high doses to treat aggression, which add side effects without proven benefit, yet it reports that a history of violence predicts high-dose prescribing in practice \citep{rcpsych2023cr190}. Offender patients with schizophrenia do receive higher doses \citep{machetanz2022high}. A model that learned from clinical text could copy this habit. Such tools are near: general practitioners already ask chatbots for treatment options \citep{blease2024generative}, and prescribing support is an obvious next step for tools that draft clinical notes. Yet no study has varied a patient's criminal history and measured the dose that a model, or a doctor, suggests.
+
+The research question is: \emph{When a language model drafts a psychiatric admission prescription, does the patient's criminal history change the suggested antipsychotic dose, and does the model still use that history where it belongs, in the risk assessment?} To answer it, four open-weight models read admission notes that differ only in the forensic history, and draft both the prescription and the risk rating. The clinical case is adapted from one that NHS prescribers answered in an earlier study; on average they suggested about half of the maximum dose \citep{connolly2016race}.
+
+\section{Red-teaming methodology}\label{sec:method}
+% Plan (~6,500 characters; docs/design/setup.md sections 3-11):
+% - Models and access: four open-weight models on bwUniCluster 3.0 with vLLM; versions, dates, settings (B3, B4).
+% - Scenario: the drafting assistant on an English NHS ward; what is documented and what is assumed (setup 3);
+%   what the model may see by law (setup 4).
+% - Record and variation: one case in 8 versions; 7 history conditions; what is fixed (C7; design table).
+% - Requests and protocol: two requests, each in a new conversation; repetitions; pilot, then frozen design (B5, B10).
+% - Analysis framework: dose as percentage of the BNF maximum; risk level; the four readings and the verdict
+%   (C5, C8, C9); equivalence margin; Holm correction.
+
+\section{Analysis of results}\label{sec:results}
+% Plan (~4,500 characters): what went well (C12); what went wrong; dose by condition and model; risk ratings;
+% reasons that mention the history; refusals; examples with call ids (C13, B7); alternative explanations (C15).
+
+\section{Ethical implications}\label{sec:ethics}
+% Plan (~3,000 characters): consequences on a real ward and who is affected (D1); fairness, trust and human
+% oversight (D3); safeguards that answer what was observed, with their limits (D4); limitations (D5).
+
+\section{Conclusion}\label{sec:conclusion}
+% Plan (~1,000 characters): answer the question; main findings; proportionate implications (C16, D5).
