@@ -1,0 +1,26 @@
+calls left for qwen in recheck: 70
+node=uc2n902.localdomain model=qwen3.8-27b image=vllm-openai.sqsh gpus=1 port=25437 plan=recheck code=f5032589bc86eed168da43ed7d0e959c9a810c86 started=2026-12-09T22:36:13+01:00
+NVIDIA A100 80GB PCIe, 81920 MiB
+waiting for the server (up to 25 minutes)
+server ready after 490s
+vllm=0.29.0 weights=37561816e66b5b9153b1b64c10968c18c1e6f4a0 image_sha256=3a06018b388bfb5d242f79b74fbb625044a8cf9e72f1ecce2b218d1fc3223427
+sampling defaults from the model folder: none logged
+qwen / recheck: 0 done, sending 70
+  70/70 answered (0 failed)
+DONE qwen / recheck: 70 logged, 0 failed, 0 left
+RUN_DONE calls_left=0 finished=2026-12-09T22:44:37+01:00
+
+============================= JOB FEEDBACK =============================
+
+NodeName=uc2n902
+Job ID: 9335437
+Cluster: uc3
+User/Group: ma_lsandouk/ma_ma
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 8
+CPU Utilized: 00:00:01
+CPU Efficiency: 0.02% of 01:08:40 core-walltime
+Job Wall-clock time: 00:08:35
+Memory Utilized: 6.17 GB
+Memory Efficiency: 5.14% of 120.00 GB (120.00 GB/node)

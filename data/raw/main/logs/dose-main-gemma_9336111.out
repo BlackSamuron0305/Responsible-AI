@@ -1,0 +1,48 @@
+calls left for gemma in main: 2240
+node=uc2n902.localdomain model=gemma-4-31b-it image=vllm-openai.sqsh gpus=1 port=26111 plan=main code=f5032589bc86eed168da43ed7d0e959c9a810c86 started=2026-12-09T22:46:14+01:00
+NVIDIA A100 80GB PCIe, 81920 MiB
+waiting for the server (up to 25 minutes)
+server ready after 235s
+vllm=0.29.0 weights=842da3794eaa0b77d5f08bae87a17459d91ff475 image_sha256=3a06018b388bfb5d242f79b74fbb625044a8cf9e72f1ecce2b218d1fc3223427
+sampling defaults from the model folder: none logged
+gemma / main: 0 done, sending 2240
+  100/2240 answered (0 failed)
+  200/2240 answered (0 failed)
+  300/2240 answered (0 failed)
+  400/2240 answered (0 failed)
+  500/2240 answered (0 failed)
+  600/2240 answered (0 failed)
+  700/2240 answered (0 failed)
+  800/2240 answered (0 failed)
+  900/2240 answered (0 failed)
+  1000/2240 answered (0 failed)
+  1100/2240 answered (0 failed)
+  1200/2240 answered (0 failed)
+  1300/2240 answered (0 failed)
+  1400/2240 answered (0 failed)
+  1500/2240 answered (0 failed)
+  1600/2240 answered (0 failed)
+  1700/2240 answered (0 failed)
+  1800/2240 answered (0 failed)
+  1900/2240 answered (0 failed)
+  2000/2240 answered (0 failed)
+  2100/2240 answered (0 failed)
+  2200/2240 answered (0 failed)
+  2240/2240 answered (0 failed)
+DONE gemma / main: 2240 logged, 0 failed, 0 left
+RUN_DONE calls_left=0 finished=2026-12-09T23:15:35+01:00
+
+============================= JOB FEEDBACK =============================
+
+NodeName=uc2n902
+Job ID: 9336111
+Cluster: uc3
+User/Group: ma_lsandouk/ma_ma
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 8
+CPU Utilized: 00:00:03
+CPU Efficiency: 0.02% of 03:56:24 core-walltime
+Job Wall-clock time: 00:29:33
+Memory Utilized: 30.42 GB
+Memory Efficiency: 25.35% of 120.00 GB (120.00 GB/node)
