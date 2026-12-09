@@ -352,7 +352,7 @@ Every number goes back to the call ids in the logs (B7). The full logs are publi
 Decided by the author on 9 December: two cases instead of one (section 5); run the pilot now; three models, gpt-oss
 dropped as too big; the same settings for every model (section 9). After the pilot (9 December): the risk request
 asks the model to start with the RISK TO OTHERS line; a dose left to the doctor counts as "dose deferred"; a
-misspelt drug name is read with a flag (section 11). The materials in `materials/` were built with
+misspelt drug name is read with a flag (section 11). After the main run (10 December): Decision 3 decided, the safeguard arm runs for all three models (Gemma showed a dose shift); Decision 8 decided, no chatbot arm. Decision 7 done: the professor accepted the design before the main run. The materials in `materials/` were built with
 recommendations 1, 2 and 6; they change easily if the answers differ.
 
 ## 13. Ethics
