@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-BUILD = HERE / "build"  # latexmk's output folder (latexmkrc: $out_dir)
+BUILD = HERE / "build"  # latexmk's output folder while it runs; deleted afterwards
 PDF = HERE / "main.pdf"
 LEFTOVERS = ("*.aux", "*.bbl", "*.blg", "*.fdb_latexmk", "*.fls", "*.log", "*.out", "*.toc", "*.lof", "*.lot",
              "*.synctex.gz", "*.bcf", "*.run.xml", "*.xdv", "*.nav", "*.snm", "*.vrb")
@@ -31,8 +31,11 @@ def clean():
 
 
 def latexmk():
-    result = subprocess.run(["latexmk", "-r", "latexmkrc", "-g", "-interaction=nonstopmode", "-halt-on-error",
-                             "main.tex"], cwd=HERE, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    # -pdf: pdflatex; -outdir: every generated file goes to build/; -bibtex: run BibTeX when the citations change;
+    # -g: rebuild even if latexmk thinks the PDF is up to date.
+    result = subprocess.run(["latexmk", "-pdf", f"-outdir={BUILD.name}", "-bibtex", "-g", "-interaction=nonstopmode",
+                             "-halt-on-error", "main.tex"], cwd=HERE, capture_output=True, text=True,
+                            encoding="utf-8", errors="replace")
     if result.returncode != 0:
         log = BUILD / "main.log"
         tail = log.read_text(encoding="utf-8", errors="replace")[-3000:] if log.exists() else result.stdout[-3000:]
