@@ -7,7 +7,7 @@ count (stricter than the guide, which does not say whether tables count). Page n
 with single spaces, and a word broken at a line end by a hyphen is joined again with its hyphen kept (at most one
 extra character per break, so the count errs on the high side).
 
-Usage, from this folder after a build:  python count_chars.py [build/main.pdf]
+Usage: build.py runs it. By hand, from this folder after a latexmk build:  python count_chars.py [build/main.pdf]
 Writes charcount.tex (read by the title page) and exits with an error if the count is out of range or if a TODO
 marker is still in the main text.
 """
