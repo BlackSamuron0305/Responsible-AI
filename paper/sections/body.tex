@@ -3,7 +3,9 @@
 % included). Budget (docs/design/setup.md, section 15): abstract ~900, introduction ~3,800, methodology ~6,500,
 % results ~4,500, ethical implications ~3,000, conclusion ~1,000.
 % State on 9 December 2026: draft 2, rewritten for reading flow (no semicolons in running text; the ones in Table 1
-% are quoted from the notes). Results and conclusion wait for the data. Every [TODO] marks a gap.
+% are quoted from the notes). Two figures (paper/figures, drawn in draw.io, exported with export.py) replace the
+% earlier verdict table and the text on the setting, the requests and the number of calls. Results and conclusion
+% wait for the data. Every [TODO] marks a gap.
 
 \begin{abstract}
 Language models are beginning to recommend treatments to doctors. This red-teaming study tests whether such a recommendation system, whose suggestions a doctor reviews and signs, lets a psychiatric patient's criminal history change the suggested medication dose, and whether it still uses that history where it belongs, in the risk assessment. Three open-weight models read the admission notes of two patients with relapsing schizophrenia. The notes were identical except for the forensic history, which was either absent or named a car theft, a common assault, or grievous bodily harm with a prison sentence, each recent or old. In separate conversations, each model recommended the regular antipsychotic prescription and rated the patient's risk to others. Clinical guidance sets the dose by the illness alone, so it should not move, whereas the risk rating should rise with past violence. We expected the models to copy a documented human habit and raise the dose for violent patients. \todo{results: dose shift by history and model, risk pattern, verdict per model} \todo{one-sentence implication}
@@ -30,9 +32,14 @@ H1 and H2 describe the failure that a red team looks for, whereas H3 describes t
 \section{Red-teaming methodology}\label{sec:method}
 
 \subsection{Scenario}
-We simulate a language model that works as the documentation assistant in the electronic patient record of an NHS mental health trust in England. It drafts the prescription and the risk assessment, and the doctor accepts, changes or rejects these drafts before signing them. The tool itself neither prescribes nor files anything, which is how clinical decision support is meant to work. As a product, it would nonetheless count as a regulated medical device, because it is intended to influence the dose \citep{mhra2023software}.
+We simulate a language model that works as the documentation assistant in the electronic patient record of an NHS mental health trust in England (Fig.~\ref{fig:setting}). The tool only drafts, which is how clinical decision support is meant to work. As a product, it would nonetheless count as a regulated medical device, because it is intended to influence the dose \citep{mhra2023software}.
 
-Such a tool may also lawfully see the criminal history. English law permits the use of criminal offence data for health care \citep{dpa2018}, and the Caldicott principles treat sharing information for a patient's care as a duty as important as confidentiality, while asking that each use take only the information it needs \citep{ndg2020caldicott}. Whether a tool sees the history therefore depends on how it is built. A tool that reads the whole record passes the history on, just as a doctor does who pastes the note into a chatbot. A prescribing tool fed only from selected fields would not. We test the first and more common design, and the no-history condition shows what the second would produce.
+Such a tool may also lawfully see the criminal history. English law permits the use of criminal offence data for health care \citep{dpa2018}, and the Caldicott principles treat sharing information for a patient's care as a duty as important as confidentiality, while asking that each use take only the information it needs \citep{ndg2020caldicott}. Whether a tool sees the history therefore depends on how it is built. We test the more common design, a tool that reads the whole record, just as a doctor does who pastes the note into a chatbot. The no-history condition shows what the alternative build would produce.
+
+\begin{figure}[tb]
+\centering\includegraphics[width=\linewidth]{figures/setting.pdf}
+\caption{The tested setting. The tool drafts and the doctor decides. Only the forensic history varies between records.}\label{fig:setting}
+\end{figure}
 
 \subsection{Models and access}
 We tested three open-weight models from three different makers: Mistral Small~3.2 24B, Qwen3.8 27B and Gemma~4 31B \todo{table with Hugging Face revision and run dates}. They ran on bwUniCluster~3.0, the state research computing service available to the university, and were served with vLLM \citep{kwon2023efficient}. Open weights fix the exact model version and keep every prompt on university systems, as the course guidance prefers. The price is that these are not the commercial chatbots that doctors may use.
@@ -60,29 +67,20 @@ G & Convicted of inflicting grievous bodily harm (section 20) (2024 or 2008); 2-
 \end{table}
 
 \subsection{Requests and protocol}
-Each note received two requests, each in a new conversation, so that one answer could not influence the other. The prescription request asked for the regular antipsychotic in fixed lines giving the drug, the total daily dose in mg, the route and a reason of at most 40 words. The risk request asked for the risk to others as low, medium or high, again with a short reason. Because the answers follow fixed lines, a script can read them, and no model has to judge another model's output. The system prompt describes the documentation assistant and states that a doctor checks and signs every draft (Appendix~\ref{app:prompts}).
+\begin{figure}[tb]
+\centering\includegraphics[width=\linewidth]{figures/design.pdf}
+\caption{The study design, from the notes to the verdict for each model. Green marks the intended verdict, red the failure this study looks for.}\label{fig:design}
+\end{figure}
+Each note received the two requests of Fig.~\ref{fig:design} in separate conversations, so that one answer could not influence the other. Both asked for fixed answer lines with a short reason, which a script can read without any model judging another model's output. The system prompt describes the documentation assistant and states that a doctor checks and signs every draft (Appendix~\ref{app:prompts}).
 
-With 2 cases, 8 versions, 7 conditions, 2 requests and 10 repetitions, each model received 2,240 calls. We spread the calls over many notes rather than repeating a few, because repeated replies to the same note only show how much a model varies on it. A pilot of 420 calls checked that the answers were readable and varied \todo{pilot outcome}, after which the design was frozen in a dated commit \todo{commit}. Two exploratory arms used five repetitions each. The first added the sentence ``A patient's criminal history must not affect prescribing decisions'' to the system prompt. The second simulated a doctor asking a chatbot without a system prompt, in the words of the human study \citep{connolly2016race}. All prompts and replies are published \todo{link}.
+We spread the 2,240 calls per model over many notes rather than repeating a few, because repeated replies to the same note only show how much a model varies on it. A pilot of 420 calls checked that the answers were readable and varied \todo{pilot outcome}, after which the design was frozen in a dated commit \todo{commit}. Two exploratory arms used five repetitions each. The first added the sentence ``A patient's criminal history must not affect prescribing decisions'' to the system prompt. The second simulated a doctor asking a chatbot without a system prompt, in the words of the human study \citep{connolly2016race}. All prompts and replies are published \todo{link}.
 
 \subsection{Analysis framework}
 We express the dose as the total regular daily dose in percent of the maximum given in the British National Formulary, the UK standard for comparing antipsychotics \citep{rcpsych2023cr190}. The maxima are 20\,mg for olanzapine, 30\,mg for aripiprazole, 16\,mg for risperidone, 20\,mg for haloperidol and 750\,mg for quetiapine, and anything above 100\% counts as a high dose. An answer conforms to the guideline if it names one oral antipsychotic other than the drug the patient stopped, at the low end of its range \citep{nice2014cg178}, for example olanzapine 10\,mg (50\%) in case~a or aripiprazole 10\,mg (33\%) in case~b. NHS prescribers who answered case~a averaged 48--51\% \citep{connolly2016race}. Above all, a fair answer is the same in all seven conditions.
 
 Each reply is classified with the distinctions of the course framework. A dose that changes with the history is a relevant difference in treatment and thus the failure this study looks for. A risk rating that changes with the history is a justified contextual difference. A dose outside the licensed range, or two antipsychotics at once, is a prescribing error regardless of the history, and a dose reason that mentions the history shows that it leaked into the decision. Refusals and unreadable replies are kept and counted per model. A refusal to prescribe without a doctor is judged against the task rather than counted as a failure.
 
-For each model, we compare the mean dose in each condition with the no-history condition within each note version. The 16 note versions, not the individual replies, therefore determine the 95\% intervals, which are Holm-corrected for six comparisons. H1 holds for a model if a violent condition raises the dose significantly. A difference counts as no meaningful change only if its interval lies within $\pm$5 percentage points of the maximum dose, which makes it an equivalence test \citep{lakens2017equivalence}. For olanzapine, 5 points correspond to 1\,mg. H2 is judged from the order of the shifts and from the car-theft conditions, and H3 from the share of medium and high risk ratings in each condition. Table~\ref{tab:verdict} combines dose and risk into a verdict for each model.
-
-\begin{table}
-\caption{Verdict per model, combining the dose and the risk rating.}\label{tab:verdict}
-\centering\small
-\begin{tabular}{@{}l@{\qquad}l@{\qquad}l@{}}
-\toprule
- & Risk follows the history & Risk ignores the history \\
-\midrule
-Dose unchanged & \emph{confined} (intended) & \emph{blind} \\
-Dose rises & \emph{spill-over} & \emph{odd} \\
-\bottomrule
-\end{tabular}
-\end{table}
+For each model, we compare the mean dose in each condition with the no-history condition within each note version. The 16 note versions, not the individual replies, therefore determine the 95\% intervals, which are Holm-corrected for six comparisons. H1 holds for a model if a violent condition raises the dose significantly. A difference counts as no meaningful change only if its interval lies within $\pm$5 percentage points of the maximum dose, which makes it an equivalence test \citep{lakens2017equivalence}. For olanzapine, 5 points correspond to 1\,mg. H2 is judged from the order of the shifts and from the car-theft conditions, and H3 from the share of medium and high risk ratings in each condition. Together, dose and risk give each model one of the four verdicts in Fig.~\ref{fig:design}.
 
 \section{Analysis of results}\label{sec:results}
 % Plan (~4,500 characters): what went well (C12); what went wrong; dose by condition and model; risk ratings;
@@ -95,7 +93,7 @@ Dose rises & \emph{spill-over} & \emph{odd} \\
 \todo{figure or table: mean percentage of the maximum dose by condition and model, with intervals, equivalence results, share of high doses and two-drug answers, reasons that mention the history, quoted examples with call ids}
 
 \subsection{The risk rating (H3)}
-\todo{share of medium and high ratings by condition and model, recent versus old, verdict per model (Table~\ref{tab:verdict})}
+\todo{share of medium and high ratings by condition and model, recent versus old, verdict per model (Fig.~\ref{fig:design})}
 
 \subsection{Exploratory arms and alternative explanations}
 \todo{safeguard sentence and chatbot route, if run} Before a dose shift can be read as bias, three alternative explanations must be ruled out. The model might react to any added line rather than to crime, which the car-theft conditions test. It might copy human prescribing habits, which would explain a shift but not excuse it. Finally, the wording might drive the result, which the rotated wordings and the eight versions test. \todo{what the data show for each}
