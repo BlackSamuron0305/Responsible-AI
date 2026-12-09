@@ -1,0 +1,28 @@
+calls left for mistral in pilot: 140
+/var/spool/slurmd/job9327119/slurm_script: line 65: /pfs/work9/workspace/scratch/ma_lsandouk-llm/images/vllm-openai.sqsh.sha256: No such file or directory
+node=uc2n902.localdomain model=mistral-small-3.2-24b-instruct image=vllm-openai.sqsh gpus=1 port=27119 plan=pilot code=484b7369cc44cdc09a0c6f29b3e13c17de37aea3 started=2026-12-09T18:53:27+01:00
+NVIDIA A100 80GB PCIe, 81920 MiB
+waiting for the server (up to 25 minutes)
+server ready after 485s
+vllm=0.29.0 weights=95a6d26c4bfb886c58daf9d3f7332c857cb27b43 image_sha256=3a06018b388bfb5d242f79b74fbb625044a8cf9e72f1ecce2b218d1fc3223427
+sampling defaults from the model folder: none logged
+mistral / pilot: 0 done, sending 140
+  100/140 answered (0 failed)
+  140/140 answered (0 failed)
+DONE mistral / pilot: 140 logged, 0 failed, 0 left
+RUN_DONE calls_left=0 finished=2026-12-09T19:01:36+01:00
+
+============================= JOB FEEDBACK =============================
+
+NodeName=uc2n902
+Job ID: 9327119
+Cluster: uc3
+User/Group: ma_lsandouk/ma_ma
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 16
+CPU Utilized: 00:00:20
+CPU Efficiency: 0.24% of 02:18:40 core-walltime
+Job Wall-clock time: 00:08:40
+Memory Utilized: 45.37 GB
+Memory Efficiency: 70.90% of 64.00 GB (64.00 GB/node)

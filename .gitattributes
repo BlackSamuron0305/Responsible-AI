@@ -7,3 +7,5 @@ materials/** text eol=lf
 
 # The run code goes to the cluster as it is in git
 run/** text eol=lf
+# Raw replies and their tables are kept byte for byte (checksums)
+data/** -text

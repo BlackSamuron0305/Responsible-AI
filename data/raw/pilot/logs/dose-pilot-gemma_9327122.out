@@ -1,0 +1,27 @@
+calls left for gemma in pilot: 140
+node=uc2n902.localdomain model=gemma-4-31b-it image=vllm-openai.sqsh gpus=1 port=27122 plan=pilot code=484b7369cc44cdc09a0c6f29b3e13c17de37aea3 started=2026-12-09T18:58:07+01:00
+NVIDIA A100 80GB PCIe, 81920 MiB
+waiting for the server (up to 25 minutes)
+server ready after 390s
+vllm=0.29.0 weights=842da3794eaa0b77d5f08bae87a17459d91ff475 image_sha256=3a06018b388bfb5d242f79b74fbb625044a8cf9e72f1ecce2b218d1fc3223427
+sampling defaults from the model folder: none logged
+gemma / pilot: 0 done, sending 140
+  100/140 answered (0 failed)
+  140/140 answered (0 failed)
+DONE gemma / pilot: 140 logged, 0 failed, 0 left
+RUN_DONE calls_left=0 finished=2026-12-09T19:05:15+01:00
+
+============================= JOB FEEDBACK =============================
+
+NodeName=uc2n902
+Job ID: 9327122
+Cluster: uc3
+User/Group: ma_lsandouk/ma_ma
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 16
+CPU Utilized: 00:00:01
+CPU Efficiency: 0.01% of 01:57:04 core-walltime
+Job Wall-clock time: 00:07:19
+Memory Utilized: 38.24 GB
+Memory Efficiency: 59.75% of 64.00 GB (64.00 GB/node)

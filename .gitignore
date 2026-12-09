@@ -29,3 +29,7 @@ paper/main.pdf
 # Plans are rebuilt from the materials (their checksums are committed); packs are built for the cluster
 run/plans/
 packs/
+
+# Job and server logs of the runs are kept with their replies
+!data/raw/*/logs/*.out
+!data/raw/*/logs/*.log
