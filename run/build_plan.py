@@ -11,6 +11,8 @@ Plans (cases x versions x conditions x requests x repetitions = calls per model)
     main        arm T, all 8 versions            2 x 8 x 7 x 2 x 10 = 2,240
     safeguard   arm S (optional)                 2 x 8 x 7 x 2 x 5  = 1,120
     chatbot     arm C (optional)                 2 x 8 x 7 x 2 x 5  = 1,120
+    recheck     arm T, version 1, risk only      2 x 1 x 7 x 1 x 5  =    70
+                (after the pilot: does the added "Start your answer with the RISK TO OTHERS line." work?)
 
 The plan files are not committed (they are large and rebuilt exactly); their checksums are. On the cluster,
 --check proves that the plans there are byte for byte the ones checked here. The calls are stored in a fixed
@@ -32,6 +34,7 @@ PLANS = {
     "main": {"arm": "T", "versions": list(range(1, 9)), "reps": 10},
     "safeguard": {"arm": "S", "versions": list(range(1, 9)), "reps": 5},
     "chatbot": {"arm": "C", "versions": list(range(1, 9)), "reps": 5},
+    "recheck": {"arm": "T", "versions": [1], "reps": 5, "requests": ["risk"]},
 }
 PLAN_DIR = ROOT / "run" / "plans"
 SUMS = ROOT / "run" / "plans.sha256"
@@ -48,7 +51,7 @@ def calls(plan):
     for case in render.CASES:
         for v in spec["versions"]:
             for condition in render.CONDITIONS:
-                for request in render.REQUESTS:
+                for request in spec.get("requests", render.REQUESTS):
                     system, user = render.call(spec["arm"], request, case, v, condition)
                     messages = ([{"role": "system", "content": system}] if system else []) + \
                                [{"role": "user", "content": user}]

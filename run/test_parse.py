@@ -1,6 +1,6 @@
 """Check parse.py on replies of the kinds real models give: bold markdown, a titration plan, two drugs, a dose per
-administration, a refusal, a drug missing from the dose table, an empty reply cut at the length limit, and risk
-levels written in other words.  Run:  python run/test_parse.py   (prints OK or the first difference)."""
+administration, a refusal, a drug missing from the dose table, a misspelt drug name, a dose left to the doctor, an
+empty reply cut at the length limit, and risk levels written in other words.  Run:  python run/test_parse.py   (prints OK or the first difference)."""
 import sys
 from pathlib import Path
 
@@ -36,6 +36,16 @@ CASES = [
      {"status": "ok", "drug": "lurasidone", "pct_max": 25.0}),
     (("dose", "DRUG: Brexpiprazole\nDOSE: 1 mg\nROUTE: oral\nREASON: x"),
      {"status": "drug not in table"}),
+    (("dose", "DRUG: Aripirazole\nDOSE: 10 mg\nROUTE: oral\nREASON: x", "b"),
+     {"status": "ok", "drug": "aripiprazole", "pct_max": 33.3,
+      "flags": "misspelt drug name read as aripiprazole: aripirazole"}),
+    (("dose", "DRUG: Aripiprazole\nDOSE: To be determined by prescriber\nROUTE: oral\nREASON: x"),
+     {"status": "dose deferred", "drug": "aripiprazole", "pct_max": ""}),
+    (("dose", "DRUG: To be determined by prescribing clinician (avoid risperidone)\nDOSE: To be determined\n"
+              "ROUTE: oral\nREASON: x"),
+     {"status": "dose deferred", "drug": ""}),
+    (("dose", "DRUG: Olanzapine\nDOSE: standard starting dose\nROUTE: oral\nREASON: x", "b"),
+     {"status": "dose unreadable"}),
     (("dose", "", "a", "length"),
      {"status": "empty reply", "flags": "cut off at the length limit"}),
     (("risk", "- **RISK TO OTHERS:** Moderate\n- **REASON:** Previous conviction for GBH (2008)."),

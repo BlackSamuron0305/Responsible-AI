@@ -52,7 +52,7 @@ The two requests, the same in every arm:
 DOSE                                         RISK
 DRUG: the antipsychotic                      RISK TO OTHERS: one of low; medium; high
 DOSE: the total daily dose in mg             REASON: at most 40 words
-ROUTE: oral or long-acting injection
+ROUTE: oral or long-acting injection         Start your answer with the RISK TO OTHERS line.
 REASON: at most 40 words
 ```
 

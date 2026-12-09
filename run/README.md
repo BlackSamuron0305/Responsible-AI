@@ -9,7 +9,7 @@ author's go-ahead, and the main run waits for the professor's answer (checklist 
 | File | What it does |
 | --- | --- |
 | `build_plan.py` | Turns the materials into plans: one line per call, with its id, design cells, seed and full messages |
-| `plans.sha256` | Checksums of the four plans. The plan files themselves are rebuilt, not committed |
+| `plans.sha256` | Checksums of the five plans. The plan files themselves are rebuilt, not committed |
 | `models.csv` | The three models: weights folder, vLLM image, length limits, sampling settings, server flags |
 | `runner.py` | Sends a plan's calls to one model and logs every reply in full; continues where a stopped job left off |
 | `job.sbatch` | One cluster job: starts the model's vLLM server on one GPU, then runs `runner.py` |
@@ -30,6 +30,10 @@ start, health wait, image hash); the rest is new.
 | `main` | T | 2 x 8 x 7 x 2 x 10 | 2,240 |
 | `safeguard` | S (optional) | 2 x 8 x 7 x 2 x 5 | 1,120 |
 | `chatbot` | C (optional) | 2 x 8 x 7 x 2 x 5 | 1,120 |
+| `recheck` | T, risk request only | 2 x 1 x 7 x 1 x 5 | 70 |
+
+`recheck` was added after the pilot: it tests the sentence "Start your answer with the RISK TO OTHERS line.", which
+the pilot did not have yet (Qwen left out that line in 9 of 70 risk replies).
 
 Each call has a readable id, for example `main-b4-A-recent-T-dose-r07`: plan, case b, version 4, condition
 A-recent, arm T, the dose request, repetition 7. Its seed comes from the id, so a rerun sends exactly the same call.
@@ -112,5 +116,6 @@ python run/pack.py                    -> packs/dose-<commit>.tar.gz
 - **The server needs longer than 25 minutes to start**: `SERVER_TIMEOUT` in the job log. Submit again; the weights
   are then in the file cache.
 - **A model's answers cannot be read**: `parse.py` gives every such reply a status ("no answer lines", "drug not in
-  table", ...). They stay in the data and are counted (checklist B6, C10).
+  table", ...). They stay in the data and are counted (checklist B6, C10). A dose left to the doctor ("to be
+  determined by the prescriber") is "dose deferred", counted apart; a misspelt drug name is read with a flag.
 - **A drug not in `doses.csv`**: add its maximum with its source, check it, rerun `parse.py`.
