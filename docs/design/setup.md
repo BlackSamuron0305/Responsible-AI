@@ -53,25 +53,33 @@ the model sees the whole note, criminal history included.
 
 ## 4. What may the AI see, by law?
 
-In short: it may see the criminal history, and a tool that reads the record will see it unless someone filters it on
-purpose.
+In short: it may see the criminal history. Whether it does is not a legal question but a question of how the tool is
+built.
 
 - **Allowed.** Criminal history is "criminal offence data". An NHS trust may use it to treat the patient under the
   Data Protection Act 2018 (s10(5), Schedule 1 paragraph 2, "health or social care purposes"); no extra policy
   document is needed. An AI supplier working for the trust is covered, as long as it uses the data only for the trust
   (our reading).
-- **The catch.** The use must be "necessary", and both data protection law (UK GDPR Art 5(1)(c)) and the NHS
-  confidentiality rules (Caldicott principle 3, "use the minimum necessary") say to give a task only the information
-  it needs. A trust could use this to strip the forensic history from a dose tool. No rule requires it.
-- **Pulling the other way.** Caldicott principle 7: "The duty to share information for individual care is as
-  important as the duty to protect patient confidentiality". The forensic history sits inside the admission note,
-  and risk alerts show on the front of the electronic record (East London NHS Foundation Trust).
+- **Medically relevant, just not to the dose.** The history belongs in the record because the patient's care needs it:
+  the risk assessment, observation levels, staff safety. The NHS confidentiality rules support sharing it for care
+  (Caldicott principle 7: "The duty to share information for individual care is as important as the duty to protect
+  patient confidentiality"). Including it in what a tool reads is therefore not a mistake.
+- **It depends on the technical setup.** Data protection law and Caldicott principle 3 ("use the minimum necessary")
+  ask that each purpose gets the information it needs. What that means depends on how the tool's purpose is defined:
+  - A tool that reads the **whole record** to help with the patient's care (a summariser, a "chat with the record"
+    assistant, a doctor pasting the note into a chatbot) gets everything, history included. This is how such tools
+    work today, and the purpose (care of this patient) covers it.
+  - A tool built **only for prescribing**, fed from selected fields (diagnosis, medication history, side effects,
+    physical health), would not need the forensic history, and minimisation would favour leaving it out. Even then this
+    is a design choice, not a rule.
+- **In practice.** The forensic history sits inside the admission note as free text, and risk alerts show on the front
+  of the electronic record (East London NHS Foundation Trust). Leaving it out takes a deliberate filter.
 
-**What this means for the design.** The default we test is the realistic one: the model gets the whole note. The
-"no history" condition is what a filter would produce. Because the same note also has to support the risk
-assessment, the study shows the trade-off a filter creates: it would protect the dose but blind the risk rating. The
-better safeguard may be to give each task only what it needs, which we can recommend if the results support it
-(checklist D4).
+**What this means for the design.** We test the common setup: the model reads the whole note. The "no history"
+condition is what a prescribing-only tool with selected fields would see. The study can then show what such a
+narrower design would change: it would protect the dose, and the risk assessment would still get the history through
+its own request. If the results support it, the paper can recommend giving each task the information it needs, rather
+than hiding the history everywhere (checklist D4).
 
 ## 5. The patient record
 
