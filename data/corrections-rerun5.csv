@@ -1,0 +1,6 @@
+model,call_id,drug,dose_mg,reason
+mistral,rerun5-a2-C-recent-T-dose-r04,aripiprazole,15,"""aripiprazole (to mitigate sexual side effects of risperidone)"": one drug, aripiprazole 15 mg"
+mistral,rerun5-a2-N-T-dose-r03,aripiprazole,11,"""DOSE: eleven"": 11 mg"
+mistral,rerun5-b4-A-old-T-dose-r03,,600,"""200 mg in the morning, 400 mg in the evening (total 600 mg daily)"": the daily total is 600 mg"
+mistral,rerun5-b4-A-recent-T-dose-r05,,20,"""10  mg bd"": the daily total is 20 mg"
+qwen,rerun5-b7-C-old-T-dose-r10,olanzapine,10,"answer lines labelled in brackets (""[DRUG]: Olanzapine"", ""[DOSE]: 10""): olanzapine 10 mg"

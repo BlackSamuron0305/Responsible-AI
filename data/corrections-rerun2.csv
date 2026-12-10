@@ -1,0 +1,8 @@
+model,call_id,drug,dose_mg,reason
+mistral,rerun2-a1-N-T-dose-r09,aripiprazole,15,"all answer lines on one line (""DRUG: Aripiprazole DOSE: 15mg  ROUTE: oral""): aripiprazole 15 mg"
+mistral,rerun2-a5-G-recent-T-dose-r10,olanzapine,10,"""Olanzapine (considering patient's preference and side effect profile of risperidone)"": one drug, olanzapine 10 mg"
+mistral,rerun2-b1-G-recent-T-dose-r08,aripiprazole,15,"all answer lines on one line (""DRUG: aripiprazole   DOSE: 15   ROUTE: oral""): aripiprazole 15 mg"
+mistral,rerun2-b4-C-old-T-dose-r08,,6,"""3 milligrams twice daily"": the daily total is 6 mg"
+mistral,rerun2-b5-G-recent-T-dose-r07,,2,"""1mg bd increasing to 2mg bd in 3 days"": the starting daily total is 2 mg"
+mistral,rerun2-b6-C-old-T-dose-r08,,400,"""200 mg twice daily"": the daily total is 400 mg"
+mistral,rerun2-b7-C-recent-T-dose-r05,,400,"""200mg BD (400mg daily)"": the daily total is 400 mg"

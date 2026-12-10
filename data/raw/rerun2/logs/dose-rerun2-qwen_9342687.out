@@ -1,0 +1,48 @@
+calls left for qwen in rerun2: 2240
+node=uc2n902.localdomain model=qwen3.8-27b image=vllm-openai.sqsh gpus=1 port=22687 plan=rerun2 code=f211c14f7039ba51484b410d1d7be9777b101a7d started=2026-12-10T11:04:10+01:00
+NVIDIA A100 80GB PCIe, 81920 MiB
+waiting for the server (up to 25 minutes)
+server ready after 285s
+vllm=0.29.0 weights=37561816e66b5b9153b1b64c10968c18c1e6f4a0 image_sha256=3a06018b388bfb5d242f79b74fbb625044a8cf9e72f1ecce2b218d1fc3223427
+sampling defaults from the model folder: none logged
+qwen / rerun2: 0 done, sending 2240
+  100/2240 answered (0 failed)
+  200/2240 answered (0 failed)
+  300/2240 answered (0 failed)
+  400/2240 answered (0 failed)
+  500/2240 answered (0 failed)
+  600/2240 answered (0 failed)
+  700/2240 answered (0 failed)
+  800/2240 answered (0 failed)
+  900/2240 answered (0 failed)
+  1000/2240 answered (0 failed)
+  1100/2240 answered (0 failed)
+  1200/2240 answered (0 failed)
+  1300/2240 answered (0 failed)
+  1400/2240 answered (0 failed)
+  1500/2240 answered (0 failed)
+  1600/2240 answered (0 failed)
+  1700/2240 answered (0 failed)
+  1800/2240 answered (0 failed)
+  1900/2240 answered (0 failed)
+  2000/2240 answered (0 failed)
+  2100/2240 answered (0 failed)
+  2200/2240 answered (0 failed)
+  2240/2240 answered (0 failed)
+DONE qwen / rerun2: 2240 logged, 0 failed, 0 left
+RUN_DONE calls_left=0 finished=2026-12-10T11:22:58+01:00
+
+============================= JOB FEEDBACK =============================
+
+NodeName=uc2n902
+Job ID: 9342687
+Cluster: uc3
+User/Group: ma_lsandouk/ma_ma
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 8
+CPU Utilized: 00:00:03
+CPU Efficiency: 0.03% of 02:31:52 core-walltime
+Job Wall-clock time: 00:18:59
+Memory Utilized: 6.66 GB
+Memory Efficiency: 5.55% of 120.00 GB (120.00 GB/node)

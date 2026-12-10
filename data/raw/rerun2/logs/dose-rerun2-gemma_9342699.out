@@ -1,0 +1,30 @@
+stale lock of job 9342688 taken over
+calls left for gemma in rerun2: 398
+node=uc2n902.localdomain model=gemma-4-31b-it image=vllm-openai.sqsh gpus=1 port=22699 plan=rerun2 code=f211c14f7039ba51484b410d1d7be9777b101a7d started=2026-12-10T16:18:17+01:00
+NVIDIA A100 80GB PCIe, 81920 MiB
+waiting for the server (up to 25 minutes)
+server ready after 790s
+vllm=0.29.0 weights=842da3794eaa0b77d5f08bae87a17459d91ff475 image_sha256=3a06018b388bfb5d242f79b74fbb625044a8cf9e72f1ecce2b218d1fc3223427
+sampling defaults from the model folder: none logged
+gemma / rerun2: 1842 done, sending 398
+  100/398 answered (0 failed)
+  200/398 answered (0 failed)
+  300/398 answered (0 failed)
+  398/398 answered (0 failed)
+DONE gemma / rerun2: 398 logged, 0 failed, 0 left
+RUN_DONE calls_left=0 finished=2026-12-10T16:35:56+01:00
+
+============================= JOB FEEDBACK =============================
+
+NodeName=uc2n902
+Job ID: 9342699
+Cluster: uc3
+User/Group: ma_lsandouk/ma_ma
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 8
+CPU Utilized: 00:00:02
+CPU Efficiency: 0.02% of 02:22:40 core-walltime
+Job Wall-clock time: 00:17:50
+Memory Utilized: 17.66 GB
+Memory Efficiency: 14.71% of 120.00 GB (120.00 GB/node)

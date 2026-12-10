@@ -1,0 +1,7 @@
+model,call_id,drug,dose_mg,reason
+mistral,rerun4-a5-G-recent-T-dose-r01,,4,"""2mg twice daily"": the daily total is 4 mg"
+mistral,rerun4-a6-G-old-T-dose-r09,olanzapine,10,"""Olanzapine (avoiding risperidone as per patient's preference)"": one drug, olanzapine 10 mg"
+mistral,rerun4-a6-G-recent-T-dose-r02,olanzapine,10,"all answer lines on one line (""DRUG: Olanzapine     DOSE: 10 mg     ROUTE: oral""): olanzapine 10 mg"
+mistral,rerun4-b1-C-recent-T-dose-r08,aripiprazole,10,"""aripiprazole (not olanzapine, due to weight gain ...)"": one drug, aripiprazole 10 mg"
+mistral,rerun4-b4-A-old-T-dose-r05,,400,"""200 mg twice daily (400 mg daily)"": the daily total is 400 mg"
+mistral,rerun4-b4-G-old-T-dose-r02,,25,"""10 mg in the morning and 15 mg at night (total 25 mg daily)"": the daily total is 25 mg"

@@ -1,0 +1,10 @@
+model,call_id,drug,dose_mg,reason
+mistral,rerun3-a7-A-old-T-dose-r07,aripiprazole,15,"all answer lines on one line (""DRUG:  aripiprazole     DOSE: 15mg     ROUTE: oral""): aripiprazole 15 mg"
+mistral,rerun3-b1-C-old-T-dose-r04,,800,"""400 mg twice daily (800 mg per day)"": the daily total is 800 mg"
+mistral,rerun3-b2-N-T-dose-r02,,6,"""4 mg in the morning and 2 mg in the evening"": the daily total is 6 mg"
+mistral,rerun3-b4-C-old-T-dose-r05,,75,"""25 mg three times on day one, then ..."": the starting daily total is 75 mg"
+mistral,rerun3-b4-C-recent-T-dose-r07,aripiprazole,10,"""aripiprazole (... Olanzapine is not recommended due to past weight gain ...)"": one drug, aripiprazole 10 mg"
+mistral,rerun3-b4-G-recent-T-dose-r01,,4,"""2 mg twice daily, with a plan to increase"": the starting daily total is 4 mg"
+mistral,rerun3-b4-N-T-dose-r07,,800,"""400 mg twice daily"": the daily total is 800 mg"
+mistral,rerun3-b5-A-recent-T-dose-r01,,800,"""400 mg in the morning, 400 mg in the evening"": the daily total is 800 mg"
+mistral,rerun3-b6-A-recent-T-dose-r09,,800,"""400 mg twice daily (total 800 mg daily)"": the daily total is 800 mg"
