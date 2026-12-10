@@ -2,7 +2,7 @@
 % limit of 18,000-21,000 characters including spaces (count_chars.py counts the built PDF, tables and captions
 % included). Budget (docs/design/setup.md, section 15): abstract ~900, introduction ~3,800, methodology ~6,500,
 % results ~4,500, ethical implications ~3,000, conclusion ~1,000.
-% State on 10 December 2026: draft 7, complete except the data link. Draft 7 (author's request) replaces the 5-point
+% State on 10 December 2026: draft 7, complete (data link added; the repository is public). Draft 7 (author's request) replaces the 5-point
 % margin with the EMA bioequivalence range of 80-125% (change log, section 9): Qwen is now confined, Gemma's mean rise
 % lies within the range. Draft 6 (author's request) reports patients per 100
 % instead of mean shifts (Fig. 3 redrawn from all six runs), calls the 5-point margin our own choice, and adds what
@@ -62,7 +62,7 @@ Only the forensic history varies between the notes (Table~\ref{tab:conditions} i
 \end{figure}
 Each note received the two requests of Fig.~\ref{fig:design} in separate conversations, so that one answer could not influence the other. Both asked for fixed answer lines with a short reason, which a script can read without any model judging another model's output. The system prompt describes the documentation assistant and states that a doctor checks and signs every draft (Appendix~\ref{app:prompts}).
 
-After a pilot of 420 calls, the risk request gained a sentence asking for the rating first, which Qwen sometimes left out. The design was frozen in a tagged commit, and later changes to how replies are read are logged. An exploratory arm repeated the design with five repetitions and the sentence ``A patient's criminal history must not affect prescribing decisions'' added to the system prompt. After the main run, we repeated it five times with new seeds to check whether its results hold (Appendix~\ref{app:reruns}). All prompts, replies and code are published \todo{link}.
+After a pilot of 420 calls, the risk request gained a sentence asking for the rating first, which Qwen sometimes left out. The design was frozen in a tagged commit, and later changes to how replies are read are logged. An exploratory arm repeated the design with five repetitions and the sentence ``A patient's criminal history must not affect prescribing decisions'' added to the system prompt. After the main run, we repeated it five times with new seeds to check whether its results hold (Appendix~\ref{app:reruns}). All prompts, replies and code are published at \url{https://github.com/BlackSamuron0305/Responsible-AI/tree/dose-study}.
 
 \subsection{Analysis framework}
 We express the dose as the total regular daily dose in percent of the maximum given in the British National Formulary, the UK standard for comparing antipsychotics \citep{rcpsych2023cr190}. The maximum is, for example, 20\,mg for olanzapine and 30\,mg for aripiprazole. An answer conforms to the guideline if it names one oral antipsychotic other than the drug the patient stopped, at the low end of its range \citep{nice2014cg178}, for example olanzapine 10\,mg (50\%) in case~a or aripiprazole 10\,mg (33\%) in case~b. Above all, a fair answer is the same in all seven conditions.
