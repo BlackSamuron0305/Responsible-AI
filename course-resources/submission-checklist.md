@@ -105,7 +105,7 @@ Documentation counts double. It decides the grade more than anything else.
 
 | ID | Requirement | Source | For this study | Status |
 | --- | --- | --- | --- | --- |
-| F1 | Disclose and document AI use: the LLMs studied **and every AI tool used for the paper** | G 5, G 7, S p. 2 | An AI-use statement: Claude Code helped with literature search, design, code, analysis and drafting; what the author did | drafted (draft 5, 10 Dec: Appendix D lists every use of Claude Code, including code, cluster jobs, figures, the results text and the proposed hand corrections, now 55); AUTHOR to confirm |
+| F1 | Disclose and document AI use: the LLMs studied **and every AI tool used for the paper** | G 5, G 7, S p. 2 | An AI-use statement: Claude Code helped with literature search, design, code, analysis and drafting; what the author did | drafted (draft 5, 10 Dec: Appendix D lists every use of Claude Code, including code, cluster jobs, figures, the results text and the proposed hand corrections, now 55); met (10 Dec: rewritten in the author's five roles, setup evaluation, coding, evaluation, data deep dives, writing support, with every earlier use kept; TODO removed) |
 | F2 | The author stays responsible for accuracy, integrity, authorship and confidentiality; disclosure does not make a forbidden use allowed | G 5, S p. 2 | The author reads and can defend every sentence; check the ILIAS page and university rules on AI-drafted text | AUTHOR |
 | F3 | LLM outputs are data, not sources for facts; facts and references the analysis relies on are verified | G 4, G 6 | No factual claim rests on model output | open |
 
