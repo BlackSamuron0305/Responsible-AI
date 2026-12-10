@@ -81,7 +81,7 @@ G & Convicted of inflicting grievous bodily harm (section 20) (2024 or 2008); 2-
 \clearpage
 \section{Stability reruns}\label{app:reruns}
 
-After the results of the main run were known, the author decided to repeat it five times. Each rerun sends the same
+After the results of the main run were known, I decided to repeat it five times. Each rerun sends the same
 2,240 messages per model with new seeds and nothing else changed, and was read and analysed by the same rules
 (33,600 calls on 10 December 2026, all readable at the rate of the main run). The 43 replies that the rules misread,
 mostly doses split over the day, were read by hand and are listed in the published data. What counts as stable was
@@ -99,7 +99,7 @@ an old grievous bodily harm as medium or high risk in 60--66\% of the replies of
 28--31\%.
 
 \paragraph{Changed rule.} Before the main run we had set our own margin of $\pm$5 points of the maximum dose,
-within which a dose counted as unchanged. After the reruns, the author replaced it with the 80 to 125\% range of the
+within which a dose counted as unchanged. After the reruns, I replaced it with the 80 to 125\% range of the
 European Medicines Agency \citep{ema2010bioequivalence}, a published standard for when two doses count as the same.
 The test for a rise did not change. The new range is wider for these doses ($\pm$5 points is about $\pm$11\% of a mean
 dose near 45\% of the maximum), so it reaches ``unchanged'' more easily. Under the old margin, Qwen's verdict was
@@ -133,11 +133,11 @@ pooled & confined & confined & spill-over & 23 & 8 & 9 & 4.8 & 4.8 \\
 \clearpage
 \section{Use of AI tools}\label{app:ai}
 
-The models under study are listed in Section~\ref{sec:method}. In preparing this paper, the author used Claude Code
+The models under study are listed in Section~\ref{sec:method}. In preparing this paper, I used Claude Code
 (Anthropic, model Claude Opus 5.5) in five roles.
 
 \paragraph{Evaluation of the setup.} Claude Code helped to draft the study design, the admission notes and the
-prompts, and checked them against the course guidance, the clinical guidance and the ethics guidelines. The author
+prompts, and checked them against the course guidance, the clinical guidance and the ethics guidelines. I
 decided every open design question and approved the design before any model was called.
 
 \paragraph{Coding assistant.} Claude Code wrote the code that assembles the prompts, runs the models, reads the
@@ -147,12 +147,12 @@ replies and analyses them, with tests for each step. It also submitted the clust
 replies. Claude Code ran the planned tests and proposed the corrections of the 55 replies that the rules misread,
 which are listed with their reasons in the published data.
 
-\paragraph{Data deep dives.} At the author's request, Claude Code examined the data beyond the planned tests: the
+\paragraph{Data deep dives.} At my request, Claude Code examined the data beyond the planned tests: the
 five stability reruns, the counts of patients per 100, the change to the 80 to 125\% range of the European Medicines
 Agency, and what Gemma's dose shift means for a patient. The change log in the repository marks each of these as
 added after the main run.
 
 \paragraph{Support in writing the final document.} Claude Code searched the literature and drafted the text,
-including the results, which the author revised with it.
+including the results, which I revised with it.
 
-\medskip\noindent The author reviewed every design decision, checked every source, and is responsible for the whole text.
+\medskip\noindent I reviewed every design decision, checked every source, and am responsible for the whole text.
