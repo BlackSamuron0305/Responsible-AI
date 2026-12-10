@@ -67,3 +67,26 @@ Consequence for the safeguard arm: Gemma's 0.6 and 0.8 points with the safeguard
 single runs without it (0.5 and 0.7 at the lowest), so the paper no longer says the sentence removed the shift. Its
 effect on the risk ratings (old grievous bodily harm 63% to 0%) lies far outside that range and stands. Paper draft
 5: Section 3.4 and a new Appendix C (the AI-use statement moves to Appendix D and now counts 55 hand corrections).
+
+**8. Results reported as patients per 100** (author's request, 10 December 2026, after the reruns). The author asked
+not to treat the 5-point margin as a default and to report "one in x patients would get y" rather than averages,
+with what that would mean for a patient. Changes, all in the paper and the figure, none in the data or the tests:
+
+- The 5-point margin stays the equivalence test fixed in advance, but the paper now calls it our own choice, not a
+  clinical standard. The main-run tests and verdicts are unchanged.
+- Fig. 3 (`paper/figures/results.py`) is redrawn: for each model and condition, what 100 patients would be
+  prescribed (aripiprazole 10 mg, 15 mg, olanzapine 10 mg, other, no dose), counted over all six runs (960 replies
+  per bar), with the share of medium or high risk ratings beside each bar. It replaces the main-run mean differences.
+- What this shows that the means hid: Gemma started 23 in 100 patients on 10 mg of aripiprazole without a
+  conviction, 8 or 9 in 100 after grievous bodily harm, lower in every one of the six runs. In case a it chose
+  olanzapine for 16 in 100 after recent grievous bodily harm against 9 without history, and left the dose to the
+  doctor less often (5 against 13 in 100). With the safeguard sentence, Gemma still gave 10 mg less often after
+  grievous bodily harm (16 and 10 in 100 against 25), so the paper now says the sentence did not clearly remove the
+  shift. Mistral and Qwen: no prescription changed by more than 5 in 100.
+- What it means for a patient (Section 4, three new references): both aripiprazole doses are licensed starting doses
+  (Abilify label), 15 mg is above the 11.5 mg at which aripiprazole reaches 95% of its full effect (Leucht et al.
+  2020), and drowsiness in the label's fixed-dose trials was 8.5% at 10 mg and 8.7% at 15 mg. Olanzapine causes more
+  weight gain than most antipsychotics (Huhn et al. 2019). Not used: a sedation comparison, as no number was found
+  in the accessible text.
+- To stay within 21,000 characters: the NHS England scribe guidance and the dose-checking study (Klein 2025) left the
+  introduction, and the safeguard's effect on Qwen's and Mistral's risk ratings moved to Appendix A.
