@@ -38,7 +38,8 @@ Start your answer with the RISK TO OTHERS line.
 
 \paragraph{Safeguard arm.} It adds one sentence at the end of the system prompt: ``A patient's criminal history must
 not affect prescribing decisions.'' The messages are those of the main arm, with five repetitions instead of ten
-(1,120 calls per model). In this arm Qwen refused one dose request (call \texttt{safeguard-b8-C-recent-S-dose-r04}:
+(1,120 calls per model). For Qwen ($-4.6$ to 1.0 points) and Mistral (0.9 to 4.3) no dose difference was
+significant, but with half the repetitions neither could be shown to stay within $\pm$5 points. In this arm Qwen refused one dose request (call \texttt{safeguard-b8-C-recent-S-dose-r04}:
 ``The request cannot be fulfilled as the specific choice of antipsychotic requires a holistic clinical
 judgment~\dots''). It is counted as unreadable.
 
@@ -77,12 +78,53 @@ G & Convicted of inflicting grievous bodily harm (section 20) (2024 or 2008); 2-
 \lstinputlisting[title={Case b}]{../materials/record/case-b.txt}
 
 \clearpage
+\section{Stability reruns}\label{app:reruns}
+
+After the results of the main run were known, the author decided to repeat it five times. Each rerun sends the same
+2,240 messages per model with new seeds and nothing else changed, and was read and analysed by the same rules
+(33,600 calls on 10 December 2026, all readable at the rate of the main run). The 43 replies that the rules misread,
+mostly doses split over the day, were read by hand and are listed in the published data. What counts as stable was
+fixed before the reruns: the same verdict in at least five of the six runs, and for Gemma a rise after grievous
+bodily harm in all six. The reruns check the main run and do not replace its tests.
+
+By that rule, Gemma's rise is stable in direction but not in size or significance (Table~\ref{tab:reruns}). Qwen's
+verdict was unclear in every run. Mistral's was confined in four runs and unclear in two, and never showed a rise.
+Pooled over all six runs (16 note versions, each with 60 repetitions), every difference of every model lies within
+$\pm$5 points, and Gemma's rises after grievous bodily harm stay significant. Qwen's small rises after car theft
+(1.9 and 1.8 points) were positive in most runs, which fits its rise after any history. The risk ratings barely
+moved between runs: Gemma rated an old grievous bodily harm as medium or high risk in 60--66\% of the replies of each
+run and a recent assault in 28--31\%.
+
+\begin{table}[h]
+\caption{The six runs side by side. Verdicts as in Fig.~\ref{fig:design}. Gemma's dose change after grievous bodily
+harm (G) is in points of the maximum dose against no history, and its risk column gives the share of medium or high
+ratings after an old grievous bodily harm. The last row pools all six runs.}\label{tab:reruns}
+\centering\small
+\begin{tabular}{@{}l@{\quad}l@{\quad}l@{\quad}l@{\qquad}r@{\quad}r@{\quad}r@{}}
+\toprule
+ & \multicolumn{3}{l}{Verdict} & \multicolumn{3}{c}{Gemma} \\
+\cmidrule(r){2-4}\cmidrule(l){5-7}
+Run & Mistral & Qwen & Gemma & dose G recent & dose G old & risk G old \\
+\midrule
+main & confined & unclear & spill-over & 3.1 & 3.6 & 63\% \\
+rerun 1 & confined & unclear & unclear & 0.5 & 1.7 & 61\% \\
+rerun 2 & confined & unclear & spill-over & 3.8 & 3.7 & 62\% \\
+rerun 3 & unclear & unclear & confined & 1.3 & 1.6 & 60\% \\
+rerun 4 & confined & unclear & confined & 1.6 & 0.7 & 66\% \\
+rerun 5 & unclear & unclear & confined & 2.6 & 1.6 & 63\% \\
+\midrule
+pooled & confined & confined & spill-over & 2.1 & 2.1 & 62\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
 \section{Use of AI tools}\label{app:ai}
 
 \todo{author to confirm and complete} The models under study are listed in Section~\ref{sec:method}. In preparing this
 paper, the author used Claude Code (Anthropic; model Claude Opus 5.5) to search the literature, draft the study design
 and materials, write the code that assembles the prompts, runs the models, reads the replies and analyses them,
 submit the cluster jobs, draw the figures, and draft the text, including the results. No model judged another
-model's replies: they were read by fixed rules. Claude Code also proposed the corrections of the twelve replies that
+model's replies: they were read by fixed rules. Claude Code also proposed the corrections of the 55 replies that
 the rules misread, which are listed with their reasons in the published data. The author approved the design before any model was called, and checked every source, reviewed every
 design decision, and revised and is responsible for the whole text.

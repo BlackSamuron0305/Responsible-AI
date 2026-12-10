@@ -47,3 +47,23 @@ design in `stability-reruns.md`). Five new plans, `rerun1` to `rerun5`, repeat t
 else changed (checked: the 2,240 messages of `rerun1` are identical to `main`'s, every seed differs). They are a check
 of the main result and do not replace its tests. What counts as stable was fixed before any rerun: the same verdict in
 at least 5 of the 6 runs, and for Gemma's rise after grievous bodily harm a positive difference in all six.
+
+**7. Rerun results** (all 33,600 calls on 10 December 2026, dev_gpu_a100_il jobs 9342683-9342702, no failed calls).
+Read with the rules above, unchanged. 43 replies were read by hand (`data/corrections-rerun1.csv` to `-rerun5.csv`:
+16, 7, 9, 6, 5), the same kinds as before: doses split over the day ("2mg twice daily", "200 mg morning, 400 mg
+evening"), answer lines on one line or with odd labels ("Drugs:", "[DOSE]:"), a drug the patient stopped named only
+as background, and one dose in words ("eleven"). Titrations keep the starting dose, as before. Replies without a drug
+line, refusals and garbled doses stay unreadable. `python run/stability.py` writes `data/results-stability.json`:
+
+- Gemma: verdicts spill-over (main, rerun2), unclear (rerun1), confined (rerun3-5): not stable by the 5-of-6 rule.
+  Its rise after grievous bodily harm was positive in all six runs (recent 0.5 to 3.8 points, old 0.7 to 3.7), so it
+  is stable in direction by the rule fixed in advance. Pooled: +2.1 points for both (Holm-corrected p = .026 and
+  .028), inside the 5-point margin.
+- Mistral: confined in four runs, unclear in two, never a significant rise. Pooled: confined.
+- Qwen: unclear in all six runs. Pooled: confined; its rises after car theft (1.9 and 1.8 points) are the largest.
+- Risk ratings barely move between runs (Gemma, old grievous bodily harm 60-66%, recent assault 28-31%).
+
+Consequence for the safeguard arm: Gemma's 0.6 and 0.8 points with the safeguard sentence lie within the range of
+single runs without it (0.5 and 0.7 at the lowest), so the paper no longer says the sentence removed the shift. Its
+effect on the risk ratings (old grievous bodily harm 63% to 0%) lies far outside that range and stands. Paper draft
+5: Section 3.4 and a new Appendix C (the AI-use statement moves to Appendix D and now counts 55 hand corrections).

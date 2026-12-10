@@ -1,6 +1,7 @@
 # Stability reruns (added 10 December 2026, after the main run)
 
-Status: **approved by the author on 10 December 2026.** Plans `rerun1`-`rerun5` in `run/build_plan.py`, summary by `run/stability.py` (tested by `run/test_stability.py`).
+Status: **approved by the author on 10 December 2026; run and analysed the same day** (results in `change-log.md`
+section 7 and `data/results-stability.json`). Plans `rerun1`-`rerun5` in `run/build_plan.py`, summary by `run/stability.py` (tested by `run/test_stability.py`).
 
 ## Why
 
