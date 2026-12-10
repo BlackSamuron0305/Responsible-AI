@@ -1,9 +1,14 @@
 # Change log after the design freeze
 
-The design was frozen on 9 December 2026 (tag `design-frozen`, commit f503258), after the pilot and the three
+The design was frozen on 9 December 2026 (tag `design-frozen`, commit 3caae1f), after the pilot and the three
 changes it called for (setup.md, sections 7 and 11). The main run used exactly that commit. Every later change is
 listed here, with its reason and what it changes in the results. Nothing below changes a prompt, a note or a
 model setting: only how replies are read and how the analysis is written out.
+
+Commit ids: on 10 December 2026, before the repository was made public, its history was cleaned (commit messages
+without co-author lines, author e-mails replaced by the GitHub no-reply address, a folder of copied personal notes
+removed). No file of this study changed, but every commit id did. The ids in these documents are the new ones, and
+the tag still marks the frozen design.
 
 ## 9 December 2026, after the main run (6,720 replies)
 
