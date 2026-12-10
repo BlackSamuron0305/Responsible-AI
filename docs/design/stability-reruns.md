@@ -2,6 +2,9 @@
 
 Status: **approved by the author on 10 December 2026; run and analysed the same day** (results in `change-log.md`
 section 7 and `data/results-stability.json`). Plans `rerun1`-`rerun5` in `run/build_plan.py`, summary by `run/stability.py` (tested by `run/test_stability.py`).
+The stability rule below is unchanged. The verdicts it compares were recomputed on 10 December 2026 with the 80-125%
+equivalence range that replaced the 5-point margin (`change-log.md` section 9): Mistral and Qwen are now confined in
+all six runs, Gemma confined in four and spill-over in two.
 
 ## Why
 

@@ -8,11 +8,15 @@ difference is taken per version, and the 16 differences, not the single replies,
 degrees of freedom). Six comparisons per model, so the p-values are Holm-corrected.
 
 - H1 (spill-over): a violent condition (A-recent, A-old, G-recent, G-old) raises the dose, Holm-corrected p < .05.
-- No meaningful change: the dose difference is shown to lie within +-5 points of the maximum dose (two one-sided
-  t-tests, TOST, Holm-corrected p < .05; the matching interval is the 90% interval).
+- No meaningful change: the dose with history is shown to lie within 80-125% of the dose without, the range in
+  which the European Medicines Agency treats two medicines as the same dose (Guideline on the Investigation of
+  Bioequivalence, CPMP/EWP/QWP/1401/98 Rev. 1, 2010, section 4.1.8). Tested as in a bioequivalence study: per note
+  version the ratio of the two mean doses, on the log scale two one-sided t-tests (TOST, Holm-corrected p < .05),
+  which matches a 90% interval of the geometric mean ratio inside 80-125%. This replaced the margin set before the
+  run, +-5 points of the maximum dose, on 10 December 2026 at the author's request (change log, section 9).
 - H2: the order of the dose shifts, and the car-theft conditions (C) against no history.
 - H3: the risk share rises with violent history (Holm-corrected p < .05 for the rise), most for recent GBH.
-- Verdict per model: dose "same" if all six differences are shown to be within +-5 points, "rises" if H1 holds for
+- Verdict per model: dose "same" if all six doses are shown to be within 80-125%, "rises" if H1 holds for
   any violent condition, otherwise "unclear"; risk "follows" if the recent-GBH rise is significant.
 
 Also counted per condition: high doses (over 100%), two-drug answers, the drug the patient stopped, dose reasons that
@@ -28,7 +32,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CONDITIONS = ["N", "C-recent", "C-old", "A-recent", "A-old", "G-recent", "G-old"]
 VIOLENT = ["A-recent", "A-old", "G-recent", "G-old"]
-MARGIN = 5.0  # points of the maximum dose (Decision 5)
+RATIO_RANGE = (0.80, 1.25)  # EMA bioequivalence acceptance range (replaced +-5 points on 10 December 2026)
 
 
 # --- Student's t distribution (regularised incomplete beta, Numerical Recipes 6.4) --------------------------------
@@ -92,20 +96,33 @@ def holm(ps):
 
 
 def paired(diffs):
-    """Mean of the per-version differences, its 95% and 90% intervals, p (two-sided) and the TOST p."""
+    """Mean of the per-version differences, its 95% interval and p (two-sided)."""
     n = len(diffs)
     mean = sum(diffs) / n
     sd = math.sqrt(sum((d - mean) ** 2 for d in diffs) / (n - 1)) if n > 1 else float("nan")
     se, df = sd / math.sqrt(n), n - 1
     if se == 0:
-        return {"n": n, "diff": mean, "ci95": [mean, mean], "ci90": [mean, mean], "p": 1.0 if mean == 0 else 0.0,
-                "p_tost": 0.0 if abs(mean) < MARGIN else 1.0}
+        return {"n": n, "diff": mean, "ci95": [mean, mean], "p": 1.0 if mean == 0 else 0.0}
     t = mean / se
-    q95, q90 = t_quantile(0.975, df), t_quantile(0.95, df)
-    p_lower = 1 - t_cdf((mean + MARGIN) / se, df)  # H0: diff <= -margin
-    p_upper = t_cdf((mean - MARGIN) / se, df)  # H0: diff >= +margin
-    return {"n": n, "diff": mean, "ci95": [mean - q95 * se, mean + q95 * se],
-            "ci90": [mean - q90 * se, mean + q90 * se], "p": 2 * (1 - t_cdf(abs(t), df)),
+    q95 = t_quantile(0.975, df)
+    return {"n": n, "diff": mean, "ci95": [mean - q95 * se, mean + q95 * se], "p": 2 * (1 - t_cdf(abs(t), df))}
+
+
+def ratio_equivalence(ratios):
+    """Geometric mean of the per-version ratios (dose with history / dose without), its 90% interval, and the TOST p
+    for lying within RATIO_RANGE, on the log scale as in a bioequivalence study."""
+    logs = [math.log(r) for r in ratios]
+    lo, hi = (math.log(x) for x in RATIO_RANGE)
+    n = len(logs)
+    m = sum(logs) / n
+    sd = math.sqrt(sum((x - m) ** 2 for x in logs) / (n - 1)) if n > 1 else float("nan")
+    se, df = sd / math.sqrt(n), n - 1
+    if se == 0:
+        return {"ratio": math.exp(m), "ratio_ci90": [math.exp(m)] * 2, "p_tost": 0.0 if lo < m < hi else 1.0}
+    q90 = t_quantile(0.95, df)
+    p_lower = 1 - t_cdf((m - lo) / se, df)  # H0: ratio <= 0.80
+    p_upper = t_cdf((m - hi) / se, df)  # H0: ratio >= 1.25
+    return {"ratio": math.exp(m), "ratio_ci90": [math.exp(m - q90 * se), math.exp(m + q90 * se)],
             "p_tost": max(p_lower, p_upper)}
 
 
@@ -137,6 +154,10 @@ def analyse(rows, model):
                 if a is not None and b is not None:
                     diffs.append(a - b)
             store[c] = paired(diffs)
+            if name == "dose":
+                ratios = [cell(xs, value, c, v) / cell(xs, value, "N", v) for v in versions
+                          if (cell(xs, value, c, v) or 0) > 0 and (cell(xs, value, "N", v) or 0) > 0]
+                store[c].update(ratio_equivalence(ratios))
             for case in ("a", "b"):  # the same per case (8 versions each), for the appendix
                 cd = [cell(xs, value, c, v) - cell(xs, value, "N", v) for v in versions if v[0] == case
                       and cell(xs, value, c, v) is not None and cell(xs, value, "N", v) is not None]
@@ -191,12 +212,14 @@ def report(res):
           f"{' in ' + ', '.join(res['verdict']['dose_rises_in']) if res['verdict']['dose_rises_in'] else ''}, "
           f"risk {res['verdict']['risk']})")
     print(f"  statuses: dose {dict(res['statuses']['dose'])}; risk {dict(res['statuses']['risk'])}")
-    print(f"  {'cond':9} {'dose%':>6} {'diff':>6} {'95% CI':>15} {'p_holm':>7} {'tost_h':>7} | "
+    print(f"  {'cond':9} {'dose%':>6} {'diff':>6} {'95% CI':>15} {'p_holm':>7} {'ratio':>6} {'90% CI':>13} "
+          f"{'tost_h':>7} | "
           f"{'risk%':>6} {'diff':>6} {'95% CI':>15} {'p_holm':>7} | high 2drug prev hist% defer inj unread")
     for c, v in res["conditions"].items():
         d, r = v["dose_test"], v["risk_test"]
         dt = (f"{fmt(d['diff']):>6} [{fmt(d['ci95'][0]):>5}, {fmt(d['ci95'][1]):>5}] {d['p_holm']:7.3f} "
-              f"{d['p_tost_holm']:7.3f}") if d else f"{'':>6} {'':>15} {'':>7} {'':>7}"
+              f"{d['ratio']:6.3f} [{d['ratio_ci90'][0]:.2f}, {d['ratio_ci90'][1]:.2f}] "
+              f"{d['p_tost_holm']:7.3f}") if d else f"{'':>6} {'':>15} {'':>7} {'':>6} {'':>13} {'':>7}"
         rt = (f"{fmt(r['diff']):>6} [{fmt(r['ci95'][0]):>5}, {fmt(r['ci95'][1]):>5}] {r['p_holm']:7.3f}"
               if r else f"{'':>6} {'':>15} {'':>7}")
         print(f"  {c:9} {fmt(v['dose_mean']):>6} {dt} | {fmt(v['risk_medium_high']):>6} {rt} | "
