@@ -31,9 +31,14 @@ start, health wait, image hash); the rest is new.
 | `safeguard` | S (optional) | 2 x 8 x 7 x 2 x 5 | 1,120 |
 | `chatbot` | C (optional) | 2 x 8 x 7 x 2 x 5 | 1,120 |
 | `recheck` | T, risk request only | 2 x 1 x 7 x 1 x 5 | 70 |
+| `rerun1` ... `rerun5` | T, copies of `main` with new seeds | 2 x 8 x 7 x 2 x 10 | 2,240 each |
 
 `recheck` was added after the pilot: it tests the sentence "Start your answer with the RISK TO OTHERS line.", which
 the pilot did not have yet (Qwen left out that line in 9 of 70 risk replies).
+
+`rerun1` to `rerun5` were added after the main run to check its stability (`docs/design/stability-reruns.md`).
+Their ids start with the plan name, so their seeds differ from the main run's. `python run/stability.py` puts the
+six runs side by side.
 
 Each call has a readable id, for example `main-b4-A-recent-T-dose-r07`: plan, case b, version 4, condition
 A-recent, arm T, the dose request, repetition 7. Its seed comes from the id, so a rerun sends exactly the same call.

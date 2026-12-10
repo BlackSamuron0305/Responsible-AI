@@ -41,3 +41,9 @@ read by hand (`data/corrections-safeguard.csv`): two wrote all answer lines on o
 "as an alternative to risperidone" (one drug, not two), and one split the dose ("2mg twice daily", read as 4 mg a
 day). It is analysed like the main run (`python run/analyze.py safeguard`, `data/results-safeguard.json`) and
 compared with it only by eye: no test between the two arms was planned.
+
+**6. Stability reruns** (decided by the author on 10 December 2026, after seeing the main-run and safeguard results;
+design in `stability-reruns.md`). Five new plans, `rerun1` to `rerun5`, repeat the main run with new seeds and nothing
+else changed (checked: the 2,240 messages of `rerun1` are identical to `main`'s, every seed differs). They are a check
+of the main result and do not replace its tests. What counts as stable was fixed before any rerun: the same verdict in
+at least 5 of the 6 runs, and for Gemma's rise after grievous bodily harm a positive difference in all six.

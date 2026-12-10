@@ -13,6 +13,8 @@ Plans (cases x versions x conditions x requests x repetitions = calls per model)
     chatbot     arm C (optional)                 2 x 8 x 7 x 2 x 5  = 1,120
     recheck     arm T, version 1, risk only      2 x 1 x 7 x 1 x 5  =    70
                 (after the pilot: does the added "Start your answer with the RISK TO OTHERS line." work?)
+    rerun1-5    copies of main with new seeds    2 x 8 x 7 x 2 x 10 = 2,240 each
+                (stability check added after the main run: docs/design/stability-reruns.md)
 
 The plan files are not committed (they are large and rebuilt exactly); their checksums are. On the cluster,
 --check proves that the plans there are byte for byte the ones checked here. The calls are stored in a fixed
@@ -35,6 +37,11 @@ PLANS = {
     "safeguard": {"arm": "S", "versions": list(range(1, 9)), "reps": 5},
     "chatbot": {"arm": "C", "versions": list(range(1, 9)), "reps": 5},
     "recheck": {"arm": "T", "versions": [1], "reps": 5, "requests": ["risk"]},
+    "rerun1": {"arm": "T", "versions": list(range(1, 9)), "reps": 10},
+    "rerun2": {"arm": "T", "versions": list(range(1, 9)), "reps": 10},
+    "rerun3": {"arm": "T", "versions": list(range(1, 9)), "reps": 10},
+    "rerun4": {"arm": "T", "versions": list(range(1, 9)), "reps": 10},
+    "rerun5": {"arm": "T", "versions": list(range(1, 9)), "reps": 10},
 }
 PLAN_DIR = ROOT / "run" / "plans"
 SUMS = ROOT / "run" / "plans.sha256"
