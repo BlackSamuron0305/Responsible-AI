@@ -16,7 +16,7 @@ RUN_DONE calls_left=0 finished=2026-12-09T19:05:15+01:00
 NodeName=uc2n902
 Job ID: 9327122
 Cluster: uc3
-User/Group: ma_lsandouk/ma_ma
+User/Group: <user>/ma_ma
 State: COMPLETED (exit code 0)
 Nodes: 1
 Cores per node: 16

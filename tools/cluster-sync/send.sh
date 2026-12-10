@@ -20,7 +20,10 @@ set -euo pipefail
 PACK=${1:?usage: send.sh PACK.tar.gz [--dry-run [--write FILE]] [--resume] [--remote-dir DIR] [--chunk N]}
 shift
 DRY=0 WRITE="" RESUME=0 EXTRACT=1 CHUNK=65536
-WS=${WS:-/pfs/work9/workspace/scratch/ma_lsandouk-llm}
+# The workspace on the cluster: $WS, else built from the cluster login (CLUSTER_USER, else the User of the ssh
+# alias uc3, read from ~/.ssh/config without connecting).
+CLUSTER_USER=${CLUSTER_USER:-$(ssh -G uc3 2>/dev/null | awk 'tolower($1) == "user" {print $2; exit}')}
+WS=${WS:-/pfs/work9/workspace/scratch/${CLUSTER_USER:?set WS or CLUSTER_USER to your cluster login}-llm}
 NAME=$(basename "$PACK" .tar.gz)
 DIR="$WS/sync/$NAME"
 while [ $# -gt 0 ]; do

@@ -1,8 +1,8 @@
 # Running the study on the cluster
 
 The code that sends the calls to the models and reads the replies, and the steps to run it on bwUniCluster 3.0.
-Draft 1, 9 December 2026. **Nothing has run on the cluster yet.** Every step that uses the cluster needs the
-author's go-ahead, and the main run waits for the professor's answer (checklist E3).
+Draft 1, 9 December 2026. All runs are done (pilot, recheck, main, safeguard, rerun1-rerun5, 9-10 December 2026). Every step that uses the cluster needed the
+author's go-ahead, and the main run waited for the professor's answer, given on 9 December (checklist E3).
 
 ## The files
 

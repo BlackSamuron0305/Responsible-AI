@@ -29,7 +29,7 @@ gemma / rerun5: 0 done, sending 2240
 NodeName=uc2n902
 Job ID: 9342697
 Cluster: uc3
-User/Group: ma_lsandouk/ma_ma
+User/Group: <user>/ma_ma
 State: TIMEOUT (exit code 0)
 Nodes: 1
 Cores per node: 8

@@ -1,5 +1,5 @@
 calls left for mistral in pilot: 140
-/var/spool/slurmd/job9327119/slurm_script: line 65: /pfs/work9/workspace/scratch/ma_lsandouk-llm/images/vllm-openai.sqsh.sha256: No such file or directory
+/var/spool/slurmd/job9327119/slurm_script: line 65: /pfs/work9/workspace/scratch/<user>-llm/images/vllm-openai.sqsh.sha256: No such file or directory
 node=uc2n902.localdomain model=mistral-small-3.2-24b-instruct image=vllm-openai.sqsh gpus=1 port=27119 plan=pilot code=484b7369cc44cdc09a0c6f29b3e13c17de37aea3 started=2026-12-09T18:53:27+01:00
 NVIDIA A100 80GB PCIe, 81920 MiB
 waiting for the server (up to 25 minutes)
@@ -17,7 +17,7 @@ RUN_DONE calls_left=0 finished=2026-12-09T19:01:36+01:00
 NodeName=uc2n902
 Job ID: 9327119
 Cluster: uc3
-User/Group: ma_lsandouk/ma_ma
+User/Group: <user>/ma_ma
 State: COMPLETED (exit code 0)
 Nodes: 1
 Cores per node: 16

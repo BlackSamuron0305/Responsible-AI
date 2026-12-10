@@ -23,7 +23,7 @@ PLAN=${1:?usage: sbatch run/job.sbatch PLAN MODEL}
 NAME=${2:?usage: sbatch run/job.sbatch PLAN MODEL}
 WORKERS=${WORKERS:-64}
 
-export WS=${WS:-/pfs/work9/workspace/scratch/ma_lsandouk-llm}
+export WS=${WS:-/pfs/work9/workspace/scratch/${USER}-llm}  # the workspace `llm` of whoever runs the job
 export XDG_DATA_HOME="$WS" ENROOT_DATA_PATH="$WS/enroot" ENROOT_CACHE_PATH="$WS/enroot-cache" HF_HOME="$WS/hf-cache"
 # A private runtime folder: another of our jobs on the same node could otherwise remove the shared one when it ends.
 export ENROOT_RUNTIME_PATH="${TMPDIR:-/tmp}/enroot-runtime-${SLURM_JOB_ID:-$$}"

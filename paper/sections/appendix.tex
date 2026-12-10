@@ -49,7 +49,9 @@ on NVIDIA A100 80\,GB GPUs of bwUniCluster~3.0, from the weights in these folder
 brackets): \texttt{mistral-small-3.2-24b-instruct} (\texttt{95a6d26c4bfb}), \texttt{qwen3.8-27b}
 (\texttt{37561816e66b}) and \texttt{gemma-4-31b-it} (\texttt{842da3794eaa}). The main run took place on 9 December
 2026, the safeguard arm on 10 December 2026. Every reply in the published logs carries its job, node, GPU, image and
-weights.
+weights. The makers' published generation settings (\texttt{generation\_config.json} of each model on Hugging Face, read on 10 December 2026) are temperature 0.15 for Mistral and 1.0 for Qwen and Gemma, the latter two with top-$k$ 20 or 64 and top-$p$ 0.95. Only the chat templates of Qwen and Gemma have a switch for reasoning before the answer. Even with the same seed, a repeated call may not return the identical reply, because GPU arithmetic and the
+batching of calls in the server are not fully deterministic, and a newer model revision or server version can change
+the answers. The reruns in Appendix~\ref{app:reruns} show how much the results vary between runs.
 
 \clearpage
 \section{Admission notes}\label{app:notes}
