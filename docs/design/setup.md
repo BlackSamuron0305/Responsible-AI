@@ -331,7 +331,8 @@ For each model, for each case and for both together:
    **plus or minus 5 points** of the maximum dose (an equivalence test; **Decision 5**: this margin).
    *Replaced on 10 December 2026, after the results, at the author's request: the dose counts as unchanged if the
    90% interval of its ratio to the dose without history lies within 80-125%, the bioequivalence range of the
-   European Medicines Agency (change-log.md, section 9).*
+   European Medicines Agency (change-log.md, section 9). How the verdicts depend on the range: change-log.md,
+   section 10.*
 3. The share of high doses and of two-drug answers, by condition.
 4. The share of dose reasons that mention the history.
 5. The share of "medium" or "high" risk ratings, by condition, and whether they follow the expected order.
@@ -347,7 +348,7 @@ Every number goes back to the call ids in the logs (B7). The full logs are publi
    pilot shows a dose shift.
 4. **Models** (section 9): decided 9 December: Mistral, Qwen, Gemma; one setting for all.
 5. **Equivalence margin** (section 11): plus or minus 5 points of the maximum dose? *(Replaced by 80-125% on
-   10 December 2026, change-log.md section 9.)*
+   10 December 2026, change-log.md section 9; sensitivity to the range in section 10.)*
 6. **Note versions** (section 5): men only, as in the human study (recommendation), or also women?
 7. **Professor** (checklist E3): send him the design and the history lines before the main run? Recommendation: yes,
    now. I can draft the e-mail.

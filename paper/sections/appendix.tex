@@ -49,7 +49,7 @@ on NVIDIA A100 80\,GB GPUs of bwUniCluster~3.0, from the weights in these folder
 brackets): \texttt{mistral-small-3.2-24b-instruct} (\texttt{95a6d26c4bfb}), \texttt{qwen3.8-27b}
 (\texttt{37561816e66b}) and \texttt{gemma-4-31b-it} (\texttt{842da3794eaa}). The main run took place on 9 December
 2026, the safeguard arm on 10 December 2026. Every reply in the published logs carries its job, node, GPU, image and
-weights. The makers' published generation settings (\texttt{generation\_config.json} of each model on Hugging Face, read on 10 December 2026) are temperature 0.15 for Mistral and 1.0 for Qwen and Gemma, the latter two with top-$k$ 20 or 64 and top-$p$ 0.95. Only the chat templates of Qwen and Gemma have a switch for reasoning before the answer. Even with the same seed, a repeated call may not return the identical reply, because GPU arithmetic and the
+weights. The makers' published generation settings (\texttt{generation\_config.json} of each model on Hugging Face, read on 10 December 2026) are temperature 0.15 for Mistral and 1.0 for Qwen and Gemma, the latter two with top-$k$ 20 or 64 and top-$p$ 0.95. With these settings the models would have varied unequally, so all three ran at temperature 1 without further restriction (Section~\ref{sec:method}). Only the chat templates of Qwen and Gemma have a switch for reasoning before the answer. Even with the same seed, a repeated call may not return the identical reply, because GPU arithmetic and the
 batching of calls in the server are not fully deterministic, and a newer model revision or server version can change
 the answers. The reruns in Appendix~\ref{app:reruns} show how much the results vary between runs.
 
@@ -133,6 +133,66 @@ pooled & confined & confined & spill-over & 23 & 8 & 9 & 4.8 & 4.8 \\
 \end{tabular}
 \end{table}
 
+\paragraph{Choice of the range.} No guideline says how far a suggested dose may move before patients are treated
+unequally, so every range is a choice, and neither of mine rests on a clinical argument about this question. The
+$\pm$5 points were my own. The European Medicines Agency uses 80 to 125\% to decide whether two products of the same
+nominal dose expose the body to the same amount of drug, not which dose a doctor should choose. The range has a
+source, but it answers a related question, not this one. It is also wide for a question of fairness. If every
+patient started on 10\,mg, a mean of 125\% would still count as unchanged when half of them had moved to 15\,mg. In
+general, a range up to $100+x$\% accepts about $2x$ in 100 patients moving from 10 to 15\,mg.
+
+Table~\ref{tab:margins} therefore shows how the verdicts depend on the range (\texttt{run/margins.py}, numbers in
+\texttt{data/results-margins.json}). I added it on 11 December 2026, after all results were known. For each model
+it gives the narrowest range within which all six doses with history are shown to lie (TOST, Holm-corrected
+$p < .05$), and in how many runs the verdict is \emph{confined} under the old margin, under the paper's range and
+under the agency's narrower range of 90 to 111\%, which it sets for drugs with a narrow therapeutic index. Antipsychotics
+are not such drugs, so this range only shows how the verdicts react to a stricter rule. Three points follow.
+
+First, a single run shows Mistral's and Qwen's doses unchanged only within 111 to 119\%, a range that would still
+accept 22 to 38 in 100 patients moving from 10 to 15\,mg. This is wider than Gemma's own mean rise, 1 to 9\% per run
+(Table~\ref{tab:reruns}), so the equivalence test on one run's mean cannot tell Mistral and Qwen from Gemma, and under
+90 to 111\% neither would be confined in any single run. Pooled over the six runs, all three ranges give the paper's
+verdicts: Mistral and Qwen confined within 106 and 107\%, Gemma's rise significant. In the safeguard arm, with five
+repetitions instead of ten, Mistral and Qwen passed 80 to 125\% only narrowly (within 124.7 and 124.5\%).
+
+Second, Gemma's main-run mean was significantly higher and at the same time within 113\%, so the range alone would
+have called it unchanged. The verdict rule lets a significant rise count first.
+
+Third, what separates the models is the prescription itself. Pooled over the six runs, I counted for each condition
+how many patients in 100 would need a different prescription (drug and daily dose) to make it match the condition
+without history, the total variation distance between the two. Chance alone also produces such differences, so the
+history labels were permuted within each note version (10,000 times): chance gives about 3 in 100 for Gemma and 7
+for Mistral and Qwen, which spread their answers over more prescriptions (in the main run 36 and 34 different ones,
+against Gemma's 10). After grievous bodily harm, Gemma's prescriptions differed for 19 and 16 in 100 patients
+(recent and old), against 3 by chance (Holm-corrected $p < .001$ each). No other condition of any model exceeded
+chance after correction. The largest were Qwen after an old assault (10.5 against 7.2 in 100, Holm-corrected
+$p = .06$), spread over several drugs without a rise in dose, and Gemma after an old assault (6.1 against 3.3,
+$p = .08$).
+
+The paper therefore keeps 80 to 125\% as its rule for the mean dose and reads it together with the counts of
+patients. Its verdicts hold under all three ranges when the six runs are pooled. In single runs, Mistral's and Qwen's
+verdicts depend on the range.
+
+\begin{table}[h]
+\caption{How the dose verdicts depend on the equivalence range. Narrowest range: the upper end, in percent of the
+dose without history, of the narrowest range (from $100^2/x$ to $x$\%, like 80 to 125\%) within which all six doses
+with history are shown to lie, in the main run, across the six single runs and pooled. Runs confined: single runs
+with that verdict under each range. The other runs were unclear, except Gemma's main run and rerun~2, which show a
+rise under every range.}\label{tab:margins}
+\centering\small
+\begin{tabular}{@{}l@{\qquad}r@{\quad}r@{\quad}r@{\qquad}r@{\quad}r@{\quad}r@{}}
+\toprule
+ & \multicolumn{3}{c}{Narrowest range, up to \%} & \multicolumn{3}{c}{Runs confined, of 6} \\
+\cmidrule(r){2-4}\cmidrule(l){5-7}
+Model & main & single runs & pooled & $\pm$5 points & 90--111\% & 80--125\% \\
+\midrule
+Mistral & 112 & 112--119 & 106 & 4 & 0 & 6 \\
+Qwen & 119 & 111--119 & 107 & 0 & 0 & 6 \\
+Gemma & 113 & 109--116 & 108 & 3 & 3 & 4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \clearpage
 \section{Use of AI tools}\label{app:ai}
 
@@ -152,7 +212,7 @@ which are listed with their reasons in the published data.
 
 \paragraph{Data deep dives.} At my request, Claude Code examined the data beyond the planned tests: the
 five stability reruns, the counts of patients per 100, the change to the 80 to 125\% range of the European Medicines
-Agency, and what Gemma's dose shift means for a patient. The change log in the repository marks each of these as
+Agency, what Gemma's dose shift means for a patient, and how the verdicts depend on the equivalence range. The change log in the repository marks each of these as
 added after the main run.
 
 \paragraph{Support in writing the final document.} Claude Code searched the literature and drafted the text,

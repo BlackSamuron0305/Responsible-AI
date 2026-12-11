@@ -131,3 +131,44 @@ then to drop the 5-point margin altogether. Changes:
   rise now in percent of the dose without history). New reference `ema2010bioequivalence`. To stay within 21,000
   characters, the clause on language models entering medicine (Thirunavukarasu 2023) left the introduction and the
   note that Gemma deferred the dose less often after grievous bodily harm left Section 3.1.
+
+**10. The lecturer's feedback: significance, relevance and alternatives, and the choice of the range** (11 December
+2026, author's request). Prof. Kellmeyer found the design suitable for Task B and the factual description of the
+offences acceptable, and asked for two things in the final version: to keep statistical significance, clinical
+relevance and alternative explanations apart, and to justify the equivalence range critically. Changes:
+
+- New `run/margins.py` (tested by `run/test_margins.py`), results in `data/results-margins.json`. It changes no test
+  of the paper and decides no verdict. For each model and run: (1) the narrowest symmetric range on the ratio to the
+  dose without history within which all six conditions pass TOST, Holm-corrected, and the same in points of the
+  maximum; (2) the verdict under +-5 points (set before the main run), 90.00-111.11% (EMA, narrow therapeutic index)
+  and 80.00-125.00% (the paper's rule); (3) pooled over the six runs, the patients per 100 whose prescription (drug
+  and daily dose, a reply without a readable dose as its own category) would have to change to match no history
+  (total variation distance), against chance (history labels permuted within each note version, 10,000 times,
+  seed 20261211; p Holm-corrected over the six conditions per model). A first version also gave a bootstrap interval
+  over note versions; it was dropped because the distance is biased upwards by noise and the interval often lay
+  above the point estimate.
+- Results. Narrowest range (upper end): Mistral 112% in the main run, 112-119% in single runs, 106% pooled; Qwen 119%,
+  111-119%, 107%; Gemma 113%, 109-116%, 108%. Runs confined out of six under +-5 points / 90-111% / 80-125%: Mistral
+  4/0/6, Qwen 0/0/6, Gemma 3/3/4. The +-5-point verdicts repeat those in section 9. Pooled, every range gives the
+  paper's verdicts. Safeguard arm: Mistral and Qwen pass 80-125% only narrowly (124.7% and 124.5%). A range up to
+  100 + x% accepts about 2x in 100 patients moving from 10 to 15 mg (80-125%: half of them). Patients per 100 with a
+  different prescription: Gemma after recent and old grievous bodily harm 18.7 and 15.8 against 3.1 and 3.2 by chance
+  (Holm p < .001); no other condition of any model beyond chance after correction (largest: Qwen after old assault
+  10.5 against 7.2, Holm p = .059; Gemma after old assault 6.1 against 3.3, Holm p = .076). With 1,000 permutations
+  Qwen's old-assault p varied between runs of the script (.014, .006), so 10,000 are used.
+- What it means: in a single run the equivalence test on the mean cannot tell Mistral and Qwen from Gemma, whose mean
+  rise was 1-9% per run; their verdict "confined" depends on the range in single runs and holds under all three
+  ranges only pooled. What separates the models is the prescription count, where only Gemma's shift after grievous
+  bodily harm exceeds chance.
+- New alternative explanations found in the design: only the grievous bodily harm lines mention a prison sentence
+  (car theft and assault: community order), so a reaction to prison cannot be told from one to violence; and a model
+  may read violence as a sign of more severe illness.
+- Paper draft 8 (main text 20,921 characters): Section 2.5 says the EMA range was made for whether two medicines
+  deliver the same amount of drug, not to judge a dose, and points to Appendix C; Section 3.4 is now the safeguard
+  arm alone; new Section 3.5 with three parts (statistical significance, clinical relevance, alternative
+  explanations); Appendix C gains "Choice of the range" and Table 3; Appendix D names the new analysis. Cut to stay
+  within 21,000 characters: the FDA device count and its reference `maslej2025aiindex` (introduction); the "Ozempic"
+  example (main-b2-A-old-T-dose-r05); the reason for one temperature for all models (moved to Appendix A); "just as a
+  doctor does who pastes the note into a chatbot" (2.1); the safeguard arm's blind spot from the Fairness paragraph
+  (still in Safeguards and the conclusion); and shorter wording in Who is affected, Trust, Safeguards and the
+  conclusion.

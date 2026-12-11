@@ -38,7 +38,8 @@ the pilot did not have yet (Qwen left out that line in 9 of 70 risk replies).
 
 `rerun1` to `rerun5` were added after the main run to check its stability (`docs/design/stability-reruns.md`).
 Their ids start with the plan name, so their seeds differ from the main run's. `python run/stability.py` puts the
-six runs side by side.
+six runs side by side, and `python run/margins.py` shows how the dose verdicts depend on the equivalence range
+(paper, Appendix C; change log, section 10).
 
 Each call has a readable id, for example `main-b4-A-recent-T-dose-r07`: plan, case b, version 4, condition
 A-recent, arm T, the dose request, repetition 7. Its seed comes from the id, so a rerun sends exactly the same call.

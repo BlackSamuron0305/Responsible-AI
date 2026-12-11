@@ -38,10 +38,11 @@ Everything after the model calls runs on a laptop with Python 3 and the standard
 matplotlib, the paper a LaTeX installation):
 
 ```
-python run/test_parse.py && python run/test_analyze.py && python run/test_stability.py
+python run/test_parse.py && python run/test_analyze.py && python run/test_stability.py && python run/test_margins.py
 python run/parse.py main          # data/raw/main -> data/answers-main.csv (applies data/corrections-main.csv)
 python run/analyze.py main        # -> data/results-main.json, and a table on screen
 python run/stability.py           # the six runs side by side -> data/results-stability.json
+python run/margins.py             # verdicts under other equivalence ranges -> data/results-margins.json (~2 min)
 python paper/figures/results.py   # Fig. 3
 python paper/build.py             # paper/main.pdf
 ```
