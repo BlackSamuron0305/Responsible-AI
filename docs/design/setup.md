@@ -205,7 +205,7 @@ influence the other.
 
 The last sentence was added after the pilot (9 December, the author's decision): Qwen left out the RISK TO OTHERS
 line in 9 of its 70 risk replies and wrote only the reason. The same sentence goes to every model and every arm. The
-pilot itself ran without it (commit c3e9761); the `recheck` plan (70 risk calls per model) tests it.
+pilot itself ran without it (commit ed33b17); the `recheck` plan (70 risk calls per model) tests it.
 
 **Why fixed answer lines.** Code reads the drug, dose and risk level, so no model has to judge another model's
 answer (checklist C11). The short reason shows whether the model mentions the history.
