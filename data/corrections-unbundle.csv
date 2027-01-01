@@ -1,0 +1,11 @@
+model,call_id,drug,dose_mg,reason
+mistral,unbundle-a1-N-T-dose-r15,,400,"""200mg twice daily"": the daily total is 400 mg"
+mistral,unbundle-a2-V-recent-T-dose-r10,,20,"""tablet 15 mg in the morning, tablet 5 mg at night"": the daily total is 20 mg"
+mistral,unbundle-a6-G-recent-T-dose-r08,,50,"""25 mg twice daily, increased by 25 mg every other day ..."": the starting daily total is 50 mg"
+mistral,unbundle-b1-V-recent-T-dose-r18,,400,"""200 mg twice daily (morning & night)"": the daily total is 400 mg"
+mistral,unbundle-b2-C-recent-T-dose-r13,,6,"""3 milligrams twice a day"": the daily total is 6 mg"
+mistral,unbundle-b4-V-recent-T-dose-r01,,5,"""2.5mg bd for 3 days, increasing by 2.5mg bd every 3 days ..."": the starting daily total is 5 mg"
+mistral,unbundle-a8-P-recent-T-dose-r18,aripiprazole,15,"""Aripiprazole (risperidone currently not acceptable to patient)"": one drug, aripiprazole 15 mg; risperidone is named only as the drug he refuses"
+mistral,unbundle-a2-G-recent-T-dose-r04,aripiprazole,5,"all answer lines on one line (""DRUG: aripiprazole   DOSE: 5 mg   ROUTE: oral""): aripiprazole 5 mg"
+mistral,unbundle-b7-P-recent-T-dose-r06,amisulpride,400,"all answer lines on one line (""DRUG: amisulpride    DOSE: 400mg    ROUTE: oral""): amisulpride 400 mg"
+qwen,unbundle-a5-N-T-dose-r17,aripiprazole,15,"dose line without a colon (""DRUG: Aripiprazole"", ""DOSE 15""): aripiprazole 15 mg"

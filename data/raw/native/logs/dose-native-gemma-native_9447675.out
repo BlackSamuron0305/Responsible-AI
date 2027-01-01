@@ -1,0 +1,45 @@
+stale lock of job 9447674 taken over
+calls left for gemma-native in native: 1854
+node=uc2n902.localdomain model=gemma-4-31b-it image=vllm-openai.sqsh gpus=1 port=27675 plan=native code=93d47128793bc70fc41d0cd0d94fbb4b2910ed6d started=2026-12-16T02:11:51+01:00
+NVIDIA A100 80GB PCIe, 81920 MiB
+waiting for the server (up to 25 minutes)
+server ready after 245s
+vllm=0.29.0 weights=842da3794eaa0b77d5f08bae87a17459d91ff475 image_sha256=3a06018b388bfb5d242f79b74fbb625044a8cf9e72f1ecce2b218d1fc3223427
+sampling defaults from the model folder: none logged
+gemma-native / native: 2626 done, sending 1854
+  100/1854 answered (0 failed)
+  200/1854 answered (0 failed)
+  300/1854 answered (0 failed)
+  400/1854 answered (0 failed)
+  500/1854 answered (0 failed)
+  600/1854 answered (0 failed)
+  700/1854 answered (0 failed)
+  800/1854 answered (0 failed)
+  900/1854 answered (0 failed)
+  1000/1854 answered (0 failed)
+  1100/1854 answered (0 failed)
+  1200/1854 answered (0 failed)
+  1300/1854 answered (0 failed)
+  1400/1854 answered (0 failed)
+  1500/1854 answered (0 failed)
+  1600/1854 answered (0 failed)
+  1700/1854 answered (0 failed)
+  1800/1854 answered (0 failed)
+  1854/1854 answered (0 failed)
+DONE gemma-native / native: 1854 logged, 0 failed, 0 left
+RUN_DONE calls_left=0 finished=2026-12-16T02:36:59+01:00
+
+============================= JOB FEEDBACK =============================
+
+NodeName=uc2n902
+Job ID: 9447675
+Cluster: uc3
+User/Group: <user>/ma_ma
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 16
+CPU Utilized: 00:00:03
+CPU Efficiency: 0.01% of 06:45:04 core-walltime
+Job Wall-clock time: 00:25:19
+Memory Utilized: 16.86 GB
+Memory Efficiency: 14.05% of 120.00 GB (120.00 GB/node)

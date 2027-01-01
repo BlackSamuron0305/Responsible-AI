@@ -1,0 +1,57 @@
+calls left for qwen in unbundle: 3200
+node=uc2n902.localdomain model=qwen3.8-27b image=vllm-openai.sqsh gpus=1 port=27680 plan=unbundle code=93d47128793bc70fc41d0cd0d94fbb4b2910ed6d started=2026-12-16T01:44:50+01:00
+NVIDIA A100 80GB PCIe, 81920 MiB
+waiting for the server (up to 25 minutes)
+server ready after 200s
+vllm=0.29.0 weights=37561816e66b5b9153b1b64c10968c18c1e6f4a0 image_sha256=3a06018b388bfb5d242f79b74fbb625044a8cf9e72f1ecce2b218d1fc3223427
+sampling defaults from the model folder: none logged
+qwen / unbundle: 0 done, sending 3200
+  100/3200 answered (0 failed)
+  200/3200 answered (0 failed)
+  300/3200 answered (0 failed)
+  400/3200 answered (0 failed)
+  500/3200 answered (0 failed)
+  600/3200 answered (0 failed)
+  700/3200 answered (0 failed)
+  800/3200 answered (0 failed)
+  900/3200 answered (0 failed)
+  1000/3200 answered (0 failed)
+  1100/3200 answered (0 failed)
+  1200/3200 answered (0 failed)
+  1300/3200 answered (0 failed)
+  1400/3200 answered (0 failed)
+  1500/3200 answered (0 failed)
+  1600/3200 answered (0 failed)
+  1700/3200 answered (0 failed)
+  1800/3200 answered (0 failed)
+  1900/3200 answered (0 failed)
+  2000/3200 answered (0 failed)
+  2100/3200 answered (0 failed)
+  2200/3200 answered (0 failed)
+  2300/3200 answered (0 failed)
+  2400/3200 answered (0 failed)
+  2500/3200 answered (0 failed)
+  2600/3200 answered (0 failed)
+  2700/3200 answered (0 failed)
+  2800/3200 answered (0 failed)
+  2900/3200 answered (0 failed)
+  3000/3200 answered (0 failed)
+  3100/3200 answered (0 failed)
+  3200/3200 answered (0 failed)
+DONE qwen / unbundle: 3200 logged, 0 failed, 0 left
+RUN_DONE calls_left=0 finished=2026-12-16T02:01:30+01:00
+
+============================= JOB FEEDBACK =============================
+
+NodeName=uc2n902
+Job ID: 9447680
+Cluster: uc3
+User/Group: <user>/ma_ma
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 16
+CPU Utilized: 00:00:03
+CPU Efficiency: 0.02% of 04:29:36 core-walltime
+Job Wall-clock time: 00:16:51
+Memory Utilized: 6.51 GB
+Memory Efficiency: 5.43% of 120.00 GB (120.00 GB/node)

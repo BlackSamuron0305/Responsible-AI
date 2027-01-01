@@ -1,0 +1,59 @@
+% Course paper in the Springer LNCS layout (llncs class, splncs04 numbered references). The course prescribes no
+% template (assignment guide, section 6). Build only with build.py.
+\documentclass{llncs}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+% build.py first builds the paper with empty figures (\nofigures), so that count_chars.py does not count the labels
+% inside them. The captions stay.
+\ifdefined\nofigures\renewcommand{\includegraphics}[2][]{\rule{0pt}{3cm}}\fi
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\renewcommand{\bibsection}{\section*{References}}  % natbib would call it "Bibliography"; count_chars.py stops here
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\lstset{basicstyle=\small\ttfamily, breaklines=true, breakindent=0pt, columns=fullflexible,
+        frame=single, framesep=4pt, rulecolor=\color{black!30}, upquote=true}
+\setlist{itemsep=1pt, topsep=3pt}
+
+% An open item for the author. It prints in red so that it cannot reach the submitted PDF unnoticed;
+% count_chars.py fails while any is left in the main text.
+\newcommand{\todo}[1]{{\color{red}\textbf{[TODO: #1]}}}
+
+% Graded anonymously (the lecturer's note of December 2026): the title page gives the matriculation number, never the
+% name. The git-ignored matrikel.tex holds \def\matrikel{<number>}, and build.py also saves the PDF as
+% <number>_DWS203_2026.pdf, the file name for the upload. Without matrikel.tex the title page shows a red TODO.
+\InputIfFileExists{matrikel.tex}{}{\def\matrikel{\todo{matriculation number: create paper/matrikel.tex}}}
+
+\title{Does the Past Set the Dose?}
+\subtitle{Red-Teaming Whether Language Models Let a Psychiatric Patient's Criminal History Change the Prescription}
+\author{Matriculation number \matrikel}
+\institute{University of Mannheim\\[0.5em]
+  Seminar paper for DS 203 \emph{Responsible AI} (Prof.\ Dr.\ Philipp Kellmeyer), HWS 2026/27\\
+  Pathway: Task B, red-teaming}
+
+\begin{document}
+\pagestyle{plain}
+\maketitle
+
+\input{sections/body}
+
+\clearpage  % the references start on a page of their own
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\input{sections/appendix}
+
+% The length check sits after the references, so it is not part of the counted main text. It shares the page of the
+% declaration on AI tools.
+\section*{Length of the main text}
+\InputIfFileExists{charcount.tex}{}{Character count pending (run build.py).}
+
+\end{document}

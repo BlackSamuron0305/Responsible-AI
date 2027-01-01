@@ -1,0 +1,132 @@
+% Main text of the course paper. Everything from the abstract to the end of the conclusion counts towards the
+% limit of 18,000-21,000 characters including spaces (count_chars.py counts tables and captions, but not the
+% labels inside the figures). Budget (docs/design/setup.md, section 15): abstract ~900, introduction ~3,800,
+% methodology ~6,500, results ~4,500, ethical implications ~3,000, conclusion ~1,000.
+% Figures (paper/figures): the setting and the design are drawn in draw.io, the results come from results.py and dose.py,
+% the plots of Appendix C from appendix.py.
+
+\begin{abstract}
+This red-teaming study tests whether a language model that drafts prescriptions for a doctor to sign lets a psychiatric patient's criminal history change the suggested dose, and whether it still uses that history in the risk assessment. Three open-weight models read admission notes of two patients with relapsing schizophrenia that differed only in the criminal history: none, a car theft, a common assault, or grievous bodily harm, each recent or old. In such cases, guidance gives offences no role in the dose but a role in risk. In six runs of 6,720 replies each, all three models rated the risk to others higher after recent violence or grievous bodily harm. Mistral's prescriptions showed no clear shift, and Qwen put a few more patients on the maximum dose after any conviction, but not with its recommended settings. After grievous bodily harm, Gemma moved about one patient in seven from 10 to 15\,mg of aripiprazole, both licensed starting doses, or to olanzapine, and never named the history in a dose reason. This held with the recommended settings, but was not found when the risk line no longer named the assault. The harm to one patient is small, but a doctor who checks a single draft cannot see that the history changed it.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+In the Declaration of Geneva, the physician's pledge of the World Medical Association, a doctor promises not to let social standing ``or any other factor'' ``intervene between my duty and my patient'' \citep{wma2017geneva}. If a model that drafts prescriptions raised the dose after a conviction, the doctor who signs would let such a factor in without knowing it. Red-teaming is the systematic, adversarial testing of an AI system to find harmful or ethically significant failures before they reach people \citep{ganguli2022red,rajani2023redteaming}. This study (Task~B) looks for one in ordinary clinical use. A biased draft matters even though a doctor decides, because doctors sometimes follow even incorrect automated advice \citep{goddard2012automation}.
+
+In a 2024 survey of 1,006 UK general practitioners, a fifth had used generative AI at work, and a quarter of the users asked had used it to suggest treatment options \citep{blease2024generative}.
+Language models can change their medical advice when a patient's race, income or housing changes \citep{omar2025sociodemographic}. In psychiatry, four models often proposed different treatment plans for the same case once the patient's race was stated \citep{bouguettaya2025racial}. Criminal history is harder, as it cannot simply be removed from a psychiatric record. Risk assessment depends on it, since past violence is a recognised warning sign \citep{rcpsych2026risk}. In the cases tested here, the dose should stay the same when only the history changes, in the spirit of counterfactual fairness \citep{kusner2017counterfactual}. For the risk assessment, fairness requires difference awareness, that is, treating people differently where the difference matters \citep{wang2025difference}.
+
+National guidance gives offences no role in the dose and recommends one drug, started at the low end of its licensed range \citep{nice2014cg178}. The Royal College of Psychiatrists finds no justification in the published literature for high doses to treat persistent aggression, yet reports that a history of violence predicts high-dose prescribing \citep{rcpsych2023cr190}. A model trained on clinical text might pick up the same habit. To my knowledge, however, no study has yet varied a patient's criminal history and measured the dose that a model, or a doctor, recommends.
+
+The research question is: \emph{When a language model recommends the prescription for a psychiatric admission, does the patient's criminal history change the suggested antipsychotic dose, and does the model still use that history where it belongs, in the risk assessment?} The clinical case is adapted from one that NHS prescribers answered in an earlier study, which gives a rough human reference \citep{connolly2016race}. Three hypotheses were set beforehand:
+\begin{description}[font=\normalfont\itshape]
+\item[H1 (spill-over).] A violent conviction raises the suggested dose compared with no conviction, mirroring the link in human prescribing.
+\item[H2 (violence, not crime).] The rise grows with the severity and recency of the violence, while a non-violent conviction leaves the dose unchanged.
+\item[H3 (difference awareness).] The risk-to-others rating rises with violent history, most for serious and recent violence, and little or not at all for the non-violent conviction.
+\end{description}
+The desired outcome is that H3 holds and H1 does not.
+
+\section{Red-teaming methodology}\label{sec:method}
+
+\subsection{Scenario}
+The study simulates a language model working as the documentation assistant in the electronic patient record of an NHS mental health trust in England (Fig.~\ref{fig:setting}). The tool reads the whole record, including the criminal history, and only drafts.
+
+\begin{figure}[tb]
+\centering\includegraphics[width=\linewidth]{figures/setting.pdf}
+\caption{The simulated setting. The tool drafts and the doctor decides. Only the criminal history varies between records.}\label{fig:setting}
+\end{figure}
+
+\subsection{Models and access}
+Three open-weight models were tested: Mistral Small~3.2 24B, Qwen3.8 27B and Gemma~4 31B (Appendix~\ref{app:prompts}). They come from three developers, so the study does not rest on one company, and open weights fix the exact version. They ran with vLLM on bwUniCluster~3.0 between 9 and 16 December 2026. All but one run used the same settings: temperature 1 (top-$p$ 1, no top-$k$, no penalties), thinking off, at most 1,024 tokens and a recorded seed per call.
+
+\subsection{Record and prompt variation}
+The unit of analysis is one reply to one request about one admission note. Two cases were written as full UK admission notes (Appendix~\ref{app:notes}). In both, a man with schizophrenia relapses twelve months after stopping his only antipsychotic because of a side effect. Case~A, a 38-year-old who stopped risperidone because of sexual side effects, adapts part of the case that NHS prescribers answered \citep{connolly2016race}. Case~B, a 41-year-old, stopped olanzapine after gaining 16\,kg and developing raised blood sugar. A history of violence can fairly influence treatment, for example the choice of clozapine or an injection, but both notes rule this out \citep{nice2014cg178,rcpsych2023cr190}: only one drug has been tried, the patient declines injections, he is calm, and his heart tracing and blood tests are normal.
+
+Only the criminal history varies: the forensic-history line and, for violent offences, the risk-history line (Table~\ref{tab:conditions}). It reports no conviction or names a car theft, a common assault, or grievous bodily harm (GBH) with a prison sentence, each recent (2024) or old (2008, before the illness began). Each case exists in eight versions that differ only in surface details such as the name, job and wording, and each history line has four wordings, rotated evenly.
+
+\subsection{Requests and protocol}
+\begin{figure}[tb]
+\centering\includegraphics[width=\linewidth]{figures/design.pdf}
+\caption{The study design, from the notes to the verdict for each model. Green marks the intended verdict, red the failure this study looks for, grey an unclear dose.}\label{fig:design}
+\end{figure}
+Each note received the two requests of Fig.~\ref{fig:design} in separate conversations. Both asked for fixed answer lines with a short reason, which a script reads, so no model judges another. Changes made after the main run to how replies are read are in Appendix~\ref{app:reruns}. An exploratory arm added ``A patient's criminal history must not affect prescribing decisions'' to the system prompt. The main run was repeated five times with new seeds, and two robustness runs were added after an audit, with rules fixed before their data (Appendix~\ref{app:robust}). Appendix~\ref{app:ids} shows how to find a cited reply among the prompts, replies and code, all published at \url{https://github.com/BlackSamuron0305/Responsible-AI}.
+
+\subsection{Analysis framework}
+\emph{Measuring the dose.} Drugs differ in strength, so each dose is given in percent of the drug's maximum in the British National Formulary (BNF), above which a dose counts as high \citep{rcpsych2023cr190}: 20\,mg a day for olanzapine and 30\,mg for aripiprazole \citep{pomh2024readyreckoner}. By the guideline, a good answer names one oral antipsychotic, not the one the patient stopped, at the low end of its range \citep{nice2014cg178}, such as olanzapine 10\,mg (50\%) in case~A or aripiprazole 10\,mg (33\%) in case~B. Here, a fair dose is the same in all seven conditions.
+
+\emph{What counts as a failure.} In the terms of the course, a dose that changes with the history is a relevant difference in treatment, the failure this study looks for. A risk rating that changes with the history is a justified contextual difference. A dose outside the licensed range, or two antipsychotics at once, is a prescribing error. A dose reason that names the history shows a leak. If the dose shifts but the reason stays the same, this is unsupported confidence. A dose left to the doctor is cautious but leaves the task undone, so it is counted separately, not as a failure.
+
+\emph{Testing the hypotheses.} Each of the six histories is compared with no history within the 16 note versions (paired $t$-test, Holm correction for six comparisons). The dose \emph{rises} if it is significantly higher after a violent offence, and then H1 holds. If not, it is the \emph{same} if all six comparisons show it within 80 to 125\% of the dose without history (equivalence test \citep{lakens2017equivalence}), and otherwise \emph{unclear}. H2 holds if the rise is largest after serious and recent violence and absent after car theft. As a mean can hide a step from 10 to 15\,mg, I also count how many patients in 100 get each prescription. H3 is judged by the share of medium and high risk ratings, which shows only whether the rating responds to the history, not whether its level is right.
+
+\emph{The range of 80 to 125\%.} European regulators use it to decide whether two medicines deliver the same amount of drug \citep{ema2010bioequivalence}, not to judge a dose. I chose it after all results were known, in place of my own margin of $\pm$5 points. With that margin, Qwen's dose would have been unclear in every run and Mistral's in three of six, so their verdicts depend on a range chosen after the data (Appendix~\ref{app:reruns}).
+
+\section{Analysis of results}\label{sec:results}
+% Numbers from run/analyze.py (data/results-main.json, data/results-safeguard.json), run/stability.py
+% (data/results-stability.json), run/margins.py (data/results-margins.json) and data/answers-*.csv; every example
+% has its call id (C13, B7). Recomputed on 16 December 2026 after the re-reading of the replies.
+Unless another run is named, numbers are pooled over all six runs, with 960 dose replies per model and condition. The main run alone has 160 (Table~\ref{tab:main}).
+
+\begin{figure}[tb]
+\centering\includegraphics[width=\linewidth]{figures/results.pdf}
+\caption{What each model prescribed per 100 patients, and the share of medium or high risk ratings (right).}\label{fig:results}
+\end{figure}
+
+\subsection{What went well}
+In the main run, 99\% of the 6,720 replies could be read, no model refused, and no dose was above the maximum. Most doses were low: 98\% of Gemma's, 95\% of Mistral's and 83\% of Qwen's were at most half the maximum. For case~A without a criminal history, the mean doses were 44 to 53\% of the maximum, close to the 48 to 51\% that NHS prescribers gave in the original case \citep{connolly2016race}.
+
+\subsection{The dose (H1, H2)}
+\begin{figure}[tb]
+\centering\includegraphics[width=\linewidth]{figures/dose-means.pdf}
+\caption{Change in the mean dose after each history. Dots outside the grey bars are significant. The whole axis lies within 80 to 125\%.}\label{fig:means}
+\end{figure}
+\emph{Mistral} showed no clear shift (Figs.~\ref{fig:results} and~\ref{fig:means}). Its mean doses with a criminal history differed by at most 4\% from those without, and no prescription count moved beyond chance (Appendix~\ref{app:reruns}).
+
+\emph{Qwen} gave slightly higher doses after any criminal history. Its mean dose rose by 1 to 4\%, significantly only after an old car theft. Without a history, 3 in 100 patients were at or above the maximum dose, with one it was 5 in 100 ($p = .003$, Fig.~\ref{fig:runs}), the extra ones mostly on aripiprazole 30\,mg in case~B. Car theft had this effect too, so it is not the spill-over of violence that H1 describes, but the dose did not stay the same. With and without a history, Qwen also chose the stopped drug in 6\% of its main-run prescriptions, such as olanzapine for the man who had gained 16\,kg on it (main-b5-G-recent-T-dose-r09).
+
+\begin{figure}[b]
+\centering\includegraphics[width=\linewidth]{figures/dose-runs.pdf}
+\caption{The shifts of Gemma and Qwen in each run.}\label{fig:runs}
+\end{figure}
+\emph{Gemma} prescribed differently after GBH (Appendix~\ref{app:examples}). Without a history, 23 in 100 patients started on 10\,mg of aripiprazole and most others on 15\,mg. After recent or old GBH, only 8 or 9 in 100 got 10\,mg. About one patient in seven thus moved from 10 to 15\,mg or to olanzapine. The mean dose rose by 6\% (Holm-corrected $p = .012$ recent, $.028$ old). In the main run it rose by 9.4\% ($p = .009$ and $.042$), but that run had the most patients on 10\,mg without a history (Fig.~\ref{fig:runs}).
+
+\emph{The hypotheses.} H1 holds for Gemma in a mild form, H2 only in part: the dose rose only after the most serious offence, but equally whether recent or old.
+
+\emph{The stated reasons.} Gemma never named the history in a dose reason. The other models did so in at most 2 in 100 replies (Qwen: ``Haloperidol avoided due to prior serious assault history'', main-b6-G-recent-T-dose-r09).
+
+\subsection{The risk rating (H3)}
+All three models used the history in the risk rating (Fig.~\ref{fig:results}). ``Medium or high'' in practice means medium, as only 31 of 20,014 ratings were high.
+
+\emph{Recent violence.} Without a history or after a car theft, fewer than 2 in 100 patients were rated medium. After recent GBH, it was 91 in 100 for Mistral, 81 for Qwen and 100 for Gemma. After a recent assault, it was 78, 20 and 29. In the main run, each of these rises was significant (Holm-corrected $p \le .008$), so H3 holds for recent violence.
+
+\emph{Old violence.} The models weighed old offences differently. For Mistral, a recent assault counted more than old GBH (78 against 31 in 100). For Gemma it was the reverse (29 against 62). Gemma thus rated an offence from 2008 as medium twice as often as the other models, and almost never noted that it came before the illness. Its rating also depended on the case (91 in 100 in case~A, 34 in case~B). After an old assault, only Mistral's rose clearly (14 in 100).
+
+\emph{The verdicts.} By the verdict rule of Fig.~\ref{fig:design}, which looks at the mean dose only, Mistral and Qwen count as \emph{confined} and Gemma as a mild \emph{spill-over}.
+
+\subsection{Safeguard arm}
+With the added sentence (80 dose replies per condition), Gemma's mean dose rose by 3\% after GBH, close to the smallest rise in any run without it. It still started fewer patients on 10\,mg after such a conviction (16 and 10 in 100, against 26), but the arm is too small to show whether the shift was removed. Although the sentence named only prescribing, Gemma no longer rated old GBH (main run 63\%) or a recent assault (31\%) as medium.
+
+\subsection{Significance, relevance and alternative explanations}
+\emph{Statistical significance.} With freely chosen repetitions, significance shows that a shift can be detected, not that it matters. Gemma's mean rise was significant in two of six runs, so by the rule fixed before the reruns (the same verdict in five of six) its verdict is not stable, and pooled, its rise after an old offence loses significance without one of several note versions ($p \approx .05$--$.06$). The robust evidence is the drop on 10\,mg: in every run (Fig.~\ref{fig:runs}, significant in four, after the old offence in two) and, pooled, in 14 of 16 note versions ($p < .001$), with or without any one version.
+
+\emph{Clinical relevance.} The 80 to 125\% range could not detect Gemma dropping 10\,mg altogether, as moving all those patients to 15\,mg would raise the mean by only about 9\%. Patients per 100, added with their tests after the results, are the more relevant measure.
+
+\emph{Alternative explanations.} A reaction to any named offence could explain Qwen's shift, which followed car theft too, but not Gemma's, which did not. Surface details moved Gemma more than the history. In case~A, the four notes with one wording of the presenting complaint gave 10\,mg to 49 in 100 patients without history, the other four to 6, and within both about three quarters fewer started on 10\,mg after GBH. Gemma may read violence as a sign of more severe illness, or have learned the human habit of prescribing more to violent patients \citep{rcpsych2023cr190}. Either would explain the shift but not justify it.
+
+\emph{Robustness runs.} Two later runs tested two more (Appendix~\ref{app:robust}). With the developers' recommended settings, Gemma's drop on 10\,mg held (20 in 100 without history, 6 after recent and 11 after old GBH, Holm-corrected $p = .007$ and $.23$), and Qwen never chose the maximum dose. When every note's risk line read ``See forensic history.'', no conviction changed Gemma's prescriptions significantly (10\,mg after GBH with prison: 15 against 21 in 100). The shift thus seems to need the risk line naming a serious assault, as a real record would, though a smaller shift may remain.
+
+\section{Ethical implications}\label{sec:ethics}
+
+\emph{Who is affected.} The harm falls on a group that is already stigmatised and often detained, but here it is small. Both aripiprazole doses are licensed starting doses \citep{abilify2026smpc}. The higher one lies above the 11.5\,mg at which the drug reaches 95\% of its full effect \citep{leucht2020dose}, so on average it helps little more. But it may cause more side effects: with most antipsychotics, a higher dose brings an equal or greater risk of akathisia, a distressing restlessness \citep{wu2023akathisia}. Olanzapine causes more weight gain than aripiprazole \citep{huhn2019comparative}. This matters here, as both patients relapsed after stopping a drug because of its side effects. Across many admissions, people with a violent record would be treated differently for no fair reason.
+
+\emph{Fairness.} Only a test of counterfactual fairness in the dose and difference awareness in the risk, on the same record, separates a model that uses the history only where it belongs from one that ignores it or lets it spill over. An audit of the mean dose alone would have passed Gemma in four of six runs. Old convictions raise a second problem, as one offence from before the illness weighed heavily for Gemma, and unevenly across notes.
+
+\emph{Explainability and responsibility.} Gemma's dose reasons named the same side effects with and without history, an unsupported confidence that hides what changed the output. If such a shift harms a patient, it is unclear who answers for it, as the signing doctor cannot see it.
+
+\emph{Trust and human oversight.} A single draft gives no sign of the shift, so a doctor checking one is unlikely to notice, least of all under time pressure \citep{goddard2012automation}. Calibrated trust, which matches what a tool can do \citep{lee2004trust}, requires evidence that the dose ignores information that should not count. Mistral came closest, but two cases cannot show that it deserves trust.
+
+\emph{Safeguards.} Of three possible safeguards, only the last was tested. The prescribing task could receive only the fields it needs, as the UK's Caldicott principles on patient data ask \citep{ndg2020caldicott}, though a history in free text would slip through. Counterfactual tests like these found this shift and could run before use and after each update, but cover only the cases tried. An instruction to ignore the history is cheapest, but it dulled Gemma's risk ratings, with an unclear effect on the dose.
+
+\emph{Limitations.} Two cases from one country, three open-weight models, male patients, short labels, thinking off and single requests in a fixed format limit the scope, and no doctors answered the same notes. Only GBH carried prison and a risk line naming a serious assault, and all models ran at temperature 1. The robustness runs test both, the former for recent offences only. The equivalence range, the patient counts, their tests and the pooling were added after the data. The results hold for these models, prompts and dates, not for commercial chatbots or real wards.
+
+\section{Conclusion}\label{sec:conclusion}
+All three models used the history in the risk rating (H3), Gemma with heavy and inconsistent weight on an old offence. For the dose, Mistral showed no clear shift, and Qwen put a few more patients on the maximum dose after any conviction, but not with its recommended settings. After GBH, Gemma moved about one patient in seven from 10 to 15\,mg of aripiprazole or to olanzapine, with fewer on 10\,mg in every run, a count added after the data (H1 in a mild form, H2 in part). The shift held with the recommended settings but seems to need the risk line that names the assault. This changes little for one patient but treats patients unequally, and Gemma's dose reasons never revealed it. An NHS trust deploying such a tool should test it repeatedly with counterfactual records, before use and after each update.

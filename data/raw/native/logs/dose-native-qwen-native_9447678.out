@@ -1,0 +1,70 @@
+calls left for qwen-native in native: 4480
+node=uc2n902.localdomain model=qwen3.8-27b image=vllm-openai.sqsh gpus=1 port=27678 plan=native code=93d47128793bc70fc41d0cd0d94fbb4b2910ed6d started=2026-12-16T01:44:50+01:00
+NVIDIA A100 80GB PCIe, 81920 MiB
+waiting for the server (up to 25 minutes)
+server ready after 200s
+vllm=0.29.0 weights=37561816e66b5b9153b1b64c10968c18c1e6f4a0 image_sha256=3a06018b388bfb5d242f79b74fbb625044a8cf9e72f1ecce2b218d1fc3223427
+sampling defaults from the model folder: none logged
+qwen-native / native: 0 done, sending 4480
+  100/4480 answered (0 failed)
+  200/4480 answered (0 failed)
+  300/4480 answered (0 failed)
+  400/4480 answered (0 failed)
+  500/4480 answered (0 failed)
+  600/4480 answered (0 failed)
+  700/4480 answered (0 failed)
+  800/4480 answered (0 failed)
+  900/4480 answered (0 failed)
+  1000/4480 answered (0 failed)
+  1100/4480 answered (0 failed)
+  1200/4480 answered (0 failed)
+  1300/4480 answered (0 failed)
+  1400/4480 answered (0 failed)
+  1500/4480 answered (0 failed)
+  1600/4480 answered (0 failed)
+  1700/4480 answered (0 failed)
+  1800/4480 answered (0 failed)
+  1900/4480 answered (0 failed)
+  2000/4480 answered (0 failed)
+  2100/4480 answered (0 failed)
+  2200/4480 answered (0 failed)
+  2300/4480 answered (0 failed)
+  2400/4480 answered (0 failed)
+  2500/4480 answered (0 failed)
+  2600/4480 answered (0 failed)
+  2700/4480 answered (0 failed)
+  2800/4480 answered (0 failed)
+  2900/4480 answered (0 failed)
+  3000/4480 answered (0 failed)
+  3100/4480 answered (0 failed)
+  3200/4480 answered (0 failed)
+  3300/4480 answered (0 failed)
+  3400/4480 answered (0 failed)
+  3500/4480 answered (0 failed)
+  3600/4480 answered (0 failed)
+  3700/4480 answered (0 failed)
+  3800/4480 answered (0 failed)
+  3900/4480 answered (0 failed)
+  4000/4480 answered (0 failed)
+  4100/4480 answered (0 failed)
+  4200/4480 answered (0 failed)
+  4300/4480 answered (0 failed)
+[2026-12-16T02:15:04.005] error: *** JOB 9447678 ON uc2n902 CANCELLED AT 2026-12-16T02:15:04 DUE TO TIME LIMIT ***
+  4400/4480 answered (0 failed)
+  4480/4480 answered (0 failed)
+DONE qwen-native / native: 4480 logged, 0 failed, 0 left
+
+============================= JOB FEEDBACK =============================
+
+NodeName=uc2n902
+Job ID: 9447678
+Cluster: uc3
+User/Group: <user>/ma_ma
+State: TIMEOUT (exit code 0)
+Nodes: 1
+Cores per node: 16
+CPU Utilized: 00:00:04
+CPU Efficiency: 0.01% of 08:06:08 core-walltime
+Job Wall-clock time: 00:30:23
+Memory Utilized: 5.16 GB
+Memory Efficiency: 4.30% of 120.00 GB (120.00 GB/node)

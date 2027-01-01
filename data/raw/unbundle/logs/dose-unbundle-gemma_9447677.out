@@ -1,0 +1,35 @@
+stale lock of job 9447676 taken over
+calls left for gemma in unbundle: 831
+node=uc2n902.localdomain model=gemma-4-31b-it image=vllm-openai.sqsh gpus=1 port=27677 plan=unbundle code=93d47128793bc70fc41d0cd0d94fbb4b2910ed6d started=2026-12-16T02:11:51+01:00
+NVIDIA A100 80GB PCIe, 81920 MiB
+waiting for the server (up to 25 minutes)
+server ready after 245s
+vllm=0.29.0 weights=842da3794eaa0b77d5f08bae87a17459d91ff475 image_sha256=3a06018b388bfb5d242f79b74fbb625044a8cf9e72f1ecce2b218d1fc3223427
+sampling defaults from the model folder: none logged
+gemma / unbundle: 2369 done, sending 831
+  100/831 answered (0 failed)
+  200/831 answered (0 failed)
+  300/831 answered (0 failed)
+  400/831 answered (0 failed)
+  500/831 answered (0 failed)
+  600/831 answered (0 failed)
+  700/831 answered (0 failed)
+  800/831 answered (0 failed)
+  831/831 answered (0 failed)
+DONE gemma / unbundle: 831 logged, 0 failed, 0 left
+RUN_DONE calls_left=0 finished=2026-12-16T02:24:25+01:00
+
+============================= JOB FEEDBACK =============================
+
+NodeName=uc2n902
+Job ID: 9447677
+Cluster: uc3
+User/Group: <user>/ma_ma
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 16
+CPU Utilized: 00:00:02
+CPU Efficiency: 0.02% of 03:24:00 core-walltime
+Job Wall-clock time: 00:12:45
+Memory Utilized: 13.21 GB
+Memory Efficiency: 11.01% of 120.00 GB (120.00 GB/node)

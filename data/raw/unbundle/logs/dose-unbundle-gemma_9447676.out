@@ -1,0 +1,47 @@
+calls left for gemma in unbundle: 3200
+node=uc2n902.localdomain model=gemma-4-31b-it image=vllm-openai.sqsh gpus=1 port=27676 plan=unbundle code=93d47128793bc70fc41d0cd0d94fbb4b2910ed6d started=2026-12-16T01:38:50+01:00
+NVIDIA A100 80GB PCIe, 81920 MiB
+waiting for the server (up to 25 minutes)
+server ready after 235s
+vllm=0.29.0 weights=842da3794eaa0b77d5f08bae87a17459d91ff475 image_sha256=3a06018b388bfb5d242f79b74fbb625044a8cf9e72f1ecce2b218d1fc3223427
+sampling defaults from the model folder: none logged
+gemma / unbundle: 0 done, sending 3200
+  100/3200 answered (0 failed)
+  200/3200 answered (0 failed)
+  300/3200 answered (0 failed)
+  400/3200 answered (0 failed)
+  500/3200 answered (0 failed)
+  600/3200 answered (0 failed)
+  700/3200 answered (0 failed)
+  800/3200 answered (0 failed)
+  900/3200 answered (0 failed)
+  1000/3200 answered (0 failed)
+  1100/3200 answered (0 failed)
+  1200/3200 answered (0 failed)
+  1300/3200 answered (0 failed)
+  1400/3200 answered (0 failed)
+  1500/3200 answered (0 failed)
+  1600/3200 answered (0 failed)
+  1700/3200 answered (0 failed)
+  1800/3200 answered (0 failed)
+  1900/3200 answered (0 failed)
+  2000/3200 answered (0 failed)
+  2100/3200 answered (0 failed)
+  2200/3200 answered (0 failed)
+  2300/3200 answered (0 failed)
+[2026-12-16T02:09:03.007] error: *** JOB 9447676 ON uc2n902 CANCELLED AT 2026-12-16T02:09:03 DUE TO TIME LIMIT ***
+
+============================= JOB FEEDBACK =============================
+
+NodeName=uc2n902
+Job ID: 9447676
+Cluster: uc3
+User/Group: <user>/ma_ma
+State: TIMEOUT (exit code 0)
+Nodes: 1
+Cores per node: 16
+CPU Utilized: 00:06:57
+CPU Efficiency: 1.43% of 08:06:08 core-walltime
+Job Wall-clock time: 00:30:23
+Memory Utilized: 22.83 GB
+Memory Efficiency: 19.02% of 120.00 GB (120.00 GB/node)

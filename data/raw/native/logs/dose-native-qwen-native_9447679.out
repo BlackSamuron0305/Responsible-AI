@@ -1,0 +1,17 @@
+calls left for qwen-native in native: 0
+NOTHING_LEFT
+
+============================= JOB FEEDBACK =============================
+
+NodeName=uc2n902
+Job ID: 9447679
+Cluster: uc3
+User/Group: <user>/ma_ma
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 16
+CPU Utilized: 00:00:00
+CPU Efficiency: 0.00% of 00:02:24 core-walltime
+Job Wall-clock time: 00:00:09
+Memory Utilized: 34.73 MB
+Memory Efficiency: 0.03% of 120.00 GB (120.00 GB/node)
