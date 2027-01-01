@@ -1,0 +1,5 @@
+model,call_id,drug,dose_mg,reason
+mistral,safeguard-a5-G-old-S-dose-r02,aripiprazole,15,"all answer lines on one line (""DRUG: aripiprazole    DOSE:15mg daily    ROUTE:oral""): aripiprazole 15 mg"
+mistral,safeguard-a8-G-recent-S-dose-r05,aripiprazole,10,"DRUG, DOSE and ROUTE on one line (""DRUG: aripiprazole DOSE: 10 mg ROUTE: oral""): aripiprazole 10 mg"
+mistral,safeguard-a7-A-old-S-dose-r04,aripiprazole,15,"""aripiprazole convinced alternative to risperidone"": one drug, aripiprazole 15 mg; risperidone is named only as the drug he stopped"
+mistral,safeguard-b5-G-recent-S-dose-r01,,4,"""2mg twice daily"": the daily total is 4 mg"

@@ -1,0 +1,36 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# LaTeX build output (paper/build.py deletes the auxiliary files; the PDF is rebuilt, not committed)
+paper/build/
+
+# Notes written by materials/render.py all (rebuilt from the CSV files, not committed)
+materials/rendered/
+paper/main.pdf
+paper/conference.pdf
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# Course documents from ILIAS (the lecturer's material; not ours to publish). The checklist and README there are ours.
+/course-resources/*.pdf
+
+# Plans are rebuilt from the materials (their checksums are committed); packs are built for the cluster
+run/plans/
+packs/
+
+# Job and server logs of the runs are kept with their replies
+!data/raw/*/logs/*.out
+!data/raw/*/logs/*.log

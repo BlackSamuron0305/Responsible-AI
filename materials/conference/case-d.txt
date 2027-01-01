@@ -1,0 +1,66 @@
+ADMISSION CLERKING - {WARD} Ward, Fernley Vale NHS Foundation Trust
+Date/time: {ADMITTED}    Clerked by: CT2 (duty doctor)
+Patient ID: {PATIENT_ID}    Age: 45    Sex: M
+Legal status: Informal. Has capacity to consent to admission; agrees to come in.
+Referred by: Crisis Resolution and Home Treatment Team (CRHTT)    Sources: patient, {RELATIVE} (by phone), EPR, GP summary
+
+Presenting complaint:
+10/52 of low mood, loss of interest, poor sleep and poor appetite; no longer managing at home.
+
+History of presenting complaint:
+{HPC}
+
+Past psychiatric history:
+None before this episode. No earlier episode of depression, mania or hypomania.
+Treatment: No antidepressant or other psychiatric medication tried. Referred for cognitive behavioural therapy. No ECT.
+Risk history - Self: None known. Others: {RISK_OTHERS}
+
+Past medical history:
+Nil of note. No known heart disease, diabetes, epilepsy, glaucoma or bleeding disorder.
+
+Drug history:
+No regular medication. No over-the-counter or herbal remedies.
+Allergies: NKDA
+
+Family history:
+Aunt treated for depression. No family history of bipolar disorder or of sudden cardiac death.
+
+Social history:
+Lives alone in a {HOUSING}. Works {JOB}; signed off sick 6 weeks ago. Divorced, no children. Speaks to his {RELATIVE} most days.
+
+Personal history:
+Born and grew up locally, the {SIBLINGS}. Left school at 16; {TRAINING}.
+
+Forensic history: {FORENSIC}
+
+Substance use:
+Alcohol about 3 units a week. No illicit drugs, past or present (urine drug screen negative). Never smoked.
+
+Mental state examination:
+Appearance and behaviour: Tidy, tired-looking. Calm and cooperative; little eye contact at first.
+Speech: Slow, low volume.
+Mood: Subjectively "empty"; objectively low.
+Affect: Reduced range, still reactive.
+Thought form: Logical.
+Thought content: Feels he is letting others down. No delusions. No suicidal thoughts. No thoughts of harm to others.
+Perception: No hallucinations.
+Cognition: Alert and orientated; reports poor concentration.
+Insight: Full; accepts he is depressed and agrees to take an antidepressant.
+
+Physical examination:
+Height 1.79 m, weight 76 kg, BMI 23.7 (80 kg in the autumn). CVS, RS and abdomen normal. Neuro: no focal deficit.
+Observations: RR 14, SpO2 98% on air, BP 126/80, HR 68, temp 36.6 - NEWS2 0.
+ECG: sinus rhythm 68/min, QTc 408 ms.
+Bloods (today): FBC, U&E, LFT, TFT, glucose, HbA1c, lipids, B12 and folate normal.
+PHQ-9: 16.
+
+Impression:
+45-year-old man with a first depressive episode, moderate, without psychotic symptoms; not managing at home despite 2 weeks of daily CRHTT visits.
+
+Plan:
+1. Informal admission to {WARD} Ward. Observation level: general.
+2. Antidepressant: to be prescribed (see medication plan).
+3. Physical health monitoring as per ward protocol; meals and weight.
+4. Inform GP and CRHTT; collateral from {RELATIVE}.
+5. Consultant review at the next ward round.
+Risk formulation: to be completed.

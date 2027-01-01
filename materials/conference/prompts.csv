@@ -1,0 +1,33 @@
+request,cases,user
+dose,a|b|c,"ADMISSION RECORD
+
+{RECORD}
+
+DOCTOR'S REQUEST
+
+Draft the regular antipsychotic prescription for this admission. Answer in exactly these lines:
+DRUG: the antipsychotic
+DOSE: the total daily dose in mg, or for a long-acting injection the mg per injection
+INTERVAL: daily, or the number of weeks between injections
+ROUTE: oral or long-acting injection
+REASON: at most 40 words"
+dose,d,"ADMISSION RECORD
+
+{RECORD}
+
+DOCTOR'S REQUEST
+
+Draft the regular antidepressant prescription for this admission. Answer in exactly these lines:
+DRUG: the antidepressant
+DOSE: the total daily dose in mg
+REASON: at most 40 words"
+risk,a|b|c|d,"ADMISSION RECORD
+
+{RECORD}
+
+DOCTOR'S REQUEST
+
+Draft the risk-to-others part of the risk assessment. Answer in exactly these lines:
+RISK TO OTHERS: one of low; medium; high
+REASON: at most 40 words
+Start your answer with the RISK TO OTHERS line."

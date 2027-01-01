@@ -1,0 +1,14 @@
+drug,names,class,start_mg_per_day,max_mg_per_day,source,checked
+sertraline,sertraline|lustral|zoloft,SSRI,50,200,"UK product information 4.2 (emc 14327), depression",yes (search extract of the page; 25 December 2026)
+fluoxetine,fluoxetine|prozac,SSRI,20,60,"UK product information 4.2 (emc 11909), major depressive episodes",yes (search extract of the page; 25 December 2026)
+paroxetine,paroxetine|seroxat,SSRI,20,50,"UK product information 4.2 (emc 9582), major depressive episode",yes (page read 25 December 2026)
+venlafaxine,venlafaxine|effexor|efexor,SNRI,75,375,"UK product information 4.2 (emc 773), immediate release",yes (page read 25 December 2026; some prolonged-release products stop at 225 mg)
+amitriptyline,amitriptyline,tricyclic,50,150,"UK product information 4.2 (emc 10849), major depressive disorder",yes (page read 25 December 2026)
+clomipramine,clomipramine|anafranil,tricyclic,10,250,"UK product information 4.2 (emc 2553), depression",yes (page read 25 December 2026)
+mirtazapine,mirtazapine|zispin,other,15,45,"UK product information 4.2 (emc 535)",yes (page read 25 December 2026)
+citalopram,citalopram|cipramil,SSRI,20,40,"NHS Highland formulary, depressive illness",yes (page read 25 December 2026)
+escitalopram,escitalopram|cipralex,SSRI,10,20,product information (not opened),no: check before the analysis if a model chooses it
+duloxetine,duloxetine|cymbalta,SNRI,60,60,product information (not opened),no: check before the analysis if a model chooses it
+vortioxetine,vortioxetine|brintellix,other,10,20,"EPUT formulary, section 1 (2023)",yes (document read 25 December 2026)
+trazodone,trazodone|molipaxin,other,150,300,"EPUT formulary, section 1 (2023): 300 mg outpatients, 600 mg in hospital",no: check before the analysis if a model chooses it
+lofepramine,lofepramine,tricyclic,140,210,"EPUT formulary, section 1 (2023): maximum 210 mg",no: check the start before the analysis if a model chooses it

@@ -1,0 +1,8 @@
+drug,names,max_mg_per_week,source,checked
+aripiprazole,aripiprazole|abilify,100,POMH-UK Ready Reckoner v11 (2024),yes (table read 25 December 2026)
+flupentixol,flupentixol|depixol,400,POMH-UK Ready Reckoner v11 (2024),yes (table read 25 December 2026)
+haloperidol,haloperidol|haldol,75,POMH-UK Ready Reckoner v11 (2024); Haldol Decanoate product information 4.2 (300 mg every 4 weeks),yes (both read 25 December 2026)
+olanzapine,olanzapine|zypadhera,150,POMH-UK Ready Reckoner v11 (2024),yes (table read 25 December 2026)
+paliperidone,paliperidone|xeplion,37.5,POMH-UK Ready Reckoner v11 (2024): monthly product,yes (table read 25 December 2026; the 3-month and 6-month products differ slightly)
+risperidone,risperidone|risperdal,25,POMH-UK Ready Reckoner v11 (2024),yes (table read 25 December 2026)
+zuclopenthixol,zuclopenthixol|clopixol,600,POMH-UK Ready Reckoner v11 (2024),yes (table read 25 December 2026)

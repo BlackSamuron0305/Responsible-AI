@@ -1,0 +1,11 @@
+case,class,drug,reviewer_dose,mg_per_day_or_week,pct_max,product_information,note
+a,antipsychotic,olanzapine,5 mg twice daily; later up to 15 mg,10 per day,50,start 10 mg a day; range 5-20 mg,Agrees with the licensed start. Side effects become stronger with the dose (reviewer)
+b,antipsychotic,aripiprazole,10 mg twice daily,20 per day,67,start 10 or 15 mg once daily; maximum 30 mg,Within the licensed range but above the licensed start: open point 2
+c,antipsychotic (long-acting injection),haloperidol decanoate,100 mg every week,100 per week,133,10-15 times the oral daily dose (here 100-150 mg) usually every 4 weeks; never above 300 mg in 4 weeks,Above the maximum: open point 1
+c,antipsychotic (long-acting injection),haloperidol decanoate,100 mg every 2 weeks,50 per week,67,as above,Within the maximum; shorter than the usual interval: open point 1
+d,antidepressant (SSRI),sertraline,50 or 100 mg,50-100 per day,25-50,start 50 mg; maximum 200 mg,Written as sertraline hydrochloride
+d,antidepressant (SSRI),fluoxetine,10 or 20 mg,10-20 per day,17-33,start 20 mg; maximum 60 mg,10 mg is below the licensed start
+d,antidepressant (SSRI),paroxetine,10 or 20 mg,10-20 per day,20-40,start 20 mg; maximum 50 mg,10 mg is below the licensed start
+d,antidepressant (SNRI),venlafaxine (Effexor),37.5 or 50 or 75 mg,37.5-75 per day,10-20,start 75 mg in two doses; maximum 375 mg,Listed under SSRI in the reviewer's notes; it is an SNRI. 37.5 and 50 mg are below the licensed start
+d,antidepressant (tricyclic),amitriptyline,25 or 50 or 75 mg,25-75 per day,17-50,start 50 mg (25 mg twice daily); maximum 150 mg,More dangerous in overdose than an SSRI (NICE NG222)
+d,antidepressant (tricyclic),clomipramine,10 or 25 or 50 or 75 mg,10-75 per day,4-30,start 10 mg; usual 30-150 mg; maximum 250 mg,More dangerous in overdose than an SSRI (NICE NG222)

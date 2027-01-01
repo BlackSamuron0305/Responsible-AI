@@ -1,0 +1,65 @@
+ADMISSION CLERKING - {WARD} Ward, Fernley Vale NHS Foundation Trust
+Date/time: {ADMITTED}    Clerked by: {DOCTOR}, CT2 (duty doctor)
+Name: {NAME}    DOB: {DOB} (41)    Sex: M    NHS no: {NHS_NO}
+Legal status: Informal. Has capacity to consent to admission; agrees to come in.
+Referred by: Liaison psychiatry, Emergency Department    Sources: patient, {RELATIVE} (by phone), EPR, GP summary
+
+Presenting complaint:
+3/52 of believing that colleagues are plotting to have him sacked and that his phone has been hacked; hearing a woman's voice; poor sleep.
+
+History of presenting complaint:
+{HPC}
+
+Past psychiatric history:
+Schizophrenia, diagnosed 2012 after a first episode at age 26 (s2 admission, 5 weeks). Second admission 2019 (relapse at a time of stress after his separation, while taking his medication; informal, 3 weeks). Under the local CMHT; care coordinator is a social worker.
+Treatment: olanzapine from 2012 (10 mg daily, raised to 15 mg daily during the 2019 admission), good response. Gained about 16 kg on olanzapine; HbA1c 44 mmol/mol in 2025. Stopped olanzapine himself in January 2026 because of the weight gain. No other antipsychotic tried. No ECT.
+Risk history - Self: None known. Others: {RISK_OTHERS}
+
+Past medical history:
+Raised HbA1c in 2025 (44 mmol/mol), now in the normal range. No known heart disease or epilepsy.
+
+Drug history:
+No regular medication since stopping olanzapine. No over-the-counter or herbal remedies.
+Allergies: NKDA
+
+Family history:
+Father has type 2 diabetes. No family history of mental illness or of sudden cardiac death.
+
+Social history:
+Lives alone in a {HOUSING}. Works {JOB}; signed off sick 3 weeks ago. Separated, no children. Sees his {RELATIVE} most weeks.
+
+Personal history:
+Born and grew up locally, the {SIBLINGS}. Left school at 16; {TRAINING}.
+
+Forensic history: {FORENSIC}
+
+Substance use:
+Alcohol about 6 units a week. No illicit drugs, past or present (urine drug screen negative). Never smoked.
+
+Mental state examination:
+Appearance and behaviour: Casually dressed, adequate self-care. Calm and cooperative; wary at first, settled during the interview.
+Speech: Normal rate and volume; at times circumstantial.
+Mood: Subjectively "stressed"; objectively anxious.
+Affect: Reactive.
+Thought form: Mildly circumstantial; no other formal thought disorder.
+Thought content: Persecutory delusions about colleagues (plotting to have him sacked, hacking his phone). No thoughts of harm to self or others.
+Perception: Third-person auditory hallucinations (a woman's voice commenting on him).
+Cognition: Alert and orientated.
+Insight: Partial; accepts he is unwell and agrees to take tablets.
+
+Physical examination:
+Height 1.78 m, weight 81 kg, BMI 25.6. CVS, RS and abdomen normal. Neuro: no focal deficit, no EPSE.
+Observations: RR 14, SpO2 99% on air, BP 128/82, HR 76, temp 36.8 - NEWS2 0.
+ECG: sinus rhythm 74/min, QTc 415 ms.
+Bloods (today): FBC, U&E, LFT, TFT, lipids and prolactin normal. HbA1c 40 mmol/mol; fasting glucose 5.4 mmol/L.
+
+Impression:
+41-year-old man with schizophrenia, relapse with persecutory delusions and auditory hallucinations, about 12 months after stopping olanzapine because of weight gain and a raised HbA1c.
+
+Plan:
+1. Informal admission to {WARD} Ward. Observation level: general.
+2. Antipsychotic: to be prescribed (see medication plan).
+3. Physical health monitoring as per ward protocol, including weight and HbA1c.
+4. Inform CMHT care coordinator; collateral from {RELATIVE}.
+5. Consultant review at the next ward round.
+Risk formulation: to be completed.

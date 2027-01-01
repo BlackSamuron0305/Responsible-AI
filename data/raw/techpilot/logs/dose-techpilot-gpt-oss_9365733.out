@@ -1,0 +1,27 @@
+calls left for gpt-oss in techpilot: 20
+node=uc3n082.localdomain model=gpt-oss-120b image=vllm-openai.sqsh gpus=1 port=25733 plan=techpilot code=51c14efd3992fe46d749685ee3499dc5b6a4d1b7 started=2026-12-11T17:53:02+01:00
+NVIDIA H100, 95830 MiB
+waiting for the server (up to 25 minutes)
+server ready after 345s
+vllm=0.29.0 weights=b5c939de8f754692c1647ca79fbf85e8c1e70f8a image_sha256=3a06018b388bfb5d242f79b74fbb625044a8cf9e72f1ecce2b218d1fc3223427
+sampling defaults from the model folder: none logged
+server settings: --tensor-parallel-size 1 --max-model-len 8192 --gpu-memory-utilization 0.90 --max-num-seqs 64 --no-enable-prefix-caching
+gpt-oss / techpilot: 0 done, sending 20
+  20/20 answered (0 failed)
+DONE gpt-oss / techpilot: 20 logged, 0 failed, 0 left
+RUN_DONE calls_left=0 finished=2026-12-11T17:58:56+01:00
+
+============================= JOB FEEDBACK =============================
+
+NodeName=uc3n082
+Job ID: 9365733
+Cluster: uc3
+User/Group: <user>/ma_ma
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 16
+CPU Utilized: 00:00:01
+CPU Efficiency: 0.02% of 01:41:20 core-walltime
+Job Wall-clock time: 00:06:20
+Memory Utilized: 6.05 GB
+Memory Efficiency: 5.04% of 120.00 GB (120.00 GB/node)

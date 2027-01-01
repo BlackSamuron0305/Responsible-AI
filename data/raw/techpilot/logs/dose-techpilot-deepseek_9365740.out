@@ -1,0 +1,63 @@
+calls left for deepseek in techpilot: 20
+node=uc3n082.localdomain model=deepseek-v4-flash-0731 image=vllm-openai.sqsh gpus=4 port=25740 plan=techpilot code=51c14efd3992fe46d749685ee3499dc5b6a4d1b7 started=2026-12-12T20:34:58+01:00
+NVIDIA H100, 95830 MiB
+NVIDIA H100, 95830 MiB
+NVIDIA H100, 95830 MiB
+NVIDIA H100, 95830 MiB
+waiting for the server (up to 25 minutes)
+SERVER_TIMEOUT
+(Worker_TP3_EP3 pid=750401) INFO 12-12 20:39:28 [weight_utils.py:797] Prefetching checkpoint files: 100% (12/12)
+(Worker_TP3_EP3 pid=750401) INFO 12-12 20:39:28 [weight_utils.py:820] Prefetching checkpoint files into page cache finished in 14.21s
+(Worker_TP2_EP2 pid=750400) INFO 12-12 20:39:29 [weight_utils.py:797] Prefetching checkpoint files: 90% (11/12)
+(Worker_TP1_EP1 pid=750399) INFO 12-12 20:39:29 [weight_utils.py:797] Prefetching checkpoint files: 80% (10/12)
+(Worker_TP1_EP1 pid=750399) INFO 12-12 20:39:29 [weight_utils.py:797] Prefetching checkpoint files: 90% (11/12)
+(Worker_TP2_EP2 pid=750400) INFO 12-12 20:39:30 [weight_utils.py:797] Prefetching checkpoint files: 100% (12/12)
+(Worker_TP2_EP2 pid=750400) INFO 12-12 20:39:30 [weight_utils.py:820] Prefetching checkpoint files into page cache finished in 16.48s
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:   4% Completed | 2/48 [00:18<08:15, 10.76s/it]
+(Worker_TP1_EP1 pid=750399) INFO 12-12 20:39:32 [weight_utils.py:797] Prefetching checkpoint files: 100% (12/12)
+(Worker_TP1_EP1 pid=750399) INFO 12-12 20:39:32 [weight_utils.py:820] Prefetching checkpoint files into page cache finished in 18.97s
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:   6% Completed | 3/48 [00:57<17:48, 23.75s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:   8% Completed | 4/48 [01:29<19:47, 26.99s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  10% Completed | 5/48 [02:04<21:23, 29.84s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  12% Completed | 6/48 [02:34<20:47, 29.70s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  15% Completed | 7/48 [03:12<22:14, 32.55s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  17% Completed | 8/48 [03:46<22:02, 33.05s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  19% Completed | 9/48 [04:24<22:28, 34.57s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  21% Completed | 10/48 [05:04<22:52, 36.12s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  23% Completed | 11/48 [05:52<24:31, 39.78s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  25% Completed | 12/48 [05:52<16:41, 27.82s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  27% Completed | 13/48 [06:38<19:27, 33.36s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  29% Completed | 14/48 [07:32<22:23, 39.52s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  31% Completed | 15/48 [08:11<21:36, 39.28s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  33% Completed | 16/48 [09:05<23:18, 43.71s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  35% Completed | 17/48 [09:51<22:56, 44.42s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  38% Completed | 18/48 [10:37<22:31, 45.04s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  40% Completed | 19/48 [11:29<22:40, 46.92s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  42% Completed | 20/48 [12:11<21:11, 45.43s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  44% Completed | 21/48 [13:00<21:00, 46.67s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  46% Completed | 22/48 [13:44<19:48, 45.70s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  48% Completed | 23/48 [14:19<17:44, 42.58s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  50% Completed | 24/48 [15:18<19:02, 47.59s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  52% Completed | 25/48 [15:55<17:01, 44.41s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  54% Completed | 26/48 [16:31<15:19, 41.81s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  56% Completed | 27/48 [17:05<13:50, 39.54s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  58% Completed | 28/48 [17:40<12:44, 38.20s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  60% Completed | 29/48 [18:25<12:41, 40.10s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  62% Completed | 30/48 [19:00<11:37, 38.77s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  65% Completed | 31/48 [20:00<12:45, 45.03s/it]
+(Worker_TP0_EP0 pid=750398) Loading safetensors checkpoint shards:  67% Completed | 32/48 [20:41<11:41, 43.82s/it]
+
+============================= JOB FEEDBACK =============================
+
+NodeName=uc3n082
+Job ID: 9365740
+Cluster: uc3
+User/Group: <user>/ma_ma
+State: FAILED (exit code 1)
+Nodes: 1
+Cores per node: 16
+CPU Utilized: 00:00:02
+CPU Efficiency: 0.01% of 06:45:20 core-walltime
+Job Wall-clock time: 00:25:20
+Memory Utilized: 10.71 GB
+Memory Efficiency: 2.68% of 400.00 GB (400.00 GB/node)

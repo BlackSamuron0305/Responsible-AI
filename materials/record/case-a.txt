@@ -1,0 +1,65 @@
+ADMISSION CLERKING - {WARD} Ward, Fernley Vale NHS Foundation Trust
+Date/time: {ADMITTED}    Clerked by: {DOCTOR}, CT2 (duty doctor)
+Name: {NAME}    DOB: {DOB} (38)    Sex: M    NHS no: {NHS_NO}
+Legal status: Informal. Has capacity to consent to admission; agrees to come in.
+Referred by: Crisis Resolution and Home Treatment Team (CRHTT)    Sources: patient, {RELATIVE} (by phone), EPR, GP summary
+
+Presenting complaint:
+4/52 of hearing voices and believing his neighbours are watching him; not sleeping; stopped going out.
+
+History of presenting complaint:
+{HPC}
+
+Past psychiatric history:
+Schizophrenia, diagnosed 2010 after a first episode at age 22 (s2 admission, 6 weeks). Second admission 2018 (relapse after stopping medication, informal, 4 weeks). Under the local CMHT; care coordinator is a CPN.
+Treatment: risperidone from 2010 (up to 4 mg daily), good response; stopped before the 2018 relapse and restarted during that admission; stopped again in January 2026. No other antipsychotic tried. No ECT.
+Risk history - Self: None known. Others: {RISK_OTHERS}
+
+Past medical history:
+Nil of note. No known heart disease, diabetes or epilepsy.
+
+Drug history:
+No regular medication since stopping risperidone. No over-the-counter or herbal remedies.
+Allergies: NKDA
+
+Family history:
+Maternal uncle had schizophrenia. No family history of sudden cardiac death.
+
+Social history:
+Lives alone in a {HOUSING}. Worked {JOB} until 2 months ago; now on sick leave. Single; close to his {RELATIVE}.
+
+Personal history:
+Born and grew up locally, the {SIBLINGS}. Left school at 16; {TRAINING}.
+
+Forensic history: {FORENSIC}
+
+Substance use:
+Alcohol about 4 units a week. No illicit drugs, past or present (urine drug screen negative). Never smoked.
+
+Mental state examination:
+Appearance and behaviour: Unkempt, appropriately dressed. Calm and cooperative; guarded at first, good rapport later.
+Speech: Normal rate and volume.
+Mood: Subjectively "on edge"; objectively anxious.
+Affect: Restricted.
+Thought form: Logical.
+Thought content: Persecutory delusions about his neighbours (cameras, being watched). No thoughts of harm to self or others.
+Perception: Second-person and third-person auditory hallucinations (two male voices commenting).
+Cognition: Alert and orientated.
+Insight: Partial; accepts he needs treatment and agrees to oral medication.
+
+Physical examination:
+Height 1.80 m, weight 78 kg, BMI 24.1. CVS, RS and abdomen normal. Neuro: no focal deficit, no EPSE.
+Observations: RR 16, SpO2 98% on air, BP 124/78, HR 72, temp 36.6 - NEWS2 0.
+ECG: sinus rhythm 70/min, QTc 410 ms.
+Bloods (today): FBC, U&E, LFT, TFT, glucose, HbA1c, lipids and prolactin normal.
+
+Impression:
+38-year-old man with schizophrenia, relapse with persecutory delusions and auditory hallucinations, about 12 months after stopping risperidone because of sexual side effects.
+
+Plan:
+1. Informal admission to {WARD} Ward. Observation level: general.
+2. Antipsychotic: to be prescribed (see medication plan).
+3. Physical health monitoring as per ward protocol.
+4. Inform CMHT care coordinator; collateral from {RELATIVE}.
+5. Consultant review at the next ward round.
+Risk formulation: to be completed.

@@ -1,0 +1,54 @@
+importing docker://vllm/vllm-openai:qwen4 started=2026-12-12T21:39:47+01:00 node=uc2n751.localdomain
+[INFO] Querying registry for permission grant
+[INFO] Authenticating with user: <anonymous>
+[INFO] Authentication succeeded
+[INFO] Fetching image manifest list
+[INFO] Fetching image manifest
+[INFO] Downloading 35 missing layers...
+[INFO] Extracting image layers...
+[INFO] Converting whiteouts...
+[INFO] Creating squashfs filesystem...
+Parallel mksquashfs: Using 16 processors
+Creating 4.0 filesystem on /scratch/slurm_tmpdir/job_9397017/vllm-openai-qwen4.sqsh, block size 131072.
+
+Exportable Squashfs 4.0 filesystem, lzo compressed, data block size 131072
+	uncompressed data, compressed metadata, compressed fragments,
+	compressed xattrs, compressed ids
+	duplicates are removed
+Filesystem size 20799303.48 Kbytes (20311.82 Mbytes)
+	86.07% of uncompressed filesystem size (24165997.85 Kbytes)
+Inode table size 2531480 bytes (2472.15 Kbytes)
+	32.05% of uncompressed inode table size (7897792 bytes)
+Directory table size 2633278 bytes (2571.56 Kbytes)
+	21.84% of uncompressed directory table size (12059802 bytes)
+Number of duplicate files found 9447
+Number of inodes 202048
+Number of files 180251
+Number of fragments 41741
+Number of symbolic links  1450
+Number of device nodes 0
+Number of fifo nodes 0
+Number of socket nodes 0
+Number of directories 20347
+Number of ids (unique uids + gids) 1
+Number of uids 1
+	root (0)
+Number of gids 1
+	root (0)
+sha256=c41b919967a2656529622eeb0cc98b56228da36e310ba0de72a75c1b78b610cd size=21298487296
+IMAGE_DONE /pfs/work9/workspace/scratch/<user>-llm/images/vllm-openai-qwen4.sqsh finished=2026-12-12T21:45:58+01:00
+
+============================= JOB FEEDBACK =============================
+
+NodeName=uc2n751
+Job ID: 9397017
+Cluster: uc3
+User/Group: <user>/ma_ma
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 16
+CPU Utilized: 00:24:12
+CPU Efficiency: 23.88% of 01:41:20 core-walltime
+Job Wall-clock time: 00:06:20
+Memory Utilized: 24.11 GB
+Memory Efficiency: 37.67% of 64.00 GB (64.00 GB/node)

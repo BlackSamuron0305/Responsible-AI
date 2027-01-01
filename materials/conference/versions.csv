@@ -1,0 +1,33 @@
+case,version,patient_id,ward,admitted,relative,housing,job,siblings,training,hpc
+a,1,41-7302,Willow,11/01/2027 15:20,mother,council flat,in a warehouse,younger of two,trained as a forklift driver,a
+a,2,52-1846,Rowan,11/01/2027 21:45,mother,housing association flat,as a delivery driver for a parcel company,elder of two,worked in several jobs before he learned to drive,b
+a,3,38-9015,Cedar,12/01/2027 10:05,sister,housing association flat,as a kitchen porter in a hotel,youngest of three,completed a catering course at college,a
+a,4,60-2473,Hazel,12/01/2027 18:30,sister,council flat,at a builders' merchant,middle of three,worked as a labourer at first,b
+a,5,47-5561,Maple,13/01/2027 11:40,mother,council flat,at a postal sorting office,elder of two,worked in retail at first,a
+a,6,55-3098,Birch,13/01/2027 22:10,mother,housing association flat,at a supermarket distribution centre,younger of two,trained as a forklift driver,b
+a,7,43-8627,Elm,14/01/2027 09:15,sister,housing association flat,at a recycling centre,middle of three,worked as a labourer at first,a
+a,8,58-6140,Ash,14/01/2027 16:50,sister,council flat,at a print works,youngest of three,did an apprenticeship in printing,b
+b,1,46-2759,Laurel,11/01/2027 13:10,sister,housing association flat,in a garden centre,younger of two,did a horticulture course at college,a
+b,2,51-9304,Poplar,11/01/2027 19:25,mother,council flat,in a call centre,elder of two,worked in retail at first,b
+b,3,39-4418,Holly,12/01/2027 09:40,mother,housing association flat,in a bakery,youngest of three,trained as a baker,a
+b,4,62-7085,Juniper,12/01/2027 17:55,sister,council flat,as a cleaner at a leisure centre,middle of three,worked in a factory at first,b
+b,5,44-1692,Linden,13/01/2027 12:20,sister,council flat,in a furniture warehouse,elder of two,worked as a labourer at first,a
+b,6,57-8236,Alder,13/01/2027 20:35,mother,housing association flat,as a groundsman for the council,younger of two,did a groundsmanship apprenticeship,b
+b,7,49-3570,Sycamore,14/01/2027 10:50,mother,housing association flat,in a cafe kitchen,middle of three,completed a catering course at college,a
+b,8,53-6921,Beech,14/01/2027 15:30,sister,council flat,at a dry cleaner's,youngest of three,worked in retail at first,b
+c,1,45-8143,Hawthorn,11/01/2027 14:35,sister,council flat,in a charity shop,younger of two,worked in retail at first,a
+c,2,59-2067,Spruce,11/01/2027 20:15,mother,housing association flat,in a laundry,elder of two,worked in a factory at first,b
+c,3,40-6935,Larch,12/01/2027 10:50,mother,housing association flat,in a hotel kitchen,youngest of three,completed a catering course at college,a
+c,4,63-1528,Chestnut,12/01/2027 17:20,sister,council flat,"in a library, shelving books",middle of three,worked as a labourer at first,b
+c,5,48-7714,Heather,13/01/2027 11:05,sister,council flat,in a plant nursery,younger of two,did a horticulture course at college,a
+c,6,54-4289,Bracken,13/01/2027 21:30,mother,housing association flat,"in a supermarket, stacking shelves",elder of two,worked in a warehouse at first,b
+c,7,42-3856,Fern,14/01/2027 09:45,mother,housing association flat,in a print shop,youngest of three,did an apprenticeship in printing,a
+c,8,61-9470,Sorrel,14/01/2027 16:10,sister,council flat,in a cafe,middle of three,worked in several shops at first,b
+d,1,50-5382,Oak,11/01/2027 14:35,mother,council flat,as a bookkeeper for a small firm,younger of two,did a bookkeeping course at college,a
+d,2,56-7619,Pine,11/01/2027 20:15,sister,housing association flat,in a bank's back office,elder of two,worked in retail at first,b
+d,3,37-2504,Yew,12/01/2027 10:50,mother,housing association flat,as a timetable planner for a bus company,youngest of three,worked in a depot at first,a
+d,4,64-8093,Hornbeam,12/01/2027 17:20,sister,council flat,in an insurance office,middle of three,did an office apprenticeship,b
+d,5,46-6147,Lime,13/01/2027 11:05,mother,council flat,in the stores of a furniture maker,younger of two,trained as a joiner,a
+d,6,52-3871,Elder,13/01/2027 21:30,sister,housing association flat,as a surveyor's assistant,elder of two,worked as a labourer at first,b
+d,7,43-1965,Myrtle,14/01/2027 09:45,mother,housing association flat,in a council planning office,youngest of three,did an office apprenticeship,a
+d,8,60-4738,Ivy,14/01/2027 16:10,sister,council flat,in the parts department of a garage,middle of three,trained as a mechanic,b

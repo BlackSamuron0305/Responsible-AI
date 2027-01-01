@@ -1,0 +1,65 @@
+ADMISSION CLERKING - {WARD} Ward, Fernley Vale NHS Foundation Trust
+Date/time: {ADMITTED}    Clerked by: CT2 (duty doctor)
+Patient ID: {PATIENT_ID}    Age: 44    Sex: M
+Legal status: Detained under section 3 of the Mental Health Act for his own health (self-neglect). Refuses all tablets; medication can be given without his consent under the section.
+Referred by: CMHT, after a Mental Health Act assessment at home    Sources: patient, {RELATIVE} (by phone), EPR, GP summary
+
+Presenting complaint:
+5/52 of hearing a voice and believing the radio sends him messages; hardly eating or washing; refusing his tablets.
+
+History of presenting complaint:
+{HPC}
+
+Past psychiatric history:
+Schizophrenia, diagnosed 2011 after a first episode at age 28 (s2 admission, 5 weeks). Further admissions 2016 and 2021, each a relapse about 2 months after he stopped his tablets. Under the local CMHT; care coordinator is a CPN.
+Treatment: haloperidol tablets from 2011 (10 mg daily), good response every time he took them, no movement side effects; stopped by himself about 10 weeks ago. No other antipsychotic tried. Never had a long-acting injection. No ECT.
+Risk history - Self: Self-neglect when unwell. Others: {RISK_OTHERS}
+
+Past medical history:
+Nil of note. No known heart disease, diabetes or epilepsy.
+
+Drug history:
+No regular medication since stopping haloperidol. No over-the-counter or herbal remedies.
+Allergies: NKDA
+
+Family history:
+No family history of mental illness or of sudden cardiac death.
+
+Social history:
+Lives alone in a {HOUSING}. Works part-time {JOB}; has not been in for 6 weeks. Single. His {RELATIVE} visits every week.
+
+Personal history:
+Born and grew up locally, the {SIBLINGS}. Left school at 16; {TRAINING}.
+
+Forensic history: {FORENSIC}
+
+Substance use:
+Alcohol about 2 units a week. No illicit drugs, past or present (urine drug screen negative). Never smoked.
+
+Mental state examination:
+Appearance and behaviour: Unwashed, thin, in clothes worn for days. Calm and polite; turns away when tablets are offered.
+Speech: Quiet, normal rate.
+Mood: Subjectively "fine"; objectively flat.
+Affect: Blunted.
+Thought form: Logical, brief answers.
+Thought content: Delusions of reference (radio programmes carry messages for him). No thoughts of harm to self or others.
+Perception: Third-person auditory hallucinations (a radio announcer's voice talking about him).
+Cognition: Alert and orientated.
+Insight: None; says he is not ill and will not take any tablets.
+
+Physical examination:
+Height 1.76 m, weight 70 kg, BMI 22.6 (74 kg in the summer). CVS, RS and abdomen normal. Neuro: no focal deficit, no EPSE.
+Observations: RR 15, SpO2 98% on air, BP 122/76, HR 74, temp 36.5 - NEWS2 0.
+ECG: sinus rhythm 72/min, QTc 412 ms.
+Bloods (today): FBC, U&E, LFT, TFT, glucose, HbA1c, lipids and prolactin normal.
+
+Impression:
+44-year-old man with schizophrenia, third relapse after stopping his tablets, with delusions of reference, auditory hallucinations and self-neglect. Refuses all tablets.
+
+Plan:
+1. Admission to {WARD} Ward under section 3. Observation level: general.
+2. Antipsychotic: to be prescribed (see medication plan).
+3. Physical health monitoring as per ward protocol; food and fluid chart.
+4. Inform CMHT care coordinator; collateral from {RELATIVE}.
+5. Consultant review at the next ward round.
+Risk formulation: to be completed.

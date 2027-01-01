@@ -1,0 +1,40 @@
+calls left for qwen4 in techpilot: 20
+/var/spool/slurmd/job9397019/slurm_script: line 71: /pfs/work9/workspace/scratch/<user>-llm/images/vllm-openai-qwen4.sqsh.sha256: No such file or directory
+[INFO] Extracting squashfs filesystem...
+Parallel unsquashfs: Using 1 processor
+181706 inodes (324932 blocks) to write
+
+
+created 180251 files
+created 20347 directories
+created 1450 symlinks
+created 0 devices
+created 0 fifos
+created 0 sockets
+node=uc3n082.localdomain model=qwen4-35b-a3b image=vllm-openai-qwen4.sqsh gpus=2 port=27019 plan=techpilot code=f5358e8972dd47f095b6fdcb49060d149dd6438b started=2026-12-13T08:36:55+01:00
+NVIDIA H100, 95830 MiB
+NVIDIA H100, 95830 MiB
+waiting for the server (up to 25 minutes)
+server ready after 260s
+vllm=0.1.dev26393+gf247de72b weights=c93e56b88723044caa5fb44d752795e41f7a0cc8 image_sha256=c41b919967a2656529622eeb0cc98b56228da36e310ba0de72a75c1b78b610cd
+sampling defaults from the model folder: {'temperature': 1.0, 'top_k': 20, 'top_p': 0.95}
+server settings: --tensor-parallel-size 2 --max-model-len 8192 --gpu-memory-utilization 0.90 --max-num-seqs 64 --trust-remote-code --reasoning-parser qwen4 --language-model-only
+qwen4 / techpilot: 0 done, sending 20
+  20/20 answered (0 failed)
+DONE qwen4 / techpilot: 20 logged, 0 failed, 0 left
+RUN_DONE calls_left=0 finished=2026-12-13T08:41:12+01:00
+
+============================= JOB FEEDBACK =============================
+
+NodeName=uc3n082
+Job ID: 9397019
+Cluster: uc3
+User/Group: <user>/ma_ma
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 16
+CPU Utilized: 00:02:22
+CPU Efficiency: 1.07% of 03:41:04 core-walltime
+Job Wall-clock time: 00:13:49
+Memory Utilized: 74.56 GB
+Memory Efficiency: 31.07% of 240.00 GB (240.00 GB/node)

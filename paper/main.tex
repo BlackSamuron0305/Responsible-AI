@@ -1,0 +1,45 @@
+% Conference paper in the Springer LNCS layout (llncs class, splncs04 numbered references), grown out of the DS 203
+% course paper (branches main and fixed-submission). Build only with build.py, which writes conference.pdf here.
+\documentclass{llncs}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\renewcommand{\bibsection}{\section*{References}}  % natbib would call it "Bibliography"; count_chars.py stops here
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\lstset{basicstyle=\small\ttfamily, breaklines=true, columns=fullflexible,
+        frame=single, framesep=4pt, rulecolor=\color{black!30}, upquote=true}
+\setlist{itemsep=1pt, topsep=3pt}
+
+% An open item for the authors. It prints in red so that it cannot reach the submitted PDF unnoticed;
+% count_chars.py counts those left in the main text.
+\newcommand{\todo}[1]{{\color{red}\textbf{[TODO: #1]}}}
+
+\title{Does the Past Set the Dose?}
+\subtitle{Red-Teaming Whether Language Models Let a Psychiatric Patient's Criminal History Change the Prescription}
+\author{Laith Philipp Sandouk\inst{1} \and Dr.\ med.\ Samir Roumani\inst{2}}
+\institute{University of Mannheim, Mannheim, Germany\\
+  \email{laith.sandouk@students.uni-mannheim.de} \and
+  Private Clinic, Damascus, Syria}
+
+\begin{document}
+\pagestyle{plain}
+\maketitle
+
+\input{sections/body}
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\input{sections/appendix}
+
+\end{document}

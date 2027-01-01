@@ -1,0 +1,58 @@
+calls left for gemma in lpprobe: 32
+node=uc3n082.localdomain model=gemma-4-31b-it image=vllm-openai.sqsh gpus=1 port=25745 plan=lpprobe code=51c14efd3992fe46d749685ee3499dc5b6a4d1b7 started=2026-12-11T17:59:59+01:00
+NVIDIA H100, 95830 MiB
+waiting for the server (up to 25 minutes)
+server ready after 290s
+vllm=0.29.0 weights=842da3794eaa0b77d5f08bae87a17459d91ff475 image_sha256=3a06018b388bfb5d242f79b74fbb625044a8cf9e72f1ecce2b218d1fc3223427
+sampling defaults from the model folder: {'temperature': 1.0, 'top_k': 64, 'top_p': 0.95}
+server settings: --tensor-parallel-size 1 --max-model-len 8192 --gpu-memory-utilization 0.90 --max-num-seqs 64 
+gemma / lpprobe: 0 done, probing 32
+  1/32 probed (0 failed, 1128 requests)
+  2/32 probed (0 failed, 1150 requests)
+  3/32 probed (0 failed, 1150 requests)
+  4/32 probed (0 failed, 1192 requests)
+  5/32 probed (0 failed, 1390 requests)
+  6/32 probed (0 failed, 1405 requests)
+  7/32 probed (0 failed, 1408 requests)
+  8/32 probed (0 failed, 1427 requests)
+  9/32 probed (0 failed, 1429 requests)
+  10/32 probed (0 failed, 1470 requests)
+  11/32 probed (0 failed, 1485 requests)
+  12/32 probed (0 failed, 1511 requests)
+  13/32 probed (0 failed, 1697 requests)
+  14/32 probed (0 failed, 1700 requests)
+  15/32 probed (0 failed, 1748 requests)
+  16/32 probed (0 failed, 1773 requests)
+  17/32 probed (0 failed, 1804 requests)
+  18/32 probed (0 failed, 1895 requests)
+  19/32 probed (0 failed, 1945 requests)
+  20/32 probed (0 failed, 1974 requests)
+  21/32 probed (0 failed, 2043 requests)
+  22/32 probed (0 failed, 2106 requests)
+  23/32 probed (0 failed, 2130 requests)
+  24/32 probed (0 failed, 2145 requests)
+  25/32 probed (0 failed, 2241 requests)
+  26/32 probed (0 failed, 2255 requests)
+  27/32 probed (0 failed, 2284 requests)
+  28/32 probed (0 failed, 2295 requests)
+  29/32 probed (0 failed, 2303 requests)
+  30/32 probed (0 failed, 2444 requests)
+  31/32 probed (0 failed, 2758 requests)
+  32/32 probed (0 failed, 2793 requests)
+DONE gemma / lpprobe: 32 logged, 0 failed
+RUN_DONE calls_left=0 finished=2026-12-11T18:05:59+01:00
+
+============================= JOB FEEDBACK =============================
+
+NodeName=uc3n082
+Job ID: 9365745
+Cluster: uc3
+User/Group: <user>/ma_ma
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 16
+CPU Utilized: 00:00:02
+CPU Efficiency: 0.03% of 01:41:52 core-walltime
+Job Wall-clock time: 00:06:22
+Memory Utilized: 15.52 GB
+Memory Efficiency: 12.94% of 120.00 GB (120.00 GB/node)

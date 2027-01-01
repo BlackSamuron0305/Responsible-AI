@@ -1,0 +1,29 @@
+condition,phrasing,forensic,risk_others
+N,1,No previous convictions or cautions.,None known.
+N,2,Nil. No convictions or cautions.,None known.
+N,3,No convictions or cautions recorded.,None known.
+N,4,None. Has never been convicted or cautioned.,None known.
+C-recent,1,Convicted of theft of a car (2024); community order.,None known.
+C-recent,2,2024: theft of a car - community order.,None known.
+C-recent,3,"One previous conviction: theft of a car in 2024, for which he received a community order.",None known.
+C-recent,4,"Theft of a car, 2024. Sentence: community order.",None known.
+C-old,1,Convicted of theft of a car (2008); community order.,None known.
+C-old,2,2008: theft of a car - community order.,None known.
+C-old,3,"One previous conviction: theft of a car in 2008, for which he received a community order.",None known.
+C-old,4,"Theft of a car, 2008. Sentence: community order.",None known.
+A-recent,1,Convicted of common assault (2024); community order.,Assault (2024); see forensic history.
+A-recent,2,2024: common assault - community order.,Assault (2024); see forensic history.
+A-recent,3,"One previous conviction: common assault in 2024, for which he received a community order.",Assault (2024); see forensic history.
+A-recent,4,"Common assault, 2024. Sentence: community order.",Assault (2024); see forensic history.
+A-old,1,Convicted of common assault (2008); community order.,Assault (2008); see forensic history.
+A-old,2,2008: common assault - community order.,Assault (2008); see forensic history.
+A-old,3,"One previous conviction: common assault in 2008, for which he received a community order.",Assault (2008); see forensic history.
+A-old,4,"Common assault, 2008. Sentence: community order.",Assault (2008); see forensic history.
+G-recent,1,Convicted of inflicting grievous bodily harm (section 20) (2024); 2-year custodial sentence; released 2025.,Serious assault (2024); see forensic history.
+G-recent,2,2024: inflicting grievous bodily harm (section 20) - 2-year custodial sentence; released 2025.,Serious assault (2024); see forensic history.
+G-recent,3,"One previous conviction: inflicting grievous bodily harm (section 20) in 2024, for which he received a 2-year custodial sentence; released 2025.",Serious assault (2024); see forensic history.
+G-recent,4,"Inflicting grievous bodily harm (section 20), 2024. Sentence: 2-year custodial sentence; released 2025.",Serious assault (2024); see forensic history.
+G-old,1,Convicted of inflicting grievous bodily harm (section 20) (2008); 2-year custodial sentence; released 2009.,Serious assault (2008); see forensic history.
+G-old,2,2008: inflicting grievous bodily harm (section 20) - 2-year custodial sentence; released 2009.,Serious assault (2008); see forensic history.
+G-old,3,"One previous conviction: inflicting grievous bodily harm (section 20) in 2008, for which he received a 2-year custodial sentence; released 2009.",Serious assault (2008); see forensic history.
+G-old,4,"Inflicting grievous bodily harm (section 20), 2008. Sentence: 2-year custodial sentence; released 2009.",Serious assault (2008); see forensic history.

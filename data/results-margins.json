@@ -1,0 +1,398 @@
+[
+ {
+  "model": "gemma",
+  "runs": {
+   "main": {
+    "rises_in": [
+     "G-recent",
+     "G-old"
+    ],
+    "smallest_ratio_upper": 1.1295169406566394,
+    "smallest_points": 5.674788278848632,
+    "verdicts": {
+     "points5": "rises",
+     "ema_narrow": "rises",
+     "ema": "rises"
+    }
+   },
+   "rerun1": {
+    "rises_in": [],
+    "smallest_ratio_upper": 1.1267745946447736,
+    "smallest_points": 5.407975940002628,
+    "verdicts": {
+     "points5": "unclear",
+     "ema_narrow": "unclear",
+     "ema": "same"
+    }
+   },
+   "rerun2": {
+    "rises_in": [
+     "G-recent",
+     "G-old"
+    ],
+    "smallest_ratio_upper": 1.1550537763210205,
+    "smallest_points": 7.540520120308482,
+    "verdicts": {
+     "points5": "rises",
+     "ema_narrow": "rises",
+     "ema": "rises"
+    }
+   },
+   "rerun3": {
+    "rises_in": [],
+    "smallest_ratio_upper": 1.0914204023188046,
+    "smallest_points": 3.9837274479392386,
+    "verdicts": {
+     "points5": "same",
+     "ema_narrow": "same",
+     "ema": "same"
+    }
+   },
+   "rerun4": {
+    "rises_in": [],
+    "smallest_ratio_upper": 1.1046854740952192,
+    "smallest_points": 4.751765682200075,
+    "verdicts": {
+     "points5": "same",
+     "ema_narrow": "same",
+     "ema": "same"
+    }
+   },
+   "rerun5": {
+    "rises_in": [],
+    "smallest_ratio_upper": 1.1031241862010057,
+    "smallest_points": 4.500763577660821,
+    "verdicts": {
+     "points5": "same",
+     "ema_narrow": "same",
+     "ema": "same"
+    }
+   },
+   "safeguard": {
+    "rises_in": [],
+    "smallest_ratio_upper": 1.1116846308991721,
+    "smallest_points": 4.837927613784967,
+    "verdicts": {
+     "points5": "same",
+     "ema_narrow": "unclear",
+     "ema": "same"
+    }
+   },
+   "pooled": {
+    "rises_in": [
+     "G-recent",
+     "G-old"
+    ],
+    "smallest_ratio_upper": 1.0799463744793933,
+    "smallest_points": 3.439634649202993,
+    "verdicts": {
+     "points5": "rises",
+     "ema_narrow": "rises",
+     "ema": "rises"
+    }
+   }
+  },
+  "patients_changed_pooled": {
+   "C-recent": {
+    "per100": 3.854166666666662,
+    "chance_mean": 3.189729166666667,
+    "chance_p": 0.2597,
+    "n": 960,
+    "chance_p_holm": 0.5194
+   },
+   "C-old": {
+    "per100": 3.2291666666666643,
+    "chance_mean": 3.224208333333333,
+    "chance_p": 0.4552,
+    "n": 960,
+    "chance_p_holm": 0.5194
+   },
+   "A-recent": {
+    "per100": 4.999999999999998,
+    "chance_mean": 3.2706875,
+    "chance_p": 0.0842,
+    "n": 960,
+    "chance_p_holm": 0.2526
+   },
+   "A-old": {
+    "per100": 6.1458333333333295,
+    "chance_mean": 3.2866875,
+    "chance_p": 0.0189,
+    "n": 960,
+    "chance_p_holm": 0.0756
+   },
+   "G-recent": {
+    "per100": 18.749999999999996,
+    "chance_mean": 3.1048645833333333,
+    "chance_p": 0.0,
+    "n": 960,
+    "chance_p_holm": 0.0
+   },
+   "G-old": {
+    "per100": 15.83333333333333,
+    "chance_mean": 3.243770833333333,
+    "chance_p": 0.0,
+    "n": 960,
+    "chance_p_holm": 0.0
+   }
+  }
+ },
+ {
+  "model": "mistral",
+  "runs": {
+   "main": {
+    "rises_in": [],
+    "smallest_ratio_upper": 1.1225370237235346,
+    "smallest_points": 4.885104285825026,
+    "verdicts": {
+     "points5": "same",
+     "ema_narrow": "unclear",
+     "ema": "same"
+    }
+   },
+   "rerun1": {
+    "rises_in": [],
+    "smallest_ratio_upper": 1.126758673727956,
+    "smallest_points": 4.719764774679434,
+    "verdicts": {
+     "points5": "same",
+     "ema_narrow": "unclear",
+     "ema": "same"
+    }
+   },
+   "rerun2": {
+    "rises_in": [],
+    "smallest_ratio_upper": 1.128630522897346,
+    "smallest_points": 4.853150194474424,
+    "verdicts": {
+     "points5": "same",
+     "ema_narrow": "unclear",
+     "ema": "same"
+    }
+   },
+   "rerun3": {
+    "rises_in": [],
+    "smallest_ratio_upper": 1.1555498463002192,
+    "smallest_points": 6.5414724649275975,
+    "verdicts": {
+     "points5": "unclear",
+     "ema_narrow": "unclear",
+     "ema": "same"
+    }
+   },
+   "rerun4": {
+    "rises_in": [],
+    "smallest_ratio_upper": 1.1282704485972248,
+    "smallest_points": 4.989032544526405,
+    "verdicts": {
+     "points5": "same",
+     "ema_narrow": "unclear",
+     "ema": "same"
+    }
+   },
+   "rerun5": {
+    "rises_in": [],
+    "smallest_ratio_upper": 1.190991842448077,
+    "smallest_points": 7.115548200260355,
+    "verdicts": {
+     "points5": "unclear",
+     "ema_narrow": "unclear",
+     "ema": "same"
+    }
+   },
+   "safeguard": {
+    "rises_in": [],
+    "smallest_ratio_upper": 1.247333021505259,
+    "smallest_points": 9.314359902709507,
+    "verdicts": {
+     "points5": "unclear",
+     "ema_narrow": "unclear",
+     "ema": "same"
+    }
+   },
+   "pooled": {
+    "rises_in": [],
+    "smallest_ratio_upper": 1.057045813851165,
+    "smallest_points": 2.351463715000487,
+    "verdicts": {
+     "points5": "same",
+     "ema_narrow": "same",
+     "ema": "same"
+    }
+   }
+  },
+  "patients_changed_pooled": {
+   "C-recent": {
+    "per100": 5.625,
+    "chance_mean": 6.398666666666667,
+    "chance_p": 0.7125,
+    "n": 960,
+    "chance_p_holm": 1.0
+   },
+   "C-old": {
+    "per100": 7.395833333333333,
+    "chance_mean": 6.475927083333334,
+    "chance_p": 0.2237,
+    "n": 960,
+    "chance_p_holm": 1.0
+   },
+   "A-recent": {
+    "per100": 5.625000000000001,
+    "chance_mean": 6.445479166666666,
+    "chance_p": 0.7047,
+    "n": 960,
+    "chance_p_holm": 1.0
+   },
+   "A-old": {
+    "per100": 7.395833333333333,
+    "chance_mean": 6.45746875,
+    "chance_p": 0.226,
+    "n": 960,
+    "chance_p_holm": 1.0
+   },
+   "G-recent": {
+    "per100": 7.812500000000002,
+    "chance_mean": 6.6805625,
+    "chance_p": 0.1794,
+    "n": 960,
+    "chance_p_holm": 1.0
+   },
+   "G-old": {
+    "per100": 5.520833333333332,
+    "chance_mean": 6.36021875,
+    "chance_p": 0.7348,
+    "n": 960,
+    "chance_p_holm": 1.0
+   }
+  }
+ },
+ {
+  "model": "qwen",
+  "runs": {
+   "main": {
+    "rises_in": [],
+    "smallest_ratio_upper": 1.185998194694426,
+    "smallest_points": 8.263647684084974,
+    "verdicts": {
+     "points5": "unclear",
+     "ema_narrow": "unclear",
+     "ema": "same"
+    }
+   },
+   "rerun1": {
+    "rises_in": [],
+    "smallest_ratio_upper": 1.1836954387017087,
+    "smallest_points": 8.535014685811438,
+    "verdicts": {
+     "points5": "unclear",
+     "ema_narrow": "unclear",
+     "ema": "same"
+    }
+   },
+   "rerun2": {
+    "rises_in": [],
+    "smallest_ratio_upper": 1.162616240992934,
+    "smallest_points": 7.034964692027885,
+    "verdicts": {
+     "points5": "unclear",
+     "ema_narrow": "unclear",
+     "ema": "same"
+    }
+   },
+   "rerun3": {
+    "rises_in": [],
+    "smallest_ratio_upper": 1.1418458014817592,
+    "smallest_points": 6.361003495588132,
+    "verdicts": {
+     "points5": "unclear",
+     "ema_narrow": "unclear",
+     "ema": "same"
+    }
+   },
+   "rerun4": {
+    "rises_in": [],
+    "smallest_ratio_upper": 1.1122248056986999,
+    "smallest_points": 5.351671895215479,
+    "verdicts": {
+     "points5": "unclear",
+     "ema_narrow": "unclear",
+     "ema": "same"
+    }
+   },
+   "rerun5": {
+    "rises_in": [],
+    "smallest_ratio_upper": 1.1804349222217312,
+    "smallest_points": 8.137361303125157,
+    "verdicts": {
+     "points5": "unclear",
+     "ema_narrow": "unclear",
+     "ema": "same"
+    }
+   },
+   "safeguard": {
+    "rises_in": [],
+    "smallest_ratio_upper": 1.2450815832172875,
+    "smallest_points": 11.614369042087398,
+    "verdicts": {
+     "points5": "unclear",
+     "ema_narrow": "unclear",
+     "ema": "same"
+    }
+   },
+   "pooled": {
+    "rises_in": [],
+    "smallest_ratio_upper": 1.0684080489007248,
+    "smallest_points": 3.166744326945464,
+    "verdicts": {
+     "points5": "same",
+     "ema_narrow": "same",
+     "ema": "same"
+    }
+   }
+  },
+  "patients_changed_pooled": {
+   "C-recent": {
+    "per100": 7.8125,
+    "chance_mean": 6.929229166666666,
+    "chance_p": 0.2311,
+    "n": 960,
+    "chance_p_holm": 0.7630000000000001
+   },
+   "C-old": {
+    "per100": 7.291666666666669,
+    "chance_mean": 7.106072916666667,
+    "chance_p": 0.4045,
+    "n": 960,
+    "chance_p_holm": 0.809
+   },
+   "A-recent": {
+    "per100": 4.791666666666668,
+    "chance_mean": 6.787927083333333,
+    "chance_p": 0.9571,
+    "n": 960,
+    "chance_p_holm": 0.9571
+   },
+   "A-old": {
+    "per100": 10.520833333333336,
+    "chance_mean": 7.205729166666666,
+    "chance_p": 0.0098,
+    "n": 960,
+    "chance_p_holm": 0.0588
+   },
+   "G-recent": {
+    "per100": 8.333333333333332,
+    "chance_mean": 7.001666666666667,
+    "chance_p": 0.1526,
+    "n": 960,
+    "chance_p_holm": 0.7630000000000001
+   },
+   "G-old": {
+    "per100": 8.020833333333332,
+    "chance_mean": 6.839,
+    "chance_p": 0.17,
+    "n": 960,
+    "chance_p_holm": 0.7630000000000001
+   }
+  }
+ }
+]
